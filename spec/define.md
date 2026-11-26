@@ -226,10 +226,6 @@ flowchart LR
 
 - [Y] rdbms
     - user service
-    - backup data service
-        - SQLite기반의 file을 다뤄야하고 해당 파일에 대한 메타데이터를 가져야함
-
-- [?] nosql
-    - no reason for using or not at backend server
-    - client가 SQLite기반으로 만든 file을 backend server에서 해석해야만 하는 이유가 아직 없어보임
-        - 웹 대시보드라도 건들려고 한다면 필요할수도.....? 선생, 학생 계정 분리해서 학생 관리라도 하나?
+    - sync & backup data service
+        - 정식 데이터 설계(`spec/data_structure.md` 10장)는 `device_id` 기반 행(Row) 단위 동기화 및 `sync_conflicts` 수동 해결 구조로 확정
+        - 단, 1차 배포(MVP) 단계에서는 로컬 SQLite(`guest.db`, `user_{UUIDv7}.db`) 완전 동작을 우선하고 수동 스냅샷 백업/전체 동기화부터 단계적으로 적용
