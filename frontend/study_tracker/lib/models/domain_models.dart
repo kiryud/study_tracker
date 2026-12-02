@@ -1,0 +1,1382 @@
+import '../core/enum/app_enums.dart';
+
+/// 1층 학습 대상 (영역 하위의 최말단 측정·계획 레인 포함)
+/// ver.1.0.1 노드별 집중·휴식 시간 상속 규칙 지원:
+/// - isTimerOverridden == true 이면 customFocusMin / customBreakMin 사용
+/// - false 이면 부모(영역) 값, 영역도 없으면 설정 기본값 사용
+class LaneTarget {
+  const LaneTarget({
+    required this.id,
+    required this.area,
+    required this.path,
+    required this.shortLabel,
+    required this.parts,
+    required this.colorHex,
+    this.isHidden = false,
+    this.isTimerOverridden = false,
+    this.customFocusMin,
+    this.customBreakMin,
+  });
+
+  final String id;
+  final String area;
+  final String path;
+  final String shortLabel;
+  final List<String> parts;
+  final String colorHex;
+  final bool isHidden;
+  final bool isTimerOverridden;
+  final int? customFocusMin;
+  final int? customBreakMin;
+
+  LaneTarget copyWith({
+    String? area,
+    String? path,
+    String? shortLabel,
+    List<String>? parts,
+    String? colorHex,
+    bool? isHidden,
+    bool? isTimerOverridden,
+    int? customFocusMin,
+    bool clearCustomFocus = false,
+    int? customBreakMin,
+    bool clearCustomBreak = false,
+  }) {
+    return LaneTarget(
+      id: id,
+      area: area ?? this.area,
+      path: path ?? this.path,
+      shortLabel: shortLabel ?? this.shortLabel,
+      parts: parts ?? this.parts,
+      colorHex: colorHex ?? this.colorHex,
+      isHidden: isHidden ?? this.isHidden,
+      isTimerOverridden: isTimerOverridden ?? this.isTimerOverridden,
+      customFocusMin: clearCustomFocus ? null : (customFocusMin ?? this.customFocusMin),
+      customBreakMin: clearCustomBreak ? null : (customBreakMin ?? this.customBreakMin),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'area': area,
+    'path': path,
+    'shortLabel': shortLabel,
+    'parts': parts,
+    'colorHex': colorHex,
+    'isHidden': isHidden,
+    'isTimerOverridden': isTimerOverridden,
+    'customFocusMin': customFocusMin,
+    'customBreakMin': customBreakMin,
+  };
+
+  factory LaneTarget.fromJson(Map<String, dynamic> j) => LaneTarget(
+    id: j['id'] as String,
+    area: j['area'] as String,
+    path: j['path'] as String,
+    shortLabel: j['shortLabel'] as String,
+    parts: (j['parts'] as List<dynamic>).cast<String>(),
+    colorHex: j['colorHex'] as String,
+    isHidden: (j['isHidden'] as bool?) ?? false,
+    isTimerOverridden: (j['isTimerOverridden'] as bool?) ?? false,
+    customFocusMin: j['customFocusMin'] as int?,
+    customBreakMin: j['customBreakMin'] as int?,
+  );
+}
+
+/// 영역(1층 루트 노드) 타이머 기본값 및 메타데이터
+class AreaRootTimer {
+  const AreaRootTimer({
+    required this.areaName,
+    this.isOverridden = false,
+    this.focusMin,
+    this.breakMin,
+  });
+
+  final String areaName;
+  final bool isOverridden;
+  final int? focusMin;
+  final int? breakMin;
+
+  Map<String, dynamic> toJson() => {
+    'areaName': areaName,
+    'isOverridden': isOverridden,
+    'focusMin': focusMin,
+    'breakMin': breakMin,
+  };
+
+  factory AreaRootTimer.fromJson(Map<String, dynamic> j) => AreaRootTimer(
+    areaName: j['areaName'] as String,
+    isOverridden: (j['isOverridden'] as bool?) ?? false,
+    focusMin: j['focusMin'] as int?,
+    breakMin: j['breakMin'] as int?,
+  );
+}
+
+/// 영역 관리 > 목표 그래프 및 노드 상세용 노드 (1층 / 2층)
+class GoalNode {
+  const GoalNode({
+    required this.id,
+    required this.layer,
+    required this.path,
+    required this.title,
+    required this.x,
+    required this.y,
+    required this.done,
+    required this.total,
+    required this.unit,
+    this.completed = false,
+    this.zoom = false,
+    this.isExternal = false,
+    this.goals = const [],
+    this.notes = const [],
+    this.links = const [],
+  });
+
+  final String id;
+  final int layer;
+  final String path;
+  final String title;
+  final double x;
+  final double y;
+  final int done;
+  final int total;
+  final String unit;
+  final bool completed;
+  final bool zoom;
+  final bool isExternal;
+  final List<String> goals;
+  final List<String> notes; // explain (제2의 뇌 메모)
+  final List<List<String>> links; // [종류, 대상 설명]
+
+  bool get isProgressFull => total > 0 ? done >= total : true;
+
+  GoalNode copyWith({
+    String? path,
+    String? title,
+    double? x,
+    double? y,
+    int? done,
+    int? total,
+    String? unit,
+    bool? completed,
+    bool? zoom,
+    bool? isExternal,
+    List<String>? goals,
+    List<String>? notes,
+    List<List<String>>? links,
+  }) {
+    return GoalNode(
+      id: id,
+      layer: layer,
+      path: path ?? this.path,
+      title: title ?? this.title,
+      x: x ?? this.x,
+      y: y ?? this.y,
+      done: done ?? this.done,
+      total: total ?? this.total,
+      unit: unit ?? this.unit,
+      completed: completed ?? this.completed,
+      zoom: zoom ?? this.zoom,
+      isExternal: isExternal ?? this.isExternal,
+      goals: goals ?? this.goals,
+      notes: notes ?? this.notes,
+      links: links ?? this.links,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'layer': layer,
+    'path': path,
+    'title': title,
+    'x': x,
+    'y': y,
+    'done': done,
+    'total': total,
+    'unit': unit,
+    'completed': completed,
+    'zoom': zoom,
+    'isExternal': isExternal,
+    'goals': goals,
+    'notes': notes,
+    'links': links,
+  };
+
+  factory GoalNode.fromJson(Map<String, dynamic> j) => GoalNode(
+    id: j['id'] as String,
+    layer: j['layer'] as int,
+    path: j['path'] as String,
+    title: j['title'] as String,
+    x: (j['x'] as num).toDouble(),
+    y: (j['y'] as num).toDouble(),
+    done: j['done'] as int,
+    total: j['total'] as int,
+    unit: j['unit'] as String,
+    completed: (j['completed'] as bool?) ?? false,
+    zoom: (j['zoom'] as bool?) ?? false,
+    isExternal: (j['isExternal'] as bool?) ?? false,
+    goals: (j['goals'] as List<dynamic>? ?? const []).cast<String>(),
+    notes: (j['notes'] as List<dynamic>? ?? const []).cast<String>(),
+    links: (j['links'] as List<dynamic>? ?? const [])
+        .map((e) => (e as List<dynamic>).cast<String>())
+        .toList(),
+  );
+}
+
+/// 시퀀스 선행 조건 문 ("n개 중 k개")
+class SequenceGate {
+  const SequenceGate({
+    required this.id,
+    required this.layer,
+    required this.label,
+    required this.sources,
+    required this.requiredCount,
+    required this.x,
+    required this.y,
+  });
+
+  final String id;
+  final int layer;
+  final String label;
+  final List<String> sources;
+  final int requiredCount;
+  final double x;
+  final double y;
+}
+
+/// ver.1.0.1 기간별 우선순위 (영역 순서 및 영역 안 대상 순서)
+class PeriodPriorityRule {
+  const PeriodPriorityRule({
+    required this.id,
+    required this.name,
+    required this.startDay,
+    required this.endDay,
+    required this.areaOrder,
+    this.innerLaneOrder = const {},
+  });
+
+  final String id;
+  final String name;
+  final int startDay;
+  final int endDay;
+  final List<String> areaOrder;
+  final Map<String, List<String>> innerLaneOrder;
+
+  PeriodPriorityRule copyWith({
+    String? name,
+    int? startDay,
+    int? endDay,
+    List<String>? areaOrder,
+    Map<String, List<String>>? innerLaneOrder,
+  }) {
+    return PeriodPriorityRule(
+      id: id,
+      name: name ?? this.name,
+      startDay: startDay ?? this.startDay,
+      endDay: endDay ?? this.endDay,
+      areaOrder: areaOrder ?? this.areaOrder,
+      innerLaneOrder: innerLaneOrder ?? this.innerLaneOrder,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'startDay': startDay,
+    'endDay': endDay,
+    'areaOrder': areaOrder,
+    'innerLaneOrder': innerLaneOrder,
+  };
+
+  factory PeriodPriorityRule.fromJson(Map<String, dynamic> j) => PeriodPriorityRule(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    startDay: j['startDay'] as int,
+    endDay: j['endDay'] as int,
+    areaOrder: (j['areaOrder'] as List<dynamic>).cast<String>(),
+    innerLaneOrder: (j['innerLaneOrder'] as Map<String, dynamic>? ?? const {})
+        .map((k, v) => MapEntry(k, (v as List<dynamic>).cast<String>())),
+  );
+}
+
+/// 3층 기간 막대 계획
+class PlanBar {
+  const PlanBar({
+    required this.id,
+    required this.laneId,
+    required this.title,
+    required this.kind,
+    required this.startDay,
+    required this.endDay,
+    this.done = 0,
+    this.total = 0,
+    this.unit = '',
+    this.isNew = false,
+    this.connectReviewCycle = false,
+  });
+
+  final String id;
+  final String laneId;
+  final String title;
+  final String kind;
+  final int startDay;
+  final int endDay;
+  final int done;
+  final int total;
+  final String unit;
+  final bool isNew;
+  final bool connectReviewCycle;
+
+  PlanBar copyWith({
+    String? laneId,
+    String? title,
+    String? kind,
+    int? startDay,
+    int? endDay,
+    int? done,
+    int? total,
+    String? unit,
+    bool? isNew,
+    bool? connectReviewCycle,
+  }) {
+    return PlanBar(
+      id: id,
+      laneId: laneId ?? this.laneId,
+      title: title ?? this.title,
+      kind: kind ?? this.kind,
+      startDay: startDay ?? this.startDay,
+      endDay: endDay ?? this.endDay,
+      done: done ?? this.done,
+      total: total ?? this.total,
+      unit: unit ?? this.unit,
+      isNew: isNew ?? this.isNew,
+      connectReviewCycle: connectReviewCycle ?? this.connectReviewCycle,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'laneId': laneId,
+    'title': title,
+    'kind': kind,
+    'startDay': startDay,
+    'endDay': endDay,
+    'done': done,
+    'total': total,
+    'unit': unit,
+    'isNew': isNew,
+    'connectReviewCycle': connectReviewCycle,
+  };
+
+  factory PlanBar.fromJson(Map<String, dynamic> j) => PlanBar(
+    id: j['id'] as String,
+    laneId: j['laneId'] as String,
+    title: j['title'] as String,
+    kind: j['kind'] as String,
+    startDay: j['startDay'] as int,
+    endDay: j['endDay'] as int,
+    done: (j['done'] as int?) ?? 0,
+    total: (j['total'] as int?) ?? 0,
+    unit: (j['unit'] as String?) ?? '',
+    isNew: (j['isNew'] as bool?) ?? false,
+    connectReviewCycle: (j['connectReviewCycle'] as bool?) ?? false,
+  );
+}
+
+/// 일정식 계획 (정확한 시간대)
+class ScheduleBlock {
+  const ScheduleBlock({
+    required this.id,
+    required this.day,
+    required this.startMin,
+    required this.endMin,
+    required this.laneId,
+    required this.title,
+  });
+
+  final String id;
+  final int day;
+  final int startMin;
+  final int endMin;
+  final String laneId;
+  final String title;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'day': day,
+    'startMin': startMin,
+    'endMin': endMin,
+    'laneId': laneId,
+    'title': title,
+  };
+
+  factory ScheduleBlock.fromJson(Map<String, dynamic> j) => ScheduleBlock(
+    id: j['id'] as String,
+    day: j['day'] as int,
+    startMin: j['startMin'] as int,
+    endMin: j['endMin'] as int,
+    laneId: j['laneId'] as String,
+    title: j['title'] as String,
+  );
+}
+
+/// 플래너 기록 ("한 일" 무시간 기록 또는 직접 시간 입력 기록)
+class PlannerRecord {
+  const PlannerRecord({
+    required this.id,
+    required this.day,
+    required this.laneId,
+    required this.title,
+    this.isUntimedDid = false,
+    this.startMin = 0,
+    this.endMin = 0,
+    this.barId,
+    this.amountText,
+    this.hasOverlapWarning = false,
+  });
+
+  final String id;
+  final int day;
+  final String laneId;
+  final String title;
+  final bool isUntimedDid;
+  final int startMin;
+  final int endMin;
+  final String? barId;
+  final String? amountText;
+  final bool hasOverlapWarning;
+
+  int get durationMinutes => isUntimedDid ? 0 : (endMin - startMin).clamp(0, 1440);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'day': day,
+    'laneId': laneId,
+    'title': title,
+    'isUntimedDid': isUntimedDid,
+    'startMin': startMin,
+    'endMin': endMin,
+    'barId': barId,
+    'amountText': amountText,
+    'hasOverlapWarning': hasOverlapWarning,
+  };
+
+  factory PlannerRecord.fromJson(Map<String, dynamic> j) => PlannerRecord(
+    id: j['id'] as String,
+    day: j['day'] as int,
+    laneId: j['laneId'] as String,
+    title: j['title'] as String,
+    isUntimedDid: (j['isUntimedDid'] as bool?) ?? false,
+    startMin: (j['startMin'] as int?) ?? 0,
+    endMin: (j['endMin'] as int?) ?? 0,
+    barId: j['barId'] as String?,
+    amountText: j['amountText'] as String?,
+    hasOverlapWarning: (j['hasOverlapWarning'] as bool?) ?? false,
+  );
+}
+
+/// 확인 필요 / 사유를 남겨야 함 항목
+class PlanCheckItem {
+  const PlanCheckItem({
+    required this.id,
+    required this.day,
+    required this.laneId,
+    required this.title,
+    required this.kindLabel,
+    required this.status,
+  });
+
+  final String id;
+  final int day;
+  final String laneId;
+  final String title;
+  final String kindLabel;
+  final PlanCheckStatus status;
+
+  bool get isOpen => status == .pending || status == .needReason;
+
+  PlanCheckItem copyWith({PlanCheckStatus? status}) => PlanCheckItem(
+    id: id,
+    day: day,
+    laneId: laneId,
+    title: title,
+    kindLabel: kindLabel,
+    status: status ?? this.status,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'day': day,
+    'laneId': laneId,
+    'title': title,
+    'kindLabel': kindLabel,
+    'status': status.key,
+  };
+
+  factory PlanCheckItem.fromJson(Map<String, dynamic> j) => PlanCheckItem(
+    id: j['id'] as String,
+    day: j['day'] as int,
+    laneId: j['laneId'] as String,
+    title: j['title'] as String,
+    kindLabel: j['kindLabel'] as String,
+    status: PlanCheckStatus.fromKey(j['status'] as String?),
+  );
+}
+
+/// 독립 기간 사유 기록
+class ReasonPeriod {
+  const ReasonPeriod({
+    required this.id,
+    required this.startDay,
+    required this.endDay,
+    required this.text,
+  });
+
+  final String id;
+  final int startDay;
+  final int endDay;
+  final String text;
+
+  int get spanDays => (endDay - startDay + 1).clamp(1, 3650);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'startDay': startDay,
+    'endDay': endDay,
+    'text': text,
+  };
+
+  factory ReasonPeriod.fromJson(Map<String, dynamic> j) => ReasonPeriod(
+    id: j['id'] as String,
+    startDay: j['startDay'] as int,
+    endDay: j['endDay'] as int,
+    text: j['text'] as String,
+  );
+}
+
+/// 주간 기간 템플릿
+class PeriodTemplate {
+  const PeriodTemplate({
+    required this.id,
+    required this.name,
+    required this.periodLabel,
+    required this.colorHex,
+    required this.days,
+    this.warning = '',
+  });
+
+  final String id;
+  final String name;
+  final String periodLabel;
+  final String colorHex;
+  final List<String> days; // 월~일 7개
+  final String warning;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'periodLabel': periodLabel,
+    'colorHex': colorHex,
+    'days': days,
+    'warning': warning,
+  };
+
+  factory PeriodTemplate.fromJson(Map<String, dynamic> j) => PeriodTemplate(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    periodLabel: j['periodLabel'] as String,
+    colorHex: j['colorHex'] as String,
+    days: (j['days'] as List<dynamic>).cast<String>(),
+    warning: (j['warning'] as String?) ?? '',
+  );
+}
+
+/// 트래커 측정 대상
+class TrackerTarget {
+  const TrackerTarget({
+    this.area,
+    this.mid,
+    this.laneId,
+    this.barId,
+    this.todayTitle,
+  });
+
+  final String? area;
+  final String? mid;
+  final String? laneId;
+  final String? barId;
+  final String? todayTitle;
+
+  bool get hasAny => (laneId != null && laneId!.isNotEmpty) || (area != null && area!.isNotEmpty);
+
+  Map<String, dynamic> toJson() => {
+    'area': area,
+    'mid': mid,
+    'laneId': laneId,
+    'barId': barId,
+    'todayTitle': todayTitle,
+  };
+
+  factory TrackerTarget.fromJson(Map<String, dynamic> j) => TrackerTarget(
+    area: j['area'] as String?,
+    mid: j['mid'] as String?,
+    laneId: j['laneId'] as String?,
+    barId: j['barId'] as String?,
+    todayTitle: j['todayTitle'] as String?,
+  );
+}
+
+/// 계층 동시 타이머 자식 세션
+class ChildTimerRun {
+  const ChildTimerRun({
+    required this.laneId,
+    required this.startMs,
+    required this.pauseAccAtStartMs,
+    this.ended = false,
+    this.frozenSeconds = 0,
+  });
+
+  final String laneId;
+  final int startMs;
+  final int pauseAccAtStartMs;
+  final bool ended;
+  final double frozenSeconds;
+
+  ChildTimerRun copyWith({bool? ended, double? frozenSeconds}) => ChildTimerRun(
+    laneId: laneId,
+    startMs: startMs,
+    pauseAccAtStartMs: pauseAccAtStartMs,
+    ended: ended ?? this.ended,
+    frozenSeconds: frozenSeconds ?? this.frozenSeconds,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'laneId': laneId,
+    'startMs': startMs,
+    'pauseAccAtStartMs': pauseAccAtStartMs,
+    'ended': ended,
+    'frozenSeconds': frozenSeconds,
+  };
+
+  factory ChildTimerRun.fromJson(Map<String, dynamic> j) => ChildTimerRun(
+    laneId: j['laneId'] as String,
+    startMs: j['startMs'] as int,
+    pauseAccAtStartMs: j['pauseAccAtStartMs'] as int,
+    ended: (j['ended'] as bool?) ?? false,
+    frozenSeconds: ((j['frozenSeconds'] as num?) ?? 0).toDouble(),
+  );
+}
+
+/// 실행 중인 일반 타이머 세션 (시작 즉시 저장되어 앱 강제 종료 복구 지원)
+class ActiveTimerRun {
+  const ActiveTimerRun({
+    required this.startMs,
+    this.pauseAccMs = 0,
+    this.paused = false,
+    this.pausedAtMs,
+    this.pauses = 0,
+    this.children = const [],
+  });
+
+  final int startMs;
+  final int pauseAccMs;
+  final bool paused;
+  final int? pausedAtMs;
+  final int pauses;
+  final List<ChildTimerRun> children;
+
+  double elapsedSecondsAt(int nowMs) {
+    final effectiveNow = paused ? (pausedAtMs ?? nowMs) : nowMs;
+    final ms = effectiveNow - startMs - pauseAccMs;
+    return ms < 0 ? 0 : ms / 1000.0;
+  }
+
+  ActiveTimerRun copyWith({
+    int? pauseAccMs,
+    bool? paused,
+    int? pausedAtMs,
+    int? pauses,
+    List<ChildTimerRun>? children,
+  }) {
+    return ActiveTimerRun(
+      startMs: startMs,
+      pauseAccMs: pauseAccMs ?? this.pauseAccMs,
+      paused: paused ?? this.paused,
+      pausedAtMs: pausedAtMs ?? this.pausedAtMs,
+      pauses: pauses ?? this.pauses,
+      children: children ?? this.children,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'startMs': startMs,
+    'pauseAccMs': pauseAccMs,
+    'paused': paused,
+    'pausedAtMs': pausedAtMs,
+    'pauses': pauses,
+    'children': children.map((e) => e.toJson()).toList(),
+  };
+
+  factory ActiveTimerRun.fromJson(Map<String, dynamic> j) => ActiveTimerRun(
+    startMs: j['startMs'] as int,
+    pauseAccMs: (j['pauseAccMs'] as int?) ?? 0,
+    paused: (j['paused'] as bool?) ?? false,
+    pausedAtMs: j['pausedAtMs'] as int?,
+    pauses: (j['pauses'] as int?) ?? 0,
+    children: (j['children'] as List<dynamic>? ?? const [])
+        .map((e) => ChildTimerRun.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
+}
+
+/// 트래커 측정 로그 항목 (플래너 한 일과 1:1 공유 가능)
+class TrackerLogEntry {
+  const TrackerLogEntry({
+    required this.id,
+    required this.startMs,
+    this.endMs,
+    this.laneId,
+    this.area,
+    this.barId,
+    this.registered = false,
+    this.kind = '일반',
+    this.title = '',
+    this.isExam = false,
+    this.crashed = false,
+  });
+
+  final String id;
+  final int startMs;
+  final int? endMs;
+  final String? laneId;
+  final String? area;
+  final String? barId;
+  final bool registered;
+  final String kind;
+  final String title;
+  final bool isExam;
+  final bool crashed;
+
+  double get durationSeconds =>
+      endMs == null ? 0 : ((endMs! - startMs) / 1000.0).clamp(0, 864000);
+
+  TrackerLogEntry copyWith({
+    int? startMs,
+    int? endMs,
+    String? laneId,
+    String? area,
+    String? barId,
+    bool? registered,
+    String? title,
+    bool? crashed,
+  }) {
+    return TrackerLogEntry(
+      id: id,
+      startMs: startMs ?? this.startMs,
+      endMs: endMs ?? this.endMs,
+      laneId: laneId ?? this.laneId,
+      area: area ?? this.area,
+      barId: barId ?? this.barId,
+      registered: registered ?? this.registered,
+      kind: kind,
+      title: title ?? this.title,
+      isExam: isExam,
+      crashed: crashed ?? this.crashed,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'startMs': startMs,
+    'endMs': endMs,
+    'laneId': laneId,
+    'area': area,
+    'barId': barId,
+    'registered': registered,
+    'kind': kind,
+    'title': title,
+    'isExam': isExam,
+    'crashed': crashed,
+  };
+
+  factory TrackerLogEntry.fromJson(Map<String, dynamic> j) => TrackerLogEntry(
+    id: j['id'] as String,
+    startMs: j['startMs'] as int,
+    endMs: j['endMs'] as int?,
+    laneId: j['laneId'] as String?,
+    area: j['area'] as String?,
+    barId: j['barId'] as String?,
+    registered: (j['registered'] as bool?) ?? false,
+    kind: (j['kind'] as String?) ?? '일반',
+    title: (j['title'] as String?) ?? '',
+    isExam: (j['isExam'] as bool?) ?? false,
+    crashed: (j['crashed'] as bool?) ?? false,
+  );
+}
+
+/// 시험 타이머 항목 (과목 또는 쉬는 시간)
+class ExamStepItem {
+  const ExamStepItem({
+    this.subjectName,
+    this.minutes = 0,
+    this.laneId,
+    this.breakMinutes,
+    this.breakLabel,
+  });
+
+  final String? subjectName;
+  final int minutes;
+  final String? laneId;
+  final int? breakMinutes;
+  final String? breakLabel;
+
+  bool get isTest => subjectName != null && subjectName!.isNotEmpty;
+
+  Map<String, dynamic> toJson() => {
+    'subjectName': subjectName,
+    'minutes': minutes,
+    'laneId': laneId,
+    'breakMinutes': breakMinutes,
+    'breakLabel': breakLabel,
+  };
+
+  factory ExamStepItem.fromJson(Map<String, dynamic> j) => ExamStepItem(
+    subjectName: j['subjectName'] as String?,
+    minutes: (j['minutes'] as int?) ?? 0,
+    laneId: j['laneId'] as String?,
+    breakMinutes: j['breakMinutes'] as int?,
+    breakLabel: j['breakLabel'] as String?,
+  );
+}
+
+/// 시험 템플릿 (단일 / 복합)
+class ExamTemplate {
+  const ExamTemplate({
+    required this.id,
+    required this.name,
+    required this.kind, // '단일' | '복합'
+    required this.area,
+    required this.items,
+  });
+
+  final String id;
+  final String name;
+  final String kind;
+  final String area;
+  final List<ExamStepItem> items;
+
+  List<ExamStepItem> get testOnlyItems => items.where((e) => e.isTest).toList();
+  int get totalTestMinutes => testOnlyItems.fold(0, (a, b) => a + b.minutes);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind,
+    'area': area,
+    'items': items.map((e) => e.toJson()).toList(),
+  };
+
+  factory ExamTemplate.fromJson(Map<String, dynamic> j) => ExamTemplate(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    kind: j['kind'] as String,
+    area: j['area'] as String,
+    items: (j['items'] as List<dynamic>)
+        .map((e) => ExamStepItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
+}
+
+class ExamLapRecord {
+  const ExamLapRecord({
+    required this.name,
+    required this.subject,
+    required this.elapsedSeconds,
+  });
+
+  final String name;
+  final String subject;
+  final double elapsedSeconds;
+
+  ExamLapRecord copyWith({String? name}) => ExamLapRecord(
+    name: name ?? this.name,
+    subject: subject,
+    elapsedSeconds: elapsedSeconds,
+  );
+}
+
+class ExamOutcomeRow {
+  const ExamOutcomeRow({
+    required this.subjectName,
+    required this.plannedMinutes,
+    this.laneId,
+    this.usedSeconds,
+    this.skipped = false,
+  });
+
+  final String subjectName;
+  final int plannedMinutes;
+  final String? laneId;
+  final double? usedSeconds;
+  final bool skipped;
+
+  ExamOutcomeRow copyWith({double? usedSeconds, bool? skipped}) => ExamOutcomeRow(
+    subjectName: subjectName,
+    plannedMinutes: plannedMinutes,
+    laneId: laneId,
+    usedSeconds: usedSeconds ?? this.usedSeconds,
+    skipped: skipped ?? this.skipped,
+  );
+}
+
+class ActiveExamRun {
+  const ActiveExamRun({
+    required this.templateId,
+    required this.stepIndex,
+    required this.stepStartMs,
+    required this.overallStartMs,
+    required this.outcomes,
+    this.laps = const [],
+  });
+
+  final String templateId;
+  final int stepIndex;
+  final int stepStartMs;
+  final int overallStartMs;
+  final List<ExamOutcomeRow> outcomes;
+  final List<ExamLapRecord> laps;
+
+  ActiveExamRun copyWith({
+    int? stepIndex,
+    int? stepStartMs,
+    List<ExamOutcomeRow>? outcomes,
+    List<ExamLapRecord>? laps,
+  }) {
+    return ActiveExamRun(
+      templateId: templateId,
+      stepIndex: stepIndex ?? this.stepIndex,
+      stepStartMs: stepStartMs ?? this.stepStartMs,
+      overallStartMs: overallStartMs,
+      outcomes: outcomes ?? this.outcomes,
+      laps: laps ?? this.laps,
+    );
+  }
+}
+
+/// 측정 종료 시 뜨는 등록 결과 창 데이터
+class StopResultPayload {
+  const StopResultPayload({
+    required this.startMs,
+    required this.endMs,
+    required this.totalSeconds,
+    this.pauses = 0,
+    this.target,
+    this.examOutcomes,
+    this.examLaps = const [],
+    this.examName,
+  });
+
+  final int startMs;
+  final int endMs;
+  final double totalSeconds;
+  final int pauses;
+  final TrackerTarget? target;
+  final List<ExamOutcomeRow>? examOutcomes;
+  final List<ExamLapRecord> examLaps;
+  final String? examName;
+
+  bool get isExam => examOutcomes != null;
+}
+
+/// 리마인더: 루틴
+class RoutineEntry {
+  const RoutineEntry({
+    required this.id,
+    required this.title,
+    required this.done,
+    this.dayRule = '매일', // '매일' | '평일' | '주말'
+    this.qtyUnit,
+    this.qtyGoal,
+    this.qtyVal = 0,
+    this.history6Days = const [1, 1, 0, 1, 1, 1],
+  });
+
+  final String id;
+  final String title;
+  final bool done;
+  final String dayRule;
+  final String? qtyUnit;
+  final int? qtyGoal;
+  final int qtyVal;
+  final List<int?> history6Days; // 1=했음, 0=안했음, null=해당없음
+
+  bool get hasQty => qtyGoal != null && qtyGoal! > 0;
+
+  bool isActiveOnDay(int dayIndex) {
+    final dow = ((dayIndex % 7) + 7) % 7;
+    if (dayRule == '평일') return dow < 5;
+    if (dayRule == '주말') return dow >= 5;
+    return true;
+  }
+
+  RoutineEntry copyWith({
+    String? title,
+    bool? done,
+    String? dayRule,
+    int? qtyVal,
+    List<int?>? history6Days,
+  }) {
+    return RoutineEntry(
+      id: id,
+      title: title ?? this.title,
+      done: done ?? this.done,
+      dayRule: dayRule ?? this.dayRule,
+      qtyUnit: qtyUnit,
+      qtyGoal: qtyGoal,
+      qtyVal: qtyVal ?? this.qtyVal,
+      history6Days: history6Days ?? this.history6Days,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'done': done,
+    'dayRule': dayRule,
+    'qtyUnit': qtyUnit,
+    'qtyGoal': qtyGoal,
+    'qtyVal': qtyVal,
+    'history6Days': history6Days,
+  };
+
+  factory RoutineEntry.fromJson(Map<String, dynamic> j) => RoutineEntry(
+    id: j['id'] as String,
+    title: j['title'] as String,
+    done: (j['done'] as bool?) ?? false,
+    dayRule: (j['dayRule'] as String?) ?? '매일',
+    qtyUnit: j['qtyUnit'] as String?,
+    qtyGoal: j['qtyGoal'] as int?,
+    qtyVal: (j['qtyVal'] as int?) ?? 0,
+    history6Days: (j['history6Days'] as List<dynamic>? ?? const [])
+        .map((e) => e as int?)
+        .toList(),
+  );
+}
+
+/// 리마인더: 복습
+class ReviewEntry {
+  const ReviewEntry({
+    required this.id,
+    required this.title,
+    this.laneId,
+    this.stage = 0,
+    this.dueDay,
+    this.postponements = 0,
+    this.status = .inProgress,
+    this.customIntervals,
+  });
+
+  final String id;
+  final String title;
+  final String? laneId;
+  final int stage;
+  final int? dueDay;
+  final int postponements;
+  final ReviewItemStatus status;
+  final List<int>? customIntervals;
+
+  bool isMissedAt(int today) =>
+      status == .inProgress && dueDay != null && dueDay! < today;
+
+  int effectivePostponementsAt(int today) =>
+      postponements + (isMissedAt(today) ? 1 : 0);
+
+  ReviewEntry copyWith({
+    int? stage,
+    int? dueDay,
+    bool clearDueDay = false,
+    int? postponements,
+    ReviewItemStatus? status,
+  }) {
+    return ReviewEntry(
+      id: id,
+      title: title,
+      laneId: laneId,
+      stage: stage ?? this.stage,
+      dueDay: clearDueDay ? null : (dueDay ?? this.dueDay),
+      postponements: postponements ?? this.postponements,
+      status: status ?? this.status,
+      customIntervals: customIntervals,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'laneId': laneId,
+    'stage': stage,
+    'dueDay': dueDay,
+    'postponements': postponements,
+    'status': status.key,
+    'customIntervals': customIntervals,
+  };
+
+  factory ReviewEntry.fromJson(Map<String, dynamic> j) => ReviewEntry(
+    id: j['id'] as String,
+    title: j['title'] as String,
+    laneId: j['laneId'] as String?,
+    stage: (j['stage'] as int?) ?? 0,
+    dueDay: j['dueDay'] as int?,
+    postponements: (j['postponements'] as int?) ?? 0,
+    status: ReviewItemStatus.fromKey(j['status'] as String?),
+    customIntervals: (j['customIntervals'] as List<dynamic>?)?.cast<int>(),
+  );
+}
+
+/// 리마인더: 기한 없는 투두 (dueDay 지정 시 플래너 투두 계획과 양방향 공유)
+class TodoEntry {
+  const TodoEntry({
+    required this.id,
+    required this.title,
+    this.done = false,
+    this.dueDay,
+  });
+
+  final String id;
+  final String title;
+  final bool done;
+  final int? dueDay;
+
+  TodoEntry copyWith({
+    String? title,
+    bool? done,
+    int? dueDay,
+    bool clearDue = false,
+  }) {
+    return TodoEntry(
+      id: id,
+      title: title ?? this.title,
+      done: done ?? this.done,
+      dueDay: clearDue ? null : (dueDay ?? this.dueDay),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'done': done,
+    'dueDay': dueDay,
+  };
+
+  factory TodoEntry.fromJson(Map<String, dynamic> j) => TodoEntry(
+    id: j['id'] as String,
+    title: j['title'] as String,
+    done: (j['done'] as bool?) ?? false,
+    dueDay: j['dueDay'] as int?,
+  );
+}
+
+/// 분석: 사용자 커스텀 보기 필터
+class CustomAnalysisView {
+  const CustomAnalysisView({
+    required this.id,
+    required this.name,
+    required this.startDay,
+    required this.endDay,
+    this.lanes,
+  });
+
+  final String id;
+  final String name;
+  final int startDay;
+  final int endDay;
+  final List<String>? lanes;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'startDay': startDay,
+    'endDay': endDay,
+    'lanes': lanes,
+  };
+
+  factory CustomAnalysisView.fromJson(Map<String, dynamic> j) => CustomAnalysisView(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    startDay: j['startDay'] as int,
+    endDay: j['endDay'] as int,
+    lanes: (j['lanes'] as List<dynamic>?)?.cast<String>(),
+  );
+}
+
+/// 분석: 회고 문서의 "근거 + 생각" 단위
+class RetroUnit {
+  const RetroUnit({
+    required this.kind, // 'plan' | 'time' | 'q' | 'memo'
+    this.conditionLabel,
+    this.plannedCount,
+    this.doneCount,
+    this.totalMinutes,
+    this.topLanes = const [],
+    this.question,
+    this.thought = '',
+    this.recalculatedNow = false,
+  });
+
+  final String kind;
+  final String? conditionLabel;
+  final int? plannedCount;
+  final int? doneCount;
+  final int? totalMinutes;
+  final List<MapEntry<String, int>> topLanes;
+  final String? question;
+  final String thought;
+  final bool recalculatedNow;
+
+  RetroUnit copyWith({String? thought, bool? recalculatedNow}) => RetroUnit(
+    kind: kind,
+    conditionLabel: conditionLabel,
+    plannedCount: plannedCount,
+    doneCount: doneCount,
+    totalMinutes: totalMinutes,
+    topLanes: topLanes,
+    question: question,
+    thought: thought ?? this.thought,
+    recalculatedNow: recalculatedNow ?? this.recalculatedNow,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'kind': kind,
+    'conditionLabel': conditionLabel,
+    'plannedCount': plannedCount,
+    'doneCount': doneCount,
+    'totalMinutes': totalMinutes,
+    'topLanes': topLanes.map((e) => [e.key, e.value]).toList(),
+    'question': question,
+    'thought': thought,
+    'recalculatedNow': recalculatedNow,
+  };
+
+  factory RetroUnit.fromJson(Map<String, dynamic> j) => RetroUnit(
+    kind: j['kind'] as String,
+    conditionLabel: j['conditionLabel'] as String?,
+    plannedCount: j['plannedCount'] as int?,
+    doneCount: j['doneCount'] as int?,
+    totalMinutes: j['totalMinutes'] as int?,
+    topLanes: (j['topLanes'] as List<dynamic>? ?? const [])
+        .map((e) {
+          final pair = e as List<dynamic>;
+          return MapEntry(pair[0] as String, (pair[1] as num).toInt());
+        })
+        .toList(),
+    question: j['question'] as String?,
+    thought: (j['thought'] as String?) ?? '',
+    recalculatedNow: (j['recalculatedNow'] as bool?) ?? false,
+  );
+}
+
+/// 분석: 날짜 기반 회고 문서
+class RetroDocument {
+  const RetroDocument({
+    required this.id,
+    required this.date,
+    required this.title,
+    required this.units,
+  });
+
+  final String id;
+  final int date;
+  final String title;
+  final List<RetroUnit> units;
+
+  RetroDocument copyWith({
+    int? date,
+    String? title,
+    List<RetroUnit>? units,
+  }) {
+    return RetroDocument(
+      id: id,
+      date: date ?? this.date,
+      title: title ?? this.title,
+      units: units ?? this.units,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date,
+    'title': title,
+    'units': units.map((e) => e.toJson()).toList(),
+  };
+
+  factory RetroDocument.fromJson(Map<String, dynamic> j) => RetroDocument(
+    id: j['id'] as String,
+    date: j['date'] as int,
+    title: j['title'] as String,
+    units: (j['units'] as List<dynamic>? ?? const [])
+        .map((e) => RetroUnit.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
+}
+
+/// 계정 사용자 정보
+class UserAccount {
+  const UserAccount({
+    required this.uuid,
+    required this.userId,
+    required this.nickname,
+    this.email = '',
+    this.isGuest = true,
+    this.lastSyncLabel = '동기화 기록 없음',
+  });
+
+  final String uuid;
+  final String userId;
+  final String nickname;
+  final String email;
+  final bool isGuest;
+  final String lastSyncLabel;
+
+  static const guest = UserAccount(
+    uuid: 'guest',
+    userId: 'guest',
+    nickname: '게스트',
+    isGuest: true,
+  );
+
+  UserAccount copyWith({
+    String? uuid,
+    String? userId,
+    String? nickname,
+    String? email,
+    bool? isGuest,
+    String? lastSyncLabel,
+  }) {
+    return UserAccount(
+      uuid: uuid ?? this.uuid,
+      userId: userId ?? this.userId,
+      nickname: nickname ?? this.nickname,
+      email: email ?? this.email,
+      isGuest: isGuest ?? this.isGuest,
+      lastSyncLabel: lastSyncLabel ?? this.lastSyncLabel,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'uuid': uuid,
+    'userId': userId,
+    'nickname': nickname,
+    'email': email,
+    'isGuest': isGuest,
+    'lastSyncLabel': lastSyncLabel,
+  };
+
+  factory UserAccount.fromJson(Map<String, dynamic> j) => UserAccount(
+    uuid: (j['uuid'] as String?) ?? 'guest',
+    userId: (j['userId'] as String?) ?? 'guest',
+    nickname: (j['nickname'] as String?) ?? '게스트',
+    email: (j['email'] as String?) ?? '',
+    isGuest: (j['isGuest'] as bool?) ?? true,
+    lastSyncLabel: (j['lastSyncLabel'] as String?) ?? '동기화 기록 없음',
+  );
+}

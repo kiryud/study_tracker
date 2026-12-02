@@ -1,0 +1,488 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/enum/app_enums.dart';
+import '../../../../core/extensions/context_extensions.dart';
+
+/// ver.1.0.1 포모도로 원판 위젯:
+/// - 숫자 없이 원판으로만 표시
+/// - 남은 시간이 시계 반대 방향으로 감소
+/// - 2바퀴째(무중단 초과)는 연한 색(기본 분홍)으로 덧칠
+/// - 아우라 발광 및 12시 방향부터 시계 방향 30°(1~12번째), 사이 15°(13~24번째) 십자별 최대 24개 표시
+class PomodoroDiscWidget extends StatefulWidget {
+  const PomodoroDiscWidget({
+    super.key,
+    required this.fraction,
+    required this.lap,
+    required this.isBreak,
+    required this.stars,
+    required this.size,
+    required this.colorKey,
+    required this.auraEnabled,
+    this.darkSurfaceOverride,
+  });
+
+  final double fraction;
+  final int lap;
+  final bool isBreak;
+  final int stars;
+  final double size;
+  final PomodoroColorKey colorKey;
+  final bool auraEnabled;
+  final Color? darkSurfaceOverride;
+
+  @override
+  State<PomodoroDiscWidget> createState() => _PomodoroDiscWidgetState();
+}
+
+class _PomodoroDiscWidgetState extends State<PomodoroDiscWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _auraCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _auraCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (c1, c2) = AppColors.pomodoroColors(widget.colorKey);
+    final activeColor = widget.isBreak
+        ? const Color(0xFF26A69A)
+        : (widget.lap >= 2 ? c2 : c1);
+    final passedBg = widget.darkSurfaceOverride ?? c.surf2;
+
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: AnimatedBuilder(
+        animation: _auraCtrl,
+        builder: (context, _) {
+          final pulse = 0.65 + 0.35 * _auraCtrl.value;
+          return CustomPaint(
+            painter: _PomodoroDiscPainter(
+              fraction: widget.fraction,
+              lap: widget.lap,
+              isBreak: widget.isBreak,
+              stars: widget.stars.clamp(0, 24),
+              firstLapColor: c1,
+              activeColor: activeColor,
+              passedColor: passedBg,
+              pinFillColor: widget.darkSurfaceOverride != null
+                  ? const Color(0xFF0B0D12)
+                  : c.bg,
+              tickColor: c.mute,
+              auraEnabled: widget.auraEnabled,
+              auraPulse: pulse,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PomodoroDiscPainter extends CustomPainter {
+  const _PomodoroDiscPainter({
+    required this.fraction,
+    required this.lap,
+    required this.isBreak,
+    required this.stars,
+    required this.firstLapColor,
+    required this.activeColor,
+    required this.passedColor,
+    required this.pinFillColor,
+    required this.tickColor,
+    required this.auraEnabled,
+    required this.auraPulse,
+  });
+
+  final double fraction;
+  final int lap;
+  final bool isBreak;
+  final int stars;
+  final Color firstLapColor;
+  final Color activeColor;
+  final Color passedColor;
+  final Color pinFillColor;
+  final Color tickColor;
+  final bool auraEnabled;
+  final double auraPulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final r = (size.shortestSide / 2) - 26;
+
+    // 1) 은은한 아우라
+    if (auraEnabled) {
+      final auraRadius = r + 20 * (0.98 + 0.05 * auraPulse);
+      final auraPaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            activeColor.withValues(alpha: 0.34 * auraPulse),
+            activeColor.withValues(alpha: 0.16 * auraPulse),
+            activeColor.withValues(alpha: 0.0),
+          ],
+          stops: const [0.55, 0.78, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: auraRadius));
+      canvas.drawCircle(center, auraRadius, auraPaint);
+    }
+
+    // 2) 바탕 원판 (지나간 부분 회색, 무중단 2바퀴 이상은 1바퀴 색 연하게)
+    final underPaint = Paint()
+      ..color = (lap >= 2 && !isBreak)
+          ? firstLapColor.withValues(alpha: 0.35)
+          : passedColor;
+    canvas.drawCircle(center, r, underPaint);
+
+    // 3) 남은 시간 부채꼴 (12시 기준 시계 방향 아크로 그리면 frac 증가 시 시계 반대 방향으로 줄어듦)
+    final rem = (1.0 - fraction).clamp(0.0, 1.0);
+    if (rem > 0.0001) {
+      final sectorPaint = Paint()
+        ..color = activeColor
+        ..style = PaintingStyle.fill;
+      if (rem >= 0.9999) {
+        canvas.drawCircle(center, r, sectorPaint);
+      } else {
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: r),
+          -math.pi / 2,
+          rem * 2 * math.pi,
+          true,
+          sectorPaint,
+        );
+      }
+    }
+
+    // 4) 둘레 12개 눈금
+    for (int k = 0; k < 12; k++) {
+      final angle = (k / 12) * 2 * math.pi - math.pi / 2;
+      final isMajor = k % 3 == 0;
+      final p1 = Offset(
+        center.dx + (r + 6) * math.cos(angle),
+        center.dy + (r + 6) * math.sin(angle),
+      );
+      final p2 = Offset(
+        center.dx + (r + (isMajor ? 14 : 10)) * math.cos(angle),
+        center.dy + (r + (isMajor ? 14 : 10)) * math.sin(angle),
+      );
+      canvas.drawLine(
+        p1,
+        p2,
+        Paint()
+          ..color = tickColor
+          ..strokeWidth = isMajor ? 2.0 : 1.0
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // 5) 중앙 핀
+    canvas.drawCircle(center, 7, Paint()..color = pinFillColor);
+    canvas.drawCircle(
+      center,
+      7,
+      Paint()
+        ..color = tickColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+
+    // 6) 십자별 (1~12번째: 0°부터 30° 간격, 13~24번째: +15° 사잇각)
+    final starRadius = r + 20;
+    for (int k = 0; k < stars; k++) {
+      final deg = k < 12 ? k * 30.0 : (k - 12) * 30.0 + 15.0;
+      final rad = deg * math.pi / 180.0;
+      final pos = Offset(
+        center.dx + starRadius * math.sin(rad),
+        center.dy - starRadius * math.cos(rad),
+      );
+      _drawCrossStar(canvas, pos, 8.5, firstLapColor);
+    }
+  }
+
+  void _drawCrossStar(Canvas canvas, Offset c, double halfSize, Color color) {
+    final glowPaint = Paint()
+      ..color = color.withValues(alpha: 0.45)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+    final path = Path()
+      ..moveTo(c.dx, c.dy - halfSize)
+      ..cubicTo(
+        c.dx + halfSize * 0.12,
+        c.dy - halfSize * 0.25,
+        c.dx + halfSize * 0.25,
+        c.dy - halfSize * 0.12,
+        c.dx + halfSize,
+        c.dy,
+      )
+      ..cubicTo(
+        c.dx + halfSize * 0.25,
+        c.dy + halfSize * 0.12,
+        c.dx + halfSize * 0.12,
+        c.dy + halfSize * 0.25,
+        c.dx,
+        c.dy + halfSize,
+      )
+      ..cubicTo(
+        c.dx - halfSize * 0.12,
+        c.dy + halfSize * 0.25,
+        c.dx - halfSize * 0.25,
+        c.dy + halfSize * 0.12,
+        c.dx - halfSize,
+        c.dy,
+      )
+      ..cubicTo(
+        c.dx - halfSize * 0.25,
+        c.dy - halfSize * 0.12,
+        c.dx - halfSize * 0.12,
+        c.dy - halfSize * 0.25,
+        c.dx,
+        c.dy - halfSize,
+      )
+      ..close();
+    canvas.drawPath(path, glowPaint);
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PomodoroDiscPainter oldDelegate) {
+    return oldDelegate.fraction != fraction ||
+        oldDelegate.lap != lap ||
+        oldDelegate.isBreak != isBreak ||
+        oldDelegate.stars != stars ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.auraEnabled != auraEnabled ||
+        oldDelegate.auraPulse != auraPulse;
+  }
+}
+
+/// 카운트다운·카운트업·시험 타이머 전용 숫자 표시 스킨 (일반 숫자 / 7세그먼트 LED / 네온·닉시)
+class DigitalClockDisplay extends StatelessWidget {
+  const DigitalClockDisplay({
+    super.key,
+    required this.text,
+    required this.skin,
+    this.large = true,
+    this.overrideTextColor,
+  });
+
+  final String text;
+  final NumberSkin skin;
+  final bool large;
+  final Color? overrideTextColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    switch (skin) {
+      case .led:
+        return _SevenSegmentLedClock(
+          text: text,
+          digitHeight: large ? 60 : 36,
+        );
+      case .nixie:
+        return _NixieTubeClock(text: text, large: large);
+      case .plain:
+        return Text(
+          text,
+          style: TextStyle(
+            fontSize: large ? 58 : 30,
+            fontWeight: FontWeight.w300,
+            letterSpacing: 1.0,
+            color: overrideTextColor ?? c.ink,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        );
+    }
+  }
+}
+
+class _NixieTubeClock extends StatelessWidget {
+  const _NixieTubeClock({required this.text, required this.large});
+
+  final String text;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = large ? 42.0 : 28.0;
+    final h = large ? 66.0 : 44.0;
+    final fs = large ? 42.0 : 26.0;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final ch in text.split(''))
+          if (ch == ':')
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Text(
+                ':',
+                style: TextStyle(
+                  fontSize: fs * 0.75,
+                  color: const Color(0xFFFFB648),
+                  shadows: const [
+                    Shadow(color: Color(0xFFFF6A00), blurRadius: 10),
+                  ],
+                ),
+              ),
+            )
+          else
+            Container(
+              width: w,
+              height: h,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(14),
+                  bottom: Radius.circular(6),
+                ),
+                border: Border.all(color: const Color(0xFF4A3020)),
+                gradient: const RadialGradient(
+                  center: Alignment(0, -0.3),
+                  radius: 0.85,
+                  colors: [Color(0xFF3A2416), Color(0xFF120B07)],
+                ),
+              ),
+              child: Text(
+                ch,
+                style: TextStyle(
+                  fontFamily: 'Georgia',
+                  fontSize: fs,
+                  color: const Color(0xFFFFB648),
+                  shadows: const [
+                    Shadow(color: Color(0xFFFF8A00), blurRadius: 8),
+                    Shadow(color: Color(0xFFFF5A00), blurRadius: 16),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _SevenSegmentLedClock extends StatelessWidget {
+  const _SevenSegmentLedClock({
+    required this.text,
+    required this.digitHeight,
+  });
+
+  final String text;
+  final double digitHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final digitWidth = digitHeight * 0.56;
+    final colonWidth = digitHeight * 0.24;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF120606),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (int i = 0; i < text.length; i++) ...[
+            if (i > 0) const SizedBox(width: 5),
+            SizedBox(
+              width: text[i] == ':' ? colonWidth : digitWidth,
+              height: digitHeight,
+              child: CustomPaint(
+                painter: _LedCharPainter(char: text[i]),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LedCharPainter extends CustomPainter {
+  const _LedCharPainter({required this.char});
+
+  final String char;
+
+  static const Map<String, String> _segMap = {
+    '0': 'abcdef',
+    '1': 'bc',
+    '2': 'abged',
+    '3': 'abgcd',
+    '4': 'fgbc',
+    '5': 'afgcd',
+    '6': 'afgedc',
+    '7': 'abc',
+    '8': 'abcdefg',
+    '9': 'abcdfg',
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const activeColor = Color(0xFFFF3B30);
+    if (char == ':') {
+      final r = size.height * 0.06;
+      final paint = Paint()..color = activeColor;
+      canvas.drawCircle(Offset(size.width / 2, size.height * 0.33), r, paint);
+      canvas.drawCircle(Offset(size.width / 2, size.height * 0.67), r, paint);
+      return;
+    }
+
+    final h = size.height;
+    final w = size.width;
+    final t = h * 0.11;
+    final g = t * 0.35;
+    final onSegs = _segMap[char] ?? '';
+
+    final rects = <String, RRect>{
+      'a': RRect.fromRectAndRadius(
+        Rect.fromLTWH(t / 2 + g, 0, w - t - 2 * g, t),
+        Radius.circular(t / 2),
+      ),
+      'd': RRect.fromRectAndRadius(
+        Rect.fromLTWH(t / 2 + g, h - t, w - t - 2 * g, t),
+        Radius.circular(t / 2),
+      ),
+      'g': RRect.fromRectAndRadius(
+        Rect.fromLTWH(t / 2 + g, h / 2 - t / 2, w - t - 2 * g, t),
+        Radius.circular(t / 2),
+      ),
+      'f': RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, t / 2 + g, t, h / 2 - t - g),
+        Radius.circular(t / 2),
+      ),
+      'b': RRect.fromRectAndRadius(
+        Rect.fromLTWH(w - t, t / 2 + g, t, h / 2 - t - g),
+        Radius.circular(t / 2),
+      ),
+      'e': RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, h / 2 + g, t, h / 2 - t - g),
+        Radius.circular(t / 2),
+      ),
+      'c': RRect.fromRectAndRadius(
+        Rect.fromLTWH(w - t, h / 2 + g, t, h / 2 - t - g),
+        Radius.circular(t / 2),
+      ),
+    };
+
+    for (final entry in rects.entries) {
+      final isOn = onSegs.contains(entry.key);
+      canvas.drawRRect(
+        entry.value,
+        Paint()..color = activeColor.withValues(alpha: isOn ? 1.0 : 0.09),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LedCharPainter oldDelegate) =>
+      oldDelegate.char != char;
+}

@@ -1,0 +1,1094 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../app/router/app_page.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/enum/app_enums.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/utils/study_date_utils.dart';
+import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/app_state.dart';
+import '../../../models/domain_models.dart';
+import '../../../models/seed_data.dart';
+import '../../widget/common/node_picker_sheet.dart';
+
+class DashboardCatalogItem {
+  const DashboardCatalogItem({
+    required this.id,
+    required this.name,
+    required this.pageKey,
+    required this.pageLabel,
+    required this.spanColumns,
+    this.hasPeriodOption = false,
+  });
+
+  final String id;
+  final String name;
+  final MainNavTab pageKey;
+  final String pageLabel;
+  final int spanColumns; // 1 = 1x1, 2 = 2x1
+  final bool hasPeriodOption;
+}
+
+const Map<String, DashboardCatalogItem> dashboardWidgetCatalog = {
+  'study': DashboardCatalogItem(
+    id: 'study',
+    name: '오늘 공부 시간',
+    pageKey: .tracker,
+    pageLabel: '트래커',
+    spanColumns: 1,
+  ),
+  'move': DashboardCatalogItem(
+    id: 'move',
+    name: '옮길 측정 기록',
+    pageKey: .tracker,
+    pageLabel: '트래커',
+    spanColumns: 1,
+  ),
+  'today': DashboardCatalogItem(
+    id: 'today',
+    name: '오늘 계획된 항목',
+    pageKey: .planner,
+    pageLabel: '플래너',
+    spanColumns: 1,
+  ),
+  'week': DashboardCatalogItem(
+    id: 'week',
+    name: '일주일 기록',
+    pageKey: .planner,
+    pageLabel: '플래너',
+    spanColumns: 2,
+    hasPeriodOption: true,
+  ),
+  'check': DashboardCatalogItem(
+    id: 'check',
+    name: '확인 필요',
+    pageKey: .planner,
+    pageLabel: '플래너',
+    spanColumns: 1,
+  ),
+  'plan': DashboardCatalogItem(
+    id: 'plan',
+    name: '계획 세우기 권유',
+    pageKey: .planner,
+    pageLabel: '플래너',
+    spanColumns: 1,
+  ),
+  'rev': DashboardCatalogItem(
+    id: 'rev',
+    name: '오늘의 복습',
+    pageKey: .reminder,
+    pageLabel: '리마인더',
+    spanColumns: 1,
+  ),
+  'miss': DashboardCatalogItem(
+    id: 'miss',
+    name: '어제 놓친 복습',
+    pageKey: .reminder,
+    pageLabel: '리마인더',
+    spanColumns: 1,
+  ),
+  'routine': DashboardCatalogItem(
+    id: 'routine',
+    name: '오늘의 루틴',
+    pageKey: .reminder,
+    pageLabel: '리마인더',
+    spanColumns: 1,
+  ),
+  'stat': DashboardCatalogItem(
+    id: 'stat',
+    name: '지난 기간 통계',
+    pageKey: .analysis,
+    pageLabel: '분석',
+    spanColumns: 1,
+    hasPeriodOption: true,
+  ),
+};
+
+class DashboardPage extends ConsumerStatefulWidget {
+  const DashboardPage({super.key});
+
+  @override
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  String? _selectedUnregisteredLogId;
+  int _weekWidgetOffset = 0;
+  int _lastBandTapMs = 0;
+
+  void _onBandTap() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastBandTapMs < 400) {
+      _lastBandTapMs = 0;
+      ref.read(appStateProvider.notifier).setSettingsAnchor('band');
+      context.push(AppPage.settings.path);
+    } else {
+      _lastBandTapMs = now;
+    }
+  }
+
+  Future<void> _openQuickRegisterSheet(TrackerLogEntry log) async {
+    final picked = await showNodePickerSheet(
+      context,
+      title: '영역이나 계획 붙이기',
+      allowParentArea: true,
+    );
+    if (!mounted || picked == null) return;
+    ref
+        .read(appStateProvider.notifier)
+        .registerUnassignedTrackerLog(logId: log.id, target: picked);
+    setState(() => _selectedUnregisteredLogId = null);
+    context.showAppSnackBar('플래너에 등록했어요.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final st = ref.watch(appStateProvider);
+    final cols = context.isTabletLayout ? 4 : 2;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (_selectedUnregisteredLogId != null) {
+          setState(() => _selectedUnregisteredLogId = null);
+        }
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final availW = (constraints.maxWidth - 28).clamp(240.0, 2000.0);
+          const gap = 10.0;
+          final cellSize = (availW - gap * (cols - 1)) / cols;
+          final rows = _packDenseGrid(st.dashboardWidgets, cols);
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 56),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (st.showMotivationBand)
+                  GestureDetector(
+                    onTap: _onBandTap,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: c.priC,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final (idx, line) in st.motivationQuote
+                              .split('\n')
+                              .indexed)
+                            Text(
+                              line,
+                              style: TextStyle(
+                                fontSize: idx == 0 ? 14 : 12,
+                                color: c.pri.withValues(
+                                  alpha: idx == 0 ? 1.0 : 0.78,
+                                ),
+                                height: 1.35,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                for (int r = 0; r < rows.length; r++) ...[
+                  SizedBox(
+                    height: cellSize,
+                    child: Row(
+                      children: [
+                        for (int i = 0; i < rows[r].length; i++) ...[
+                          if (i > 0) const SizedBox(width: gap),
+                          SizedBox(
+                            width: rows[r][i].span * cellSize +
+                                (rows[r][i].span - 1) * gap,
+                            height: cellSize,
+                            child: rows[r][i].widgetId == null
+                                ? const SizedBox.shrink()
+                                : _buildWidgetCard(
+                                    context,
+                                    rows[r][i].widgetId!,
+                                    st,
+                                  ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (r < rows.length - 1) const SizedBox(height: gap),
+                ],
+                const SizedBox(height: 14),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => context.push(AppPage.dashboardSettings.path),
+                    icon: const Icon(LucideIcons.settings, size: 18),
+                    label: const Text('위젯 편집'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// CSS grid-auto-flow: row dense 와 동일하게 빈칸에 뒤따르는 1×1 위젯을 채워 배치
+  List<List<({String? widgetId, int span})>> _packDenseGrid(
+    List<String> ids,
+    int columns,
+  ) {
+    final valid = ids
+        .where((id) => dashboardWidgetCatalog.containsKey(id))
+        .toList();
+    final used = List<bool>.filled(valid.length, false);
+    final rows = <List<({String? widgetId, int span})>>[];
+
+    while (used.contains(false)) {
+      int rem = columns;
+      final currentRow = <({String? widgetId, int span})>[];
+      for (int i = 0; i < valid.length && rem > 0; i++) {
+        if (used[i]) continue;
+        final span = dashboardWidgetCatalog[valid[i]]!.spanColumns.clamp(
+          1,
+          columns,
+        );
+        if (span <= rem) {
+          used[i] = true;
+          currentRow.add((widgetId: valid[i], span: span));
+          rem -= span;
+        }
+      }
+      if (rem > 0) {
+        currentRow.add((widgetId: null, span: rem));
+      }
+      rows.add(currentRow);
+    }
+    return rows;
+  }
+
+  IconData _iconForPage(MainNavTab tab) => switch (tab) {
+    .dash => LucideIcons.layoutDashboard,
+    .tracker => LucideIcons.timer,
+    .planner => LucideIcons.calendar,
+    .reminder => LucideIcons.bell,
+    .analysis => LucideIcons.chartColumn,
+  };
+
+  int _dayMinutes(AppState st, int day) {
+    double mins = 0;
+    for (final log in st.trackerLogs) {
+      if (log.endMs != null &&
+          !log.isExam &&
+          StudyDateUtils.dayIndexFromEpochMs(
+                log.startMs,
+                dayStart: st.dayStartTime,
+              ) ==
+              day) {
+        mins += (log.endMs! - log.startMs) / 60000.0;
+      }
+    }
+    for (final r in st.plannerRecords) {
+      if (r.day == day && !r.isUntimedDid) {
+        mins += r.durationMinutes;
+      }
+    }
+    return mins.round();
+  }
+
+  Widget _buildWidgetCard(BuildContext context, String id, AppState st) {
+    final c = context.colors;
+    final def = dashboardWidgetCatalog[id]!;
+    final notifier = ref.read(appStateProvider.notifier);
+
+    VoidCallback onTap = () => notifier.selectMainTab(def.pageKey);
+    Widget body;
+
+    switch (id) {
+      case 'study':
+        final runSec = st.activeRun?.elapsedSecondsAt(st.nowEpochMs) ?? 0.0;
+        final mins = _dayMinutes(st, st.todayIndex) + (runSec ~/ 60);
+        final countToday = st.trackerLogs
+            .where(
+              (r) =>
+                  r.endMs != null &&
+                  !r.isExam &&
+                  StudyDateUtils.dayIndexFromEpochMs(
+                        r.startMs,
+                        dayStart: st.dayStartTime,
+                      ) ==
+                      st.todayIndex,
+            )
+            .length;
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                style: TextStyle(fontSize: 28, color: c.ink),
+                children: [
+                  TextSpan(text: '${mins ~/ 60}'),
+                  TextSpan(
+                    text: '시간 ',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                  TextSpan(text: '${mins % 60}'),
+                  TextSpan(
+                    text: '분',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                ],
+              ),
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                if (st.activeRun != null) ...[
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE53935),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Expanded(
+                  child: Text(
+                    st.activeRun != null
+                        ? '측정 중 · ${st.formatTargetPath(st.trackerTarget)}'
+                        : '오늘 측정 $countToday번',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, color: c.mute),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      case 'move':
+        onTap = () => notifier.navigateTo(
+          mainTab: .tracker,
+          trackerSub: .log,
+        );
+        final unreg = st.trackerLogs
+            .where((r) => !r.registered && r.endMs != null)
+            .toList()
+          ..sort((a, b) => b.startMs.compareTo(a.startMs));
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final log in unreg.take(2))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () {
+                    if (_selectedUnregisteredLogId == log.id) {
+                      _openQuickRegisterSheet(log);
+                    } else {
+                      setState(() => _selectedUnregisteredLogId = log.id);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _selectedUnregisteredLogId == log.id
+                          ? c.priC
+                          : c.bg,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _selectedUnregisteredLogId == log.id
+                            ? c.pri
+                            : c.line,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            StudyDateUtils.formatHmFromEpochMs(log.startMs),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, color: c.ink),
+                          ),
+                        ),
+                        Text(
+                          StudyDateUtils.formatDurationSeconds(
+                            log.durationSeconds,
+                          ),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: c.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            const Spacer(),
+            Text(
+              unreg.isEmpty
+                  ? '옮길 기록이 없어요'
+                  : (_selectedUnregisteredLogId != null
+                        ? '한 번 더 누르면 등록'
+                        : '눌러서 고르기 (${unreg.length}개)'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5, color: c.mute),
+            ),
+          ],
+        );
+      case 'today':
+        final todayBars = st.bars
+            .where(
+              (b) =>
+                  b.startDay <= st.todayIndex &&
+                  b.endDay >= st.todayIndex &&
+                  b.laneId != 'gym',
+            )
+            .take(2)
+            .toList();
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final b in todayBars)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: AppColors.parseHex(
+                          st.laneById(b.laneId)?.colorHex ?? '#3150D0',
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        SeedData.todaySuggestedTasks[b.laneId] ?? b.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: c.ink),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const Spacer(),
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () {
+                notifier.startSuggestedHabitTimer(
+                  laneId: 'gym',
+                  barId: 'b7',
+                );
+                context.showAppSnackBar('근력으로 측정을 시작했어요.');
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: c.pri,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '이번 주 3회 중 1회 했어요. 오늘 근력 하실래요?',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.25,
+                    color: c.onPri,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      case 'week':
+        final per = st.dashboardPeriods['week'] ?? 'week';
+        final List<int> days;
+        if (per == 'month') {
+          days = List.generate(
+            30,
+            (k) => st.todayIndex - 29 + k + _weekWidgetOffset * 30,
+          );
+        } else if (per == '7d') {
+          days = List.generate(
+            7,
+            (k) => st.todayIndex - 6 + k + _weekWidgetOffset * 7,
+          );
+        } else {
+          final mon =
+              st.todayIndex - (st.todayIndex % 7) + _weekWidgetOffset * 7;
+          days = List.generate(7, (k) => mon + k);
+        }
+        final vals = days
+            .map((d) => d > st.todayIndex ? null : _dayMinutes(st, d))
+            .toList();
+        final mx = vals.whereType<int>().fold<int>(60, (a, b) => a > b ? a : b);
+        final tot = vals.whereType<int>().fold<int>(0, (a, b) => a + b);
+        final isPast = days.last < st.todayIndex;
+
+        onTap = () {
+          if (isPast) {
+            notifier.selectMainTab(.analysis);
+          } else {
+            notifier.navigateTo(mainTab: .planner, plannerSub: .calendar);
+          }
+        };
+
+        final titleLabel = per == 'month'
+            ? '최근 한 달'
+            : per == '7d'
+            ? '최근 7일'
+            : _weekWidgetOffset == 0
+            ? '이번 주'
+            : _weekWidgetOffset == -1
+            ? '지난주'
+            : '${-_weekWidgetOffset}주 전';
+
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                InkWell(
+                  onTap: () => setState(() => _weekWidgetOffset--),
+                  child: Icon(LucideIcons.chevronLeft, size: 16, color: c.mute),
+                ),
+                Text(
+                  '$titleLabel · ${tot ~/ 60}시간 ${tot % 60}분',
+                  style: TextStyle(fontSize: 12, color: c.ink),
+                ),
+                InkWell(
+                  onTap: _weekWidgetOffset >= 0
+                      ? null
+                      : () => setState(() => _weekWidgetOffset++),
+                  child: Icon(
+                    LucideIcons.chevronRight,
+                    size: 16,
+                    color: _weekWidgetOffset >= 0 ? c.line : c.mute,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (int k = 0; k < days.length; k++)
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: per == 'month' ? 1.0 : 2.5,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: FractionallySizedBox(
+                                  heightFactor: vals[k] == null
+                                      ? 0.0
+                                      : (vals[k]! / mx).clamp(0.04, 1.0),
+                                  widthFactor: 1,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: days[k] == st.todayIndex
+                                          ? c.pri
+                                          : c.pri.withValues(alpha: 0.45),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (per != 'month') ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                StudyDateUtils.weekdayOf(days[k]),
+                                style: TextStyle(fontSize: 10, color: c.mute),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              isPast ? '지난 기간 · 누르면 분석으로' : '지금 기간 · 누르면 플래너로',
+              style: TextStyle(fontSize: 11, color: c.mute),
+            ),
+          ],
+        );
+      case 'check':
+        final openChecks = st.checks.where((x) => x.isOpen).toList();
+        onTap = () =>
+            notifier.navigateTo(mainTab: .planner, plannerSub: .calendar);
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                style: TextStyle(fontSize: 26, color: c.ink),
+                children: [
+                  TextSpan(text: '${openChecks.length}'),
+                  TextSpan(
+                    text: '개',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                ],
+              ),
+            ),
+            const Spacer(),
+            for (final ck in openChecks.take(2))
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  '• ${ck.title}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: ck.status == .needReason ? c.need : c.amber,
+                  ),
+                ),
+              ),
+          ],
+        );
+      case 'plan':
+        onTap = () {
+          notifier.navigateTo(
+            mainTab: .planner,
+            plannerSub: .calendar,
+            plannerMode: .planEdit,
+          );
+          context.showAppSnackBar('계획 편집 모드로 열었어요.');
+        };
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '다음 주 취미 영역에 계획이 없어요.',
+              style: TextStyle(fontSize: 13.5, color: c.ink, height: 1.35),
+            ),
+            const Spacer(),
+            Text(
+              '누르면 플래너 · 계획 편집',
+              style: TextStyle(fontSize: 11.5, color: c.mute),
+            ),
+          ],
+        );
+      case 'rev':
+      case 'miss':
+        final isMiss = id == 'miss';
+        onTap = () => notifier.navigateTo(
+          mainTab: .reminder,
+          reminderBranch: .review,
+        );
+        final list = st.reviews
+            .where(
+              (v) =>
+                  v.status == .inProgress &&
+                  (isMiss
+                      ? v.isMissedAt(st.todayIndex)
+                      : v.dueDay == st.todayIndex),
+            )
+            .toList();
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (list.isEmpty)
+              Text(
+                isMiss ? '놓친 복습이 없어요' : '오늘 복습이 없어요',
+                style: TextStyle(fontSize: 12.5, color: c.mute),
+              )
+            else
+              for (final r in list.take(3))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: AppColors.parseHex(
+                            st.laneById(r.laneId)?.colorHex ?? '#9BA2B0',
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          r.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: c.ink),
+                        ),
+                      ),
+                      Text(
+                        '${r.stage + 1}회',
+                        style: TextStyle(fontSize: 11, color: c.mute),
+                      ),
+                    ],
+                  ),
+                ),
+            const Spacer(),
+            if (isMiss && list.isNotEmpty)
+              Text(
+                '미룬 것으로 세요 · 눌러서 처리',
+                style: TextStyle(fontSize: 11, color: c.amber),
+              ),
+          ],
+        );
+      case 'routine':
+        onTap = () => notifier.navigateTo(
+          mainTab: .reminder,
+          reminderBranch: .routine,
+        );
+        final activeRoutines = st.routines
+            .where((r) => r.isActiveOnDay(st.todayIndex))
+            .take(3)
+            .toList();
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final r in activeRoutines)
+              InkWell(
+                onTap: () => notifier.toggleRoutine(r.id, !r.done),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: Checkbox(
+                          value: r.done,
+                          onChanged: (v) =>
+                              notifier.toggleRoutine(r.id, v ?? false),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          r.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: r.done ? c.mute : c.ink,
+                            decoration:
+                                r.done ? TextDecoration.lineThrough : null,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      case 'stat':
+      default:
+        final per = st.dashboardPeriods['stat'] ?? 'week';
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              per == 'month' ? '지난달 84시간' : '지난주 21시간',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: c.ink,
+              ),
+            ),
+            Text(
+              '계획 대비 ${per == 'month' ? '68' : '72'}%',
+              style: TextStyle(fontSize: 12, color: c.mute),
+            ),
+            const Spacer(),
+            Text(
+              '누르면 분석으로 이동',
+              style: TextStyle(fontSize: 11, color: c.mute),
+            ),
+          ],
+        );
+    }
+
+    return Material(
+      color: c.surf,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: c.line),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 11, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(_iconForPage(def.pageKey), size: 14, color: c.mute),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      def.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: c.mute,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ver.1.0.1 대시보드 설정 페이지 (하단 내비 없음)
+class DashboardSettingsPage extends ConsumerStatefulWidget {
+  const DashboardSettingsPage({super.key});
+
+  @override
+  ConsumerState<DashboardSettingsPage> createState() =>
+      _DashboardSettingsPageState();
+}
+
+class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
+  String _filter = 'all';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final st = ref.watch(appStateProvider);
+    final notifier = ref.read(appStateProvider.notifier);
+
+    final placed = st.dashboardWidgets
+        .where((k) => dashboardWidgetCatalog.containsKey(k))
+        .toList();
+    final unplaced = dashboardWidgetCatalog.keys.where((k) {
+      if (placed.contains(k)) return false;
+      if (_filter == 'all') return true;
+      return dashboardWidgetCatalog[k]!.pageKey.key == _filter;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.chevronLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('대시보드 설정'),
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+            children: [
+              Text(
+                '배치된 위젯',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: c.pri,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ReorderableListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: placed.length,
+                onReorder: (oldIndex, newIndex) {
+                  if (newIndex > oldIndex) newIndex -= 1;
+                  final copy = [...placed];
+                  final moved = copy.removeAt(oldIndex);
+                  copy.insert(newIndex, moved);
+                  notifier.setDashboardWidgets(copy);
+                },
+                itemBuilder: (context, idx) {
+                  final id = placed[idx];
+                  final item = dashboardWidgetCatalog[id]!;
+                  final curPer = st.dashboardPeriods[id] ?? 'week';
+                  return Container(
+                    key: ValueKey(id),
+                    decoration: BoxDecoration(
+                      color: c.bg,
+                      border: Border(bottom: BorderSide(color: c.line)),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.gripVertical, size: 18, color: c.mute),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.name,
+                                style: TextStyle(fontSize: 14, color: c.ink),
+                              ),
+                              Text(
+                                '${item.pageLabel} · ${item.spanColumns == 2 ? '2×1' : '1×1'}',
+                                style: TextStyle(fontSize: 12, color: c.mute),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (item.hasPeriodOption)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: SegmentedButton<String>(
+                              showSelectedIcon: false,
+                              style: const ButtonStyle(
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              segments: const [
+                                ButtonSegment(value: '7d', label: Text('7일')),
+                                ButtonSegment(value: 'week', label: Text('주')),
+                                ButtonSegment(value: 'month', label: Text('월')),
+                              ],
+                              selected: {curPer},
+                              onSelectionChanged: (s) => notifier
+                                  .setDashboardWidgetPeriod(id, s.first),
+                            ),
+                          ),
+                        IconButton(
+                          tooltip: '${item.name} 빼기',
+                          icon: const Icon(LucideIcons.x, size: 18),
+                          onPressed: () {
+                            notifier.setDashboardWidgets(
+                              placed.where((z) => z != id).toList(),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              Text(
+                '배치되지 않은 위젯',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: c.pri,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final chip in const [
+                    ('all', '전체'),
+                    ('tracker', '트래커'),
+                    ('planner', '플래너'),
+                    ('reminder', '리마인더'),
+                    ('analysis', '분석'),
+                  ])
+                    ChoiceChip(
+                      label: Text(chip.$2),
+                      selected: _filter == chip.$1,
+                      onSelected: (_) => setState(() => _filter = chip.$1),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (unplaced.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    '이 분류에 남은 위젯이 없어요.',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                )
+              else
+                for (final id in unplaced)
+                  Container(
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: c.line)),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                dashboardWidgetCatalog[id]!.name,
+                                style: TextStyle(fontSize: 14, color: c.ink),
+                              ),
+                              Text(
+                                '${dashboardWidgetCatalog[id]!.pageLabel} · ${dashboardWidgetCatalog[id]!.spanColumns == 2 ? '2×1' : '1×1'}',
+                                style: TextStyle(fontSize: 12, color: c.mute),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: '넣기',
+                          icon: Icon(LucideIcons.plus, color: c.pri),
+                          onPressed: () =>
+                              notifier.setDashboardWidgets([...placed, id]),
+                        ),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

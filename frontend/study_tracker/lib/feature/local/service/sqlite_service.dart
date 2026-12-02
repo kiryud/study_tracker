@@ -1,0 +1,183 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+/// 오프라인 우선(Offline-first) 로컬 SQLite 서비스
+/// - 비로그인: guest.db
+/// - 로그인 사용자: user_{UUIDv7}.db 파일 단위 격리
+/// - 데스크톱 테스트/웹 등 네이티브 sqflite 미지원 환경에서는 SharedPreferences 폴백을 제공
+class SqliteService {
+  Database? _db;
+  String _currentDbFileName = 'guest.db';
+  final Map<String, Map<String, String>> _memoryStore = {};
+
+  String get currentDbFileName => _currentDbFileName;
+
+  static String dbFileNameForUser({required bool isGuest, required String uuid}) {
+    if (isGuest || uuid.isEmpty || uuid == 'guest') {
+      return 'guest.db';
+    }
+    final sanitized = uuid.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return 'user_$sanitized.db';
+  }
+
+  Future<void> openForUser({required bool isGuest, required String uuid}) async {
+    final targetName = dbFileNameForUser(isGuest: isGuest, uuid: uuid);
+    if (_db != null && _currentDbFileName == targetName) {
+      return;
+    }
+    await close();
+    _currentDbFileName = targetName;
+
+    if (kIsWeb) return;
+    try {
+      final dbDir = await getDatabasesPath();
+      final fullPath = p.join(dbDir, targetName);
+      _db = await openDatabase(
+        fullPath,
+        version: 1,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+      );
+    } catch (_) {
+      // 단위/위젯 테스트 환경 등 네이티브 채널 미연결 시 메모리/SharedPreferences 폴백 사용
+      _db = null;
+    }
+  }
+
+  Future<void> _onCreate(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_store (
+        collection TEXT PRIMARY KEY,
+        payload TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS db_snapshots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        label TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    await _onCreate(db, newVersion);
+  }
+
+  Future<void> saveCollection(String collection, Object jsonEncodable) async {
+    final encoded = jsonEncode(jsonEncodable);
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    final memBucket = _memoryStore.putIfAbsent(_currentDbFileName, () => {});
+    memBucket[collection] = encoded;
+
+    if (_db != null) {
+      try {
+        await _db!.insert(
+          'app_store',
+          {'collection': collection, 'payload': encoded, 'updated_at': now},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        return;
+      } catch (_) {}
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('db:$_currentDbFileName:$collection', encoded);
+    } catch (_) {}
+  }
+
+  Future<dynamic> loadCollection(String collection) async {
+    if (_db != null) {
+      try {
+        final rows = await _db!.query(
+          'app_store',
+          columns: ['payload'],
+          where: 'collection = ?',
+          whereArgs: [collection],
+          limit: 1,
+        );
+        if (rows.isNotEmpty) {
+          final raw = rows.first['payload'] as String?;
+          if (raw != null && raw.isNotEmpty) {
+            return jsonDecode(raw);
+          }
+        }
+      } catch (_) {}
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('db:$_currentDbFileName:$collection');
+      if (raw != null && raw.isNotEmpty) {
+        return jsonDecode(raw);
+      }
+    } catch (_) {}
+
+    final mem = _memoryStore[_currentDbFileName]?[collection];
+    if (mem != null) return jsonDecode(mem);
+    return null;
+  }
+
+  Future<Map<String, dynamic>> exportFullSnapshot() async {
+    final result = <String, dynamic>{
+      'dbFile': _currentDbFileName,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'collections': <String, dynamic>{},
+    };
+    final collections = result['collections'] as Map<String, dynamic>;
+
+    if (_db != null) {
+      try {
+        final rows = await _db!.query('app_store');
+        for (final r in rows) {
+          final key = r['collection'] as String;
+          final payload = r['payload'] as String;
+          collections[key] = jsonDecode(payload);
+        }
+        return result;
+      } catch (_) {}
+    }
+
+    final memBucket = _memoryStore[_currentDbFileName] ?? const {};
+    for (final entry in memBucket.entries) {
+      collections[entry.key] = jsonDecode(entry.value);
+    }
+    return result;
+  }
+
+  Future<void> importFullSnapshot(Map<String, dynamic> snapshot) async {
+    final collections = snapshot['collections'];
+    if (collections is Map<String, dynamic>) {
+      for (final entry in collections.entries) {
+        await saveCollection(entry.key, entry.value);
+      }
+    }
+  }
+
+  /// 게스트(guest.db)로 쓰던 데이터를 로그인한 계정(user_{uuid}.db)으로 병합 이관
+  Future<void> mergeGuestIntoUser(String userUuid) async {
+    await openForUser(isGuest: true, uuid: 'guest');
+    final guestSnapshot = await exportFullSnapshot();
+    await openForUser(isGuest: false, uuid: userUuid);
+    final existing = await loadCollection('app_state_v1');
+    if (existing == null) {
+      await importFullSnapshot(guestSnapshot);
+    }
+  }
+
+  Future<void> close() async {
+    if (_db != null) {
+      try {
+        await _db!.close();
+      } catch (_) {}
+      _db = null;
+    }
+  }
+}

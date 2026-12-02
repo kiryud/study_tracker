@@ -1,0 +1,1575 @@
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/enum/app_enums.dart';
+import '../../../core/models/result.dart';
+import '../../../core/utils/study_date_utils.dart';
+import '../../../models/app_state.dart';
+import '../../../models/domain_models.dart';
+import '../../remote/provider/auth_provider.dart';
+import 'local_db_provider.dart';
+
+final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
+  AppStateNotifier.new,
+);
+
+class AppStateNotifier extends Notifier<AppState> {
+  Timer? _clockTimer;
+  int _lastRealMs = DateTime.now().millisecondsSinceEpoch;
+  String? _autoAdvancedExamKey;
+
+  @override
+  AppState build() {
+    _lastRealMs = DateTime.now().millisecondsSinceEpoch;
+    _startTicker();
+    ref.onDispose(() {
+      _clockTimer?.cancel();
+    });
+    Future.microtask(_loadInitialFromDb);
+    return AppState.initial();
+  }
+
+  void _startTicker() {
+    _clockTimer?.cancel();
+    _clockTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      final realNow = DateTime.now().millisecondsSinceEpoch;
+      final delta = (realNow - _lastRealMs) * state.timeSpeedMultiplier;
+      _lastRealMs = realNow;
+
+      final nextNow = state.nowEpochMs + delta;
+      final hasActiveClock =
+          (state.activeRun != null && !state.activeRun!.paused) ||
+          state.activeExamRun != null;
+
+      if (hasActiveClock || delta >= 1000) {
+        state = state.copyWith(nowEpochMs: nextNow);
+        _checkExamAutoAdvance(nextNow);
+      }
+    });
+  }
+
+  Future<void> _loadInitialFromDb() async {
+    final db = ref.read(sqliteServiceProvider);
+    await db.openForUser(isGuest: true, uuid: 'guest');
+    final saved = await db.loadCollection('app_state_v1');
+    if (saved is Map<String, dynamic>) {
+      state = state.mergePersisted(saved);
+      if (!state.user.isGuest) {
+        await db.openForUser(isGuest: false, uuid: state.user.uuid);
+        final userSaved = await db.loadCollection('app_state_v1');
+        if (userSaved is Map<String, dynamic>) {
+          state = state.mergePersisted(userSaved);
+        }
+      }
+    } else {
+      state = state.copyWith(initialized: true);
+    }
+  }
+
+  Future<void> _persist() async {
+    final db = ref.read(sqliteServiceProvider);
+    await db.openForUser(
+      isGuest: state.user.isGuest,
+      uuid: state.user.uuid,
+    );
+    await db.saveCollection('app_state_v1', state.toPersistJson());
+  }
+
+  void setTimeSpeedMultiplier(int speed) {
+    _lastRealMs = DateTime.now().millisecondsSinceEpoch;
+    state = state.copyWith(timeSpeedMultiplier: speed);
+  }
+
+  Future<void> resetToInitialSeed() async {
+    final fresh = AppState.initial().copyWith(initialized: true);
+    state = fresh;
+    await _persist();
+  }
+
+  // ──────────────────── 인증 · 온보딩 · 동기화 ────────────────────
+
+  Future<Result<UserAccount>> login({
+    required String id,
+    required String password,
+  }) async {
+    final api = ref.read(authApiServiceProvider);
+    final res = await api.login(id: id, password: password);
+    if (res is Success<UserAccount>) {
+      final db = ref.read(sqliteServiceProvider);
+      if (state.user.isGuest) {
+        await db.mergeGuestIntoUser(res.data.uuid);
+      } else {
+        await db.openForUser(isGuest: false, uuid: res.data.uuid);
+      }
+      state = state.copyWith(user: res.data);
+      await _persist();
+    }
+    return res;
+  }
+
+  Future<Result<UserAccount>> signup({
+    required String id,
+    required String nickname,
+    required String password,
+    String email = '',
+  }) async {
+    final api = ref.read(authApiServiceProvider);
+    final res = await api.signup(
+      id: id,
+      nickname: nickname,
+      password: password,
+      email: email,
+    );
+    if (res is Success<UserAccount>) {
+      final db = ref.read(sqliteServiceProvider);
+      if (state.user.isGuest) {
+        await db.mergeGuestIntoUser(res.data.uuid);
+      } else {
+        await db.openForUser(isGuest: false, uuid: res.data.uuid);
+      }
+      state = state.copyWith(user: res.data);
+      await _persist();
+    }
+    return res;
+  }
+
+  Future<UserAccount> socialLogin(String providerName) async {
+    final api = ref.read(authApiServiceProvider);
+    final res = await api.socialLogin(providerName);
+    final user = (res as Success<UserAccount>).data;
+    final db = ref.read(sqliteServiceProvider);
+    if (state.user.isGuest) {
+      await db.mergeGuestIntoUser(user.uuid);
+    }
+    state = state.copyWith(user: user);
+    await _persist();
+    return user;
+  }
+
+  Future<void> continueAsGuest() async {
+    final db = ref.read(sqliteServiceProvider);
+    await db.openForUser(isGuest: true, uuid: 'guest');
+    state = state.copyWith(user: UserAccount.guest);
+    await _persist();
+  }
+
+  Future<void> logout() async {
+    final db = ref.read(sqliteServiceProvider);
+    await db.openForUser(isGuest: true, uuid: 'guest');
+    state = state.copyWith(user: UserAccount.guest);
+    await _persist();
+  }
+
+  Future<void> applyOnboardingSettings({
+    ThemeSetting? theme,
+    String? weekStart,
+    String? dayStart,
+    String? firstAreaName,
+    int? focusMin,
+    int? breakMin,
+    List<int>? reviewIntervals,
+    String? motivationQuote,
+  }) async {
+    var updatedLanes = state.lanes;
+    if (firstAreaName != null && firstAreaName.trim().isNotEmpty) {
+      final area = firstAreaName.trim();
+      final exists = updatedLanes.any((l) => l.area == area);
+      if (!exists) {
+        updatedLanes = [
+          ...updatedLanes,
+          LaneTarget(
+            id: 'lane_${DateTime.now().millisecondsSinceEpoch}',
+            area: area,
+            path: '$area › 기본 학습',
+            shortLabel: '$area 기본',
+            parts: [area, '기본 학습'],
+            colorHex: '#3150D0',
+          ),
+        ];
+      }
+    }
+
+    state = state.copyWith(
+      hasCompletedOnboarding: true,
+      themeSetting: theme ?? state.themeSetting,
+      weekStartDay:
+          (weekStart != null && weekStart.trim().isNotEmpty)
+              ? weekStart.trim()
+              : state.weekStartDay,
+      dayStartTime:
+          (dayStart != null && dayStart.trim().isNotEmpty)
+              ? dayStart.trim()
+              : state.dayStartTime,
+      lanes: updatedLanes,
+      defaultFocusMin: focusMin ?? state.defaultFocusMin,
+      defaultBreakMin: breakMin ?? state.defaultBreakMin,
+      reviewIntervals:
+          (reviewIntervals != null && reviewIntervals.isNotEmpty)
+              ? reviewIntervals
+              : state.reviewIntervals,
+      motivationQuote:
+          (motivationQuote != null && motivationQuote.trim().isNotEmpty)
+              ? motivationQuote.trim()
+              : state.motivationQuote,
+      mainTab: .dash,
+    );
+    await _persist();
+  }
+
+  Future<String> uploadDbToServer() async {
+    final db = ref.read(sqliteServiceProvider);
+    final snap = await db.exportFullSnapshot();
+    final api = ref.read(authApiServiceProvider);
+    final res = await api.uploadDbSnapshot(
+      uuid: state.user.uuid,
+      snapshot: snap,
+    );
+    final nowLabel = StudyDateUtils.formatHmFromEpochMs(state.nowEpochMs);
+    state = state.copyWith(
+      user: state.user.copyWith(lastSyncLabel: '12월 1일 $nowLabel 마지막 동기화'),
+    );
+    await _persist();
+    return res is Success<String> ? res.data : '서버에 동기화했어요.';
+  }
+
+  Future<String> exportLocalDbFile() async {
+    final db = ref.read(sqliteServiceProvider);
+    await _persist();
+    await db.exportFullSnapshot();
+    return '${db.currentDbFileName} 백업 스냅샷을 내보냈어요.';
+  }
+
+  // ──────────────────── 내비게이션 · 레이아웃 · 설정 ────────────────────
+
+  void selectMainTab(MainNavTab tab) {
+    if (tab == .planner) {
+      final pinned = state.pinnedPlannerMain == 'areas'
+          ? PlannerSubTab.areas
+          : PlannerSubTab.calendar;
+      state = state.copyWith(mainTab: tab, plannerSubTab: pinned);
+    } else {
+      state = state.copyWith(mainTab: tab);
+    }
+  }
+
+  void navigateTo({
+    required MainNavTab mainTab,
+    PlannerSubTab? plannerSub,
+    TrackerSubTab? trackerSub,
+    AnalysisSubTab? analysisSub,
+    ReminderBranch? reminderBranch,
+    PlannerInputMode? plannerMode,
+    int? jumpDay,
+  }) {
+    state = state.copyWith(
+      mainTab: mainTab,
+      plannerSubTab: plannerSub ?? state.plannerSubTab,
+      trackerSubTab: trackerSub ?? state.trackerSubTab,
+      analysisSubTab: analysisSub ?? state.analysisSubTab,
+      reminderBranch: reminderBranch ?? state.reminderBranch,
+      plannerInputMode: plannerMode ?? state.plannerInputMode,
+      calendarCursorDay: jumpDay ?? state.calendarCursorDay,
+      selectedDayIndex: jumpDay ?? state.selectedDayIndex,
+      clearSelectedBar: jumpDay != null,
+    );
+  }
+
+  void setPlannerSubTab(PlannerSubTab sub) =>
+      state = state.copyWith(plannerSubTab: sub);
+
+  void setTrackerSubTab(TrackerSubTab sub) =>
+      state = state.copyWith(trackerSubTab: sub);
+
+  void setAnalysisSubTab(AnalysisSubTab sub) =>
+      state = state.copyWith(analysisSubTab: sub);
+
+  void setReminderBranch(ReminderBranch branch) =>
+      state = state.copyWith(reminderBranch: branch);
+
+  void toggleRailCollapsed() {
+    state = state.copyWith(railCollapsed: !state.railCollapsed);
+    _persist();
+  }
+
+  void toggleTrackerPanelCollapsed() {
+    state = state.copyWith(
+      trackerPanelCollapsed: !state.trackerPanelCollapsed,
+    );
+    _persist();
+  }
+
+  void togglePinnedPlannerMain() {
+    final current = state.plannerSubTab == .areas ? 'areas' : 'calendar';
+    state = state.copyWith(pinnedPlannerMain: current);
+    _persist();
+  }
+
+  void setThemeSetting(ThemeSetting setting) {
+    state = state.copyWith(themeSetting: setting);
+    _persist();
+  }
+
+  void setSettingsAnchor(String? anchor) {
+    if (anchor == null) {
+      state = state.copyWith(clearSettingsAnchor: true);
+    } else {
+      state = state.copyWith(settingsAnchor: anchor);
+    }
+  }
+
+  void updateGeneralPlannerSettings({
+    String? weekStartDay,
+    String? dayStartTime,
+    bool? pushReview,
+    bool? pushRoutine,
+  }) {
+    state = state.copyWith(
+      weekStartDay: weekStartDay,
+      dayStartTime: dayStartTime,
+      pushReviewEnabled: pushReview,
+      pushRoutineEnabled: pushRoutine,
+    );
+    _persist();
+  }
+
+  // ──────────────────── 대시보드 설정 · 위젯 동작 ────────────────────
+
+  void updateMotivationBand({bool? visible, String? quote}) {
+    state = state.copyWith(
+      showMotivationBand: visible,
+      motivationQuote: quote,
+    );
+    _persist();
+  }
+
+  void setDashboardWidgets(List<String> items) {
+    state = state.copyWith(dashboardWidgets: items);
+    _persist();
+  }
+
+  void setDashboardWidgetPeriod(String widgetId, String periodKey) {
+    state = state.copyWith(
+      dashboardPeriods: {...state.dashboardPeriods, widgetId: periodKey},
+    );
+    _persist();
+  }
+
+  void startSuggestedHabitTimer({
+    required String laneId,
+    required String barId,
+  }) {
+    state = state.copyWith(
+      mainTab: .tracker,
+      trackerSubTab: .timer,
+      timerMethod: .up,
+      trackerTarget: TrackerTarget(laneId: laneId, barId: barId),
+      activeRun: ActiveTimerRun(startMs: state.nowEpochMs),
+    );
+    _persist();
+  }
+
+  // ──────────────────── 노드 · 영역 관리 · 타이머 값 상속 ────────────────────
+
+  void incrementGoalNodeProgress(String nodeId) {
+    final node = state.goalNodes[nodeId];
+    if (node == null || node.isExternal) return;
+    final nextDone = (node.done + 1).clamp(0, node.total);
+    state = state.copyWith(
+      goalNodes: {
+        ...state.goalNodes,
+        nodeId: node.copyWith(done: nextDone),
+      },
+    );
+    _persist();
+  }
+
+  void toggleGoalNodeCompleted(String nodeId) {
+    final node = state.goalNodes[nodeId];
+    if (node == null || !node.isProgressFull) return;
+    state = state.copyWith(
+      goalNodes: {
+        ...state.goalNodes,
+        nodeId: node.copyWith(completed: !node.completed),
+      },
+    );
+    _persist();
+  }
+
+  void addGoalNodeExplain(String nodeId, String note) {
+    final trimmed = note.trim();
+    if (trimmed.isEmpty) return;
+    final node = state.goalNodes[nodeId];
+    if (node == null) return;
+    state = state.copyWith(
+      goalNodes: {
+        ...state.goalNodes,
+        nodeId: node.copyWith(notes: [...node.notes, trimmed]),
+      },
+    );
+    _persist();
+  }
+
+  void addNewLaneTarget({
+    required String areaName,
+    String? middleGroup,
+    required String targetName,
+    String colorHex = '#3150D0',
+  }) {
+    final a = areaName.trim();
+    final t = targetName.trim();
+    if (a.isEmpty || t.isEmpty) return;
+    final mid = middleGroup?.trim();
+    final parts = (mid != null && mid.isNotEmpty) ? [a, mid, t] : [a, t];
+    final newLane = LaneTarget(
+      id: 'ln_${DateTime.now().millisecondsSinceEpoch}',
+      area: a,
+      path: parts.join(' › '),
+      shortLabel: t,
+      parts: parts,
+      colorHex: colorHex,
+    );
+    state = state.copyWith(lanes: [...state.lanes, newLane]);
+    _persist();
+  }
+
+  void reorderAreaPriorityInCurrentPeriod(int oldIndex, int newIndex) {
+    final rule = state.priorityAtDay(state.todayIndex);
+    final list = [...rule.areaOrder];
+    if (oldIndex < 0 || oldIndex >= list.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    final item = list.removeAt(oldIndex);
+    list.insert(newIndex.clamp(0, list.length), item);
+
+    final updatedRules = state.periodPriorities
+        .map((p) => p.id == rule.id ? p.copyWith(areaOrder: list) : p)
+        .toList();
+    state = state.copyWith(periodPriorities: updatedRules);
+    _persist();
+  }
+
+  /// ver.1.0.1: 영역(부모) 타이머 기본값 설정 (플래그가 없는 자손 노드는 자동으로 이 값을 따름)
+  void setAreaTimerOverride({
+    required String areaName,
+    required int focusMin,
+    required int breakMin,
+  }) {
+    state = state.copyWith(
+      areaTimers: {
+        ...state.areaTimers,
+        areaName: AreaRootTimer(
+          areaName: areaName,
+          isOverridden: true,
+          focusMin: focusMin,
+          breakMin: breakMin,
+        ),
+      },
+    );
+    _persist();
+  }
+
+  void resetAreaTimerToDefault(String areaName) {
+    final map = {...state.areaTimers}..remove(areaName);
+    state = state.copyWith(areaTimers: map);
+    _persist();
+  }
+
+  /// ver.1.0.1: 대상 노드 직접 고침 플래그 설정 및 '부모 값 따르기' 되돌리기
+  void setLaneTimerOverride({
+    required String laneId,
+    required int focusMin,
+    required int breakMin,
+  }) {
+    state = state.copyWith(
+      lanes: state.lanes
+          .map(
+            (l) => l.id == laneId
+                ? l.copyWith(
+                    isTimerOverridden: true,
+                    customFocusMin: focusMin,
+                    customBreakMin: breakMin,
+                  )
+                : l,
+          )
+          .toList(),
+    );
+    _persist();
+  }
+
+  void resetLaneTimerToParent(String laneId) {
+    state = state.copyWith(
+      lanes: state.lanes
+          .map(
+            (l) => l.id == laneId
+                ? l.copyWith(
+                    isTimerOverridden: false,
+                    clearCustomFocus: true,
+                    clearCustomBreak: true,
+                  )
+                : l,
+          )
+          .toList(),
+    );
+    _persist();
+  }
+
+  // ──────────────────── 타임 트래커 동작 ────────────────────
+
+  void setTimerMethod(TimerMethod method) {
+    if (state.activeRun != null) return;
+    state = state.copyWith(timerMethod: method);
+    _persist();
+  }
+
+  void setPomodoroMode(PomodoroMode mode) {
+    if (state.activeRun != null) return;
+    state = state.copyWith(pomoMode: mode);
+    _persist();
+  }
+
+  void setNumberSkin(NumberSkin skin) {
+    state = state.copyWith(numberSkin: skin);
+    _persist();
+  }
+
+  void adjustCountdownMinutes(int delta) {
+    if (state.activeRun != null) return;
+    final next = (state.countdownMinutes + delta).clamp(1, 600);
+    state = state.copyWith(countdownMinutes: next);
+    _persist();
+  }
+
+  void setTrackerTarget(TrackerTarget? target) {
+    if (state.activeRun != null) return;
+    if (target == null) {
+      state = state.copyWith(clearTrackerTarget: true);
+    } else {
+      state = state.copyWith(trackerTarget: target);
+    }
+    _persist();
+  }
+
+  void updateTimerSettings({
+    int? focusMin,
+    int? breakMin,
+    PomodoroMode? pomoMode,
+    PomodoroColorKey? pomoColor,
+    bool? auraEnabled,
+    bool? keepScreenAwake,
+    NumberSkin? skin,
+  }) {
+    state = state.copyWith(
+      defaultFocusMin: focusMin?.clamp(5, 180),
+      defaultBreakMin: breakMin?.clamp(1, 60),
+      pomoMode: pomoMode,
+      pomoColorKey: pomoColor,
+      pomoAuraEnabled: auraEnabled,
+      keepScreenAwake: keepScreenAwake,
+      numberSkin: skin,
+    );
+    _persist();
+  }
+
+  void setTimerFullscreen(bool fullscreen) {
+    state = state.copyWith(
+      isTimerFullscreen: fullscreen,
+      isFullscreenRotated: fullscreen ? state.isFullscreenRotated : false,
+    );
+  }
+
+  void toggleFullscreenRotation() {
+    state = state.copyWith(isFullscreenRotated: !state.isFullscreenRotated);
+  }
+
+  void startOrTogglePauseTimer() {
+    final now = state.nowEpochMs;
+    final run = state.activeRun;
+    if (run == null) {
+      state = state.copyWith(activeRun: ActiveTimerRun(startMs: now));
+    } else if (run.paused) {
+      final addedPause = now - (run.pausedAtMs ?? now);
+      state = state.copyWith(
+        activeRun: run.copyWith(
+          paused: false,
+          pauseAccMs: run.pauseAccMs + addedPause,
+        ),
+      );
+    } else {
+      state = state.copyWith(
+        activeRun: run.copyWith(
+          paused: true,
+          pausedAtMs: now,
+          pauses: run.pauses + 1,
+        ),
+      );
+    }
+    _persist();
+  }
+
+  void stopActiveTimer() {
+    final run = state.activeRun;
+    if (run == null) return;
+    final endMs = run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
+    final totalSec = run.elapsedSecondsAt(endMs);
+
+    state = state.copyWith(
+      isTimerFullscreen: false,
+      isFullscreenRotated: false,
+      activeRun: run.copyWith(paused: true, pausedAtMs: endMs),
+      pendingStopResult: StopResultPayload(
+        startMs: run.startMs,
+        endMs: endMs,
+        totalSeconds: totalSec,
+        pauses: run.pauses,
+        target: state.trackerTarget,
+      ),
+    );
+    _persist();
+  }
+
+  bool addHierarchicalChildTimer(String childLaneId) {
+    final run = state.activeRun;
+    final parentTarget = state.trackerTarget;
+    if (run == null || parentTarget == null || parentTarget.laneId != null) {
+      return false;
+    }
+    final childLane = state.laneById(childLaneId);
+    if (childLane == null || childLane.area != parentTarget.area) {
+      return false;
+    }
+    if (parentTarget.mid != null &&
+        (childLane.parts.length < 2 || childLane.parts[1] != parentTarget.mid)) {
+      return false;
+    }
+    final updatedKids = [
+      ...run.children,
+      ChildTimerRun(
+        laneId: childLaneId,
+        startMs: state.nowEpochMs,
+        pauseAccAtStartMs: run.pauseAccMs,
+      ),
+    ];
+    state = state.copyWith(activeRun: run.copyWith(children: updatedKids));
+    _persist();
+    return true;
+  }
+
+  void stopChildTimerAt(int index) {
+    final run = state.activeRun;
+    if (run == null || index < 0 || index >= run.children.length) return;
+    final effectiveNow =
+        run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
+    final k = run.children[index];
+    final sec =
+        ((effectiveNow - k.startMs - (run.pauseAccMs - k.pauseAccAtStartMs)) /
+                1000.0)
+            .clamp(0.0, 864000.0);
+    final updated = [...run.children];
+    updated[index] = k.copyWith(ended: true, frozenSeconds: sec);
+    state = state.copyWith(activeRun: run.copyWith(children: updated));
+    _persist();
+  }
+
+  void finalizeStopResult({
+    required bool registerToPlanner,
+    TrackerTarget? chosenTarget,
+    PlanBar? linkedPlan,
+    String? todayPlanTitle,
+  }) {
+    final res = state.pendingStopResult;
+    if (res == null) return;
+    var logs = [...state.trackerLogs];
+
+    if (res.isExam && res.examOutcomes != null) {
+      int k = 0;
+      for (final row in res.examOutcomes!) {
+        if (!row.skipped && row.usedSeconds != null && row.usedSeconds! > 0) {
+          k++;
+          logs.add(
+            TrackerLogEntry(
+              id: 'ex_${DateTime.now().millisecondsSinceEpoch}_$k',
+              startMs: res.startMs,
+              endMs: res.startMs + (row.usedSeconds! * 1000).round(),
+              laneId: row.laneId,
+              area: chosenTarget?.area ?? res.target?.area,
+              registered: registerToPlanner,
+              kind: '시험',
+              title: '${res.examName ?? '시험'} · ${row.subjectName}',
+              isExam: true,
+            ),
+          );
+        }
+      }
+    } else {
+      final tg = chosenTarget ?? res.target;
+      final title = todayPlanTitle ?? (linkedPlan?.title ?? '');
+      logs.add(
+        TrackerLogEntry(
+          id: 'tl_${DateTime.now().millisecondsSinceEpoch}',
+          startMs: res.startMs,
+          endMs: res.endMs,
+          laneId: tg?.laneId,
+          area: tg?.area,
+          barId: linkedPlan?.id ?? tg?.barId,
+          registered: registerToPlanner && (tg?.hasAny ?? false),
+          kind: '일반',
+          title: title,
+        ),
+      );
+    }
+
+    state = state.copyWith(
+      trackerLogs: logs,
+      clearPendingStopResult: true,
+      clearActiveRun: true,
+    );
+    _persist();
+  }
+
+  void dismissStopResultWithoutSaving() {
+    state = state.copyWith(
+      clearPendingStopResult: true,
+      clearActiveRun: true,
+    );
+    _persist();
+  }
+
+  void editTrackerLog({
+    required String logId,
+    required int startMs,
+    required int endMs,
+  }) {
+    if (endMs <= startMs) return;
+    state = state.copyWith(
+      trackerLogs: state.trackerLogs
+          .map(
+            (r) => r.id == logId
+                ? r.copyWith(startMs: startMs, endMs: endMs, crashed: false)
+                : r,
+          )
+          .toList(),
+    );
+    _persist();
+  }
+
+  void registerUnassignedTrackerLog({
+    required String logId,
+    required TrackerTarget target,
+  }) {
+    final linkedBar = target.barId != null
+        ? state.bars.where((b) => b.id == target.barId).firstOrNull
+        : null;
+    state = state.copyWith(
+      trackerLogs: state.trackerLogs
+          .map(
+            (r) => r.id == logId
+                ? r.copyWith(
+                    laneId: target.laneId,
+                    area: target.area,
+                    barId: target.barId,
+                    registered: true,
+                    title: linkedBar?.title ?? (target.todayTitle ?? r.title),
+                  )
+                : r,
+          )
+          .toList(),
+    );
+    _persist();
+  }
+
+  // ──────────────────── 시험 타이머 동작 ────────────────────
+
+  void startExam(ExamTemplate tpl) {
+    final now = state.nowEpochMs;
+    final outcomes = tpl.testOnlyItems
+        .map(
+          (i) => ExamOutcomeRow(
+            subjectName: i.subjectName!,
+            plannedMinutes: i.minutes,
+            laneId: i.laneId,
+          ),
+        )
+        .toList();
+    state = state.copyWith(
+      activeExamRun: ActiveExamRun(
+        templateId: tpl.id,
+        stepIndex: 0,
+        stepStartMs: now,
+        overallStartMs: now,
+        outcomes: outcomes,
+      ),
+    );
+  }
+
+  void recordExamLap() {
+    final ex = state.activeExamRun;
+    if (ex == null) return;
+    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    if (tpl == null) return;
+    final step = tpl.items[ex.stepIndex];
+    if (!step.isTest) return;
+    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
+    final lap = ExamLapRecord(
+      name: '랩 ${ex.laps.length + 1}',
+      subject: step.subjectName!,
+      elapsedSeconds: elapsed,
+    );
+    state = state.copyWith(
+      activeExamRun: ex.copyWith(laps: [...ex.laps, lap]),
+    );
+  }
+
+  void renameExamLap(int index, String name) {
+    final ex = state.activeExamRun;
+    if (ex == null || index < 0 || index >= ex.laps.length) return;
+    final nextLaps = [...ex.laps];
+    nextLaps[index] = nextLaps[index].copyWith(name: name);
+    state = state.copyWith(activeExamRun: ex.copyWith(laps: nextLaps));
+  }
+
+  void advanceExamStep({required bool skipCurrentTest}) {
+    final ex = state.activeExamRun;
+    if (ex == null) return;
+    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    if (tpl == null) return;
+
+    final step = tpl.items[ex.stepIndex];
+    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
+    var updatedOutcomes = [...ex.outcomes];
+
+    if (step.isTest) {
+      final testIdx =
+          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length - 1;
+      if (testIdx >= 0 && testIdx < updatedOutcomes.length) {
+        final maxSec = step.minutes * 60.0;
+        updatedOutcomes[testIdx] = updatedOutcomes[testIdx].copyWith(
+          usedSeconds: skipCurrentTest ? null : elapsed.clamp(1.0, maxSec),
+          skipped: skipCurrentTest,
+        );
+      }
+    }
+
+    final nextIdx = ex.stepIndex + 1;
+    if (nextIdx >= tpl.items.length) {
+      _finishExamRun(tpl, ex, updatedOutcomes);
+    } else {
+      state = state.copyWith(
+        activeExamRun: ex.copyWith(
+          stepIndex: nextIdx,
+          stepStartMs: state.nowEpochMs,
+          outcomes: updatedOutcomes,
+        ),
+      );
+    }
+  }
+
+  void stopEntireExam() {
+    final ex = state.activeExamRun;
+    if (ex == null) return;
+    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    if (tpl == null) return;
+
+    final step = tpl.items[ex.stepIndex];
+    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
+    var updatedOutcomes = [...ex.outcomes];
+    if (step.isTest) {
+      final testIdx =
+          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length - 1;
+      if (testIdx >= 0 && testIdx < updatedOutcomes.length) {
+        updatedOutcomes[testIdx] = updatedOutcomes[testIdx].copyWith(
+          usedSeconds: elapsed.clamp(1.0, step.minutes * 60.0),
+        );
+      }
+    }
+    _finishExamRun(tpl, ex, updatedOutcomes);
+  }
+
+  void _finishExamRun(
+    ExamTemplate tpl,
+    ActiveExamRun ex,
+    List<ExamOutcomeRow> outcomes,
+  ) {
+    final totalUsed =
+        outcomes.fold<double>(0.0, (a, o) => a + (o.usedSeconds ?? 0.0));
+    state = state.copyWith(
+      isTimerFullscreen: false,
+      isFullscreenRotated: false,
+      clearActiveExamRun: true,
+      pendingStopResult: StopResultPayload(
+        startMs: ex.overallStartMs,
+        endMs: state.nowEpochMs,
+        totalSeconds: totalUsed,
+        target: TrackerTarget(area: tpl.area),
+        examOutcomes: outcomes,
+        examLaps: ex.laps,
+        examName: tpl.name,
+      ),
+    );
+  }
+
+  void _checkExamAutoAdvance(int nowMs) {
+    final ex = state.activeExamRun;
+    if (ex == null) return;
+    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    if (tpl == null || ex.stepIndex >= tpl.items.length) return;
+    final step = tpl.items[ex.stepIndex];
+    final totalSec = (step.isTest ? step.minutes : (step.breakMinutes ?? 10)) * 60.0;
+    final elapsed = (nowMs - ex.stepStartMs) / 1000.0;
+    if (elapsed >= totalSec) {
+      final key = '${ex.templateId}:${ex.stepIndex}:${ex.stepStartMs}';
+      if (_autoAdvancedExamKey != key) {
+        _autoAdvancedExamKey = key;
+        advanceExamStep(skipCurrentTest: false);
+      }
+    }
+  }
+
+  void addExamTemplate({
+    required String name,
+    required String area,
+    required String laneId,
+    required int minutes,
+  }) {
+    final tpl = ExamTemplate(
+      id: 'ex_tpl_${DateTime.now().millisecondsSinceEpoch}',
+      name: name.trim(),
+      kind: '단일',
+      area: area,
+      items: [
+        ExamStepItem(
+          subjectName: name.trim(),
+          minutes: minutes.clamp(5, 300),
+          laneId: laneId,
+        ),
+      ],
+    );
+    state = state.copyWith(examTemplates: [...state.examTemplates, tpl]);
+    _persist();
+  }
+
+  // ──────────────────── 플래너 · 캘린더 · ∞ 보기 동작 ────────────────────
+
+  void setCalendarViewMode(CalendarViewMode view) {
+    state = state.copyWith(calendarViewMode: view);
+  }
+
+  PlannerInputMode cyclePlannerInputMode() {
+    final next = state.plannerInputMode.next;
+    state = state.copyWith(plannerInputMode: next);
+    return next;
+  }
+
+  void setCalendarCursorDay(int day) {
+    state = state.copyWith(calendarCursorDay: day);
+  }
+
+  void jumpToToday() {
+    state = state.copyWith(
+      calendarCursorDay: state.todayIndex,
+      selectedDayIndex: state.todayIndex,
+      clearSelectedBar: true,
+    );
+  }
+
+  void selectPlanBar(String? barId) {
+    if (barId == null) {
+      state = state.copyWith(clearSelectedBar: true);
+    } else {
+      state = state.copyWith(selectedBarId: barId, clearSelectedDay: true);
+    }
+  }
+
+  void selectCalendarDay(int? day) {
+    if (day == null) {
+      state = state.copyWith(clearSelectedDay: true);
+    } else {
+      state = state.copyWith(selectedDayIndex: day, clearSelectedBar: true);
+    }
+  }
+
+  void setInfiniteUnit(InfiniteRowUnit unit) {
+    state = state.copyWith(infiniteUnit: unit);
+    _persist();
+  }
+
+  void stepInfiniteUnit(int delta) {
+    const order = InfiniteRowUnit.values;
+    final idx = order.indexOf(state.infiniteUnit) + delta;
+    if (idx >= 0 && idx < order.length) {
+      setInfiniteUnit(order[idx]);
+    }
+  }
+
+  void setBarPrecision(BarPrecision prec) {
+    state = state.copyWith(barPrecision: prec);
+    _persist();
+  }
+
+  void stepInfiniteHeaderLines(int delta) {
+    final next = (state.infiniteHeaderLines + delta).clamp(2, 3);
+    state = state.copyWith(infiniteHeaderLines: next);
+    _persist();
+  }
+
+  void toggleInfiniteCalendarFold() {
+    state = state.copyWith(infiniteCalExpanded: !state.infiniteCalExpanded);
+    _persist();
+  }
+
+  /// ver.1.0.1 ∞ 보기 분류 머리 탭:
+  /// - 첫 탭: 선택(하늘색 #7CC8F2 테두리)
+  /// - 이미 선택된 것을 다시 탭: 가로로 접기/펼치기
+  void tapInfiniteHeaderCell(String? headerKey) {
+    if (headerKey == null) {
+      state = state.copyWith(clearSelectedHeader: true);
+      return;
+    }
+    if (state.selectedHeaderKey == headerKey) {
+      final cols = {...state.collapsedColumns};
+      if (cols[headerKey] == true) {
+        cols.remove(headerKey);
+      } else {
+        cols[headerKey] = true;
+      }
+      state = state.copyWith(collapsedColumns: cols);
+      _persist();
+    } else {
+      state = state.copyWith(selectedHeaderKey: headerKey);
+    }
+  }
+
+  /// ver.1.0.1 영역 색 점 클릭: 선택 없이 1칸(접힘) → 3칸 → 7칸 → 1칸 순환
+  void cycleAreaColumnWidth(String areaName) {
+    final areaLaneIds =
+        state.lanes.where((l) => l.area == areaName).map((l) => l.id).toList();
+    final key = 'A:$areaName';
+    final cols = {...state.collapsedColumns};
+    final wide = {...state.wideSevenLanes};
+    final isFolded = cols[key] == true;
+    final allSeven =
+        state.infiniteUnit == .week &&
+        areaLaneIds.isNotEmpty &&
+        areaLaneIds.every((id) => wide[id] == true);
+
+    if (isFolded) {
+      cols.remove(key);
+      for (final id in areaLaneIds) {
+        wide.remove(id);
+      }
+    } else if (!allSeven && state.infiniteUnit == .week) {
+      for (final id in areaLaneIds) {
+        wide[id] = true;
+      }
+    } else {
+      cols[key] = true;
+      for (final id in areaLaneIds) {
+        wide.remove(id);
+      }
+    }
+    state = state.copyWith(collapsedColumns: cols, wideSevenLanes: wide);
+    _persist();
+  }
+
+  void toggleSingleLaneSevenWide(String laneId) {
+    if (state.infiniteUnit != .week) return;
+    final wide = {...state.wideSevenLanes};
+    if (wide[laneId] == true) {
+      wide.remove(laneId);
+    } else {
+      wide[laneId] = true;
+    }
+    state = state.copyWith(wideSevenLanes: wide);
+    _persist();
+  }
+
+  void toggleAllLanesSevenWide() {
+    if (state.infiniteUnit != .week) return;
+    final allIds = state.lanes.map((l) => l.id).toList();
+    final alreadyAll = allIds.every((id) => state.wideSevenLanes[id] == true);
+    if (alreadyAll) {
+      state = state.copyWith(wideSevenLanes: const {});
+    } else {
+      state = state.copyWith(
+        wideSevenLanes: {for (final id in allIds) id: true},
+      );
+    }
+    _persist();
+  }
+
+  Map<String, bool> resetCollapsedColumnsAndReturnPrevious() {
+    final prev = {...state.collapsedColumns};
+    state = state.copyWith(
+      collapsedColumns: const {},
+      clearSelectedHeader: true,
+    );
+    _persist();
+    return prev;
+  }
+
+  void restoreCollapsedColumns(Map<String, bool> previous) {
+    state = state.copyWith(collapsedColumns: previous);
+    _persist();
+  }
+
+  // ──────────────────── 플래너 입력 · 확인 필요 · 사유 처리 ────────────────────
+
+  void addPlanFromInput({
+    required String laneId,
+    required String kind,
+    required String title,
+    required int startDay,
+    required int endDay,
+    String startHhMm = '09:00',
+    String endHhMm = '10:30',
+    bool connectReviewCycle = false,
+  }) {
+    final lane = state.laneById(laneId) ?? state.lanes.first;
+    final finalTitle =
+        title.trim().isEmpty ? '${lane.shortLabel} $kind' : title.trim();
+
+    if (kind == '일정식') {
+      final sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
+      final eMin = StudyDateUtils.parseMinutesOfDay(endHhMm);
+      final block = ScheduleBlock(
+        id: 'sc_${DateTime.now().millisecondsSinceEpoch}',
+        day: startDay,
+        startMin: sMin,
+        endMin: eMin > sMin ? eMin : (sMin + 30).clamp(0, 1440),
+        laneId: laneId,
+        title: finalTitle,
+      );
+      state = state.copyWith(
+        schedules: [...state.schedules, block],
+        selectedDayIndex: startDay,
+        clearSelectedBar: true,
+      );
+    } else {
+      final safeEnd = endDay < startDay ? startDay : endDay;
+      final bar = PlanBar(
+        id: 'bar_${DateTime.now().millisecondsSinceEpoch}',
+        laneId: laneId,
+        title: finalTitle,
+        kind: kind,
+        startDay: startDay,
+        endDay: safeEnd,
+        total: kind == '해야 하는 것' ? 5 : 0,
+        unit: kind == '해야 하는 것' ? '단계' : '',
+        isNew: true,
+        connectReviewCycle: connectReviewCycle,
+      );
+      var updatedReviews = state.reviews;
+      if (connectReviewCycle && state.reviewIntervals.isNotEmpty) {
+        updatedReviews = [
+          ...updatedReviews,
+          ReviewEntry(
+            id: 'rv_${DateTime.now().millisecondsSinceEpoch}',
+            title: finalTitle,
+            laneId: laneId,
+            stage: 0,
+            dueDay: state.todayIndex + state.reviewIntervals.first,
+          ),
+        ];
+      }
+      state = state.copyWith(
+        bars: [...state.bars, bar],
+        reviews: updatedReviews,
+        selectedBarId: bar.id,
+        clearSelectedDay: true,
+      );
+    }
+    _persist();
+  }
+
+  /// 시간 기록 겹침 여부 반환 (끝과 시작이 맞닿는 것은 허용)
+  bool addPlannerRecordFromInput({
+    required int day,
+    required String laneId,
+    String? barId,
+    required String title,
+    required bool isUntimedDid,
+    String startHhMm = '09:00',
+    String endHhMm = '10:30',
+    String? amountText,
+  }) {
+    final bar = barId != null
+        ? state.bars.where((b) => b.id == barId).firstOrNull
+        : null;
+    final resolvedLane = bar?.laneId ?? laneId;
+    final resolvedTitle =
+        title.trim().isNotEmpty ? title.trim() : (bar?.title ?? '기록');
+
+    int sMin = 0;
+    int eMin = 0;
+    bool overlap = false;
+
+    if (!isUntimedDid) {
+      sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
+      eMin = StudyDateUtils.parseMinutesOfDay(endHhMm);
+      if (eMin <= sMin) {
+        isUntimedDid = true;
+      } else {
+        overlap = state.plannerRecords.any(
+          (r) =>
+              r.day == day &&
+              !r.isUntimedDid &&
+              sMin < r.endMin &&
+              eMin > r.startMin,
+        );
+      }
+    }
+
+    final rec = PlannerRecord(
+      id: 'rec_${DateTime.now().millisecondsSinceEpoch}',
+      day: day,
+      laneId: resolvedLane,
+      barId: barId,
+      title: resolvedTitle,
+      isUntimedDid: isUntimedDid,
+      startMin: sMin,
+      endMin: eMin,
+      amountText: amountText,
+      hasOverlapWarning: overlap,
+    );
+
+    state = state.copyWith(
+      plannerRecords: [...state.plannerRecords, rec],
+      selectedDayIndex: day,
+      clearSelectedBar: true,
+    );
+    _persist();
+    return overlap;
+  }
+
+  void markCheckDone(String checkId) {
+    state = state.copyWith(
+      checks: state.checks
+          .map((c) => c.id == checkId ? c.copyWith(status: .done) : c)
+          .toList(),
+    );
+    _persist();
+  }
+
+  /// 사유 기록 창에서 저장하지 않고 취소했을 때: "사유를 남겨야 함(빨강)" 상태로 전환
+  void cancelReasonAndMarkNeedReason(String checkId) {
+    state = state.copyWith(
+      checks: state.checks
+          .map((c) => c.id == checkId ? c.copyWith(status: .needReason) : c)
+          .toList(),
+    );
+    _persist();
+  }
+
+  void saveReasonAndConfirmNotDone({
+    String? checkId,
+    required int startDay,
+    required int endDay,
+    required String reasonText,
+  }) {
+    final s = startDay <= endDay ? startDay : endDay;
+    final e = startDay <= endDay ? endDay : startDay;
+    final reason = ReasonPeriod(
+      id: 'rs_${DateTime.now().millisecondsSinceEpoch}',
+      startDay: s,
+      endDay: e,
+      text: reasonText.trim().isEmpty ? '사유 (내용 없이 저장)' : reasonText.trim(),
+    );
+    final updatedChecks = checkId == null
+        ? state.checks
+        : state.checks
+              .map((c) => c.id == checkId ? c.copyWith(status: .notDone) : c)
+              .toList();
+
+    state = state.copyWith(
+      reasons: [...state.reasons, reason],
+      checks: updatedChecks,
+      selectedDayIndex: s,
+      clearSelectedBar: true,
+    );
+    _persist();
+  }
+
+  void addPeriodTemplate({
+    required String name,
+    required String startIso,
+    required String endIso,
+    List<String>? weekdayLabels,
+  }) {
+    final tpl = PeriodTemplate(
+      id: 'tpl_${DateTime.now().millisecondsSinceEpoch}',
+      name: name.trim().isEmpty ? '새 템플릿' : name.trim(),
+      periodLabel: '$startIso ~ $endIso',
+      colorHex: '#7A4FD0',
+      days: weekdayLabels ?? const ['', '', '', '', '', '', ''],
+    );
+    state = state.copyWith(templates: [...state.templates, tpl]);
+    _persist();
+  }
+
+  void carryOverPlanBar({required String barId, required int shiftDays}) {
+    state = state.copyWith(
+      bars: state.bars
+          .map(
+            (b) => b.id == barId
+                ? b.copyWith(
+                    startDay: b.startDay + shiftDays,
+                    endDay: b.endDay + shiftDays,
+                  )
+                : b,
+          )
+          .toList(),
+    );
+    _persist();
+  }
+
+  // ──────────────────── 리마인더 동작 ────────────────────
+
+  void toggleRoutine(String routineId, bool done) {
+    state = state.copyWith(
+      routines: state.routines.map((r) {
+        if (r.id != routineId) return r;
+        final nextQty =
+            (r.hasQty && done && r.qtyVal == 0) ? (r.qtyGoal ?? 0) : r.qtyVal;
+        return r.copyWith(done: done, qtyVal: nextQty);
+      }).toList(),
+    );
+    _persist();
+  }
+
+  void updateRoutineQuantity(String routineId, int qtyVal) {
+    state = state.copyWith(
+      routines: state.routines.map((r) {
+        if (r.id != routineId) return r;
+        final clamped = qtyVal < 0 ? 0 : qtyVal;
+        final isDone = r.qtyGoal != null && clamped >= r.qtyGoal!;
+        return r.copyWith(qtyVal: clamped, done: isDone);
+      }).toList(),
+    );
+    _persist();
+  }
+
+  String completeReview(String reviewId) {
+    final v = state.reviews.where((x) => x.id == reviewId).firstOrNull;
+    if (v == null) return '';
+    final intervals = v.customIntervals ?? state.reviewIntervals;
+    final nextStage = v.stage + 1;
+
+    if (nextStage >= intervals.length) {
+      state = state.copyWith(
+        reviews: state.reviews
+            .map(
+              (x) => x.id == reviewId
+                  ? x.copyWith(
+                      status: .succeeded,
+                      clearDueDay: true,
+                      postponements: 0,
+                    )
+                  : x,
+            )
+            .toList(),
+      );
+      _persist();
+      return '복습을 끝까지 마쳤어요. 성공으로 남겼어요.';
+    } else {
+      final gap = intervals[nextStage];
+      state = state.copyWith(
+        reviews: state.reviews
+            .map(
+              (x) => x.id == reviewId
+                  ? x.copyWith(
+                      stage: nextStage,
+                      dueDay: state.todayIndex + gap,
+                      postponements: 0,
+                    )
+                  : x,
+            )
+            .toList(),
+      );
+      _persist();
+      return '다음 복습은 $gap일 뒤예요.';
+    }
+  }
+
+  String postponeReview(String reviewId) {
+    final v = state.reviews.where((x) => x.id == reviewId).firstOrNull;
+    if (v == null) return '';
+    final nextPost = v.effectivePostponementsAt(state.todayIndex) + 1;
+
+    if (nextPost > state.maxPostponements) {
+      state = state.copyWith(
+        reviews: state.reviews
+            .map(
+              (x) => x.id == reviewId
+                  ? x.copyWith(
+                      status: .expired,
+                      clearDueDay: true,
+                      postponements: nextPost,
+                    )
+                  : x,
+            )
+            .toList(),
+      );
+      _persist();
+      return '미루기 ${state.maxPostponements}번을 넘겨서 만료됐어요.';
+    } else {
+      state = state.copyWith(
+        reviews: state.reviews
+            .map(
+              (x) => x.id == reviewId
+                  ? x.copyWith(
+                      dueDay: state.todayIndex + state.missDelayDays,
+                      postponements: nextPost,
+                    )
+                  : x,
+            )
+            .toList(),
+      );
+      _persist();
+      return '${state.missDelayDays}일 뒤로 미뤘어요. (미룸 $nextPost/${state.maxPostponements})';
+    }
+  }
+
+  void toggleTodo(String todoId, bool done) {
+    state = state.copyWith(
+      todos: state.todos
+          .map((t) => t.id == todoId ? t.copyWith(done: done) : t)
+          .toList(),
+    );
+    _persist();
+  }
+
+  void setTodoDueDate(String todoId, int? dueDay) {
+    final target = state.todos.where((t) => t.id == todoId).firstOrNull;
+    if (target == null) return;
+
+    var updatedBars = [...state.bars];
+    final syncedBarId = 'todo_bar_$todoId';
+    updatedBars.removeWhere((b) => b.id == syncedBarId);
+
+    if (dueDay != null) {
+      updatedBars.add(
+        PlanBar(
+          id: syncedBarId,
+          laneId: state.lanes.first.id,
+          title: target.title,
+          kind: '투두',
+          startDay: dueDay,
+          endDay: dueDay,
+          done: target.done ? 1 : 0,
+          total: 1,
+          unit: '건',
+        ),
+      );
+    }
+
+    state = state.copyWith(
+      todos: state.todos
+          .map(
+            (t) => t.id == todoId
+                ? (dueDay == null
+                      ? t.copyWith(clearDue: true)
+                      : t.copyWith(dueDay: dueDay))
+                : t,
+          )
+          .toList(),
+      bars: updatedBars,
+    );
+    _persist();
+  }
+
+  void addRoutineEntry({
+    required String title,
+    required String dayRule,
+    int? qtyGoal,
+    String? qtyUnit,
+  }) {
+    final item = RoutineEntry(
+      id: 'rt_${DateTime.now().millisecondsSinceEpoch}',
+      title: title.trim(),
+      done: false,
+      dayRule: dayRule,
+      qtyGoal: qtyGoal,
+      qtyUnit: (qtyUnit == null || qtyUnit.trim().isEmpty) ? '개' : qtyUnit.trim(),
+      history6Days: const [null, null, null, null, null, null],
+    );
+    state = state.copyWith(routines: [...state.routines, item]);
+    _persist();
+  }
+
+  void addReviewEntry({
+    required String title,
+    String? laneId,
+    required List<int> intervals,
+  }) {
+    final safeIv = intervals.isEmpty ? state.reviewIntervals : intervals;
+    final item = ReviewEntry(
+      id: 'rv_${DateTime.now().millisecondsSinceEpoch}',
+      title: title.trim(),
+      laneId: laneId,
+      stage: 0,
+      dueDay: state.todayIndex + safeIv.first,
+      customIntervals: safeIv,
+    );
+    state = state.copyWith(reviews: [...state.reviews, item]);
+    _persist();
+  }
+
+  void addTodoEntry(String title) {
+    final item = TodoEntry(
+      id: 'td_${DateTime.now().millisecondsSinceEpoch}',
+      title: title.trim(),
+    );
+    state = state.copyWith(todos: [...state.todos, item]);
+    _persist();
+  }
+
+  void updateReminderSettings({
+    List<int>? intervals,
+    int? maxPostponements,
+    int? missDelayDays,
+  }) {
+    state = state.copyWith(
+      reviewIntervals: intervals,
+      maxPostponements: maxPostponements?.clamp(1, 10),
+      missDelayDays: missDelayDays?.clamp(1, 7),
+    );
+    _persist();
+  }
+
+  // ──────────────────── 분석 · 회고 동작 ────────────────────
+
+  void addCustomAnalysisView(CustomAnalysisView view) {
+    state = state.copyWith(
+      customAnalysisViews: [...state.customAnalysisViews, view],
+    );
+    _persist();
+  }
+
+  void startRetroDraft(RetroDocument draft) {
+    state = state.copyWith(
+      mainTab: .analysis,
+      analysisSubTab: .retro,
+      editingRetroDraft: draft,
+    );
+  }
+
+  void updateRetroDraft(RetroDocument draft) {
+    state = state.copyWith(editingRetroDraft: draft);
+  }
+
+  void closeRetroDraftWithoutSaving() {
+    state = state.copyWith(clearEditingRetro: true);
+  }
+
+  void saveCurrentRetroDraft() {
+    final draft = state.editingRetroDraft;
+    if (draft == null) return;
+    final exists = state.retros.any((r) => r.id == draft.id);
+    final updated = exists
+        ? state.retros.map((r) => r.id == draft.id ? draft : r).toList()
+        : [...state.retros, draft];
+    state = state.copyWith(
+      retros: updated,
+      clearEditingRetro: true,
+      analysisSubTab: .retro,
+    );
+    _persist();
+  }
+}

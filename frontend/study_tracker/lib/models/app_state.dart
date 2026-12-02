@@ -1,0 +1,650 @@
+import '../core/enum/app_enums.dart';
+import 'domain_models.dart';
+import 'seed_data.dart';
+
+class AppState {
+  const AppState({
+    required this.initialized,
+    required this.hasCompletedOnboarding,
+    required this.user,
+    required this.themeSetting,
+    required this.todayIndex,
+    required this.nowEpochMs,
+    required this.timeSpeedMultiplier,
+    // 내비게이션 & 화면 상태
+    required this.mainTab,
+    required this.plannerSubTab,
+    required this.trackerSubTab,
+    required this.analysisSubTab,
+    required this.reminderBranch,
+    required this.railCollapsed,
+    required this.trackerPanelCollapsed,
+    required this.pinnedPlannerMain,
+    required this.settingsAnchor,
+    // 대시보드 설정
+    required this.showMotivationBand,
+    required this.motivationQuote,
+    required this.dashboardWidgets,
+    required this.dashboardPeriods,
+    // 플래너 상태 및 설정
+    required this.weekStartDay,
+    required this.dayStartTime,
+    required this.pushReviewEnabled,
+    required this.pushRoutineEnabled,
+    required this.calendarViewMode,
+    required this.plannerInputMode,
+    required this.calendarCursorDay,
+    required this.selectedBarId,
+    required this.selectedDayIndex,
+    // ∞ 보기 상태 (ver.1.0.1)
+    required this.infiniteUnit,
+    required this.barPrecision,
+    required this.infiniteHeaderLines,
+    required this.infiniteCalExpanded,
+    required this.collapsedColumns,
+    required this.wideSevenLanes,
+    required this.selectedHeaderKey,
+    // 노드 & 플래너 데이터
+    required this.lanes,
+    required this.areaTimers,
+    required this.goalNodes,
+    required this.periodPriorities,
+    required this.bars,
+    required this.schedules,
+    required this.plannerRecords,
+    required this.checks,
+    required this.reasons,
+    required this.templates,
+    // 트래커 설정 & 데이터
+    required this.timerMethod,
+    required this.numberSkin,
+    required this.pomoMode,
+    required this.pomoColorKey,
+    required this.pomoAuraEnabled,
+    required this.keepScreenAwake,
+    required this.defaultFocusMin,
+    required this.defaultBreakMin,
+    required this.countdownMinutes,
+    required this.trackerTarget,
+    required this.activeRun,
+    required this.activeExamRun,
+    required this.pendingStopResult,
+    required this.trackerLogs,
+    required this.examTemplates,
+    required this.isTimerFullscreen,
+    required this.isFullscreenRotated,
+    // 리마인더 설정 & 데이터
+    required this.reviewIntervals,
+    required this.maxPostponements,
+    required this.missDelayDays,
+    required this.routines,
+    required this.reviews,
+    required this.todos,
+    // 분석 & 회고 데이터
+    required this.customAnalysisViews,
+    required this.retros,
+    this.editingRetroDraft,
+  });
+
+  final bool initialized;
+  final bool hasCompletedOnboarding;
+  final UserAccount user;
+  final ThemeSetting themeSetting;
+  final int todayIndex;
+  final int nowEpochMs;
+  final int timeSpeedMultiplier;
+
+  final MainNavTab mainTab;
+  final PlannerSubTab plannerSubTab;
+  final TrackerSubTab trackerSubTab;
+  final AnalysisSubTab analysisSubTab;
+  final ReminderBranch reminderBranch;
+  final bool railCollapsed;
+  final bool trackerPanelCollapsed;
+  final String pinnedPlannerMain; // 'calendar' | 'areas'
+  final String? settingsAnchor;
+
+  final bool showMotivationBand;
+  final String motivationQuote;
+  final List<String> dashboardWidgets;
+  final Map<String, String> dashboardPeriods;
+
+  final String weekStartDay;
+  final String dayStartTime;
+  final bool pushReviewEnabled;
+  final bool pushRoutineEnabled;
+  final CalendarViewMode calendarViewMode;
+  final PlannerInputMode plannerInputMode;
+  final int calendarCursorDay;
+  final String? selectedBarId;
+  final int? selectedDayIndex;
+
+  final InfiniteRowUnit infiniteUnit;
+  final BarPrecision barPrecision;
+  final int infiniteHeaderLines; // 2 or 3
+  final bool infiniteCalExpanded;
+  final Map<String, bool> collapsedColumns;
+  final Map<String, bool> wideSevenLanes;
+  final String? selectedHeaderKey;
+
+  final List<LaneTarget> lanes;
+  final Map<String, AreaRootTimer> areaTimers;
+  final Map<String, GoalNode> goalNodes;
+  final List<PeriodPriorityRule> periodPriorities;
+  final List<PlanBar> bars;
+  final List<ScheduleBlock> schedules;
+  final List<PlannerRecord> plannerRecords;
+  final List<PlanCheckItem> checks;
+  final List<ReasonPeriod> reasons;
+  final List<PeriodTemplate> templates;
+
+  final TimerMethod timerMethod;
+  final NumberSkin numberSkin;
+  final PomodoroMode pomoMode;
+  final PomodoroColorKey pomoColorKey;
+  final bool pomoAuraEnabled;
+  final bool keepScreenAwake;
+  final int defaultFocusMin;
+  final int defaultBreakMin;
+  final int countdownMinutes;
+  final TrackerTarget? trackerTarget;
+  final ActiveTimerRun? activeRun;
+  final ActiveExamRun? activeExamRun;
+  final StopResultPayload? pendingStopResult;
+  final List<TrackerLogEntry> trackerLogs;
+  final List<ExamTemplate> examTemplates;
+  final bool isTimerFullscreen;
+  final bool isFullscreenRotated;
+
+  final List<int> reviewIntervals;
+  final int maxPostponements;
+  final int missDelayDays;
+  final List<RoutineEntry> routines;
+  final List<ReviewEntry> reviews;
+  final List<TodoEntry> todos;
+
+  final List<CustomAnalysisView> customAnalysisViews;
+  final List<RetroDocument> retros;
+  final RetroDocument? editingRetroDraft;
+
+  factory AppState.initial() {
+    // 목업 기준 시작 시각: 2026-12-01 09:41 KST
+    final initialNowMs = DateTime.utc(2026, 12, 1, 0, 41).millisecondsSinceEpoch;
+    return AppState(
+      initialized: false,
+      hasCompletedOnboarding: true,
+      user: UserAccount.guest,
+      themeSetting: .system,
+      todayIndex: SeedData.today,
+      nowEpochMs: initialNowMs,
+      timeSpeedMultiplier: 1,
+      mainTab: .dash,
+      plannerSubTab: .calendar,
+      trackerSubTab: .timer,
+      analysisSubTab: .views,
+      reminderBranch: .all,
+      railCollapsed: false,
+      trackerPanelCollapsed: false,
+      pinnedPlannerMain: 'calendar',
+      settingsAnchor: null,
+      showMotivationBand: true,
+      motivationQuote: '"천천히 가도 멈추지만 않으면 된다." — 공자\n왜 공부하는지 여기에 적어 주세요.',
+      dashboardWidgets: const [
+        'study',
+        'today',
+        'week',
+        'move',
+        'check',
+        'routine',
+        'rev',
+        'miss',
+        'stat',
+      ],
+      dashboardPeriods: const {'week': 'week', 'stat': 'week'},
+      weekStartDay: '월',
+      dayStartTime: '04:00',
+      pushReviewEnabled: true,
+      pushRoutineEnabled: false,
+      calendarViewMode: .infinite,
+      plannerInputMode: .view,
+      calendarCursorDay: SeedData.today,
+      selectedBarId: 'b2',
+      selectedDayIndex: null,
+      infiniteUnit: .week,
+      barPrecision: .sixDiagonal,
+      infiniteHeaderLines: 2,
+      infiniteCalExpanded: true,
+      collapsedColumns: const {},
+      wideSevenLanes: const {},
+      selectedHeaderKey: null,
+      lanes: SeedData.defaultLanes(),
+      areaTimers: const {},
+      goalNodes: SeedData.defaultGoalNodes(),
+      periodPriorities: SeedData.defaultPeriodPriorities(),
+      bars: SeedData.defaultBars(),
+      schedules: SeedData.defaultSchedules(),
+      plannerRecords: SeedData.defaultPlannerRecords(),
+      checks: SeedData.defaultChecks(),
+      reasons: SeedData.defaultReasons(),
+      templates: SeedData.defaultTemplates(),
+      timerMethod: .pomo,
+      numberSkin: .plain,
+      pomoMode: .cycle,
+      pomoColorKey: .tomato,
+      pomoAuraEnabled: true,
+      keepScreenAwake: true,
+      defaultFocusMin: 25,
+      defaultBreakMin: 5,
+      countdownMinutes: 25,
+      trackerTarget: const TrackerTarget(laneId: 'math', barId: 'b2'),
+      activeRun: null,
+      activeExamRun: null,
+      pendingStopResult: null,
+      trackerLogs: SeedData.defaultTrackerLogs(),
+      examTemplates: SeedData.defaultExamTemplates(),
+      isTimerFullscreen: false,
+      isFullscreenRotated: false,
+      reviewIntervals: const [1, 3, 7],
+      maxPostponements: 3,
+      missDelayDays: 1,
+      routines: SeedData.defaultRoutines(),
+      reviews: SeedData.defaultReviews(),
+      todos: SeedData.defaultTodos(),
+      customAnalysisViews: const [
+        CustomAnalysisView(
+          id: 'cv1',
+          name: '수능 수학 · 30일',
+          startDay: SeedData.today - 29,
+          endDay: SeedData.today,
+          lanes: ['math', 'mathp'],
+        ),
+      ],
+      retros: SeedData.defaultRetros(),
+    );
+  }
+
+  LaneTarget? laneById(String? id) {
+    if (id == null) return null;
+    for (final l in lanes) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+
+  PeriodPriorityRule priorityAtDay(int dayIndex) {
+    for (final p in periodPriorities) {
+      if (dayIndex >= p.startDay && dayIndex <= p.endDay) {
+        return p;
+      }
+    }
+    return periodPriorities.first;
+  }
+
+  String formatTargetPath(TrackerTarget? t) {
+    if (t == null) return '대상 없이 측정';
+    if (t.laneId != null) {
+      return laneById(t.laneId)?.path ?? '대상 없이 측정';
+    }
+    if (t.mid != null && t.area != null) {
+      return '${t.area} › ${t.mid}';
+    }
+    return t.area ?? '대상 없이 측정';
+  }
+
+  AppState copyWith({
+    bool? initialized,
+    bool? hasCompletedOnboarding,
+    UserAccount? user,
+    ThemeSetting? themeSetting,
+    int? todayIndex,
+    int? nowEpochMs,
+    int? timeSpeedMultiplier,
+    MainNavTab? mainTab,
+    PlannerSubTab? plannerSubTab,
+    TrackerSubTab? trackerSubTab,
+    AnalysisSubTab? analysisSubTab,
+    ReminderBranch? reminderBranch,
+    bool? railCollapsed,
+    bool? trackerPanelCollapsed,
+    String? pinnedPlannerMain,
+    String? settingsAnchor,
+    bool clearSettingsAnchor = false,
+    bool? showMotivationBand,
+    String? motivationQuote,
+    List<String>? dashboardWidgets,
+    Map<String, String>? dashboardPeriods,
+    String? weekStartDay,
+    String? dayStartTime,
+    bool? pushReviewEnabled,
+    bool? pushRoutineEnabled,
+    CalendarViewMode? calendarViewMode,
+    PlannerInputMode? plannerInputMode,
+    int? calendarCursorDay,
+    String? selectedBarId,
+    bool clearSelectedBar = false,
+    int? selectedDayIndex,
+    bool clearSelectedDay = false,
+    InfiniteRowUnit? infiniteUnit,
+    BarPrecision? barPrecision,
+    int? infiniteHeaderLines,
+    bool? infiniteCalExpanded,
+    Map<String, bool>? collapsedColumns,
+    Map<String, bool>? wideSevenLanes,
+    String? selectedHeaderKey,
+    bool clearSelectedHeader = false,
+    List<LaneTarget>? lanes,
+    Map<String, AreaRootTimer>? areaTimers,
+    Map<String, GoalNode>? goalNodes,
+    List<PeriodPriorityRule>? periodPriorities,
+    List<PlanBar>? bars,
+    List<ScheduleBlock>? schedules,
+    List<PlannerRecord>? plannerRecords,
+    List<PlanCheckItem>? checks,
+    List<ReasonPeriod>? reasons,
+    List<PeriodTemplate>? templates,
+    TimerMethod? timerMethod,
+    NumberSkin? numberSkin,
+    PomodoroMode? pomoMode,
+    PomodoroColorKey? pomoColorKey,
+    bool? pomoAuraEnabled,
+    bool? keepScreenAwake,
+    int? defaultFocusMin,
+    int? defaultBreakMin,
+    int? countdownMinutes,
+    TrackerTarget? trackerTarget,
+    bool clearTrackerTarget = false,
+    ActiveTimerRun? activeRun,
+    bool clearActiveRun = false,
+    ActiveExamRun? activeExamRun,
+    bool clearActiveExamRun = false,
+    StopResultPayload? pendingStopResult,
+    bool clearPendingStopResult = false,
+    List<TrackerLogEntry>? trackerLogs,
+    List<ExamTemplate>? examTemplates,
+    bool? isTimerFullscreen,
+    bool? isFullscreenRotated,
+    List<int>? reviewIntervals,
+    int? maxPostponements,
+    int? missDelayDays,
+    List<RoutineEntry>? routines,
+    List<ReviewEntry>? reviews,
+    List<TodoEntry>? todos,
+    List<CustomAnalysisView>? customAnalysisViews,
+    List<RetroDocument>? retros,
+    RetroDocument? editingRetroDraft,
+    bool clearEditingRetro = false,
+  }) {
+    return AppState(
+      initialized: initialized ?? this.initialized,
+      hasCompletedOnboarding:
+          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      user: user ?? this.user,
+      themeSetting: themeSetting ?? this.themeSetting,
+      todayIndex: todayIndex ?? this.todayIndex,
+      nowEpochMs: nowEpochMs ?? this.nowEpochMs,
+      timeSpeedMultiplier: timeSpeedMultiplier ?? this.timeSpeedMultiplier,
+      mainTab: mainTab ?? this.mainTab,
+      plannerSubTab: plannerSubTab ?? this.plannerSubTab,
+      trackerSubTab: trackerSubTab ?? this.trackerSubTab,
+      analysisSubTab: analysisSubTab ?? this.analysisSubTab,
+      reminderBranch: reminderBranch ?? this.reminderBranch,
+      railCollapsed: railCollapsed ?? this.railCollapsed,
+      trackerPanelCollapsed:
+          trackerPanelCollapsed ?? this.trackerPanelCollapsed,
+      pinnedPlannerMain: pinnedPlannerMain ?? this.pinnedPlannerMain,
+      settingsAnchor:
+          clearSettingsAnchor ? null : (settingsAnchor ?? this.settingsAnchor),
+      showMotivationBand: showMotivationBand ?? this.showMotivationBand,
+      motivationQuote: motivationQuote ?? this.motivationQuote,
+      dashboardWidgets: dashboardWidgets ?? this.dashboardWidgets,
+      dashboardPeriods: dashboardPeriods ?? this.dashboardPeriods,
+      weekStartDay: weekStartDay ?? this.weekStartDay,
+      dayStartTime: dayStartTime ?? this.dayStartTime,
+      pushReviewEnabled: pushReviewEnabled ?? this.pushReviewEnabled,
+      pushRoutineEnabled: pushRoutineEnabled ?? this.pushRoutineEnabled,
+      calendarViewMode: calendarViewMode ?? this.calendarViewMode,
+      plannerInputMode: plannerInputMode ?? this.plannerInputMode,
+      calendarCursorDay: calendarCursorDay ?? this.calendarCursorDay,
+      selectedBarId:
+          clearSelectedBar ? null : (selectedBarId ?? this.selectedBarId),
+      selectedDayIndex:
+          clearSelectedDay ? null : (selectedDayIndex ?? this.selectedDayIndex),
+      infiniteUnit: infiniteUnit ?? this.infiniteUnit,
+      barPrecision: barPrecision ?? this.barPrecision,
+      infiniteHeaderLines: infiniteHeaderLines ?? this.infiniteHeaderLines,
+      infiniteCalExpanded: infiniteCalExpanded ?? this.infiniteCalExpanded,
+      collapsedColumns: collapsedColumns ?? this.collapsedColumns,
+      wideSevenLanes: wideSevenLanes ?? this.wideSevenLanes,
+      selectedHeaderKey: clearSelectedHeader
+          ? null
+          : (selectedHeaderKey ?? this.selectedHeaderKey),
+      lanes: lanes ?? this.lanes,
+      areaTimers: areaTimers ?? this.areaTimers,
+      goalNodes: goalNodes ?? this.goalNodes,
+      periodPriorities: periodPriorities ?? this.periodPriorities,
+      bars: bars ?? this.bars,
+      schedules: schedules ?? this.schedules,
+      plannerRecords: plannerRecords ?? this.plannerRecords,
+      checks: checks ?? this.checks,
+      reasons: reasons ?? this.reasons,
+      templates: templates ?? this.templates,
+      timerMethod: timerMethod ?? this.timerMethod,
+      numberSkin: numberSkin ?? this.numberSkin,
+      pomoMode: pomoMode ?? this.pomoMode,
+      pomoColorKey: pomoColorKey ?? this.pomoColorKey,
+      pomoAuraEnabled: pomoAuraEnabled ?? this.pomoAuraEnabled,
+      keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
+      defaultFocusMin: defaultFocusMin ?? this.defaultFocusMin,
+      defaultBreakMin: defaultBreakMin ?? this.defaultBreakMin,
+      countdownMinutes: countdownMinutes ?? this.countdownMinutes,
+      trackerTarget:
+          clearTrackerTarget ? null : (trackerTarget ?? this.trackerTarget),
+      activeRun: clearActiveRun ? null : (activeRun ?? this.activeRun),
+      activeExamRun:
+          clearActiveExamRun ? null : (activeExamRun ?? this.activeExamRun),
+      pendingStopResult: clearPendingStopResult
+          ? null
+          : (pendingStopResult ?? this.pendingStopResult),
+      trackerLogs: trackerLogs ?? this.trackerLogs,
+      examTemplates: examTemplates ?? this.examTemplates,
+      isTimerFullscreen: isTimerFullscreen ?? this.isTimerFullscreen,
+      isFullscreenRotated: isFullscreenRotated ?? this.isFullscreenRotated,
+      reviewIntervals: reviewIntervals ?? this.reviewIntervals,
+      maxPostponements: maxPostponements ?? this.maxPostponements,
+      missDelayDays: missDelayDays ?? this.missDelayDays,
+      routines: routines ?? this.routines,
+      reviews: reviews ?? this.reviews,
+      todos: todos ?? this.todos,
+      customAnalysisViews: customAnalysisViews ?? this.customAnalysisViews,
+      retros: retros ?? this.retros,
+      editingRetroDraft: clearEditingRetro
+          ? null
+          : (editingRetroDraft ?? this.editingRetroDraft),
+    );
+  }
+
+  Map<String, dynamic> toPersistJson() => {
+    'hasCompletedOnboarding': hasCompletedOnboarding,
+    'user': user.toJson(),
+    'themeSetting': themeSetting.key,
+    'railCollapsed': railCollapsed,
+    'trackerPanelCollapsed': trackerPanelCollapsed,
+    'pinnedPlannerMain': pinnedPlannerMain,
+    'showMotivationBand': showMotivationBand,
+    'motivationQuote': motivationQuote,
+    'dashboardWidgets': dashboardWidgets,
+    'dashboardPeriods': dashboardPeriods,
+    'weekStartDay': weekStartDay,
+    'dayStartTime': dayStartTime,
+    'pushReviewEnabled': pushReviewEnabled,
+    'pushRoutineEnabled': pushRoutineEnabled,
+    'infiniteUnit': infiniteUnit.key,
+    'barPrecision': barPrecision.key,
+    'infiniteHeaderLines': infiniteHeaderLines,
+    'infiniteCalExpanded': infiniteCalExpanded,
+    'collapsedColumns': collapsedColumns,
+    'wideSevenLanes': wideSevenLanes,
+    'lanes': lanes.map((e) => e.toJson()).toList(),
+    'areaTimers': areaTimers.map((k, v) => MapEntry(k, v.toJson())),
+    'goalNodes': goalNodes.map((k, v) => MapEntry(k, v.toJson())),
+    'periodPriorities': periodPriorities.map((e) => e.toJson()).toList(),
+    'bars': bars.map((e) => e.toJson()).toList(),
+    'schedules': schedules.map((e) => e.toJson()).toList(),
+    'plannerRecords': plannerRecords.map((e) => e.toJson()).toList(),
+    'checks': checks.map((e) => e.toJson()).toList(),
+    'reasons': reasons.map((e) => e.toJson()).toList(),
+    'templates': templates.map((e) => e.toJson()).toList(),
+    'timerMethod': timerMethod.key,
+    'numberSkin': numberSkin.key,
+    'pomoMode': pomoMode.key,
+    'pomoColorKey': pomoColorKey.key,
+    'pomoAuraEnabled': pomoAuraEnabled,
+    'keepScreenAwake': keepScreenAwake,
+    'defaultFocusMin': defaultFocusMin,
+    'defaultBreakMin': defaultBreakMin,
+    'countdownMinutes': countdownMinutes,
+    'trackerTarget': trackerTarget?.toJson(),
+    'activeRun': activeRun?.toJson(),
+    'trackerLogs': trackerLogs.map((e) => e.toJson()).toList(),
+    'examTemplates': examTemplates.map((e) => e.toJson()).toList(),
+    'reviewIntervals': reviewIntervals,
+    'maxPostponements': maxPostponements,
+    'missDelayDays': missDelayDays,
+    'routines': routines.map((e) => e.toJson()).toList(),
+    'reviews': reviews.map((e) => e.toJson()).toList(),
+    'todos': todos.map((e) => e.toJson()).toList(),
+    'customAnalysisViews': customAnalysisViews.map((e) => e.toJson()).toList(),
+    'retros': retros.map((e) => e.toJson()).toList(),
+  };
+
+  AppState mergePersisted(Map<String, dynamic> j) {
+    return copyWith(
+      initialized: true,
+      hasCompletedOnboarding:
+          (j['hasCompletedOnboarding'] as bool?) ?? hasCompletedOnboarding,
+      user: j['user'] != null
+          ? UserAccount.fromJson(j['user'] as Map<String, dynamic>)
+          : user,
+      themeSetting: ThemeSetting.fromKey(j['themeSetting'] as String?),
+      railCollapsed: (j['railCollapsed'] as bool?) ?? railCollapsed,
+      trackerPanelCollapsed:
+          (j['trackerPanelCollapsed'] as bool?) ?? trackerPanelCollapsed,
+      pinnedPlannerMain:
+          (j['pinnedPlannerMain'] as String?) ?? pinnedPlannerMain,
+      showMotivationBand:
+          (j['showMotivationBand'] as bool?) ?? showMotivationBand,
+      motivationQuote: (j['motivationQuote'] as String?) ?? motivationQuote,
+      dashboardWidgets: (j['dashboardWidgets'] as List<dynamic>?)
+              ?.cast<String>() ??
+          dashboardWidgets,
+      dashboardPeriods: (j['dashboardPeriods'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v as String)) ??
+          dashboardPeriods,
+      weekStartDay: (j['weekStartDay'] as String?) ?? weekStartDay,
+      dayStartTime: (j['dayStartTime'] as String?) ?? dayStartTime,
+      pushReviewEnabled:
+          (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
+      pushRoutineEnabled:
+          (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,
+      infiniteUnit: InfiniteRowUnit.fromKey(j['infiniteUnit'] as String?),
+      barPrecision: BarPrecision.fromKey(j['barPrecision'] as String?),
+      infiniteHeaderLines:
+          (j['infiniteHeaderLines'] as int?) ?? infiniteHeaderLines,
+      infiniteCalExpanded:
+          (j['infiniteCalExpanded'] as bool?) ?? infiniteCalExpanded,
+      collapsedColumns: (j['collapsedColumns'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v as bool)) ??
+          collapsedColumns,
+      wideSevenLanes: (j['wideSevenLanes'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v as bool)) ??
+          wideSevenLanes,
+      lanes: (j['lanes'] as List<dynamic>?)
+              ?.map((e) => LaneTarget.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          lanes,
+      areaTimers: (j['areaTimers'] as Map<String, dynamic>?)?.map(
+            (k, v) =>
+                MapEntry(k, AreaRootTimer.fromJson(v as Map<String, dynamic>)),
+          ) ??
+          areaTimers,
+      goalNodes: (j['goalNodes'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, GoalNode.fromJson(v as Map<String, dynamic>)),
+          ) ??
+          goalNodes,
+      periodPriorities: (j['periodPriorities'] as List<dynamic>?)
+              ?.map((e) => PeriodPriorityRule.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          periodPriorities,
+      bars: (j['bars'] as List<dynamic>?)
+              ?.map((e) => PlanBar.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          bars,
+      schedules: (j['schedules'] as List<dynamic>?)
+              ?.map((e) => ScheduleBlock.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          schedules,
+      plannerRecords: (j['plannerRecords'] as List<dynamic>?)
+              ?.map((e) => PlannerRecord.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          plannerRecords,
+      checks: (j['checks'] as List<dynamic>?)
+              ?.map((e) => PlanCheckItem.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          checks,
+      reasons: (j['reasons'] as List<dynamic>?)
+              ?.map((e) => ReasonPeriod.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          reasons,
+      templates: (j['templates'] as List<dynamic>?)
+              ?.map((e) => PeriodTemplate.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          templates,
+      timerMethod: TimerMethod.fromKey(j['timerMethod'] as String?),
+      numberSkin: NumberSkin.fromKey(j['numberSkin'] as String?),
+      pomoMode: PomodoroMode.fromKey(j['pomoMode'] as String?),
+      pomoColorKey: PomodoroColorKey.fromKey(j['pomoColorKey'] as String?),
+      pomoAuraEnabled: (j['pomoAuraEnabled'] as bool?) ?? pomoAuraEnabled,
+      keepScreenAwake: (j['keepScreenAwake'] as bool?) ?? keepScreenAwake,
+      defaultFocusMin: (j['defaultFocusMin'] as int?) ?? defaultFocusMin,
+      defaultBreakMin: (j['defaultBreakMin'] as int?) ?? defaultBreakMin,
+      countdownMinutes: (j['countdownMinutes'] as int?) ?? countdownMinutes,
+      trackerTarget: j['trackerTarget'] != null
+          ? TrackerTarget.fromJson(j['trackerTarget'] as Map<String, dynamic>)
+          : trackerTarget,
+      trackerLogs: (j['trackerLogs'] as List<dynamic>?)
+              ?.map((e) => TrackerLogEntry.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          trackerLogs,
+      examTemplates: (j['examTemplates'] as List<dynamic>?)
+              ?.map((e) => ExamTemplate.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          examTemplates,
+      reviewIntervals: (j['reviewIntervals'] as List<dynamic>?)?.cast<int>() ??
+          reviewIntervals,
+      maxPostponements: (j['maxPostponements'] as int?) ?? maxPostponements,
+      missDelayDays: (j['missDelayDays'] as int?) ?? missDelayDays,
+      routines: (j['routines'] as List<dynamic>?)
+              ?.map((e) => RoutineEntry.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          routines,
+      reviews: (j['reviews'] as List<dynamic>?)
+              ?.map((e) => ReviewEntry.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          reviews,
+      todos: (j['todos'] as List<dynamic>?)
+              ?.map((e) => TodoEntry.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          todos,
+      customAnalysisViews: (j['customAnalysisViews'] as List<dynamic>?)
+              ?.map(
+                (e) => CustomAnalysisView.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          customAnalysisViews,
+      retros: (j['retros'] as List<dynamic>?)
+              ?.map((e) => RetroDocument.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          retros,
+    );
+  }
+}

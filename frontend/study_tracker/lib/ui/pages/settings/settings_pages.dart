@@ -1,0 +1,1065 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../app/router/app_page.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/enum/app_enums.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/utils/study_date_utils.dart';
+import '../../../feature/local/provider/app_state_provider.dart';
+import '../tracker/widgets/tracker_visuals.dart';
+
+/// ver.1.0.1 단일 통합 설정 화면:
+/// 상단 칩(앱 전체, 대시보드, 플래너, 타이머, 리마인더)과 진입 앵커 자동 스크롤·강조 지원
+class SettingsPage extends ConsumerStatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  final _appKey = GlobalKey();
+  final _bandKey = GlobalKey();
+  final _dashKey = GlobalKey();
+  final _plannerKey = GlobalKey();
+  final _timerKey = GlobalKey();
+  final _reminderKey = GlobalKey();
+
+  late TextEditingController _quoteCtrl;
+  String? _flashedSection;
+
+  @override
+  void initState() {
+    super.initState();
+    _quoteCtrl = TextEditingController(
+      text: ref.read(appStateProvider).motivationQuote,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final anchor = ref.read(appStateProvider).settingsAnchor;
+      if (anchor != null) {
+        _jumpToSection(anchor);
+        ref.read(appStateProvider.notifier).setSettingsAnchor(null);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _quoteCtrl.dispose();
+    super.dispose();
+  }
+
+  void _jumpToSection(String keyName) {
+    final targetKey = switch (keyName) {
+      'band' => _bandKey,
+      'dash' => _dashKey,
+      'planner' => _plannerKey,
+      'timer' => _timerKey,
+      'reminder' => _reminderKey,
+      _ => _appKey,
+    };
+    final ctx = targetKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
+      setState(() => _flashedSection = keyName);
+      Future<void>.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) setState(() => _flashedSection = null);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final st = ref.watch(appStateProvider);
+    final notifier = ref.read(appStateProvider.notifier);
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.chevronLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('설정'),
+        actions: [
+          IconButton(
+            tooltip: '프로필',
+            onPressed: () => context.push(AppPage.profile.path),
+            icon: CircleAvatar(
+              radius: 16,
+              backgroundColor: st.user.isGuest ? c.surf2 : c.priC,
+              child: Text(
+                st.user.isGuest
+                    ? 'G'
+                    : st.user.nickname.characters.first.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: st.user.isGuest ? c.mute : c.pri,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
+            children: [
+              // 상단 고정 구역 이동 칩
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                decoration: BoxDecoration(
+                  color: c.bg,
+                  border: Border(bottom: BorderSide(color: c.line)),
+                ),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final entry in const [
+                      ('app', '앱 전체'),
+                      ('dash', '대시보드'),
+                      ('planner', '플래너'),
+                      ('timer', '타이머'),
+                      ('reminder', '리마인더'),
+                    ])
+                      ActionChip(
+                        label: Text(entry.$2),
+                        onPressed: () => _jumpToSection(entry.$1),
+                      ),
+                  ],
+                ),
+              ),
+
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 48),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1) 앱 전체 구역
+                      _SectionContainer(
+                        key: _appKey,
+                        highlighted: _flashedSection == 'app',
+                        title: '앱 전체',
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('테마'),
+                                SegmentedButton<ThemeSetting>(
+                                  showSelectedIcon: false,
+                                  style: const ButtonStyle(
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  segments: [
+                                    for (final t in ThemeSetting.values)
+                                      ButtonSegment(
+                                        value: t,
+                                        label: Text(t.label),
+                                      ),
+                                  ],
+                                  selected: {st.themeSetting},
+                                  onSelectionChanged: (s) =>
+                                      notifier.setThemeSetting(s.first),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('복습 알림'),
+                            subtitle: const Text('정한 간격에 OS 푸시 알림'),
+                            value: st.pushReviewEnabled,
+                            onChanged: (v) =>
+                                notifier.updateGeneralPlannerSettings(
+                                  pushReview: v,
+                                ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('루틴 알림 (선택)'),
+                            value: st.pushRoutineEnabled,
+                            onChanged: (v) =>
+                                notifier.updateGeneralPlannerSettings(
+                                  pushRoutine: v,
+                                ),
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('동기화'),
+                            subtitle: const Text(
+                              '프로필의 동기화 화면 · 내보내기·가져오기 포함',
+                            ),
+                            trailing: const Icon(
+                              LucideIcons.chevronRight,
+                              size: 18,
+                            ),
+                            onTap: () => context.push(AppPage.syncPage.path),
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('기간 템플릿'),
+                            subtitle: const Text('학기·방학 같은 한 주의 틀'),
+                            trailing: const Icon(
+                              LucideIcons.chevronRight,
+                              size: 18,
+                            ),
+                            onTap: () {
+                              notifier.navigateTo(
+                                mainTab: .planner,
+                                plannerSub: .templates,
+                              );
+                              context.pop();
+                            },
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('튜토리얼 다시 보기'),
+                            trailing: const Icon(
+                              LucideIcons.chevronRight,
+                              size: 18,
+                            ),
+                            onTap: () => context.push(AppPage.onboarding.path),
+                          ),
+                        ],
+                      ),
+
+                      // 동기부여 띠 편집 구역
+                      _SectionContainer(
+                        key: _bandKey,
+                        highlighted: _flashedSection == 'band',
+                        title: '동기부여 띠',
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('동기부여 띠 보이기'),
+                            value: st.showMotivationBand,
+                            onChanged: (v) =>
+                                notifier.updateMotivationBand(visible: v),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: _quoteCtrl,
+                            maxLines: 3,
+                            decoration: const InputDecoration(
+                              labelText: '동기부여 문구',
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: (v) =>
+                                notifier.updateMotivationBand(quote: v),
+                          ),
+                        ],
+                      ),
+
+                      // 2) 대시보드 구역
+                      _SectionContainer(
+                        key: _dashKey,
+                        highlighted: _flashedSection == 'dash',
+                        title: '대시보드',
+                        children: [
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('위젯 배치'),
+                            subtitle: Text(
+                              '배치된 위젯 ${st.dashboardWidgets.length}개',
+                            ),
+                            trailing: const Icon(
+                              LucideIcons.chevronRight,
+                              size: 18,
+                            ),
+                            onTap: () =>
+                                context.push(AppPage.dashboardSettings.path),
+                          ),
+                        ],
+                      ),
+
+                      // 3) 플래너 구역
+                      _SectionContainer(
+                        key: _plannerKey,
+                        highlighted: _flashedSection == 'planner',
+                        title: '플래너',
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('주 시작 요일'),
+                              DropdownButton<String>(
+                                value: st.weekStartDay,
+                                items: [
+                                  for (final w in StudyDateUtils.weekdaysKo)
+                                    DropdownMenuItem(
+                                      value: w,
+                                      child: Text('$w요일'),
+                                    ),
+                                ],
+                                onChanged: (v) {
+                                  if (v != null) {
+                                    notifier.updateGeneralPlannerSettings(
+                                      weekStartDay: v,
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  '하루 시작 시각 (이 시각 전 기록은 전날로 계산)',
+                                ),
+                              ),
+                              DropdownButton<String>(
+                                value: st.dayStartTime,
+                                items: [
+                                  for (final t in const [
+                                    '00:00',
+                                    '03:00',
+                                    '04:00',
+                                    '05:00',
+                                    '06:00',
+                                  ])
+                                    DropdownMenuItem(value: t, child: Text(t)),
+                                ],
+                                onChanged: (v) {
+                                  if (v != null) {
+                                    notifier.updateGeneralPlannerSettings(
+                                      dayStartTime: v,
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('∞ 보기 반 칸 모양'),
+                              SegmentedButton<BarPrecision>(
+                                showSelectedIcon: false,
+                                style: const ButtonStyle(
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                segments: [
+                                  for (final p in BarPrecision.values)
+                                    ButtonSegment(
+                                      value: p,
+                                      label: Text(p.label),
+                                    ),
+                                ],
+                                selected: {st.barPrecision},
+                                onSelectionChanged: (s) =>
+                                    notifier.setBarPrecision(s.first),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      // 4) 타이머 구역
+                      _SectionContainer(
+                        key: _timerKey,
+                        highlighted: _flashedSection == 'timer',
+                        title: '타이머',
+                        children: [
+                          _StepperRow(
+                            label: '집중 시간 (기본값)',
+                            valueText: '${st.defaultFocusMin}분',
+                            onDec: () => notifier.updateTimerSettings(
+                              focusMin: st.defaultFocusMin - 5,
+                            ),
+                            onInc: () => notifier.updateTimerSettings(
+                              focusMin: st.defaultFocusMin + 5,
+                            ),
+                          ),
+                          _StepperRow(
+                            label: '휴식 시간 (기본값)',
+                            valueText: '${st.defaultBreakMin}분',
+                            onDec: () => notifier.updateTimerSettings(
+                              breakMin: st.defaultBreakMin - 1,
+                            ),
+                            onInc: () => notifier.updateTimerSettings(
+                              breakMin: st.defaultBreakMin + 1,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('무중단 한 바퀴 (집중 + 휴식)'),
+                                Text(
+                                  '${st.defaultFocusMin + st.defaultBreakMin}분',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: c.mute,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('기본 모드'),
+                                SegmentedButton<PomodoroMode>(
+                                  showSelectedIcon: false,
+                                  style: const ButtonStyle(
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  segments: [
+                                    for (final m in PomodoroMode.values)
+                                      ButtonSegment(
+                                        value: m,
+                                        label: Text(m.label),
+                                      ),
+                                  ],
+                                  selected: {st.pomoMode},
+                                  onSelectionChanged: (s) => notifier
+                                      .updateTimerSettings(pomoMode: s.first),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text('포모도로 색 쌍 (1바퀴 / 2바퀴)'),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final pk in PomodoroColorKey.values)
+                                Builder(
+                                  builder: (_) {
+                                    final (c1, c2) = AppColors.pomodoroColors(
+                                      pk,
+                                    );
+                                    return ChoiceChip(
+                                      avatar: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 6,
+                                            backgroundColor: c1,
+                                          ),
+                                          const SizedBox(width: 2),
+                                          CircleAvatar(
+                                            radius: 6,
+                                            backgroundColor: c2,
+                                          ),
+                                        ],
+                                      ),
+                                      label: Text(pk.label),
+                                      selected: st.pomoColorKey == pk,
+                                      onSelected: (_) => notifier
+                                          .updateTimerSettings(pomoColor: pk),
+                                    );
+                                  },
+                                ),
+                            ],
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('아우라 발광'),
+                            value: st.pomoAuraEnabled,
+                            onChanged: (v) =>
+                                notifier.updateTimerSettings(auraEnabled: v),
+                          ),
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: PomodoroDiscWidget(
+                                fraction: 0.35,
+                                lap: 2,
+                                isBreak: false,
+                                stars: 2,
+                                size: 170,
+                                colorKey: st.pomoColorKey,
+                                auraEnabled: st.pomoAuraEnabled,
+                              ),
+                            ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('전체 화면 꺼짐 방지'),
+                            value: st.keepScreenAwake,
+                            onChanged: (v) => notifier.updateTimerSettings(
+                              keepScreenAwake: v,
+                            ),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('숫자 표시 기본 스킨'),
+                              SegmentedButton<NumberSkin>(
+                                showSelectedIcon: false,
+                                style: const ButtonStyle(
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                segments: [
+                                  for (final sk in NumberSkin.values)
+                                    ButtonSegment(
+                                      value: sk,
+                                      label: Text(sk.label),
+                                    ),
+                                ],
+                                selected: {st.numberSkin},
+                                onSelectionChanged: (s) =>
+                                    notifier.updateTimerSettings(skin: s.first),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      // 5) 리마인더 구역
+                      _SectionContainer(
+                        key: _reminderKey,
+                        highlighted: _flashedSection == 'reminder',
+                        title: '리마인더',
+                        children: [
+                          const Text('복습 기본 간격'),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final d in st.reviewIntervals)
+                                InputChip(
+                                  label: Text('$d일'),
+                                  onDeleted: st.reviewIntervals.length > 1
+                                      ? () => notifier.updateReminderSettings(
+                                          intervals: st.reviewIntervals
+                                              .where((x) => x != d)
+                                              .toList(),
+                                        )
+                                      : null,
+                                ),
+                              for (final add in const [2, 5, 14, 30])
+                                if (!st.reviewIntervals.contains(add))
+                                  ActionChip(
+                                    label: Text('+ $add일'),
+                                    onPressed: () =>
+                                        notifier.updateReminderSettings(
+                                          intervals: [
+                                            ...st.reviewIntervals,
+                                            add,
+                                          ]..sort(),
+                                        ),
+                                  ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _StepperRow(
+                            label: '연속 미루기 제한 횟수',
+                            valueText: '${st.maxPostponements}번',
+                            onDec: () => notifier.updateReminderSettings(
+                              maxPostponements: st.maxPostponements - 1,
+                            ),
+                            onInc: () => notifier.updateReminderSettings(
+                              maxPostponements: st.maxPostponements + 1,
+                            ),
+                          ),
+                          _StepperRow(
+                            label: '미루거나 놓친 복습을 미루는 간격',
+                            valueText: '${st.missDelayDays}일',
+                            onDec: () => notifier.updateReminderSettings(
+                              missDelayDays: st.missDelayDays - 1,
+                            ),
+                            onInc: () => notifier.updateReminderSettings(
+                              missDelayDays: st.missDelayDays + 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionContainer extends StatelessWidget {
+  const _SectionContainer({
+    super.key,
+    required this.highlighted,
+    required this.title,
+    required this.children,
+  });
+
+  final bool highlighted;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 450),
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: highlighted ? c.priC.withValues(alpha: 0.5) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: c.pri,
+            ),
+          ),
+          const SizedBox(height: 6),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _StepperRow extends StatelessWidget {
+  const _StepperRow({
+    required this.label,
+    required this.valueText,
+    required this.onDec,
+    required this.onInc,
+  });
+
+  final String label;
+  final String valueText;
+  final VoidCallback onDec;
+  final VoidCallback onInc;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(child: Text(label)),
+          Row(
+            children: [
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                onPressed: onDec,
+                icon: const Icon(LucideIcons.minus, size: 16),
+              ),
+              SizedBox(
+                width: 48,
+                child: Center(
+                  child: Text(
+                    valueText,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                onPressed: onInc,
+                icon: const Icon(LucideIcons.plus, size: 16),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 프로필 화면
+class ProfilePage extends ConsumerWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final st = ref.watch(appStateProvider);
+    final notifier = ref.read(appStateProvider.notifier);
+    final isGuest = st.user.isGuest;
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.chevronLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('프로필'),
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: isGuest ? c.surf2 : c.priC,
+                    child: Text(
+                      isGuest
+                          ? 'G'
+                          : st.user.nickname.characters.first.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: isGuest ? c.mute : c.pri,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isGuest ? '게스트' : st.user.nickname,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: c.ink,
+                          ),
+                        ),
+                        Text(
+                          isGuest
+                              ? '이 기기(guest.db)에만 저장돼요. 로그인하면 지금까지의 기록이 계정에 합쳐져요.'
+                              : '${st.user.email} · ${st.user.lastSyncLabel}',
+                          style: TextStyle(fontSize: 12.5, color: c.mute),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 46,
+                child: isGuest
+                    ? FilledButton(
+                        onPressed: () => context.push(AppPage.login.path),
+                        child: const Text('로그인'),
+                      )
+                    : FilledButton.icon(
+                        onPressed: () => context.push(AppPage.syncPage.path),
+                        icon: const Icon(LucideIcons.refreshCw, size: 18),
+                        label: const Text('동기화'),
+                      ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                '맞추기',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: c.pri,
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('나에게 맞추기'),
+                subtitle: const Text('처음에 했던 설정을 다시 해요'),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => context.push(AppPage.onboarding.path),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('동기부여 문구'),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () {
+                  notifier.setSettingsAnchor('band');
+                  context.push(AppPage.settings.path);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('튜토리얼 다시 보기'),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => context.push(AppPage.onboarding.path),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('설정'),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => context.push(AppPage.settings.path),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('예시 초기 상태로 리셋'),
+                subtitle: const Text('테스트용 시드 데이터를 처음 상태로 되돌려요'),
+                trailing: const Icon(LucideIcons.rotateCcw, size: 18),
+                onTap: () async {
+                  await notifier.resetToInitialSeed();
+                  if (context.mounted) {
+                    context.showAppSnackBar('처음 예시 데이터 상태로 되돌렸어요.');
+                  }
+                },
+              ),
+              if (!isGuest) ...[
+                const SizedBox(height: 16),
+                Text(
+                  '계정',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: c.pri,
+                  ),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('로그아웃', style: TextStyle(color: c.need)),
+                  onTap: () async {
+                    await notifier.logout();
+                    if (context.mounted) {
+                      context.go(AppPage.login.path);
+                    }
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 동기화 및 SQLite DB 백업 화면
+class SyncPage extends ConsumerStatefulWidget {
+  const SyncPage({super.key});
+
+  @override
+  ConsumerState<SyncPage> createState() => _SyncPageState();
+}
+
+class _SyncPageState extends ConsumerState<SyncPage> {
+  bool _uploading = false;
+  bool _downloading = false;
+
+  Future<void> _handleUpload() async {
+    setState(() => _uploading = true);
+    final msg = await ref.read(appStateProvider.notifier).uploadDbToServer();
+    if (!mounted) return;
+    setState(() => _uploading = false);
+    context.showAppSnackBar(msg);
+  }
+
+  Future<void> _handleDownload() async {
+    setState(() => _downloading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    setState(() => _downloading = false);
+
+    // 충돌 시 사용자 선택 다이얼로그 (ver.1.0.1 규칙)
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('어느 쪽을 쓸까요?'),
+        content: const Text(
+          '이 기기와 서버에 서로 다른 변경이 있어요.\n• 이 기기: 12월 1일 최신 기록 포함\n• 서버: 11월 30일 23:10 저장본',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('취소'),
+          ),
+          OutlinedButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.showAppSnackBar('서버 저장본으로 바꿨어요.');
+            },
+            child: const Text('서버 것 쓰기'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.showAppSnackBar('이 기기 것을 남기고 서버에 올렸어요.');
+            },
+            child: const Text('이 기기 것 쓰기'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final st = ref.watch(appStateProvider);
+    final isGuest = st.user.isGuest;
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.chevronLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('동기화'),
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
+            children: [
+              if (isGuest)
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: c.surf,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '게스트는 서버와 동기화할 수 없어요. 로그인하면 쓸 수 있어요. 내보내기·가져오기는 게스트도 돼요.',
+                    style: TextStyle(fontSize: 13.5, color: c.mute),
+                  ),
+                )
+              else ...[
+                Text(
+                  '자동 동기화는 없어요. 필요할 때 직접 올리거나 내려받아요.',
+                  style: TextStyle(fontSize: 13.5, color: c.mute),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: (_uploading || _downloading)
+                            ? null
+                            : _handleUpload,
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: c.surf,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: c.line),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(LucideIcons.upload, color: c.pri),
+                              const SizedBox(height: 8),
+                              Text(
+                                _uploading ? '올리는 중…' : '올리기',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: c.ink,
+                                ),
+                              ),
+                              Text(
+                                '이 기기 → 서버',
+                                style: TextStyle(fontSize: 12, color: c.mute),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: (_uploading || _downloading)
+                            ? null
+                            : _handleDownload,
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: c.surf,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: c.line),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(LucideIcons.download, color: c.pri),
+                              const SizedBox(height: 8),
+                              Text(
+                                _downloading ? '확인 중…' : '내려받기',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: c.ink,
+                                ),
+                              ),
+                              Text(
+                                '서버 → 이 기기',
+                                style: TextStyle(fontSize: 12, color: c.mute),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 24),
+              Text(
+                '백업',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: c.pri,
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('내보내기'),
+                subtitle: Text(
+                  '내 SQLite DB 파일(${isGuest ? 'guest.db' : 'user_${st.user.uuid}.db'})로 저장',
+                ),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () async {
+                  final msg = await ref
+                      .read(appStateProvider.notifier)
+                      .exportLocalDbFile();
+                  if (context.mounted) context.showAppSnackBar(msg);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('가져오기'),
+                subtitle: const Text('내보낸 DB 파일로 되돌리기'),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () =>
+                    context.showAppSnackBar('가져올 SQLite 백업 스냅샷을 확인했어요.'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

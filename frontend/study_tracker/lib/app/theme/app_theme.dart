@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import '../../core/enum/app_enums.dart';
+
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.bg,
+    required this.surf,
+    required this.surf2,
+    required this.ink,
+    required this.mute,
+    required this.faint,
+    required this.line,
+    required this.pri,
+    required this.priC,
+    required this.sel,
+    required this.onPri,
+    required this.amber,
+    required this.amberC,
+    required this.need,
+    required this.reason,
+    required this.reasonC,
+    required this.ok,
+    required this.rec,
+  });
+
+  final Color bg;
+  final Color surf;
+  final Color surf2;
+  final Color ink;
+  final Color mute;
+  final Color faint;
+  final Color line;
+  final Color pri;
+  final Color priC;
+  final Color sel;
+  final Color onPri;
+  final Color amber;
+  final Color amberC;
+  final Color need;
+  final Color reason;
+  final Color reasonC;
+  final Color ok;
+  final Color rec;
+
+  static const light = AppColors(
+    bg: Color(0xFFFFFFFF),
+    surf: Color(0xFFF4F5F8),
+    surf2: Color(0xFFEAECF1),
+    ink: Color(0xFF16181D),
+    mute: Color(0xFF5B616E),
+    faint: Color(0xFF8A909C),
+    line: Color(0xFFDDE0E6),
+    pri: Color(0xFF3150D0),
+    priC: Color(0xFFE4E9FF),
+    sel: Color(0xFF7CC8F2),
+    onPri: Color(0xFFFFFFFF),
+    amber: Color(0xFFA86200),
+    amberC: Color(0xFFFFF2DC),
+    need: Color(0xFFC62828),
+    reason: Color(0xFFA4A9B3),
+    reasonC: Color(0xFFEEF0F3),
+    ok: Color(0xFF18804F),
+    rec: Color(0xFF1D6F52),
+  );
+
+  static const dark = AppColors(
+    bg: Color(0xFF14161B),
+    surf: Color(0xFF1B1E25),
+    surf2: Color(0xFF252932),
+    ink: Color(0xFFE9EBF1),
+    mute: Color(0xFF9BA2B0),
+    faint: Color(0xFF6F7684),
+    line: Color(0xFF2C313B),
+    pri: Color(0xFF93A7FF),
+    priC: Color(0xFF232D57),
+    sel: Color(0xFF7CC8F2),
+    onPri: Color(0xFF0B1233),
+    amber: Color(0xFFF2B24C),
+    amberC: Color(0xFF3A2B10),
+    need: Color(0xFFFF8A80),
+    reason: Color(0xFF59606E),
+    reasonC: Color(0xFF22252C),
+    ok: Color(0xFF5FD39A),
+    rec: Color(0xFF6FD0A6),
+  );
+
+  static (Color firstLap, Color secondLap) pomodoroColors(PomodoroColorKey key) =>
+      switch (key) {
+        .tomato => (const Color(0xFFE53935), const Color(0xFFF48FB1)),
+        .ocean => (const Color(0xFF1E88E5), const Color(0xFF90CAF9)),
+        .forest => (const Color(0xFF2E7D32), const Color(0xFFA5D6A7)),
+        .grape => (const Color(0xFF8E24AA), const Color(0xFFCE93D8)),
+      };
+
+  static Color areaColor(String area) => switch (area) {
+    '수능' => const Color(0xFF4A5A80),
+    '대학' => const Color(0xFF7A4FD0),
+    '운동' => const Color(0xFFD6790F),
+    '입시' => const Color(0xFFAD1457),
+    '취미' => const Color(0xFF00838F),
+    '일상관리' => const Color(0xFF546E7A),
+    _ => const Color(0xFF556070),
+  };
+
+  static Color parseHex(String hex) {
+    final cleaned = hex.replaceFirst('#', '');
+    if (cleaned.length == 6) {
+      return Color(int.parse('FF$cleaned', radix: 16));
+    }
+    if (cleaned.length == 8) {
+      return Color(int.parse(cleaned, radix: 16));
+    }
+    return const Color(0xFF3150D0);
+  }
+
+  @override
+  AppColors copyWith({
+    Color? bg,
+    Color? surf,
+    Color? surf2,
+    Color? ink,
+    Color? mute,
+    Color? faint,
+    Color? line,
+    Color? pri,
+    Color? priC,
+    Color? sel,
+    Color? onPri,
+    Color? amber,
+    Color? amberC,
+    Color? need,
+    Color? reason,
+    Color? reasonC,
+    Color? ok,
+    Color? rec,
+  }) {
+    return AppColors(
+      bg: bg ?? this.bg,
+      surf: surf ?? this.surf,
+      surf2: surf2 ?? this.surf2,
+      ink: ink ?? this.ink,
+      mute: mute ?? this.mute,
+      faint: faint ?? this.faint,
+      line: line ?? this.line,
+      pri: pri ?? this.pri,
+      priC: priC ?? this.priC,
+      sel: sel ?? this.sel,
+      onPri: onPri ?? this.onPri,
+      amber: amber ?? this.amber,
+      amberC: amberC ?? this.amberC,
+      need: need ?? this.need,
+      reason: reason ?? this.reason,
+      reasonC: reasonC ?? this.reasonC,
+      ok: ok ?? this.ok,
+      rec: rec ?? this.rec,
+    );
+  }
+
+  @override
+  AppColors lerp(ThemeExtension<AppColors>? other, double t) {
+    if (other is! AppColors) return this;
+    return AppColors(
+      bg: Color.lerp(bg, other.bg, t)!,
+      surf: Color.lerp(surf, other.surf, t)!,
+      surf2: Color.lerp(surf2, other.surf2, t)!,
+      ink: Color.lerp(ink, other.ink, t)!,
+      mute: Color.lerp(mute, other.mute, t)!,
+      faint: Color.lerp(faint, other.faint, t)!,
+      line: Color.lerp(line, other.line, t)!,
+      pri: Color.lerp(pri, other.pri, t)!,
+      priC: Color.lerp(priC, other.priC, t)!,
+      sel: Color.lerp(sel, other.sel, t)!,
+      onPri: Color.lerp(onPri, other.onPri, t)!,
+      amber: Color.lerp(amber, other.amber, t)!,
+      amberC: Color.lerp(amberC, other.amberC, t)!,
+      need: Color.lerp(need, other.need, t)!,
+      reason: Color.lerp(reason, other.reason, t)!,
+      reasonC: Color.lerp(reasonC, other.reasonC, t)!,
+      ok: Color.lerp(ok, other.ok, t)!,
+      rec: Color.lerp(rec, other.rec, t)!,
+    );
+  }
+}
+
+class AppTheme {
+  const AppTheme._();
+
+  static ThemeData get light {
+    const c = AppColors.light;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: c.pri,
+      brightness: Brightness.light,
+      primary: c.pri,
+      onPrimary: c.onPri,
+      primaryContainer: c.priC,
+      surface: c.bg,
+      onSurface: c.ink,
+      outline: c.line,
+      error: c.need,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: c.bg,
+      dividerColor: c.line,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFFFFFFF),
+        foregroundColor: Color(0xFF16181D),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+      cardTheme: CardThemeData(
+        color: c.surf,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.line),
+        ),
+      ),
+      extensions: const [c],
+    );
+  }
+
+  static ThemeData get dark {
+    const c = AppColors.dark;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: c.pri,
+      brightness: Brightness.dark,
+      primary: c.pri,
+      onPrimary: c.onPri,
+      primaryContainer: c.priC,
+      surface: c.bg,
+      onSurface: c.ink,
+      outline: c.line,
+      error: c.need,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: c.bg,
+      dividerColor: c.line,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF14161B),
+        foregroundColor: Color(0xFFE9EBF1),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+      cardTheme: CardThemeData(
+        color: c.surf,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.line),
+        ),
+      ),
+      extensions: const [c],
+    );
+  }
+}
