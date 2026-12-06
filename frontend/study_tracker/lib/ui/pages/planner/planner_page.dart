@@ -210,9 +210,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('밀린 계획 이월'),
-        content: Text(
+        content: AllowWrap(child: Text(
           '"${bar.title}" 계획이 아직 끝나지 않았어요.\n예비 칸(다음 주)으로 일정을 밀어줄까요?',
-        ),
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),

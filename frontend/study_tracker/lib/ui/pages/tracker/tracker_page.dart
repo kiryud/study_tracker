@@ -1507,10 +1507,10 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AllowWrap(child: Text(
                   '${StudyDateUtils.formatYmdWeekFromEpochMs(log.startMs)}${log.registered ? ' · 플래너와 공유된 기록이라 고치면 양쪽에 반영돼요' : ''}',
                   style: TextStyle(fontSize: 13, color: c.mute),
-                ),
+                )),
                 const SizedBox(height: 14),
                 Row(
                   children: [

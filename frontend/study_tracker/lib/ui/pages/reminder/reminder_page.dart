@@ -13,6 +13,7 @@ import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/nav_tab_bar.dart';
 import '../../widget/common/chip_row.dart';
+import '../../widget/common/allow_wrap.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -52,10 +53,10 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AllowWrap(child: Text(
                     '목표 ${routine.qtyGoal}${routine.qtyUnit}. 목표에 닿으면 했음으로 체크돼요.',
                     style: TextStyle(fontSize: 13, color: c.mute),
-                  ),
+                  )),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -141,10 +142,10 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AllowWrap(child: Text(
                     '기한을 정하면 플래너의 계획(투두)이 돼요. 리마인더와 플래너 양쪽에서 보이고, 어느 쪽에서 체크해도 같은 기록이에요.',
                     style: TextStyle(fontSize: 13, color: c.mute, height: 1.45),
-                  ),
+                  )),
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: () async {

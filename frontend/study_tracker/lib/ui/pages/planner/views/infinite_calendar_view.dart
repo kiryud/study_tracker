@@ -165,23 +165,37 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   }
 
   /// 잘린 머리 제목 끝에 '.' 점 찍기
-  String _fitHeaderLabel(String text, double availablePx) {
-    if (availablePx <= 10) return '';
-    double estimate(String s) {
-      double w = 0;
-      for (final rune in s.runes) {
-        w += rune > 0x1100 ? 12.0 : 7.0;
-      }
+  /// 목업 fitLabel: 실제 글꼴로 폭을 재서 [avail]에 들어가면 그대로, 아니면
+  /// 들어가는 만큼 남기고 끝에 말줄임(…).
+  static String fitLabel(
+    BuildContext context,
+    String text,
+    double avail,
+    TextStyle style,
+  ) {
+    if (avail <= 0 || text.isEmpty) return '';
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    final scaler = MediaQuery.textScalerOf(context);
+    double widthOf(String t) {
+      final tp = TextPainter(
+        text: TextSpan(text: t, style: base),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = tp.width;
+      tp.dispose();
       return w;
     }
 
-    if (estimate(text) <= availablePx) return text;
+    if (widthOf(text) <= avail) return text;
+    final dotW = widthOf('…');
     var out = '';
     for (final ch in text.characters) {
-      if (estimate('$out$ch.') > availablePx) break;
+      if (widthOf('$out$ch') + dotW > avail) break;
       out += ch;
     }
-    return out.isEmpty ? '' : '$out.';
+    return out.isEmpty ? '' : '$out…';
   }
 
   @override
@@ -669,27 +683,38 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       if (box.title.isNotEmpty &&
                           !(box.areaDotColor != null && box.width <= cellSize))
                         Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 3),
-                            child: Text(
-                              _fitHeaderLabel(
-                                box.title,
-                                box.width -
-                                    (box.areaDotColor != null ||
-                                            box.leafColor != null
-                                        ? 26
-                                        : 12),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.clip,
-                              style: TextStyle(
-                                fontSize: 12,
+                          child: Builder(
+                            builder: (context) {
+                              // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
+                              // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
+                              final narrow = box.width <= cellSize;
+                              final hasDot =
+                                  box.areaDotColor != null ||
+                                  (box.leafColor != null && !narrow);
+                              final avail =
+                                  box.width -
+                                  (narrow ? 6 : 16) -
+                                  (hasDot ? 14 : 0);
+                              final style = TextStyle(
+                                fontSize: box.isArea ? 12.5 : 12,
                                 fontWeight: box.isArea
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: box.isLeaf || box.isArea ? c.ink : c.mute,
-                              ),
-                            ),
+                                color: box.isLeaf || box.isArea
+                                    ? c.ink
+                                    : c.mute,
+                              );
+                              return Padding(
+                                padding: EdgeInsets.only(left: narrow ? 0 : 3),
+                                child: Text(
+                                  fitLabel(context, box.title, avail, style),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.clip,
+                                  style: style,
+                                ),
+                              );
+                            },
                           ),
                         ),
                     ],
@@ -821,24 +846,38 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       child: Stack(
         alignment: Alignment.center,
         children: [
+          // 목업 sxr: 사유 기간 전체가 띠 하나, 글자는 띠 위에서부터 세로로
+          // 쌓인다. 줄마다 띠 안 자기 위치만큼 올려서 잘라 보여 준다.
           if (activeReason != null)
-            Builder(
-              builder: (_) {
-                final firstRow = rowModel.rowOfDay(activeReason.startDay);
-                final charIdx = rowIdx - firstRow;
-                final clean = activeReason.text.replaceAll(' ', '');
-                final ch = (charIdx >= 0 && charIdx < clean.characters.length)
-                    ? clean.characters.elementAt(charIdx)
-                    : '';
-                return Text(
-                  ch,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: c.ink,
+            Positioned.fill(
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: 0,
+                  maxHeight: double.infinity,
+                  child: Transform.translate(
+                    offset: Offset(
+                      0,
+                      6 -
+                          (rowIdx -
+                                  rowModel.rowOfDay(activeReason.startDay)) *
+                              cellSize,
+                    ),
+                    child: AllowWrap(
+                      child: _StackedChars(
+                        clip: false,
+                        text: activeReason.text,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: c.ink,
+                          height: 1.15,
+                        ),
+                      ),
+                    ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           if (rowCheck.isNotEmpty)
             Positioned.fill(
@@ -1347,22 +1386,18 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                         color: col.color.withValues(alpha: 0.6),
                       ),
                     ),
-                    child: Column(
-                      children: [
-                        for (final ch in col.label
-                            .replaceAll(' ', '')
-                            .characters
-                            .take(8))
-                          Text(
-                            ch,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: col.color,
-                              height: 1.15,
-                            ),
-                          ),
-                      ],
+                    // 목업 stack(): 이름을 한 글자씩 세로로 쌓고, 칸 높이를
+                    // 넘는 글자는 잘라 숨긴다(줄바꿈 허용 구역).
+                    child: AllowWrap(
+                      child: _StackedChars(
+                        text: col.label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: col.color,
+                          height: 1.15,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -2460,5 +2495,41 @@ class _PlanBarPolygonPainter extends CustomPainter {
         oldDelegate.cellsInTrack != cellsInTrack ||
         oldDelegate.precision != precision ||
         oldDelegate.rowModel != rowModel;
+  }
+}
+
+/// 목업 stack(t): 빈칸을 빼고 한 글자씩 세로로 쌓는다. 받은 높이를 넘는
+/// 글자는 잘라서 숨긴다(overflow 없이).
+class _StackedChars extends StatelessWidget {
+  const _StackedChars({
+    required this.text,
+    required this.style,
+    this.clip = true,
+  });
+
+  final String text;
+  final TextStyle style;
+
+  /// false면 자르지 않고 글자 기둥만(바깥에서 자를 때)
+  final bool clip;
+
+  @override
+  Widget build(BuildContext context) {
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final ch in text.replaceAll(RegExp(r'\s+'), '').characters)
+          Text(ch, maxLines: 1, style: style),
+      ],
+    );
+    if (!clip) return column;
+    return ClipRect(
+      child: OverflowBox(
+        alignment: Alignment.topCenter,
+        minHeight: 0,
+        maxHeight: double.infinity,
+        child: column,
+      ),
+    );
   }
 }

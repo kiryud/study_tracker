@@ -11,6 +11,7 @@ import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
 import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
+import '../../../widget/common/allow_wrap.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -534,10 +535,10 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                AllowWrap(child: Text(
                   '${StudyDateUtils.formatMonthDayWeek(day)} · ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
                   style: TextStyle(fontSize: 13, color: c.mute),
-                ),
+                )),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
