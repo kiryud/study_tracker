@@ -45,10 +45,14 @@ class TimerService {
     return (defaultFocusMin, defaultBreakMin, '전체 설정 기본값');
   }
 
+  /// 화면에 그릴 값.
+  /// - 스톱워치: 지난 시간을 숫자로.
+  /// - 포모도로 칸: 원판과 카운트다운은 같은 시간 규격(사이클 | 무중단)이다.
+  ///   원판은 [TimerComputedView.fraction]·바퀴·별로, 카운트다운은 지금 단계
+  ///   (사이클: 집중 또는 휴식, 무중단: 한 바퀴)의 남은 시간을 숫자로 그린다.
   TimerComputedView computeView({
-    required TimerMethod method,
+    required TimerKind kind,
     required PomodoroMode pomoMode,
-    required int countdownMinutes,
     required ActiveTimerRun? run,
     required int nowMs,
     required int effectiveFocusMin,
@@ -58,55 +62,7 @@ class TimerService {
     final pomoSec = effectiveFocusMin * 60.0;
     final brkSec = effectiveBreakMin * 60.0;
 
-    if (method == .pomo) {
-      if (pomoMode == .nonStop) {
-        final oneLapSec = pomoSec + brkSec;
-        final lap = (elapsed / oneLapSec).floor() + 1;
-        final frac = (elapsed % oneLapSec) / oneLapSec;
-        final stars = (lap - 1).clamp(0, 24);
-        return TimerComputedView(
-          elapsedSeconds: elapsed,
-          displayClock: '',
-          fraction: frac,
-          lap: lap,
-          isBreak: false,
-          stars: stars,
-          effectiveFocusMin: effectiveFocusMin,
-          effectiveBreakMin: effectiveBreakMin,
-        );
-      } else {
-        final cycleSec = pomoSec + brkSec;
-        final completedCycles = (elapsed / cycleSec).floor();
-        final remInCycle = elapsed % cycleSec;
-        final inBreak = remInCycle >= pomoSec;
-        final frac = inBreak
-            ? (remInCycle - pomoSec) / brkSec
-            : remInCycle / pomoSec;
-        return TimerComputedView(
-          elapsedSeconds: elapsed,
-          displayClock: '',
-          fraction: frac,
-          lap: 1,
-          isBreak: inBreak,
-          stars: completedCycles.clamp(0, 24),
-          effectiveFocusMin: effectiveFocusMin,
-          effectiveBreakMin: effectiveBreakMin,
-        );
-      }
-    } else if (method == .down) {
-      final totalSec = countdownMinutes * 60.0;
-      final remaining = (totalSec - elapsed).clamp(0.0, totalSec);
-      return TimerComputedView(
-        elapsedSeconds: elapsed,
-        displayClock: StudyDateUtils.formatCountdownClock(remaining),
-        fraction: totalSec > 0 ? (elapsed / totalSec).clamp(0.0, 1.0) : 0.0,
-        lap: 1,
-        isBreak: false,
-        stars: 0,
-        effectiveFocusMin: effectiveFocusMin,
-        effectiveBreakMin: effectiveBreakMin,
-      );
-    } else {
+    if (kind == .stopwatch) {
       return TimerComputedView(
         elapsedSeconds: elapsed,
         displayClock: StudyDateUtils.formatClockSeconds(elapsed),
@@ -118,5 +74,36 @@ class TimerService {
         effectiveBreakMin: effectiveBreakMin,
       );
     }
+
+    final cycleSec = pomoSec + brkSec;
+    if (pomoMode == .nonStop) {
+      final lap = (elapsed / cycleSec).floor() + 1;
+      final inLap = elapsed % cycleSec;
+      return TimerComputedView(
+        elapsedSeconds: elapsed,
+        displayClock: StudyDateUtils.formatCountdownClock(cycleSec - inLap),
+        fraction: inLap / cycleSec,
+        lap: lap,
+        isBreak: false,
+        stars: (lap - 1).clamp(0, 24),
+        effectiveFocusMin: effectiveFocusMin,
+        effectiveBreakMin: effectiveBreakMin,
+      );
+    }
+    final completedCycles = (elapsed / cycleSec).floor();
+    final inCycle = elapsed % cycleSec;
+    final inBreak = inCycle >= pomoSec;
+    return TimerComputedView(
+      elapsedSeconds: elapsed,
+      displayClock: StudyDateUtils.formatCountdownClock(
+        inBreak ? cycleSec - inCycle : pomoSec - inCycle,
+      ),
+      fraction: inBreak ? (inCycle - pomoSec) / brkSec : inCycle / pomoSec,
+      lap: 1,
+      isBreak: inBreak,
+      stars: completedCycles.clamp(0, 24),
+      effectiveFocusMin: effectiveFocusMin,
+      effectiveBreakMin: effectiveBreakMin,
+    );
   }
 }

@@ -34,13 +34,17 @@ enum PlannerSubTab {
 }
 
 enum TrackerSubTab {
-  timer('timer', '일반 타이머'),
-  exam('exam', '시험 타이머'),
-  log('log', '트래커 기록');
+  pomo('pomo', '포모도로'),
+  stopwatch('stopwatch', '스톱워치'),
+  exam('exam', '시험'),
+  log('log', '기록');
 
   const TrackerSubTab(this.key, this.label);
   final String key;
   final String label;
+
+  /// 일반 타이머(포모도로·스톱워치) 칸인지
+  bool get isTimer => this == pomo || this == stopwatch;
 }
 
 enum AnalysisSubTab {
@@ -138,17 +142,35 @@ enum PlanCheckStatus {
       PlanCheckStatus.values.firstWhere((e) => e.key == k, orElse: () => .pending);
 }
 
-enum TimerMethod {
-  pomo('pomo', '포모도로'),
-  down('down', '카운트다운'),
-  up('up', '카운트업');
+/// 포모도로 칸의 보기. 같은 측정·같은 시간 규격(사이클 | 무중단)을
+/// 원판(포모도로)이나 숫자(카운트다운)로 보여 줄 뿐이라 측정 중에도 바꾼다.
+enum PomoView {
+  dial('dial', '포모도로'),
+  countdown('countdown', '카운트다운');
 
-  const TimerMethod(this.key, this.label);
+  const PomoView(this.key, this.label);
   final String key;
   final String label;
 
-  static TimerMethod fromKey(String? k) =>
-      TimerMethod.values.firstWhere((e) => e.key == k, orElse: () => .pomo);
+  static PomoView fromKey(String? k) =>
+      PomoView.values.firstWhere((e) => e.key == k, orElse: () => .dial);
+}
+
+/// 일반 타이머 측정의 종류. 측정은 시작한 칸에 묶인다.
+enum TimerKind {
+  pomo('pomo'),
+  stopwatch('stopwatch');
+
+  const TimerKind(this.key);
+  final String key;
+
+  TrackerSubTab get tab => switch (this) {
+    pomo => TrackerSubTab.pomo,
+    stopwatch => TrackerSubTab.stopwatch,
+  };
+
+  static TimerKind fromKey(String? k) =>
+      TimerKind.values.firstWhere((e) => e.key == k, orElse: () => .pomo);
 }
 
 enum NumberSkin {

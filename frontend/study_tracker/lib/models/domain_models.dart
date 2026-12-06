@@ -701,19 +701,27 @@ class ChildTimerRun {
 class ActiveTimerRun {
   const ActiveTimerRun({
     required this.startMs,
+    this.kind = TimerKind.pomo,
     this.pauseAccMs = 0,
     this.paused = false,
     this.pausedAtMs,
     this.pauses = 0,
     this.children = const [],
+    this.laps = const [],
   });
 
   final int startMs;
+
+  /// 시작한 칸(포모도로 | 스톱워치). 측정 중에는 다른 칸으로 못 바꾼다.
+  final TimerKind kind;
   final int pauseAccMs;
   final bool paused;
   final int? pausedAtMs;
   final int pauses;
   final List<ChildTimerRun> children;
+
+  /// 스톱워치 구간
+  final List<LapRecord> laps;
 
   double elapsedSecondsAt(int nowMs) {
     final effectiveNow = paused ? (pausedAtMs ?? nowMs) : nowMs;
@@ -727,28 +735,35 @@ class ActiveTimerRun {
     int? pausedAtMs,
     int? pauses,
     List<ChildTimerRun>? children,
+    List<LapRecord>? laps,
   }) {
     return ActiveTimerRun(
       startMs: startMs,
+      kind: kind,
       pauseAccMs: pauseAccMs ?? this.pauseAccMs,
       paused: paused ?? this.paused,
       pausedAtMs: pausedAtMs ?? this.pausedAtMs,
       pauses: pauses ?? this.pauses,
       children: children ?? this.children,
+      laps: laps ?? this.laps,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'startMs': startMs,
+    'kind': kind.key,
     'pauseAccMs': pauseAccMs,
     'paused': paused,
     'pausedAtMs': pausedAtMs,
     'pauses': pauses,
     'children': children.map((e) => e.toJson()).toList(),
+    'laps': laps.map((e) => e.toJson()).toList(),
   };
 
   factory ActiveTimerRun.fromJson(Map<String, dynamic> j) => ActiveTimerRun(
     startMs: j['startMs'] as int,
+    kind: TimerKind.fromKey(j['kind'] as String?),
+    laps: _lapsFromJson(j['laps']),
     pauseAccMs: (j['pauseAccMs'] as int?) ?? 0,
     paused: (j['paused'] as bool?) ?? false,
     pausedAtMs: j['pausedAtMs'] as int?,
@@ -773,6 +788,7 @@ class TrackerLogEntry {
     this.title = '',
     this.isExam = false,
     this.crashed = false,
+    this.laps = const [],
   });
 
   final String id;
@@ -786,6 +802,9 @@ class TrackerLogEntry {
   final String title;
   final bool isExam;
   final bool crashed;
+
+  /// 스톱워치 구간 또는 그 과목의 시험 랩
+  final List<LapRecord> laps;
 
   double get durationSeconds =>
       endMs == null ? 0 : ((endMs! - startMs) / 1000.0).clamp(0, 864000);
@@ -812,6 +831,7 @@ class TrackerLogEntry {
       title: title ?? this.title,
       isExam: isExam,
       crashed: crashed ?? this.crashed,
+      laps: laps,
     );
   }
 
@@ -827,6 +847,7 @@ class TrackerLogEntry {
     'title': title,
     'isExam': isExam,
     'crashed': crashed,
+    if (laps.isNotEmpty) 'laps': laps.map((e) => e.toJson()).toList(),
   };
 
   factory TrackerLogEntry.fromJson(Map<String, dynamic> j) => TrackerLogEntry(
@@ -841,6 +862,7 @@ class TrackerLogEntry {
     title: (j['title'] as String?) ?? '',
     isExam: (j['isExam'] as bool?) ?? false,
     crashed: (j['crashed'] as bool?) ?? false,
+    laps: _lapsFromJson(j['laps']),
   );
 }
 
@@ -917,23 +939,54 @@ class ExamTemplate {
   );
 }
 
-class ExamLapRecord {
-  const ExamLapRecord({
+/// 구간(랩) 기록. 시험 타이머와 스톱워치가 같이 쓴다.
+/// - [elapsedSeconds]: 측정(시험은 그 과목) 시작부터 구간을 끊은 때까지
+/// - [name]: 그 구간이 무엇이었는지. 찍을 때는 '랩 N'·'구간 N', 나중에 고친다.
+/// - [subject]: 시험 과목(스톱워치는 없음)
+class LapRecord {
+  const LapRecord({
     required this.name,
-    required this.subject,
     required this.elapsedSeconds,
+    this.subject,
   });
 
   final String name;
-  final String subject;
   final double elapsedSeconds;
+  final String? subject;
 
-  ExamLapRecord copyWith({String? name}) => ExamLapRecord(
+  LapRecord copyWith({String? name}) => LapRecord(
     name: name ?? this.name,
-    subject: subject,
     elapsedSeconds: elapsedSeconds,
+    subject: subject,
   );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'elapsedSeconds': elapsedSeconds,
+    if (subject != null) 'subject': subject,
+  };
+
+  factory LapRecord.fromJson(Map<String, dynamic> j) => LapRecord(
+    name: (j['name'] as String?) ?? '',
+    elapsedSeconds: ((j['elapsedSeconds'] as num?) ?? 0).toDouble(),
+    subject: j['subject'] as String?,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is LapRecord &&
+      other.name == name &&
+      other.elapsedSeconds == elapsedSeconds &&
+      other.subject == subject;
+
+  @override
+  int get hashCode => Object.hash(name, elapsedSeconds, subject);
 }
+
+List<LapRecord> _lapsFromJson(Object? raw) => [
+  for (final e in (raw as List<dynamic>? ?? const []))
+    LapRecord.fromJson(e as Map<String, dynamic>),
+];
 
 class ExamOutcomeRow {
   const ExamOutcomeRow({
@@ -974,13 +1027,13 @@ class ActiveExamRun {
   final int stepStartMs;
   final int overallStartMs;
   final List<ExamOutcomeRow> outcomes;
-  final List<ExamLapRecord> laps;
+  final List<LapRecord> laps;
 
   ActiveExamRun copyWith({
     int? stepIndex,
     int? stepStartMs,
     List<ExamOutcomeRow>? outcomes,
-    List<ExamLapRecord>? laps,
+    List<LapRecord>? laps,
   }) {
     return ActiveExamRun(
       templateId: templateId,
@@ -1002,7 +1055,7 @@ class StopResultPayload {
     this.pauses = 0,
     this.target,
     this.examOutcomes,
-    this.examLaps = const [],
+    this.laps = const [],
     this.examName,
   });
 
@@ -1012,7 +1065,9 @@ class StopResultPayload {
   final int pauses;
   final TrackerTarget? target;
   final List<ExamOutcomeRow>? examOutcomes;
-  final List<ExamLapRecord> examLaps;
+
+  /// 시험 랩 또는 스톱워치 구간
+  final List<LapRecord> laps;
   final String? examName;
 
   bool get isExam => examOutcomes != null;

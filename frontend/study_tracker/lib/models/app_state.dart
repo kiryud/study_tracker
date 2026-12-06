@@ -59,7 +59,7 @@ class AppState {
     required this.reasons,
     required this.templates,
     // 트래커 설정 & 데이터
-    required this.timerMethod,
+    required this.pomoView,
     required this.numberSkin,
     required this.pomoMode,
     required this.pomoColorId,
@@ -68,7 +68,6 @@ class AppState {
     required this.keepScreenAwake,
     required this.defaultFocusMin,
     required this.defaultBreakMin,
-    required this.countdownMinutes,
     required this.trackerTarget,
     required this.activeRun,
     required this.activeExamRun,
@@ -91,7 +90,7 @@ class AppState {
   }) : lanes = _bindLanes(lanes, treeOf(nodes));
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 2;
+  static const schemaVersion = 3;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -161,7 +160,8 @@ class AppState {
   final List<ReasonPeriod> reasons;
   final List<PeriodTemplate> templates;
 
-  final TimerMethod timerMethod;
+  /// 포모도로 칸의 보기(원판 | 카운트다운). 같은 측정의 보기라 측정 중에도 바뀐다.
+  final PomoView pomoView;
   final NumberSkin numberSkin;
   final PomodoroMode pomoMode;
   /// 고른 포모도로 색 쌍 id (기본 프리셋 또는 직접 만든 쌍)
@@ -184,7 +184,6 @@ class AppState {
   final bool keepScreenAwake;
   final int defaultFocusMin;
   final int defaultBreakMin;
-  final int countdownMinutes;
   final TrackerTarget? trackerTarget;
   final ActiveTimerRun? activeRun;
   final ActiveExamRun? activeExamRun;
@@ -217,7 +216,7 @@ class AppState {
       nowEpochMs: initialNowMs,
       mainTab: .dash,
       plannerSubTab: .calendar,
-      trackerSubTab: .timer,
+      trackerSubTab: .pomo,
       analysisSubTab: .views,
       reminderBranch: .all,
       railCollapsed: false,
@@ -265,7 +264,7 @@ class AppState {
       checks: SeedData.defaultChecks(),
       reasons: SeedData.defaultReasons(),
       templates: SeedData.defaultTemplates(),
-      timerMethod: .pomo,
+      pomoView: .dial,
       numberSkin: .plain,
       pomoMode: .cycle,
       pomoColorId: 'tomato',
@@ -274,7 +273,6 @@ class AppState {
       keepScreenAwake: true,
       defaultFocusMin: 25,
       defaultBreakMin: 5,
-      countdownMinutes: 25,
       trackerTarget: const TrackerTarget(laneId: 'math', barId: 'b2'),
       activeRun: null,
       activeExamRun: null,
@@ -381,7 +379,7 @@ class AppState {
     List<PlanCheckItem>? checks,
     List<ReasonPeriod>? reasons,
     List<PeriodTemplate>? templates,
-    TimerMethod? timerMethod,
+    PomoView? pomoView,
     NumberSkin? numberSkin,
     PomodoroMode? pomoMode,
     String? pomoColorId,
@@ -390,7 +388,6 @@ class AppState {
     bool? keepScreenAwake,
     int? defaultFocusMin,
     int? defaultBreakMin,
-    int? countdownMinutes,
     TrackerTarget? trackerTarget,
     bool clearTrackerTarget = false,
     ActiveTimerRun? activeRun,
@@ -468,7 +465,7 @@ class AppState {
       checks: checks ?? this.checks,
       reasons: reasons ?? this.reasons,
       templates: templates ?? this.templates,
-      timerMethod: timerMethod ?? this.timerMethod,
+      pomoView: pomoView ?? this.pomoView,
       numberSkin: numberSkin ?? this.numberSkin,
       pomoMode: pomoMode ?? this.pomoMode,
       pomoColorId: pomoColorId ?? this.pomoColorId,
@@ -477,7 +474,6 @@ class AppState {
       keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
       defaultFocusMin: defaultFocusMin ?? this.defaultFocusMin,
       defaultBreakMin: defaultBreakMin ?? this.defaultBreakMin,
-      countdownMinutes: countdownMinutes ?? this.countdownMinutes,
       trackerTarget:
           clearTrackerTarget ? null : (trackerTarget ?? this.trackerTarget),
       activeRun: clearActiveRun ? null : (activeRun ?? this.activeRun),
@@ -537,7 +533,7 @@ class AppState {
     'checks': checks.map((e) => e.toJson()).toList(),
     'reasons': reasons.map((e) => e.toJson()).toList(),
     'templates': templates.map((e) => e.toJson()).toList(),
-    'timerMethod': timerMethod.key,
+    'pomoView': pomoView.key,
     'numberSkin': numberSkin.key,
     'pomoMode': pomoMode.key,
     'pomoColorKey': pomoColorId,
@@ -546,7 +542,6 @@ class AppState {
     'keepScreenAwake': keepScreenAwake,
     'defaultFocusMin': defaultFocusMin,
     'defaultBreakMin': defaultBreakMin,
-    'countdownMinutes': countdownMinutes,
     'trackerTarget': trackerTarget?.toJson(),
     'activeRun': activeRun?.toJson(),
     'trackerLogs': trackerLogs.map((e) => e.toJson()).toList(),
@@ -649,7 +644,7 @@ class AppState {
               ?.map((e) => PeriodTemplate.fromJson(e as Map<String, dynamic>))
               .toList() ??
           templates,
-      timerMethod: TimerMethod.fromKey(j['timerMethod'] as String?),
+      pomoView: PomoView.fromKey(j['pomoView'] as String?),
       numberSkin: NumberSkin.fromKey(j['numberSkin'] as String?),
       pomoMode: PomodoroMode.fromKey(j['pomoMode'] as String?),
       pomoColorId: (j['pomoColorKey'] as String?) ?? pomoColorId,
@@ -664,7 +659,6 @@ class AppState {
       keepScreenAwake: (j['keepScreenAwake'] as bool?) ?? keepScreenAwake,
       defaultFocusMin: (j['defaultFocusMin'] as int?) ?? defaultFocusMin,
       defaultBreakMin: (j['defaultBreakMin'] as int?) ?? defaultBreakMin,
-      countdownMinutes: (j['countdownMinutes'] as int?) ?? countdownMinutes,
       trackerTarget: j['trackerTarget'] != null
           ? TrackerTarget.fromJson(j['trackerTarget'] as Map<String, dynamic>)
           : trackerTarget,

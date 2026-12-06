@@ -8,6 +8,25 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   var j = Map<String, dynamic>.from(raw);
   final version = (j['schemaVersion'] as int?) ?? 1;
   if (version < 2) j = _v1ToV2(j);
+  if (version < 3) j = _v2ToV3(j);
+  return j;
+}
+
+/// v2 → v3: 트래커 칸을 포모도로 | 스톱워치 | 시험 | 기록으로.
+/// - timerMethod 'down'(카운트다운)은 포모도로 칸의 카운트다운 보기, 그 밖은 원판.
+///   카운트다운만 쓰던 countdownMinutes는 버린다(포모도로 시간 규격을 같이 씀).
+/// - 저장된 측정에는 종류를 붙인다: 'up'(카운트업)이면 스톱워치, 아니면 포모도로.
+Map<String, dynamic> _v2ToV3(Map<String, dynamic> j) {
+  final method = j.remove('timerMethod') as String?;
+  j.remove('countdownMinutes');
+  j['pomoView'] ??= method == 'down' ? 'countdown' : 'dial';
+  final run = j['activeRun'];
+  if (run is Map) {
+    final r = Map<String, dynamic>.from(run);
+    r['kind'] ??= method == 'up' ? 'stopwatch' : 'pomo';
+    j['activeRun'] = r;
+  }
+  j['schemaVersion'] = 3;
   return j;
 }
 

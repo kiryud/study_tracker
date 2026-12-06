@@ -262,10 +262,18 @@ class AppStateNotifier extends Notifier<AppState> {
     PlannerInputMode? plannerMode,
     int? jumpDay,
   }) {
+    // 측정 중이면 다른 타이머 칸 대신 측정 중인 칸으로
+    final run = state.activeRun;
+    final tracker = (trackerSub != null &&
+            trackerSub.isTimer &&
+            run != null &&
+            run.kind.tab != trackerSub)
+        ? run.kind.tab
+        : trackerSub;
     state = state.copyWith(
       mainTab: mainTab,
       plannerSubTab: plannerSub ?? state.plannerSubTab,
-      trackerSubTab: trackerSub ?? state.trackerSubTab,
+      trackerSubTab: tracker ?? state.trackerSubTab,
       analysisSubTab: analysisSub ?? state.analysisSubTab,
       reminderBranch: reminderBranch ?? state.reminderBranch,
       plannerInputMode: plannerMode ?? state.plannerInputMode,
@@ -278,8 +286,19 @@ class AppStateNotifier extends Notifier<AppState> {
   void setPlannerSubTab(PlannerSubTab sub) =>
       state = state.copyWith(plannerSubTab: sub);
 
-  void setTrackerSubTab(TrackerSubTab sub) =>
-      state = state.copyWith(trackerSubTab: sub);
+  /// 측정 중에 다른 타이머 칸(포모도로 ↔ 스톱워치)으로는 못 간다.
+  /// 시험·기록은 언제든. 막히면 false.
+  bool canOpenTrackerSub(TrackerSubTab sub) {
+    final run = state.activeRun;
+    return !(sub.isTimer && run != null && run.kind.tab != sub);
+  }
+
+  /// 트래커 칸 바꾸기. 막히면([canOpenTrackerSub]) 그대로 두고 false.
+  bool setTrackerSubTab(TrackerSubTab sub) {
+    if (!canOpenTrackerSub(sub)) return false;
+    state = state.copyWith(trackerSubTab: sub);
+    return true;
+  }
 
   void setAnalysisSubTab(AnalysisSubTab sub) =>
       state = state.copyWith(analysisSubTab: sub);
@@ -361,10 +380,12 @@ class AppStateNotifier extends Notifier<AppState> {
   }) {
     state = state.copyWith(
       mainTab: .tracker,
-      trackerSubTab: .timer,
-      timerMethod: .up,
+      trackerSubTab: .stopwatch,
       trackerTarget: TrackerTarget(laneId: laneId, barId: barId),
-      activeRun: ActiveTimerRun(startMs: state.nowEpochMs),
+      activeRun: ActiveTimerRun(
+        startMs: state.nowEpochMs,
+        kind: .stopwatch,
+      ),
     );
     _persist();
   }
@@ -540,9 +561,9 @@ class AppStateNotifier extends Notifier<AppState> {
 
   // ──────────────────── 타임 트래커 동작 ────────────────────
 
-  void setTimerMethod(TimerMethod method) {
-    if (state.activeRun != null) return;
-    state = state.copyWith(timerMethod: method);
+  /// 포모도로 칸 보기(원판 | 카운트다운). 같은 측정의 보기라 측정 중에도 바꾼다.
+  void setPomoView(PomoView view) {
+    state = state.copyWith(pomoView: view);
     _persist();
   }
 
@@ -554,13 +575,6 @@ class AppStateNotifier extends Notifier<AppState> {
 
   void setNumberSkin(NumberSkin skin) {
     state = state.copyWith(numberSkin: skin);
-    _persist();
-  }
-
-  void adjustCountdownMinutes(int delta) {
-    if (state.activeRun != null) return;
-    final next = (state.countdownMinutes + delta).clamp(1, 600);
-    state = state.copyWith(countdownMinutes: next);
     _persist();
   }
 
@@ -657,7 +671,13 @@ class AppStateNotifier extends Notifier<AppState> {
     final now = state.nowEpochMs;
     final run = state.activeRun;
     if (run == null) {
-      state = state.copyWith(activeRun: ActiveTimerRun(startMs: now));
+      // 시작한 칸에 측정이 묶인다
+      final kind = state.trackerSubTab == .stopwatch
+          ? TimerKind.stopwatch
+          : TimerKind.pomo;
+      state = state.copyWith(
+        activeRun: ActiveTimerRun(startMs: now, kind: kind),
+      );
     } else if (run.paused) {
       final addedPause = now - (run.pausedAtMs ?? now);
       state = state.copyWith(
@@ -694,7 +714,45 @@ class AppStateNotifier extends Notifier<AppState> {
         totalSeconds: totalSec,
         pauses: run.pauses,
         target: state.trackerTarget,
+        laps: run.laps,
       ),
+    );
+    _persist();
+  }
+
+  /// 스톱워치 구간 끊기: 측정 시작부터 지금까지를 '구간 N'으로.
+  /// 일시정지 중이거나 스톱워치 측정이 아니면 아무것도 안 한다.
+  void recordStopwatchLap() {
+    final run = state.activeRun;
+    if (run == null || run.paused || run.kind != .stopwatch) return;
+    final lap = LapRecord(
+      name: '구간 ${run.laps.length + 1}',
+      elapsedSeconds: run.elapsedSecondsAt(state.nowEpochMs),
+    );
+    state = state.copyWith(activeRun: run.copyWith(laps: [...run.laps, lap]));
+    _persist();
+  }
+
+  /// 스톱워치 구간이 무엇이었는지 적기
+  void renameStopwatchLap(int index, String name) {
+    final run = state.activeRun;
+    if (run == null || index < 0 || index >= run.laps.length) return;
+    final laps = [...run.laps];
+    laps[index] = laps[index].copyWith(name: name);
+    final res = state.pendingStopResult;
+    state = state.copyWith(
+      activeRun: run.copyWith(laps: laps),
+      // 멈춘 뒤 결과 창이 떠 있을 때 고쳐도 기록에 들어가게
+      pendingStopResult: res == null || res.isExam
+          ? null
+          : StopResultPayload(
+              startMs: res.startMs,
+              endMs: res.endMs,
+              totalSeconds: res.totalSeconds,
+              pauses: res.pauses,
+              target: res.target,
+              laps: laps,
+            ),
     );
     _persist();
   }
@@ -768,6 +826,10 @@ class AppStateNotifier extends Notifier<AppState> {
               kind: '시험',
               title: '${res.examName ?? '시험'} · ${row.subjectName}',
               isExam: true,
+              laps: [
+                for (final l in res.laps)
+                  if (l.subject == row.subjectName) l,
+              ],
             ),
           );
         }
@@ -786,6 +848,7 @@ class AppStateNotifier extends Notifier<AppState> {
           registered: registerToPlanner && (tg?.hasAny ?? false),
           kind: '일반',
           title: title,
+          laps: res.laps,
         ),
       );
     }
@@ -881,7 +944,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final step = tpl.items[ex.stepIndex];
     if (!step.isTest) return;
     final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
-    final lap = ExamLapRecord(
+    final lap = LapRecord(
       name: '랩 ${ex.laps.length + 1}',
       subject: step.subjectName!,
       elapsedSeconds: elapsed,
@@ -973,7 +1036,7 @@ class AppStateNotifier extends Notifier<AppState> {
         totalSeconds: totalUsed,
         target: TrackerTarget(area: tpl.area),
         examOutcomes: outcomes,
-        examLaps: ex.laps,
+        laps: ex.laps,
         examName: tpl.name,
       ),
     );

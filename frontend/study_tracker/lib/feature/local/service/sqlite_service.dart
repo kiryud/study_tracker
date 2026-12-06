@@ -68,14 +68,15 @@ class SqliteService {
   }
 
   /// DB 버전. 1: 처음 / 2: 앱 상태 JSON에 1층 노드 트리(schemaVersion 2)
-  static const dbVersion = 2;
+  static const dbVersion = 3;
 
   /// 앱 상태를 담는 칸 이름
   static const appStateCollection = 'app_state_v1';
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     await _onCreate(db, newVersion);
-    if (oldVersion < 2) {
+    // 2: 1층 노드 트리, 3: 트래커 칸(포모도로 | 스톱워치 | 시험 | 기록)
+    if (oldVersion < 3) {
       await migrateStoredAppState(
         read: () async {
           final rows = await db.query(
