@@ -35,6 +35,10 @@ const widths = [320.0, 600.0, 840.0, 1280.0];
 const textScales = [1.0, 1.3];
 const viewHeight = 800.0;
 
+/// 가로로 눕힌 폰(폭×높이). 타이머처럼 높이에 맞춰 배치를 바꾸는 화면만 돈다.
+const landscapeSizes = [Size(844, 390), Size(740, 360)];
+const landscapeScenarios = ['트래커/포모도로', '트래커/카운트다운', '트래커/카운트업'];
+
 /// 아직 못 고친 조합. 키: '<시나리오> w=<폭> s=<배율>'. 값: 남은 오류 요약.
 const Map<String, String> knownFailures = {};
 
@@ -494,10 +498,11 @@ Future<List<String>> _run(
   WidgetTester t,
   Scenario sc,
   double w,
-  double s,
-) async {
+  double s, {
+  double h = viewHeight,
+}) async {
   SharedPreferences.setMockInitialValues({});
-  t.view.physicalSize = Size(w, viewHeight);
+  t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
   t.platformDispatcher.textScaleFactorTestValue = s;
   addTearDown(t.view.reset);
@@ -582,6 +587,20 @@ void main() {
             final errors = await _run(t, sc, w, s);
             expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
           }, skip: known != null);
+        }
+      }
+      if (landscapeScenarios.contains(sc.name)) {
+        for (final size in landscapeSizes) {
+          for (final s in textScales) {
+            final key =
+                '${sc.name} ${size.width.toInt()}x${size.height.toInt()} s=$s';
+            testWidgets('가로 ${size.width.toInt()}x${size.height.toInt()} s=$s', (
+              t,
+            ) async {
+              final errors = await _run(t, sc, size.width, s, h: size.height);
+              expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+            });
+          }
         }
       }
     });

@@ -16,6 +16,7 @@ import '../../../models/domain_models.dart';
 import '../../../models/seed_data.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/node_picker_sheet.dart';
+import 'widgets/timer_body_layout.dart';
 import 'widgets/tracker_visuals.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
 import '../../widget/common/nav_tab_bar.dart';
@@ -320,7 +321,6 @@ class _NormalTimerView extends ConsumerWidget {
       effectiveBreakMin: breakMin,
     );
 
-    final visualSize = isPhone ? 260.0 : 320.0;
     final target = st.trackerTarget;
     final targetColor = target == null
         ? c.line
@@ -338,51 +338,18 @@ class _NormalTimerView extends ConsumerWidget {
                     ? '오늘: ${target.todayTitle}'
                     : '계획 연결 없음'));
 
-    return Column(
-      children: [
-        // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
-        NavTabBar(
-          items: [
-            for (final m in TimerMethod.values)
-              NavTabItem(
-                icon: _methodIcon(m),
-                label: m.label,
-                selected: st.timerMethod == m,
-                onTap: () {
-                  if (run != null) {
-                    context.showAppSnackBar(
-                      '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-                    );
-                  } else {
-                    notifier.setTimerMethod(m);
-                  }
-                },
-              ),
-          ],
-        ),
-
-        Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 36),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: Column(
-                        children: [
-                          // 대상 고르기 + 팔레트 + 전체화면 + 설정
-                          Row(
-                            children: [
-                              Expanded(
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () async {
-                                    if (run != null) {
-                                      context.showAppSnackBar(
-                                        '측정 중에는 대상을 바꿀 수 없어요.',
-                                      );
+    // 대상 고르기 + 팔레트 + 전체화면 + 설정
+    final topRow =
+      Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () async {
+                if (run != null) {
+                  context.showAppSnackBar(
+                    '측정 중에는 대상을 바꿀 수 없어요.',
+                  );
                                       return;
                                     }
                                     final picked = await showNodePickerSheet(
@@ -498,160 +465,193 @@ class _NormalTimerView extends ConsumerWidget {
                                 ),
                               ),
                             ],
-                          ),
-                          const SizedBox(height: 16),
+                          );
 
-                          // 시계 영역 (방식 전환 시 위아래로 흔들리지 않도록 고정 높이 유지)
-                          // 받은 폭보다 크지 않게 (최대 260/320)
-                          LayoutBuilder(
-                            builder: (context, cons) {
-                              final vs = math.min(visualSize, cons.maxWidth);
-                              return SizedBox(
-                                height: vs,
-                                child: Center(
-                                  child: st.timerMethod == .pomo
-                                      ? PomodoroDiscWidget(
-                                          fraction: computed.fraction,
-                                          lap: computed.lap,
-                                          isBreak: computed.isBreak,
-                                          stars: computed.stars,
-                                          size: vs,
-                                          pair: st.pomoPair,
-                                          auraEnabled: st.pomoAuraEnabled,
-                                        )
-                                      : FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: DigitalClockDisplay(
-                                            text: computed.displayClock,
-                                            skin: st.numberSkin,
-                                            large: true,
-                                          ),
-                                        ),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 8),
+    // 시계: TimerBodyLayout이 정한 칸에 맞춰 커지고 줄어든다
+    final clockArea = LayoutBuilder(
+      builder: (context, cons) {
+        final side = math.min(cons.maxWidth, cons.maxHeight);
+        return Center(
+          child: st.timerMethod == .pomo
+              ? PomodoroDiscWidget(
+                  fraction: computed.fraction,
+                  lap: computed.lap,
+                  isBreak: computed.isBreak,
+                  stars: computed.stars,
+                  size: side,
+                  pair: st.pomoPair,
+                  auraEnabled: st.pomoAuraEnabled,
+                )
+              : FittedBox(
+                  fit: BoxFit.contain,
+                  child: DigitalClockDisplay(
+                    text: computed.displayClock,
+                    skin: st.numberSkin,
+                    large: true,
+                  ),
+                ),
+        );
+      },
+    );
 
-                          // 고정 40dp 옵션 바 (포모도로: 사이클|무중단 동일 폭, 카운트다운: -10|-|N분|+|+10)
-                          SizedBox(
-                            height: 40,
-                            child: Center(
-                              child: _buildFixedHeightOptionRow(
-                                context,
-                                c,
-                                st,
-                                notifier,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
+    // 옵션 바·조작 버튼·하위 대상 목록
+    final controls = Column(
+      children: [
+        // 고정 40dp 옵션 바 (포모도로: 사이클|무중단 동일 폭, 카운트다운: -10|-|N분|+|+10)
+        SizedBox(
+          height: 40,
+          child: Center(
+            child: _buildFixedHeightOptionRow(
+              context,
+              c,
+              st,
+              notifier,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
 
-                          // 조작 버튼 (정지 / 시작·일시정지 / 하위 대상 동시 측정)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _CircleActionBtn(
-                                size: 56,
-                                backgroundColor: c.surf2,
-                                foregroundColor: c.ink,
-                                enabled: run != null,
-                                icon: LucideIcons.square,
-                                tooltip: '정지',
-                                onTap: notifier.stopActiveTimer,
-                              ),
-                              const SizedBox(width: 22),
-                              _CircleActionBtn(
-                                size: 80,
-                                backgroundColor: c.pri,
-                                foregroundColor: c.onPri,
-                                enabled: true,
-                                icon: (run == null || run.paused)
-                                    ? LucideIcons.play
-                                    : LucideIcons.pause,
-                                iconSize: 32,
-                                tooltip: (run == null || run.paused)
-                                    ? '시작'
-                                    : '일시정지',
-                                onTap: notifier.startOrTogglePauseTimer,
-                              ),
-                              const SizedBox(width: 22),
-                              _CircleActionBtn(
-                                size: 56,
-                                backgroundColor: c.surf2,
-                                foregroundColor: c.ink,
-                                enabled:
-                                    run != null &&
-                                    target != null &&
-                                    target.area != null &&
-                                    target.laneId == null,
-                                icon: LucideIcons.layers,
-                                tooltip: '하위 대상 동시 측정',
-                                onTap: () async {
-                                  final child = await showNodePickerSheet(
-                                    context,
-                                    title: '하위 대상 더하기',
-                                    allowParentArea: false,
-                                    allowPlanLink: false,
-                                    restrictToParentArea: target?.area,
-                                  );
-                                  if (!context.mounted || child?.laneId == null) {
-                                    return;
-                                  }
-                                  final ok = notifier.addHierarchicalChildTimer(
-                                    child!.laneId!,
-                                  );
-                                  if (!ok) {
-                                    context.showAppSnackBar(
-                                      '${st.formatTargetPath(target)} 아래 대상만 더할 수 있어요.',
-                                    );
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
+        // 조작 버튼 (정지 / 시작·일시정지 / 하위 대상 동시 측정)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _CircleActionBtn(
+              size: 56,
+              backgroundColor: c.surf2,
+              foregroundColor: c.ink,
+              enabled: run != null,
+              icon: LucideIcons.square,
+              tooltip: '정지',
+              onTap: notifier.stopActiveTimer,
+            ),
+            const SizedBox(width: 22),
+            _CircleActionBtn(
+              size: 80,
+              backgroundColor: c.pri,
+              foregroundColor: c.onPri,
+              enabled: true,
+              icon: (run == null || run.paused)
+                  ? LucideIcons.play
+                  : LucideIcons.pause,
+              iconSize: 32,
+              tooltip: (run == null || run.paused)
+                  ? '시작'
+                  : '일시정지',
+              onTap: notifier.startOrTogglePauseTimer,
+            ),
+            const SizedBox(width: 22),
+            _CircleActionBtn(
+              size: 56,
+              backgroundColor: c.surf2,
+              foregroundColor: c.ink,
+              enabled:
+                  run != null &&
+                  target != null &&
+                  target.area != null &&
+                  target.laneId == null,
+              icon: LucideIcons.layers,
+              tooltip: '하위 대상 동시 측정',
+              onTap: () async {
+                final child = await showNodePickerSheet(
+                  context,
+                  title: '하위 대상 더하기',
+                  allowParentArea: false,
+                  allowPlanLink: false,
+                  restrictToParentArea: target?.area,
+                );
+                if (!context.mounted || child?.laneId == null) {
+                  return;
+                }
+                final ok = notifier.addHierarchicalChildTimer(
+                  child!.laneId!,
+                );
+                if (!ok) {
+                  context.showAppSnackBar(
+                    '${st.formatTargetPath(target)} 아래 대상만 더할 수 있어요.',
+                  );
+                }
+              },
+            ),
+          ],
+        ),
 
-                          // 계층 동시 타이머 활성 자식 목록
-                          if (run != null && run.children.isNotEmpty) ...[
-                            const SizedBox(height: 18),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                '동시에 재는 하위 대상',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: c.mute,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            for (final (idx, kid) in run.children.indexed)
-                              _buildChildTimerRow(c, st, run, kid, idx, notifier),
-                          ],
+        // 계층 동시 타이머 활성 자식 목록
+        if (run != null && run.children.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '동시에 재는 하위 대상',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: c.mute,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final (idx, kid) in run.children.indexed)
+            _buildChildTimerRow(c, st, run, kid, idx, notifier),
+        ],
 
-                          // 스마트폰 하단 서브 페이지 빠른 이동 링크
-                          if (isPhone) ...[
-                            const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                TextButton(
-                                  onPressed: () =>
-                                      notifier.setTrackerSubTab(.exam),
-                                  child: const Text('시험 타이머'),
-                                ),
-                                const SizedBox(width: 8),
-                                TextButton(
-                                  onPressed: () =>
-                                      notifier.setTrackerSubTab(.log),
-                                  child: const Text('기록 보기'),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
+        // 스마트폰 하단 서브 페이지 빠른 이동 링크
+        if (isPhone) ...[
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () =>
+                    notifier.setTrackerSubTab(.exam),
+                child: const Text('시험 타이머'),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: () =>
+                    notifier.setTrackerSubTab(.log),
+                child: const Text('기록 보기'),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+
+    return Column(
+      children: [
+        // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
+        NavTabBar(
+          items: [
+            for (final m in TimerMethod.values)
+              NavTabItem(
+                icon: _methodIcon(m),
+                label: m.label,
+                selected: st.timerMethod == m,
+                onTap: () {
+                  if (run != null) {
+                    context.showAppSnackBar(
+                      '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
+                    );
+                  } else {
+                    notifier.setTimerMethod(m);
+                  }
+                },
+              ),
+          ],
+        ),
+
+        Expanded(
+          child: Row(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 36),
+                    child: TimerBodyLayout(
+                      viewportHeight: math.max(0.0, box.maxHeight - 50),
+                      top: topRow,
+                      clock: clockArea,
+                      controls: controls,
                     ),
                   ),
                 ),
