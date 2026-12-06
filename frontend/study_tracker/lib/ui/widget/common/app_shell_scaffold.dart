@@ -180,7 +180,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
-                              color: st.user.isGuest ? c.mute : c.pri,
+                              color: st.user.isGuest ? c.mute : c.priText,
                             ),
                           ),
                         ),

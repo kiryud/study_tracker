@@ -997,7 +997,7 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: c.pri,
+                  color: c.priText,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1084,7 +1084,7 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: c.pri,
+                  color: c.priText,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1140,7 +1140,7 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                         ),
                         IconButton(
                           tooltip: '넣기',
-                          icon: Icon(LucideIcons.plus, color: c.pri),
+                          icon: Icon(LucideIcons.plus, color: c.priText),
                           onPressed: () =>
                               notifier.setDashboardWidgets([...placed, id]),
                         ),

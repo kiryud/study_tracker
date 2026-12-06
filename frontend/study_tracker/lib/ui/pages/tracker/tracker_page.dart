@@ -1235,7 +1235,7 @@ class _ExamTimerView extends ConsumerWidget {
                           fontSize: 12,
                           color: idx < currentTestOrder ||
                                   (idx == currentTestOrder && !step.isTest)
-                              ? c.pri
+                              ? c.priText
                               : idx == currentTestOrder
                               ? c.onPri
                               : c.mute,
@@ -1841,7 +1841,7 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                         icon: Icon(
                           LucideIcons.calendar,
                           size: 18,
-                          color: c.pri,
+                          color: c.priText,
                         ),
                         onPressed: () {
                           final d = StudyDateUtils.dayIndexFromEpochMs(

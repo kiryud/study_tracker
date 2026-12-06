@@ -12,6 +12,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.line,
     required this.pri,
     required this.priC,
+    required this.priText,
     required this.sel,
     required this.onPri,
     required this.amber,
@@ -32,6 +33,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color line;
   final Color pri;
   final Color priC;
+
+  /// 프라임을 글자·아이콘 색으로 쓸 때(흰 바탕 위에서 조금 더 진하게).
+  /// 배경 칠하기·내비 선택 표시는 [pri] 그대로.
+  final Color priText;
   final Color sel;
   final Color onPri;
   final Color amber;
@@ -50,6 +55,10 @@ class AppColors extends ThemeExtension<AppColors> {
   static const primaryContainerLight = Color(0xFFDDF2F9);
   static const primaryContainerDark = Color(0xFF163A48);
 
+  /// 라이트 테마에서 프라임을 글자·아이콘으로 쓸 때의 조금 진한 청록
+  /// (흰 바탕 대비 2.19 → 3.07). 다크는 프라임 그대로(8.3:1).
+  static const primaryTextLight = Color(0xFF249FC6);
+
   /// 프라임 위 글자·아이콘 색(선택된 내비 등)
   static const onPrimaryColor = Color(0xFFFFFFFF);
 
@@ -63,6 +72,7 @@ class AppColors extends ThemeExtension<AppColors> {
     line: Color(0xFFDDE0E6),
     pri: primaryColor,
     priC: primaryContainerLight,
+    priText: primaryTextLight,
     sel: Color(0xFF7CC8F2),
     onPri: onPrimaryColor,
     amber: Color(0xFFA86200),
@@ -84,6 +94,7 @@ class AppColors extends ThemeExtension<AppColors> {
     line: Color(0xFF2C313B),
     pri: primaryColor,
     priC: primaryContainerDark,
+    priText: primaryColor,
     sel: Color(0xFF7CC8F2),
     onPri: onPrimaryColor,
     amber: Color(0xFFF2B24C),
@@ -127,6 +138,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? line,
     Color? pri,
     Color? priC,
+    Color? priText,
     Color? sel,
     Color? onPri,
     Color? amber,
@@ -147,6 +159,7 @@ class AppColors extends ThemeExtension<AppColors> {
       line: line ?? this.line,
       pri: pri ?? this.pri,
       priC: priC ?? this.priC,
+      priText: priText ?? this.priText,
       sel: sel ?? this.sel,
       onPri: onPri ?? this.onPri,
       amber: amber ?? this.amber,
@@ -172,6 +185,7 @@ class AppColors extends ThemeExtension<AppColors> {
       line: Color.lerp(line, other.line, t)!,
       pri: Color.lerp(pri, other.pri, t)!,
       priC: Color.lerp(priC, other.priC, t)!,
+      priText: Color.lerp(priText, other.priText, t)!,
       sel: Color.lerp(sel, other.sel, t)!,
       onPri: Color.lerp(onPri, other.onPri, t)!,
       amber: Color.lerp(amber, other.amber, t)!,
@@ -237,6 +251,12 @@ class AppTheme {
         ),
       ),
       switchTheme: _switchTheme,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: c.priText),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: c.priText),
+      ),
       extensions: const [c],
     );
   }
@@ -278,6 +298,12 @@ class AppTheme {
         ),
       ),
       switchTheme: _switchTheme,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: c.priText),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: c.priText),
+      ),
       extensions: const [c],
     );
   }

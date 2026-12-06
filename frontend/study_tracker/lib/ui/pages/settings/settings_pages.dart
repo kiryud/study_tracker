@@ -107,7 +107,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: st.user.isGuest ? c.mute : c.pri,
+                  color: st.user.isGuest ? c.mute : c.priText,
                 ),
               ),
             ),
@@ -801,7 +801,7 @@ class _SectionContainer extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: c.pri,
+              color: c.priText,
             ),
           ),
           const SizedBox(height: 6),
@@ -916,7 +916,7 @@ class ProfilePage extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: isGuest ? c.mute : c.pri,
+                        color: isGuest ? c.mute : c.priText,
                       ),
                     ),
                   ),
@@ -966,7 +966,7 @@ class ProfilePage extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: c.pri,
+                  color: c.priText,
                 ),
               ),
               ListTile(
@@ -1014,7 +1014,7 @@ class ProfilePage extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: c.pri,
+                    color: c.priText,
                   ),
                 ),
                 ListTile(
@@ -1152,7 +1152,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(LucideIcons.upload, color: c.pri),
+                              Icon(LucideIcons.upload, color: c.priText),
                               const SizedBox(height: 8),
                               Text(
                                 _uploading ? '올리는 중…' : '올리기',
@@ -1187,7 +1187,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(LucideIcons.download, color: c.pri),
+                              Icon(LucideIcons.download, color: c.priText),
                               const SizedBox(height: 8),
                               Text(
                                 _downloading ? '확인 중…' : '내려받기',
@@ -1214,7 +1214,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: c.pri,
+                  color: c.priText,
                 ),
               ),
               ListTile(

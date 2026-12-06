@@ -429,8 +429,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     onSelected: (_) => setState(() => _preset = cv.id),
                   ),
                 ActionChip(
-                  avatar: Icon(LucideIcons.plus, size: 15, color: c.pri),
-                  label: Text('보기 만들기', style: TextStyle(color: c.pri)),
+                  avatar: Icon(LucideIcons.plus, size: 15, color: c.priText),
+                  label: Text('보기 만들기', style: TextStyle(color: c.priText)),
                   onPressed: () => _openCreateCustomViewSheet(st),
                 ),
               ],
@@ -1421,7 +1421,7 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                           if (u.recalculatedNow)
                             Text(
                               '지금 기준: 기록이 추가되어 누적 공부 시간 ${StudyDateUtils.formatDurationMinutes((u.totalMinutes ?? 0) + 70)}',
-                              style: TextStyle(fontSize: 12, color: c.pri),
+                              style: TextStyle(fontSize: 12, color: c.priText),
                             )
                           else
                             TextButton(

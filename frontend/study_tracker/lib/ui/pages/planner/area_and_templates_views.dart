@@ -355,7 +355,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
-                                              color: c.pri,
+                                              color: c.priText,
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -552,7 +552,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     color: lane.isTimerOverridden
-                                        ? c.pri
+                                        ? c.priText
                                         : c.mute,
                                   ),
                                 ),
@@ -1111,7 +1111,7 @@ class PeriodTemplatesView extends ConsumerWidget {
           child: FloatingActionButton.extended(
             onPressed: onAddTemplate,
             backgroundColor: c.priC,
-            foregroundColor: c.pri,
+            foregroundColor: c.priText,
             icon: const Icon(LucideIcons.plus, size: 18),
             label: const Text('템플릿 추가'),
           ),
@@ -1161,7 +1161,7 @@ class SpecialListPage extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: c.pri,
+                  color: c.priText,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1210,7 +1210,7 @@ class SpecialListPage extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: c.pri,
+                  color: c.priText,
                 ),
               ),
               const SizedBox(height: 6),

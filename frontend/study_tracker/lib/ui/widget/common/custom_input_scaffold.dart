@@ -42,7 +42,7 @@ class CustomInputScaffold extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: onExit,
-                    child: Text('나가기', style: TextStyle(color: c.pri)),
+                    child: Text('나가기', style: TextStyle(color: c.priText)),
                   ),
                   const SizedBox(width: 6),
                   FilledButton(

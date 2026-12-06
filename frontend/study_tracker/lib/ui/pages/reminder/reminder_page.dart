@@ -353,7 +353,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                       r.dayRule,
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: c.pri,
+                                        color: c.priText,
                                       ),
                                     ),
                                 ],
@@ -501,7 +501,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                       '기한 ${StudyDateUtils.formatMonthDayWeek(t.dueDay!)} · 플래너에도 보여요',
                                       style: TextStyle(
                                         fontSize: 11.5,
-                                        color: c.pri,
+                                        color: c.priText,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

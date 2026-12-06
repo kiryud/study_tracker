@@ -265,7 +265,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     };
     final modeColor = switch (st.plannerInputMode) {
       .view => c.mute,
-      .planEdit => c.pri,
+      .planEdit => c.priText,
       .recordAdd => c.rec,
     };
 

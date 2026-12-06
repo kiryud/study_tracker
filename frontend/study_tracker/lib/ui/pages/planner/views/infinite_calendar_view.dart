@@ -486,7 +486,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                         fontWeight: st.infiniteUnit == u
                             ? FontWeight.w700
                             : FontWeight.w400,
-                        color: st.infiniteUnit == u ? c.pri : c.mute,
+                        color: st.infiniteUnit == u ? c.priText : c.mute,
                       ),
                     ),
                   ),
@@ -1054,7 +1054,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: muted ? FontWeight.w400 : FontWeight.w600,
-          color: accentWeekend ? c.pri : (muted ? c.mute : c.ink),
+          color: accentWeekend ? c.priText : (muted ? c.mute : c.ink),
         ),
       ),
     );

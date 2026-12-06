@@ -776,7 +776,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                     : (activeR.length * 0.7).round();
                                 return Text(
                                   '루틴 $doneCnt/${activeR.length}',
-                                  style: TextStyle(fontSize: 9.5, color: c.pri),
+                                  style: TextStyle(fontSize: 9.5, color: c.priText),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 );
@@ -961,7 +961,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
               if (st.plannerInputMode != .view)
                 Text(
                   '빈 곳을 끌면 30분 단위로 ${st.plannerInputMode == .planEdit ? '계획' : '기록'} 입력',
-                  style: TextStyle(fontSize: 11, color: c.pri),
+                  style: TextStyle(fontSize: 11, color: c.priText),
                 ),
             ],
           ),
