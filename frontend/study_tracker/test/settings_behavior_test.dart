@@ -7,7 +7,10 @@ import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/main.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/models/app_state.dart';
+import 'package:study_tracker/models/pomodoro_color_pair.dart';
 
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
@@ -42,6 +45,11 @@ Future<void> _teardown(WidgetTester t) async {
 
 Finder _rowOf(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(Row)).first;
+
+/// 칩의 × (M3 기본 Icons.clear, M2 Icons.cancel)
+final _chipDeleteIcon = find.byWidgetPredicate(
+  (w) => w is Icon && (w.icon == Icons.clear || w.icon == Icons.cancel),
+);
 
 Future<void> _tapVisible(WidgetTester t, Finder f) async {
   await t.ensureVisible(f);
@@ -119,8 +127,11 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('복습 간격: 숫자 입력 + 추가, 미루는 간격: 숫자 입력 + 저장', (t) async {
+  testWidgets('복습 간격: 숫자 입력 + 추가, 다 지우면 안내 문구, 간격 없이 복습 등록', (t) async {
     final st = await _launch(t, AppPage.settings);
+    final notifier = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    ).read(appStateProvider.notifier);
     expect(find.textContaining('+ 2일'), findsNothing);
 
     final add = find.widgetWithText(TextField, '간격 추가 (일)');
@@ -133,20 +144,241 @@ void main() {
     await _tapVisible(t, find.widgetWithText(FilledButton, '추가'));
     expect(st().reviewIntervals, contains(45));
 
-    final delay = find.widgetWithText(TextField, '미루거나 놓친 복습을 미루는 간격 (일)');
-    final delaySave = find.descendant(
-      of: find.ancestor(of: delay, matching: find.byType(Row)).first,
+    // 칩 ×로 전부 지울 수 있다.
+    while (st().reviewIntervals.isNotEmpty) {
+      final d = st().reviewIntervals.first;
+      final chip = find.widgetWithText(InputChip, '$d일');
+      await _tapVisible(
+        t,
+        find.descendant(of: chip, matching: _chipDeleteIcon),
+      );
+    }
+    expect(find.text('복습 알림이 작동하지 않아요'), findsOneWidget);
+
+    // 간격 없이 등록해도 죽지 않고 다음 날짜가 비어 있다.
+    notifier.addReviewEntry(title: '간격 없는 복습', intervals: const []);
+    expect(
+      st().reviews.firstWhere((r) => r.title == '간격 없는 복습').dueDay,
+      isNull,
+    );
+    await _teardown(t);
+  });
+
+  testWidgets('미루기 제한 횟수·미루는 간격: ±1, 숫자를 누르면 기존 값이 든 입력 창', (t) async {
+    final st = await _launch(t, AppPage.settings);
+
+    Future<void> check({
+      required String label,
+      required int Function() read,
+      required String unit,
+      required int max,
+    }) async {
+      final v0 = read();
+      final row = _rowOf(label);
+      // 값이 범위 끝이면 반대로 먼저 움직인다.
+      final buttons = find.descendant(
+        of: row,
+        matching: find.byType(IconButton),
+      );
+      if (v0 > 1) {
+        await _tapVisible(t, buttons.first);
+        expect(read(), v0 - 1);
+        await _tapVisible(t, buttons.last);
+        expect(read(), v0);
+      } else {
+        await _tapVisible(t, buttons.last);
+        expect(read(), v0 + 1);
+        await _tapVisible(t, buttons.first);
+        expect(read(), v0);
+      }
+
+      await _tapVisible(
+        t,
+        find.descendant(of: row, matching: find.text('$v0$unit')),
+      );
+      final input = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      final ctrl = t.widget<TextField>(input).controller!;
+      expect(ctrl.text, '$v0');
+      expect(ctrl.selection, TextSelection.collapsed(offset: '$v0'.length));
+      final save = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, '저장'),
+      );
+      await t.enterText(input, '${max + 1}');
+      await t.tap(save);
+      await _settle(t);
+      expect(find.text('1~$max$unit 사이로 적어 주세요.'), findsOneWidget);
+      final next = v0 == 2 ? 3 : 2;
+      await t.enterText(input, '$next');
+      await t.tap(save);
+      await _settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(read(), next);
+    }
+
+    await check(
+      label: '연속 미루기 제한 횟수',
+      read: () => st().maxPostponements,
+      unit: '번',
+      max: 10,
+    );
+    await check(
+      label: '미루거나 놓친 복습을 미루는 간격',
+      read: () => st().missDelayDays,
+      unit: '일',
+      max: 7,
+    );
+    await _teardown(t);
+  });
+
+  testWidgets('색 쌍: + 로 추가하면 선택, 기본 쌍은 × 없음, 직접 만든 쌍은 눌러 고치고 ×로 삭제', (t) async {
+    final st = await _launch(t, AppPage.settings);
+    expect(find.text('포모도로 색 쌍'), findsOneWidget);
+    expect(find.textContaining('1바퀴 / 2바퀴'), findsNothing);
+    // 기본 4개는 ChoiceChip(삭제 없음)
+    expect(find.widgetWithText(ChoiceChip, '토마토'), findsOneWidget);
+    expect(
+      find.byType(InputChip).evaluate().length,
+      st().reviewIntervals.length,
+    );
+
+    final dialogSave = find.descendant(
+      of: find.byType(AlertDialog),
       matching: find.widgetWithText(FilledButton, '저장'),
     );
-    await t.ensureVisible(delay);
-    await t.enterText(delay, '9');
-    await _tapVisible(t, delaySave);
-    expect(find.text('1~7일 사이로 적어 주세요.'), findsOneWidget);
+    await _tapVisible(t, find.byTooltip('새 색 쌍'));
+    expect(find.text('새 색 쌍'), findsWidgets);
+    await t.enterText(find.widgetWithText(TextField, '이름'), '내 색');
+    await t.enterText(find.widgetWithText(TextField, '메인 (집중) HEX'), '#123456');
+    await t.enterText(find.widgetWithText(TextField, '서브 (휴식) HEX'), 'zz');
+    await _settle(t);
+    expect(find.text('#RRGGBB 형식으로 적어 주세요.'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, '서브 (휴식) HEX'), '#ABCDEF');
+    await _settle(t);
+    await t.tap(dialogSave);
+    await _settle(t);
 
-    final next = st().missDelayDays == 3 ? 4 : 3;
-    await t.enterText(delay, '$next');
-    await _tapVisible(t, delaySave);
-    expect(st().missDelayDays, next);
+    final mine = st().customPomoPairs.single;
+    expect(mine.name, '내 색');
+    expect(st().pomoColorId, mine.id);
+    expect(st().pomoPair.main, const Color(0xFF123456));
+    expect(st().pomoPair.sub, const Color(0xFFABCDEF));
+
+    // 직접 만든 칩을 누르면 고치기 창
+    await t.tap(find.text('토마토'));
+    await _settle(t);
+    expect(st().pomoColorId, 'tomato');
+    final chip = find.widgetWithText(InputChip, '내 색');
+    await _tapVisible(t, find.descendant(of: chip, matching: find.text('내 색')));
+    expect(st().pomoColorId, mine.id);
+    expect(find.text('색 쌍 고치기'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, '이름'), '고친 색');
+    await _settle(t);
+    await t.tap(dialogSave);
+    await _settle(t);
+    expect(st().customPomoPairs.single.name, '고친 색');
+
+    // ×로 삭제 → 확인 → 토마토로
+    await _tapVisible(
+      t,
+      find.descendant(
+        of: find.widgetWithText(InputChip, '고친 색'),
+        matching: _chipDeleteIcon,
+      ),
+    );
+    await t.tap(find.widgetWithText(FilledButton, '지우기'));
+    await _settle(t);
+    expect(st().customPomoPairs, isEmpty);
+    expect(st().pomoColorId, 'tomato');
+    await _teardown(t);
+  });
+
+  test('색 계산: 휴식=서브, 2바퀴째·아우라는 흰색을 섞은 값, 기본 휴식 색', () {
+    const p = PomodoroColorPair(
+      id: 'x',
+      name: 'x',
+      main: Color(0xFF000000),
+      sub: Color(0xFF00FF00),
+    );
+    expect(p.activeColor(isBreak: true, lap: 1), p.sub);
+    expect(p.activeColor(isBreak: false, lap: 1), p.main);
+    expect(
+      p.activeColor(isBreak: false, lap: 2),
+      Color.lerp(p.main, const Color(0xFFFFFFFF), 0.45),
+    );
+    expect(
+      PomodoroColorPair.auraOf(p.sub),
+      Color.lerp(p.sub, const Color(0xFFFFFFFF), 0.35),
+    );
+    final subs = {
+      for (final b in PomodoroColorPair.builtIns) b.id: colorToHex(b.sub),
+    };
+    expect(subs, {
+      'tomato': '#43A047',
+      'ocean': '#F6BF26',
+      'forest': '#4FC3F7',
+      'grape': '#7CB342',
+    });
+  });
+
+  testWidgets('설정 상단 칩: 폭 360이면 스크롤 없이 한 줄, 320이면 스크롤', (t) async {
+    for (final (w, scrolls) in [(360.0, false), (320.0, true)]) {
+      await _launch(t, AppPage.settings);
+      t.view.physicalSize = Size(w, 800);
+      await _settle(t);
+      final scroll = find.ancestor(
+        of: find.widgetWithText(ActionChip, '앱 전체'),
+        matching: find.byType(Scrollable),
+      );
+      final pos = t.state<ScrollableState>(scroll.first).position;
+      expect(
+        pos.maxScrollExtent > 0,
+        scrolls,
+        reason: 'w=$w maxScrollExtent=${pos.maxScrollExtent}',
+      );
+      await _teardown(t);
+    }
+  });
+
+  testWidgets('트래커: 포모도로에서 팔레트로 색 시트, 누르면 적용·닫힘(측정 중 포함)', (t) async {
+    final st = await _launch(t, AppPage.home);
+    final n = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    ).read(appStateProvider.notifier);
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.timer);
+    n.setTimerMethod(.pomo);
+    n.startOrTogglePauseTimer();
+    await _settle(t);
+    expect(st().activeRun, isNotNull);
+
+    await t.tap(find.byTooltip('포모도로 색 바꾸기'));
+    await _settle(t);
+    expect(find.text('포모도로 색'), findsOneWidget);
+    await t.tap(find.text('바다'));
+    await _settle(t);
+    expect(st().pomoColorId, 'ocean');
+    expect(find.text('포모도로 색'), findsNothing);
+    expect(st().activeRun, isNotNull, reason: '측정은 그대로');
+
+    // 방식 탭: 아이콘이 있고 측정 중에는 전환이 막힌다.
+    expect(find.byIcon(LucideIcons.clock), findsWidgets);
+    expect(find.byIcon(LucideIcons.hourglass), findsWidgets);
+    expect(find.byIcon(LucideIcons.timer), findsWidgets);
+    await t.tap(find.text('카운트다운'));
+    await _settle(t);
+    expect(st().timerMethod, TimerMethod.pomo);
+
+    n.stopActiveTimer();
+    n.dismissStopResultWithoutSaving();
+    await _settle(t);
+    await t.tap(find.text('카운트다운'));
+    await _settle(t);
+    expect(st().timerMethod, TimerMethod.down);
+    expect(find.byTooltip('숫자 표시 바꾸기'), findsOneWidget);
     await _teardown(t);
   });
 

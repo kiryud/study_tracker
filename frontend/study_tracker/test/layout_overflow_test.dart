@@ -51,6 +51,11 @@ const Map<String, String> screenMarkers = {
   '시트/대상 고르기': '측정 대상 고르기',
   '페이지/설정': '∞ 보기 반 칸 모양',
   '설정/분 입력 창': '취소',
+  '설정/미루기 입력 창': '취소',
+  '설정/리마인더 간격 없음': '복습 알림이 작동하지 않아요',
+  '설정/새 색 쌍 창': '서브 (휴식) HEX',
+  '설정/직접 만든 색 쌍': '아주 긴 이름의 나만의 색 쌍',
+  '트래커/포모도로 색 시트': '포모도로 색',
   '설정/문구 고쳐 저장 대기': '동기부여 문구',
   '나에게 맞추기/설정에서 진입': '이전',
 };
@@ -104,7 +109,7 @@ Future<void> _openMinutesDialog(WidgetTester t, String label) async {
   // 값 글자("N분")를 누른다(IconButton 안 InkWell과 구분).
   final value = find.descendant(
     of: row.first,
-    matching: find.textContaining(RegExp(r'^\d+분$')),
+    matching: find.textContaining(RegExp(r'^\d+(분|일|번)$')),
   );
   await t.ensureVisible(value.first);
   await _settle(t);
@@ -217,6 +222,43 @@ final scenarios = <Scenario>[
     final field = find.widgetWithText(TextField, '동기부여 문구');
     await t.ensureVisible(field);
     await t.enterText(field, longQuote);
+  }),
+  Scenario('설정/미루기 입력 창', (t, n) async {
+    appRouter.go(AppPage.settings.path);
+    await _settle(t);
+    await _openMinutesDialog(t, '미루거나 놓친 복습을 미루는 간격');
+  }),
+  Scenario('설정/리마인더 간격 없음', (t, n) async {
+    n.updateReminderSettings(intervals: const []);
+    appRouter.go(AppPage.settings.path);
+  }),
+  Scenario('설정/새 색 쌍 창', (t, n) async {
+    appRouter.go(AppPage.settings.path);
+    await _settle(t);
+    final plus = find.byTooltip('새 색 쌍');
+    await t.ensureVisible(plus);
+    await _settle(t);
+    await t.tap(plus);
+  }),
+  Scenario('설정/직접 만든 색 쌍', (t, n) async {
+    n.addPomoPair(
+      name: '아주 긴 이름의 나만의 색 쌍',
+      main: const Color(0xFF123456),
+      sub: const Color(0xFFABCDEF),
+    );
+    appRouter.go(AppPage.settings.path);
+  }),
+  Scenario('트래커/포모도로 색 시트', (t, n) async {
+    n.addPomoPair(
+      name: '아주 긴 이름의 나만의 색 쌍',
+      main: const Color(0xFF123456),
+      sub: const Color(0xFFABCDEF),
+    );
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.timer);
+    n.setTimerMethod(.pomo);
+    await _settle(t);
+    await t.tap(find.byTooltip('포모도로 색 바꾸기'));
   }),
   Scenario('나에게 맞추기/설정에서 진입', (t, n) async {
     appRouter.go(AppPage.settings.path);
