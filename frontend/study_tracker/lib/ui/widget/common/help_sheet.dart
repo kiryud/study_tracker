@@ -18,8 +18,9 @@ Future<void> showScreenHelpSheet(BuildContext context, String helpKey) {
     ),
     builder: (ctx) {
       final c = ctx.colors;
+      // 글이 길거나 글자 배율이 크면 시트 안에서 스크롤한다.
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,

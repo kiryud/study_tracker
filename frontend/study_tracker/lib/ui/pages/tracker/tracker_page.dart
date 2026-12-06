@@ -17,6 +17,7 @@ import '../../../models/seed_data.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import 'widgets/tracker_visuals.dart';
+import '../../widget/common/pomodoro_pair_editor.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -156,6 +157,139 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
+  static IconData _methodIcon(TimerMethod m) => switch (m) {
+    .pomo => LucideIcons.clock,
+    .down => LucideIcons.hourglass,
+    .up => LucideIcons.timer,
+  };
+
+  /// 포모도로 색 시트: 색 쌍마다 미리보기 원판과 이름. 누르면 바로 적용하고 닫힌다.
+  Future<void> _showPomoColorSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.colors.bg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Consumer(
+        builder: (ctx, ref, _) {
+          final c = ctx.colors;
+          final st = ref.watch(appStateProvider);
+          return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(ctx).height * 0.8,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 14),
+                        decoration: BoxDecoration(
+                          color: c.line,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            '포모도로 색',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: c.ink,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: '새 색 쌍',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => showPomodoroPairEditor(ctx),
+                          icon: const Icon(LucideIcons.plus, size: 20),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '모양만 바뀌고 기록에는 영향이 없어요. 측정 중에도 바꿀 수 있어요.',
+                      style: TextStyle(fontSize: 13, color: c.mute),
+                    ),
+                    const SizedBox(height: 14),
+                    Flexible(
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          for (final pair in st.pomoPairs)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () {
+                                  ref
+                                      .read(appStateProvider.notifier)
+                                      .updateTimerSettings(
+                                        pomoColorId: pair.id,
+                                      );
+                                  Navigator.of(ctx).pop();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: st.pomoColorId == pair.id
+                                          ? c.pri
+                                          : c.line,
+                                      width: st.pomoColorId == pair.id ? 2 : 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      PomodoroPairPreview(
+                                        main: pair.main,
+                                        sub: pair.sub,
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Text(
+                                          pair.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w500,
+                                            color: c.ink,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
@@ -204,8 +338,10 @@ class _NormalTimerView extends ConsumerWidget {
     return Column(
       children: [
         // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업
+        // 아이콘 위, 이름 아래. 선택된 탭은 강조색 배경 + 흰 아이콘·글자.
         Container(
-          height: 46,
+          height: 58,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           decoration: BoxDecoration(
             color: c.bg,
             border: Border(bottom: BorderSide(color: c.line)),
@@ -214,42 +350,50 @@ class _NormalTimerView extends ConsumerWidget {
             children: [
               for (final m in TimerMethod.values)
                 Expanded(
-                  child: InkWell(
-                    onTap: () {
-                      if (run != null) {
-                        context.showAppSnackBar(
-                          '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-                        );
-                      } else {
-                        notifier.setTimerMethod(m);
-                      }
-                    },
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Text(
-                          m.label,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: st.timerMethod == m ? c.pri : c.mute,
-                          ),
-                        ),
-                        if (st.timerMethod == m)
-                          Positioned(
-                            bottom: 0,
-                            width: 56,
-                            height: 3,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: c.pri,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(3),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Material(
+                      color: st.timerMethod == m ? c.pri : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          if (run != null) {
+                            context.showAppSnackBar(
+                              '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
+                            );
+                          } else {
+                            notifier.setTimerMethod(m);
+                          }
+                        },
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _methodIcon(m),
+                                  size: 20,
+                                  color: st.timerMethod == m ? c.onPri : c.mute,
                                 ),
-                              ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  m.label,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: st.timerMethod == m
+                                        ? c.onPri
+                                        : c.mute,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -352,11 +496,15 @@ class _NormalTimerView extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: 4),
+                              // 포모도로: 색 쌍 시트, 카운트다운·업: 숫자 표시 시트.
+                              // 측정 중에도 바꿀 수 있다(모양만 바뀜).
                               IconButton(
-                                tooltip: '숫자 표시 바꾸기',
-                                onPressed: st.timerMethod == .pomo
-                                    ? null
-                                    : () => _showSkinPicker(
+                                tooltip: st.timerMethod == .pomo
+                                    ? '포모도로 색 바꾸기'
+                                    : '숫자 표시 바꾸기',
+                                onPressed: () => st.timerMethod == .pomo
+                                    ? _showPomoColorSheet(context)
+                                    : _showSkinPicker(
                                         context,
                                         ref,
                                         st.numberSkin,
@@ -364,9 +512,7 @@ class _NormalTimerView extends ConsumerWidget {
                                 icon: Icon(
                                   LucideIcons.palette,
                                   size: 21,
-                                  color: st.timerMethod == .pomo
-                                      ? c.line
-                                      : c.ink,
+                                  color: c.ink,
                                 ),
                               ),
                               IconButton(
