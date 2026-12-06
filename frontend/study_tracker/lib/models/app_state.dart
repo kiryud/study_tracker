@@ -10,7 +10,6 @@ class AppState {
     required this.themeSetting,
     required this.todayIndex,
     required this.nowEpochMs,
-    required this.timeSpeedMultiplier,
     // 내비게이션 & 화면 상태
     required this.mainTab,
     required this.plannerSubTab,
@@ -92,7 +91,6 @@ class AppState {
   final ThemeSetting themeSetting;
   final int todayIndex;
   final int nowEpochMs;
-  final int timeSpeedMultiplier;
 
   final MainNavTab mainTab;
   final PlannerSubTab plannerSubTab;
@@ -177,7 +175,6 @@ class AppState {
       themeSetting: .system,
       todayIndex: SeedData.today,
       nowEpochMs: initialNowMs,
-      timeSpeedMultiplier: 1,
       mainTab: .dash,
       plannerSubTab: .calendar,
       trackerSubTab: .timer,
@@ -298,7 +295,6 @@ class AppState {
     ThemeSetting? themeSetting,
     int? todayIndex,
     int? nowEpochMs,
-    int? timeSpeedMultiplier,
     MainNavTab? mainTab,
     PlannerSubTab? plannerSubTab,
     TrackerSubTab? trackerSubTab,
@@ -382,7 +378,6 @@ class AppState {
       themeSetting: themeSetting ?? this.themeSetting,
       todayIndex: todayIndex ?? this.todayIndex,
       nowEpochMs: nowEpochMs ?? this.nowEpochMs,
-      timeSpeedMultiplier: timeSpeedMultiplier ?? this.timeSpeedMultiplier,
       mainTab: mainTab ?? this.mainTab,
       plannerSubTab: plannerSubTab ?? this.plannerSubTab,
       trackerSubTab: trackerSubTab ?? this.trackerSubTab,

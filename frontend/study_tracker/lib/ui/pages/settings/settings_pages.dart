@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -8,6 +9,7 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../widget/common/max_lines_formatter.dart';
 import '../tracker/widgets/tracker_visuals.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
@@ -123,9 +125,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   color: c.bg,
                   border: Border(bottom: BorderSide(color: c.line)),
                 ),
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                // 한 줄. 넘치면 가로 스크롤.
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                   children: [
                     for (final entry in const [
                       ('app', '앱 전체'),
@@ -134,11 +137,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ('timer', '타이머'),
                       ('reminder', '리마인더'),
                     ])
-                      ActionChip(
-                        label: Text(entry.$2),
-                        onPressed: () => _jumpToSection(entry.$1),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ActionChip(
+                          label: Text(entry.$2),
+                          onPressed: () => _jumpToSection(entry.$1),
+                        ),
                       ),
                   ],
+                  ),
                 ),
               ),
 
@@ -228,7 +235,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('튜토리얼 다시 보기'),
+                            title: const Text('나에게 맞추기'),
                             trailing: const Icon(
                               LucideIcons.chevronRight,
                               size: 18,
@@ -254,13 +261,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           const SizedBox(height: 6),
                           TextField(
                             controller: _quoteCtrl,
-                            maxLines: 3,
+                            minLines: 1,
+                            maxLines: kMotivationMaxLines,
+                            inputFormatters: const [MaxLinesInputFormatter()],
                             decoration: const InputDecoration(
                               labelText: '동기부여 문구',
                               border: OutlineInputBorder(),
                             ),
-                            onChanged: (v) =>
-                                notifier.updateMotivationBand(quote: v),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                          _SaveButtonRow(
+                            enabled: _quoteCtrl.text != st.motivationQuote,
+                            onSave: () {
+                              notifier.updateMotivationBand(
+                                quote: _quoteCtrl.text,
+                              );
+                              FocusScope.of(context).unfocus();
+                              context.showAppSnackBar('문구를 저장했어요.');
+                            },
                           ),
                         ],
                       ),
@@ -319,9 +337,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Expanded(
-                                child: Text(
-                                  '하루 시작 시각 (이 시각 전 기록은 전날로 계산)',
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text('하루 시작 시각'),
+                                    Text(
+                                      '이 시각 전 기록은 전날로 계산',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: c.mute,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               DropdownButton<String>(
@@ -386,11 +414,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             label: '집중 시간 (기본값)',
                             valueText: '${st.defaultFocusMin}분',
                             onDec: () => notifier.updateTimerSettings(
-                              focusMin: st.defaultFocusMin - 5,
+                              focusMin: st.defaultFocusMin - 1,
                             ),
                             onInc: () => notifier.updateTimerSettings(
-                              focusMin: st.defaultFocusMin + 5,
+                              focusMin: st.defaultFocusMin + 1,
                             ),
+                            onTapValue: () async {
+                              final v = await showMinutesInputDialog(
+                                context,
+                                title: '집중 시간 (기본값)',
+                                initial: st.defaultFocusMin,
+                                min: 5,
+                                max: 180,
+                              );
+                              if (v != null) {
+                                notifier.updateTimerSettings(focusMin: v);
+                              }
+                            },
                           ),
                           _StepperRow(
                             label: '휴식 시간 (기본값)',
@@ -401,6 +441,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             onInc: () => notifier.updateTimerSettings(
                               breakMin: st.defaultBreakMin + 1,
                             ),
+                            onTapValue: () async {
+                              final v = await showMinutesInputDialog(
+                                context,
+                                title: '휴식 시간 (기본값)',
+                                initial: st.defaultBreakMin,
+                                min: 1,
+                                max: 60,
+                              );
+                              if (v != null) {
+                                notifier.updateTimerSettings(breakMin: v);
+                              }
+                            },
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -475,6 +527,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                         ),
                                       ),
                                       label: Text(pk.label),
+                                      showCheckmark: false,
                                       selected: st.pomoColorKey == pk,
                                       onSelected: (_) => notifier
                                           .updateTimerSettings(pomoColor: pk),
@@ -564,19 +617,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                         )
                                       : null,
                                 ),
-                              for (final add in const [2, 5, 14, 30])
-                                if (!st.reviewIntervals.contains(add))
-                                  ActionChip(
-                                    label: Text('+ $add일'),
-                                    onPressed: () =>
-                                        notifier.updateReminderSettings(
-                                          intervals: [
-                                            ...st.reviewIntervals,
-                                            add,
-                                          ]..sort(),
-                                        ),
-                                  ),
                             ],
+                          ),
+                          const SizedBox(height: 8),
+                          _NumberSaveField(
+                            label: '간격 추가 (일)',
+                            buttonLabel: '추가',
+                            clearOnSave: true,
+                            validate: (n) {
+                              if (n <= 0) return '1일 이상으로 적어 주세요.';
+                              if (st.reviewIntervals.contains(n)) {
+                                return '이미 있는 간격이에요.';
+                              }
+                              return null;
+                            },
+                            onSave: (n) => notifier.updateReminderSettings(
+                              intervals: [...st.reviewIntervals, n]..sort(),
+                            ),
                           ),
                           const SizedBox(height: 8),
                           _StepperRow(
@@ -589,14 +646,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               maxPostponements: st.maxPostponements + 1,
                             ),
                           ),
-                          _StepperRow(
-                            label: '미루거나 놓친 복습을 미루는 간격',
-                            valueText: '${st.missDelayDays}일',
-                            onDec: () => notifier.updateReminderSettings(
-                              missDelayDays: st.missDelayDays - 1,
-                            ),
-                            onInc: () => notifier.updateReminderSettings(
-                              missDelayDays: st.missDelayDays + 1,
+                          const SizedBox(height: 8),
+                          _NumberSaveField(
+                            // 저장된 값이 바뀌면 입력칸도 새 값으로.
+                            key: ValueKey('missDelay_${st.missDelayDays}'),
+                            label: '미루거나 놓친 복습을 미루는 간격 (일)',
+                            initial: st.missDelayDays,
+                            validate: (n) => n < 1 || n > 7
+                                ? '1~7일 사이로 적어 주세요.'
+                                : null,
+                            onSave: (n) => notifier.updateReminderSettings(
+                              missDelayDays: n,
                             ),
                           ),
                         ],
@@ -661,12 +721,16 @@ class _StepperRow extends StatelessWidget {
     required this.valueText,
     required this.onDec,
     required this.onInc,
+    this.onTapValue,
   });
 
   final String label;
   final String valueText;
   final VoidCallback onDec;
   final VoidCallback onInc;
+
+  /// 있으면 숫자를 눌러 직접 입력할 수 있다.
+  final VoidCallback? onTapValue;
 
   @override
   Widget build(BuildContext context) {
@@ -683,12 +747,19 @@ class _StepperRow extends StatelessWidget {
                 onPressed: onDec,
                 icon: const Icon(LucideIcons.minus, size: 16),
               ),
-              SizedBox(
-                width: 48,
-                child: Center(
-                  child: Text(
-                    valueText,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+              InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: onTapValue,
+                child: SizedBox(
+                  width: 56,
+                  height: 36,
+                  child: Center(
+                    child: Text(
+                      valueText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ),
@@ -810,12 +881,6 @@ class ProfilePage extends ConsumerWidget {
                   notifier.setSettingsAnchor('band');
                   context.push(AppPage.settings.path);
                 },
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('튜토리얼 다시 보기'),
-                trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () => context.push(AppPage.onboarding.path),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -1073,4 +1138,205 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       ),
     );
   }
+}
+
+/// 입력칸 아래 오른쪽 '저장' 버튼. 값이 바뀌었을 때만 누를 수 있다.
+class _SaveButtonRow extends StatelessWidget {
+  const _SaveButtonRow({required this.enabled, required this.onSave});
+
+  final bool enabled;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: FilledButton.tonal(
+        onPressed: enabled ? onSave : null,
+        child: const Text('저장'),
+      ),
+    ),
+  );
+}
+
+/// 숫자 키보드 입력칸 + 저장(또는 추가) 버튼. 버튼을 눌러야 반영된다.
+class _NumberSaveField extends StatefulWidget {
+  const _NumberSaveField({
+    super.key,
+    required this.label,
+    required this.validate,
+    required this.onSave,
+    this.initial,
+    this.buttonLabel = '저장',
+    this.clearOnSave = false,
+  });
+
+  final String label;
+  final int? initial;
+  final String buttonLabel;
+  final bool clearOnSave;
+
+  /// 잘못된 값이면 보여 줄 문구, 괜찮으면 null.
+  final String? Function(int value) validate;
+  final ValueChanged<int> onSave;
+
+  @override
+  State<_NumberSaveField> createState() => _NumberSaveFieldState();
+}
+
+class _NumberSaveFieldState extends State<_NumberSaveField> {
+  late final _ctrl = TextEditingController(
+    text: widget.initial?.toString() ?? '',
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  int? get _value => int.tryParse(_ctrl.text.trim());
+
+  bool get _changed {
+    final v = _value;
+    return v != null && v != widget.initial;
+  }
+
+  void _save() {
+    final v = _value;
+    if (v == null) return;
+    final err = widget.validate(v);
+    if (err != null) {
+      setState(() => _error = err);
+      return;
+    }
+    widget.onSave(v);
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _error = null;
+      if (widget.clearOnSave) _ctrl.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _ctrl,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: widget.label,
+              errorText: _error,
+              errorMaxLines: 2,
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+            onChanged: (_) => setState(() => _error = null),
+            onSubmitted: (_) => _save(),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: FilledButton.tonal(
+            onPressed: _changed ? _save : null,
+            child: Text(widget.buttonLabel),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 분 단위 숫자 입력 창. 기존 값이 들어 있고 커서는 끝에 있다.
+/// 저장하면 값을, 취소하면 null을 돌려준다.
+Future<int?> showMinutesInputDialog(
+  BuildContext context, {
+  required String title,
+  required int initial,
+  required int min,
+  required int max,
+}) {
+  return showDialog<int>(
+    context: context,
+    builder: (_) =>
+        _MinutesInputDialog(title: title, initial: initial, min: min, max: max),
+  );
+}
+
+class _MinutesInputDialog extends StatefulWidget {
+  const _MinutesInputDialog({
+    required this.title,
+    required this.initial,
+    required this.min,
+    required this.max,
+  });
+
+  final String title;
+  final int initial;
+  final int min;
+  final int max;
+
+  @override
+  State<_MinutesInputDialog> createState() => _MinutesInputDialogState();
+}
+
+class _MinutesInputDialogState extends State<_MinutesInputDialog> {
+  late final _ctrl = TextEditingController.fromValue(
+    TextEditingValue(
+      text: '${widget.initial}',
+      selection: TextSelection.collapsed(offset: '${widget.initial}'.length),
+    ),
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final v = int.tryParse(_ctrl.text.trim());
+    if (v == null || v < widget.min || v > widget.max) {
+      setState(() => _error = '${widget.min}~${widget.max}분 사이로 적어 주세요.');
+      return;
+    }
+    Navigator.of(context).pop(v);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _ctrl,
+      autofocus: true,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      decoration: InputDecoration(
+        suffixText: '분',
+        errorText: _error,
+        errorMaxLines: 2,
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: (_) {
+        if (_error != null) setState(() => _error = null);
+      },
+      onSubmitted: (_) => _save(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('취소'),
+      ),
+      FilledButton(onPressed: _save, child: const Text('저장')),
+    ],
+  );
 }

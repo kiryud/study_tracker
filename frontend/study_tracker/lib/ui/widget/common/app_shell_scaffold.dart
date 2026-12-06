@@ -163,22 +163,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ],
                         ),
                       ),
-                      // 개발/테스트용 시간 배속 토글 (실제 / ×60)
-                      if (!isPhone)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: ActionChip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(
-                              st.timeSpeedMultiplier == 1 ? '1×' : '60×',
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                            tooltip: '타이머 테스트 배속 전환',
-                            onPressed: () => notifier.setTimeSpeedMultiplier(
-                              st.timeSpeedMultiplier == 1 ? 60 : 1,
-                            ),
-                          ),
-                        ),
                       IconButton(
                         tooltip: '프로필',
                         onPressed: () => context.push(AppPage.profile.path),
@@ -696,7 +680,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   /// ver.1.0.1 End Drawer:
   /// - 햄버거와 같은 자리에 닫기(›) 아이콘 배치
-  /// - 무동작 구역 제목 없이 모든 페이지 + 서브페이지 토글 나열 후 구분선 아래 설정(톱니)과 튜토리얼 다시 보기(물음표) 배치
+  /// - 무동작 구역 제목 없이 모든 페이지 + 서브페이지 토글 나열 후 구분선 아래 설정(톱니)과 나에게 맞추기(물음표) 배치
   Widget _buildEndDrawerOverlay(
     BuildContext context,
     AppColors c,
@@ -882,7 +866,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  '튜토리얼 다시 보기',
+                                  '나에게 맞추기',
                                   style: TextStyle(fontSize: 15, color: c.ink),
                                 ),
                               ],

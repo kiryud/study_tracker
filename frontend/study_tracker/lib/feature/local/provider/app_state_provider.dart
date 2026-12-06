@@ -7,6 +7,7 @@ import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../remote/provider/auth_provider.dart';
 import 'local_db_provider.dart';
+import '../../../ui/widget/common/max_lines_formatter.dart';
 
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
   AppStateNotifier.new,
@@ -32,7 +33,7 @@ class AppStateNotifier extends Notifier<AppState> {
     _clockTimer?.cancel();
     _clockTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       final realNow = DateTime.now().millisecondsSinceEpoch;
-      final delta = (realNow - _lastRealMs) * state.timeSpeedMultiplier;
+      final delta = realNow - _lastRealMs;
       _lastRealMs = realNow;
 
       final nextNow = state.nowEpochMs + delta;
@@ -72,11 +73,6 @@ class AppStateNotifier extends Notifier<AppState> {
       uuid: state.user.uuid,
     );
     await db.saveCollection('app_state_v1', state.toPersistJson());
-  }
-
-  void setTimeSpeedMultiplier(int speed) {
-    _lastRealMs = DateTime.now().millisecondsSinceEpoch;
-    state = state.copyWith(timeSpeedMultiplier: speed);
   }
 
   Future<void> resetToInitialSeed() async {
@@ -208,7 +204,7 @@ class AppStateNotifier extends Notifier<AppState> {
               : state.reviewIntervals,
       motivationQuote:
           (motivationQuote != null && motivationQuote.trim().isNotEmpty)
-              ? motivationQuote.trim()
+              ? limitLines(motivationQuote.trim())
               : state.motivationQuote,
       mainTab: .dash,
     );
@@ -336,7 +332,7 @@ class AppStateNotifier extends Notifier<AppState> {
   void updateMotivationBand({bool? visible, String? quote}) {
     state = state.copyWith(
       showMotivationBand: visible,
-      motivationQuote: quote,
+      motivationQuote: quote == null ? null : limitLines(quote),
     );
     _persist();
   }
