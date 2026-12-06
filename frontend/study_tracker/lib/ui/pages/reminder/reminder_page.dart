@@ -881,3 +881,8 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
     );
   }
 }
+
+/// 위젯 테스트용: 리마인더 입력 화면(routine | review | todo)을 바로 띄운다.
+@visibleForTesting
+Widget debugReminderInputScreen(String branchType) =>
+    _ReminderInputScreen(branchType: branchType, onExit: () {});

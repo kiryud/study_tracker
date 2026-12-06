@@ -2409,3 +2409,8 @@ class _FullscreenTimerOverlayState
     );
   }
 }
+
+/// 위젯 테스트용: 시험 템플릿 만들기 화면을 바로 띄운다.
+@visibleForTesting
+Widget debugCreateExamTemplateScreen() =>
+    _CreateExamTemplateScreen(onExit: () {});

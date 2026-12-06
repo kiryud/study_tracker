@@ -1013,3 +1013,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     );
   }
 }
+
+/// 위젯 테스트용: 플래너 입력 화면(plan | record | reason | template)을 바로 띄운다.
+@visibleForTesting
+Widget debugPlannerInputScreen(String type, {int? day}) => _PlannerInputScreen(
+  spec: _ActivePlannerInput(type: type, day: day),
+  onClose: () {},
+);

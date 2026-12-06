@@ -1,0 +1,309 @@
+// 반응형·글자 배율 overflow 검사 (spec/rework_plan.md 1장)
+//
+// 폭 320 / 600 / 840 / 1280 × 글자 배율 1.0 / 1.3 에서 각 화면을 띄우고
+// RenderFlex overflow 등 레이아웃 오류가 하나도 나지 않는지 본다.
+// 글자 폭은 번들한 Noto Sans KR을 FontLoader로 불러와 실제 글꼴로 잰다.
+//
+// 아직 못 고친 화면은 [knownFailures]에 남겨 두고 skip 한다(다음 단계에서 처리).
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study_tracker/app/router/app_page.dart';
+import 'package:study_tracker/app/router/app_router.dart';
+import 'package:study_tracker/app/theme/app_theme.dart';
+import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/core/extensions/context_extensions.dart';
+import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
+import 'package:study_tracker/main.dart';
+import 'package:study_tracker/models/domain_models.dart';
+import 'package:study_tracker/ui/pages/planner/planner_page.dart';
+import 'package:study_tracker/ui/pages/reminder/reminder_page.dart';
+import 'package:study_tracker/ui/pages/tracker/tracker_page.dart';
+import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
+import 'package:study_tracker/ui/widget/common/help_sheet.dart';
+import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
+
+const widths = [320.0, 600.0, 840.0, 1280.0];
+const textScales = [1.0, 1.3];
+const viewHeight = 800.0;
+
+/// 아직 못 고친 조합. 키: '<시나리오> w=<폭> s=<배율>'. 값: 남은 오류 요약.
+const Map<String, String> knownFailures = {};
+
+/// 화면이 제대로 떴는지 확인할 글자. 시나리오 준비가 조용히 실패하는 것을 막는다.
+const Map<String, String> screenMarkers = {
+  '대시보드': '오늘 공부 시간',
+  '트래커/측정 결과 시트': '등록 없이 넘기기',
+  '플래너/∞': '2025 ~ 2029',
+  '분석/기본 보기': '공부 시간',
+  '입력/계획': '계획 입력',
+  '입력/기록': '기록 입력',
+  '입력/사유': '사유 기록',
+  '입력/기간 템플릿': '기간 템플릿 추가',
+  '입력/리마인더 routine': '루틴 만들기',
+  '입력/리마인더 review': '복습 등록',
+  '입력/리마인더 todo': '투두 추가',
+  '입력/시험 템플릿': '시험 템플릿 만들기',
+  '시트/대상 고르기': '측정 대상 고르기',
+  '페이지/설정': '∞ 보기 반 칸 모양',
+};
+
+typedef Setup = Future<void> Function(WidgetTester t, AppStateNotifier n);
+
+class Scenario {
+  const Scenario(this.name, this.setup, {this.standalone});
+
+  final String name;
+
+  /// 앱 전체(StudyTrackerApp)를 띄운 뒤 실행할 준비 동작.
+  final Setup setup;
+
+  /// 앱 셸 없이 단독으로 띄울 화면(입력 화면 등). 있으면 [setup]은 그 뒤에 실행.
+  final Widget Function()? standalone;
+}
+
+Future<void> _noop(WidgetTester t, AppStateNotifier n) async {}
+
+Setup _tab(MainNavTab tab, [void Function(AppStateNotifier n)? more]) =>
+    (t, n) async {
+      n.selectMainTab(tab);
+      more?.call(n);
+    };
+
+Setup _route(AppPage page) =>
+    (t, n) async => appRouter.go(page.path);
+
+Setup _calendar(CalendarViewMode mode) => _tab(.planner, (n) {
+  n.setPlannerSubTab(.calendar);
+  n.setCalendarViewMode(mode);
+});
+
+BuildContext _homeContext(WidgetTester t) => t.element(find.byType(HomePage));
+
+final scenarios = <Scenario>[
+  // ── 메인 탭과 하위 보기 ──
+  Scenario('대시보드', _tab(.dash)),
+  Scenario(
+    '트래커/포모도로',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.timer);
+      n.setTimerMethod(.pomo);
+    }),
+  ),
+  Scenario(
+    '트래커/카운트다운',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.timer);
+      n.setTimerMethod(.down);
+    }),
+  ),
+  Scenario(
+    '트래커/카운트업',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.timer);
+      n.setTimerMethod(.up);
+    }),
+  ),
+  Scenario('트래커/시험', _tab(.tracker, (n) => n.setTrackerSubTab(.exam))),
+  Scenario('트래커/기록', _tab(.tracker, (n) => n.setTrackerSubTab(.log))),
+  Scenario(
+    '트래커/전체화면',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.timer);
+      n.setTimerMethod(.pomo);
+      n.setTimerFullscreen(true);
+    }),
+  ),
+  Scenario(
+    '트래커/측정 결과 시트',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.timer);
+      n.startOrTogglePauseTimer();
+      n.stopActiveTimer();
+    }),
+  ),
+  Scenario('플래너/∞', _calendar(.infinite)),
+  Scenario('플래너/연', _calendar(.year)),
+  Scenario('플래너/월', _calendar(.month)),
+  Scenario('플래너/주', _calendar(.week)),
+  Scenario('플래너/일', _calendar(.day)),
+  Scenario('플래너/간트', _calendar(.gantt)),
+  Scenario('플래너/영역 관리', _tab(.planner, (n) => n.setPlannerSubTab(.areas))),
+  Scenario('플래너/기간 템플릿', _tab(.planner, (n) => n.setPlannerSubTab(.templates))),
+  for (final b in ReminderBranch.values)
+    Scenario('리마인더/${b.label}', _tab(.reminder, (n) => n.setReminderBranch(b))),
+  Scenario('분석/기본 보기', _tab(.analysis, (n) => n.setAnalysisSubTab(.views))),
+  Scenario('분석/그래프 뷰', _tab(.analysis, (n) => n.setAnalysisSubTab(.graph))),
+  Scenario('분석/회고', _tab(.analysis, (n) => n.setAnalysisSubTab(.retro))),
+
+  // ── 입력 화면 ──
+  Scenario('입력/계획', _noop, standalone: () => debugPlannerInputScreen('plan')),
+  Scenario('입력/기록', _noop, standalone: () => debugPlannerInputScreen('record')),
+  Scenario('입력/사유', _noop, standalone: () => debugPlannerInputScreen('reason')),
+  Scenario(
+    '입력/기간 템플릿',
+    _noop,
+    standalone: () => debugPlannerInputScreen('template'),
+  ),
+  for (final b in ['routine', 'review', 'todo'])
+    Scenario(
+      '입력/리마인더 $b',
+      _noop,
+      standalone: () => debugReminderInputScreen(b),
+    ),
+  const Scenario('입력/시험 템플릿', _noop, standalone: debugCreateExamTemplateScreen),
+  Scenario(
+    '입력/회고',
+    _tab(.analysis, (n) {
+      n.setAnalysisSubTab(.retro);
+      n.startRetroDraft(
+        const RetroDocument(id: 'retro_test', date: 0, title: '', units: []),
+      );
+    }),
+  ),
+
+  // ── 바텀시트 ──
+  Scenario('시트/대상 고르기', (t, n) async {
+    n.selectMainTab(.tracker);
+    await t.pump();
+    showNodePickerSheet(_homeContext(t));
+  }),
+  for (final key in ['dash', 'timer', 'calendar', 'reminder', 'analysis'])
+    Scenario('시트/도움말 $key', (t, n) async {
+      showScreenHelpSheet(_homeContext(t), key);
+    }),
+
+  // ── 설정 등 별도 페이지 ──
+  Scenario('페이지/설정', _route(.settings)),
+  Scenario('페이지/대시보드 설정', _route(.dashboardSettings)),
+  Scenario('페이지/프로필', _route(.profile)),
+  Scenario('페이지/동기화', _route(.syncPage)),
+  Scenario('페이지/특이사항 목록', _route(.specialList)),
+  Scenario('페이지/로그인', _route(.login)),
+  Scenario('페이지/회원가입', _route(.signup)),
+  Scenario('페이지/계정 찾기', _route(.findAccount)),
+  Scenario('페이지/온보딩', _route(.onboarding)),
+];
+
+Future<void> _loadFonts() async {
+  final loader = FontLoader(AppTheme.fontFamily);
+  for (final w in ['Regular', 'Medium', 'Bold']) {
+    final bytes = File('assets/fonts/NotoSansKR-$w.otf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+/// FlutterError 하나를 '종류 @ 위치' 한 줄로 줄인다.
+String _summarize(FlutterErrorDetails d) {
+  final head = d.exceptionAsString().split('\n').first;
+  final text = d.toString();
+  final where = RegExp(
+    r'lib/[\w/]+\.dart:\d+',
+  ).allMatches(text).map((m) => m.group(0)).toSet().join(', ');
+  if (where.isNotEmpty) return '$head @ $where';
+  // 위치가 없으면 creator 체인 앞부분으로 대신한다.
+  final creator = RegExp(r'creator: (.+)').firstMatch(text)?.group(1) ?? '?';
+  final chain = creator.split(' ← ').take(8).join(' ← ');
+  return '$head @ [$chain]';
+}
+
+Future<List<String>> _run(
+  WidgetTester t,
+  Scenario sc,
+  double w,
+  double s,
+) async {
+  SharedPreferences.setMockInitialValues({});
+  t.view.physicalSize = Size(w, viewHeight);
+  t.view.devicePixelRatio = 1;
+  t.platformDispatcher.textScaleFactorTestValue = s;
+  addTearDown(t.view.reset);
+  addTearDown(t.platformDispatcher.clearAllTestValues);
+
+  final errors = <String>{};
+  final prev = FlutterError.onError;
+  FlutterError.onError = (d) => errors.add(_summarize(d));
+  try {
+    appRouter.go(AppPage.home.path);
+    final standalone = sc.standalone;
+    if (standalone == null) {
+      await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
+    } else {
+      await t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.light,
+            builder: (context, child) => MinWidthFrame(child: child!),
+            home: Scaffold(body: standalone()),
+          ),
+        ),
+      );
+    }
+    await t.pump(const Duration(milliseconds: 100));
+    // 시작 화면(대시보드) 오류는 대시보드 시나리오에서만 센다.
+    if (standalone == null && sc.name != '대시보드') errors.clear();
+
+    final container = ProviderScope.containerOf(
+      t.element(
+        find.byType(standalone == null ? StudyTrackerApp : MaterialApp),
+      ),
+    );
+    await sc.setup(t, container.read(appStateProvider.notifier));
+    // 시트·전환 애니메이션이 끝날 때까지
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+
+    final marker = screenMarkers[sc.name];
+    if (marker != null && find.textContaining(marker).evaluate().isEmpty) {
+      errors.add('화면 표식 "$marker"을 찾지 못함 (시나리오 준비 실패)');
+    }
+
+    // 정리: 앱을 내리고 남은 타이머를 흘려보낸다.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  } finally {
+    FlutterError.onError = prev;
+  }
+  return errors.toList();
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  test('Noto Sans KR이 실제로 불러와졌다 (테스트 글꼴 Ahem이 아님)', () {
+    double widthOf(String text) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 20),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      return tp.width;
+    }
+
+    // Ahem은 모든 글자가 정사각형이라 폭이 같다. 실제 글꼴이면 i가 M보다 훨씬 좁다.
+    expect(widthOf('iiii'), lessThan(widthOf('MMMM') * 0.6));
+  });
+
+  for (final sc in scenarios) {
+    group(sc.name, () {
+      for (final w in widths) {
+        for (final s in textScales) {
+          final key = '${sc.name} w=${w.toInt()} s=$s';
+          final known = knownFailures[key];
+          testWidgets('w=${w.toInt()} s=$s', (t) async {
+            final errors = await _run(t, sc, w, s);
+            expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+          }, skip: known != null);
+        }
+      }
+    });
+  }
+}
