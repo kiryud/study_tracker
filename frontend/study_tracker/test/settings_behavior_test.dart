@@ -381,11 +381,10 @@ void main() {
     expect(find.text('포모도로 색'), findsNothing);
     expect(st().activeRun, isNotNull, reason: '측정은 그대로');
 
-    // 보기 캡슐(포모도로 | 카운트다운)은 같은 측정의 보기라 측정 중에도 바뀐다.
+    // 보기 캡슐(시계 | LED 숫자 아이콘)은 같은 측정의 보기라 측정 중에도 바뀐다.
     expect(find.byIcon(LucideIcons.clock), findsWidgets);
-    expect(find.byIcon(LucideIcons.hourglass), findsWidgets);
-    await t.ensureVisible(find.text('카운트다운'));
-    await t.tap(find.text('카운트다운'));
+    await t.ensureVisible(find.byTooltip('카운트다운'));
+    await t.tap(find.byTooltip('카운트다운'));
     await _settle(t);
     expect(st().pomoView, PomoView.countdown);
     expect(st().activeRun, isNotNull, reason: '측정은 그대로');

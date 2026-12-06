@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
@@ -112,7 +113,7 @@ void main() {
     await _settle(t);
     expect(st().trackerSubTab, TrackerSubTab.stopwatch);
     expect(find.text('구간 기록'), findsOneWidget);
-    expect(find.text('카운트다운'), findsNothing, reason: '보기 캡슐은 포모도로 칸에만');
+    expect(find.byTooltip('카운트다운'), findsNothing, reason: '보기 캡슐은 포모도로 칸에만');
     await _teardown(t);
   });
 
@@ -124,8 +125,8 @@ void main() {
     expect(run.kind, TimerKind.pomo);
     expect(find.byType(PomodoroDiscWidget), findsOneWidget);
 
-    await t.ensureVisible(find.text('카운트다운'));
-    await t.tap(find.text('카운트다운'));
+    await t.ensureVisible(find.byTooltip('카운트다운'));
+    await t.tap(find.byTooltip('카운트다운'));
     await _settle(t);
     expect(st().pomoView, PomoView.countdown);
     expect(st().activeRun!.startMs, run.startMs, reason: '같은 측정');
@@ -134,10 +135,55 @@ void main() {
     // 시간 규격(사이클 | 무중단)은 두 보기 공통이라 카운트다운에서도 보인다
     expect(find.text(PomodoroMode.cycle.label), findsOneWidget);
 
-    await t.tap(find.text('포모도로').last);
+    await t.tap(find.byTooltip('포모도로').last);
     await _settle(t);
     expect(st().pomoView, PomoView.dial);
     expect(st().activeRun!.startMs, run.startMs);
+    await _teardown(t);
+  });
+
+  testWidgets('보기 캡슐은 아이콘만: 시계 | LED 숫자', (t) async {
+    await _launch(t);
+    final viewBar = find.byType(NavCapsuleBar).last;
+    for (final v in PomoView.values) {
+      expect(find.descendant(of: viewBar, matching: find.text(v.label)), findsNothing);
+      expect(find.descendant(of: viewBar, matching: find.byTooltip(v.label)), findsOneWidget);
+    }
+    expect(find.descendant(of: viewBar, matching: find.byIcon(LucideIcons.clock)), findsOneWidget);
+    expect(find.descendant(of: viewBar, matching: find.byType(LedDigitsIcon)), findsOneWidget);
+    await _teardown(t);
+  });
+
+  testWidgets('좌우 스와이프로 보기 옮기기(시계·캡슐), 끝에서 멈춤, 측정 중에도', (t) async {
+    final (n, st) = await _launch(t);
+    n.startOrTogglePauseTimer();
+    await _settle(t);
+    final clock = find.byType(PomodoroDiscWidget);
+    // 왼쪽으로 밀면 다음(카운트다운)
+    await t.fling(clock, const Offset(-200, 0), 1000);
+    await _settle(t);
+    expect(st().pomoView, PomoView.countdown);
+    expect(st().activeRun, isNotNull);
+    // 끝에서 더 밀어도 그대로
+    await t.fling(find.byType(DigitalClockDisplay), const Offset(-200, 0), 1000);
+    await _settle(t);
+    expect(st().pomoView, PomoView.countdown);
+    // 캡슐을 오른쪽으로 밀면 이전(원판)
+    final bar = find.byType(NavCapsuleBar).last;
+    await t.ensureVisible(bar);
+    await t.fling(bar, const Offset(200, 0), 1000);
+    await _settle(t);
+    expect(st().pomoView, PomoView.dial);
+    await _teardown(t);
+  });
+
+  testWidgets('스톱워치는 스와이프해도 보기 그대로', (t) async {
+    final (n, st) = await _launch(t);
+    n.setTrackerSubTab(.stopwatch);
+    await _settle(t);
+    await t.fling(find.byType(DigitalClockDisplay), const Offset(-200, 0), 1000);
+    await _settle(t);
+    expect(st().pomoView, PomoView.dial);
     await _teardown(t);
   });
 

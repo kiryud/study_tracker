@@ -191,12 +191,16 @@ void main() {
     n.setTrackerSubTab(.pomo);
     n.setPomoView(.countdown);
     await _settle(t);
-    // '포모도로'는 위 캡슐(칸)과 아래 캡슐(보기)에 다 있어 아래 캡슐에서 본다
+    // 아래 보기 캡슐은 아이콘만: 이름은 툴팁으로 찾는다
     final viewBar = find.byType(NavCapsuleBar).last;
+    expect(
+      find.descendant(of: viewBar, matching: find.text(PomoView.countdown.label)),
+      findsNothing,
+    );
     Material bgOf(String label) => t.widget<Material>(
       find
           .descendant(
-            of: find.descendant(of: viewBar, matching: _cell(label)),
+            of: find.descendant(of: viewBar, matching: find.byTooltip(label)),
             matching: find.byType(Material),
           )
           .first,
