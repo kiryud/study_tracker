@@ -10,9 +10,13 @@ class NavTabItem {
     required this.selected,
     required this.onTap,
     this.dotColor,
+    this.iconBuilder,
   });
 
   final IconData icon;
+
+  /// 있으면 [icon] 대신 이것으로 그린다(색을 받아서). 예: LED 숫자 아이콘
+  final Widget Function(Color color)? iconBuilder;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -80,9 +84,12 @@ class NavTabBar extends StatelessWidget {
 /// 트래커·플래너·분석(폰) 하위 페이지, 리마인더 갈래, 타이머 방식 전환이 같이 쓴다.
 /// 하단 내비는 [NavTabBar].
 class NavCapsuleBar extends StatelessWidget {
-  const NavCapsuleBar({super.key, required this.items});
+  const NavCapsuleBar({super.key, required this.items, this.iconOnly = false});
 
   final List<NavTabItem> items;
+
+  /// true면 칸에 아이콘만(이름은 툴팁·접근성 이름으로). 칸이 좁아진다.
+  final bool iconOnly;
 
   /// 캡슐 높이
   static const double capsuleHeight = 34;
@@ -93,6 +100,9 @@ class NavCapsuleBar extends StatelessWidget {
   /// 칸 하나의 최대 폭. 넓은 창에서도 캡슐이 길게 늘어나지 않게.
   static const double _maxCellWidth = 124;
 
+  /// 아이콘만 있는 칸의 폭
+  static const double _iconCellWidth = 56;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -100,7 +110,10 @@ class NavCapsuleBar extends StatelessWidget {
       height: zoneHeight,
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = (box.maxWidth - 24).clamp(0.0, _maxCellWidth * items.length);
+          final w = (box.maxWidth - 24).clamp(
+            0.0,
+            (iconOnly ? _iconCellWidth : _maxCellWidth) * items.length,
+          );
           return Center(
             child: Container(
               width: w,
@@ -128,6 +141,7 @@ class NavCapsuleBar extends StatelessWidget {
                         iconSize: 15,
                         labelSize: 12.5,
                         inline: true,
+                        iconOnly: iconOnly,
                       ),
                     ),
                 ],
@@ -148,6 +162,7 @@ class NavTabCell extends StatelessWidget {
     this.iconSize = 20,
     this.labelSize = 11,
     this.inline = false,
+    this.iconOnly = false,
   });
 
   final NavTabItem item;
@@ -157,6 +172,9 @@ class NavTabCell extends StatelessWidget {
   /// true면 아이콘 옆에 이름(캡슐 미니 탭), false면 아이콘 위·이름 아래
   final bool inline;
 
+  /// true면 아이콘만(이름은 툴팁·접근성 이름). [inline]일 때만 쓴다.
+  final bool iconOnly;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -164,7 +182,7 @@ class NavTabCell extends StatelessWidget {
     final icon = Stack(
       clipBehavior: Clip.none,
       children: [
-        Icon(item.icon, size: iconSize, color: fg),
+        item.iconBuilder?.call(fg) ?? Icon(item.icon, size: iconSize, color: fg),
         if (item.dotColor != null)
           Positioned(
             right: -5,
@@ -180,6 +198,22 @@ class NavTabCell extends StatelessWidget {
           ),
       ],
     );
+    if (inline && iconOnly) {
+      return Tooltip(
+        message: item.label,
+        child: Semantics(
+          selected: item.selected,
+          button: true,
+          label: item.label,
+          child: Material(
+            color: item.selected ? c.pri : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(onTap: item.onTap, child: Center(child: icon)),
+          ),
+        ),
+      );
+    }
     if (inline) {
       return Semantics(
         selected: item.selected,

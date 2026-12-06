@@ -161,10 +161,33 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
-  static IconData _viewIcon(PomoView v) => switch (v) {
-    .dial => LucideIcons.clock,
-    .countdown => LucideIcons.hourglass,
-  };
+  /// 보기 아이콘: 원판은 시계, 카운트다운은 LED 숫자
+  static NavTabItem _viewItem(
+    PomoView v,
+    AppState st,
+    AppStateNotifier notifier,
+  ) => NavTabItem(
+    icon: LucideIcons.clock,
+    iconBuilder: v == .countdown
+        ? (color) => LedDigitsIcon(color: color, size: 15)
+        : null,
+    label: v.label,
+    selected: st.pomoView == v,
+    onTap: () => notifier.setPomoView(v),
+  );
+
+  /// 좌우 스와이프로 보기 옮기기: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전(끝에서 멈춤)
+  static void _swipeView(
+    DragEndDetails d,
+    AppState st,
+    AppStateNotifier notifier,
+  ) {
+    final v = d.primaryVelocity ?? 0;
+    if (v.abs() < 200) return;
+    final i = st.pomoView.index + (v < 0 ? 1 : -1);
+    if (i < 0 || i >= PomoView.values.length) return;
+    notifier.setPomoView(PomoView.values[i]);
+  }
 
   /// 포모도로 색 시트: 색 쌍마다 미리보기 원판과 이름. 누르면 바로 적용하고 닫힌다.
   Future<void> _showPomoColorSheet(BuildContext context) {
@@ -472,29 +495,35 @@ class _NormalTimerView extends ConsumerWidget {
     final clockArea = LayoutBuilder(
       builder: (context, cons) {
         final side = math.min(cons.maxWidth, cons.maxHeight);
-        return Center(
-          child: showDial
-              ? PomodoroDiscWidget(
-                  fraction: computed.fraction,
-                  lap: computed.lap,
-                  isBreak: computed.isBreak,
-                  stars: computed.stars,
-                  size: side,
-                  pair: st.pomoPair,
-                  auraEnabled: st.pomoAuraEnabled,
-                )
-              // 포모도로 원판과 같은 정사각형 칸 폭에 맞춰 커지고 줄어든다
-              : SizedBox.square(
-                  dimension: side,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: DigitalClockDisplay(
-                      text: computed.displayClock,
-                      skin: st.numberSkin,
-                      large: true,
+        return GestureDetector(
+          // 포모도로 칸: 시계를 좌우로 밀어 원판 ↔ 카운트다운
+          onHorizontalDragEnd: isStopwatch
+              ? null
+              : (d) => _swipeView(d, st, notifier),
+          child: Center(
+            child: showDial
+                ? PomodoroDiscWidget(
+                    fraction: computed.fraction,
+                    lap: computed.lap,
+                    isBreak: computed.isBreak,
+                    stars: computed.stars,
+                    size: side,
+                    pair: st.pomoPair,
+                    auraEnabled: st.pomoAuraEnabled,
+                  )
+                // 포모도로 원판과 같은 정사각형 칸 폭에 맞춰 커지고 줄어든다
+                : SizedBox.square(
+                    dimension: side,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: DigitalClockDisplay(
+                        text: computed.displayClock,
+                        skin: st.numberSkin,
+                        large: true,
+                      ),
                     ),
                   ),
-                ),
+          ),
         );
       },
     );
@@ -502,7 +531,7 @@ class _NormalTimerView extends ConsumerWidget {
     // 옵션 바·조작 버튼·하위 대상 목록
     final controls = Column(
       children: [
-        // 고정 40dp 옵션 바 (포모도로: 사이클|무중단 동일 폭, 카운트다운: -10|-|N분|+|+10)
+        // 고정 40dp 옵션 바 (포모도로 칸: 사이클|무중단, 스톱워치: 구간 기록)
         SizedBox(
           height: 40,
           child: Center(
@@ -599,19 +628,18 @@ class _NormalTimerView extends ConsumerWidget {
             _buildChildTimerRow(c, st, run, kid, idx, notifier),
         ],
 
-        // 포모도로 칸: 보기 포모도로(원판) | 카운트다운(숫자). 같은 측정이라 측정 중에도.
+        // 포모도로 칸: 보기 원판(시계) | 카운트다운(LED 숫자), 아이콘만.
+        // 눌러서 고르거나 캡슐·시계를 좌우로 밀어 옮긴다. 같은 측정이라 측정 중에도.
         if (!isStopwatch) ...[
           const SizedBox(height: 10),
-          NavCapsuleBar(
-            items: [
-              for (final v in PomoView.values)
-                NavTabItem(
-                  icon: _viewIcon(v),
-                  label: v.label,
-                  selected: st.pomoView == v,
-                  onTap: () => notifier.setPomoView(v),
-                ),
-            ],
+          GestureDetector(
+            onHorizontalDragEnd: (d) => _swipeView(d, st, notifier),
+            child: NavCapsuleBar(
+              iconOnly: true,
+              items: [
+                for (final v in PomoView.values) _viewItem(v, st, notifier),
+              ],
+            ),
           ),
         ],
 

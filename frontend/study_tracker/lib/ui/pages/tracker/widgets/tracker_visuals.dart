@@ -422,9 +422,15 @@ class _SevenSegmentLedClock extends StatelessWidget {
 }
 
 class _LedCharPainter extends CustomPainter {
-  const _LedCharPainter({required this.char});
+  const _LedCharPainter({
+    required this.char,
+    this.activeColor = const Color(0xFFFF3B30),
+  });
 
   final String char;
+
+  /// 켜진 칸 색(꺼진 칸은 같은 색을 아주 옅게)
+  final Color activeColor;
 
   static const Map<String, String> _segMap = {
     '0': 'abcdef',
@@ -441,7 +447,6 @@ class _LedCharPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const activeColor = Color(0xFFFF3B30);
     if (char == ':') {
       final r = size.height * 0.06;
       final paint = Paint()..color = activeColor;
@@ -498,5 +503,32 @@ class _LedCharPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LedCharPainter oldDelegate) =>
-      oldDelegate.char != char;
+      oldDelegate.char != char || oldDelegate.activeColor != activeColor;
+}
+
+/// LED 숫자 아이콘: 7세그먼트 '12'를 [color]로. 숫자 보기(카운트다운)를 나타낸다.
+class LedDigitsIcon extends StatelessWidget {
+  const LedDigitsIcon({super.key, required this.color, this.size = 16});
+
+  final Color color;
+
+  /// 숫자 높이
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = size * 0.5;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, ch) in ['1', '2'].indexed) ...[
+          if (i > 0) SizedBox(width: size * 0.14),
+          CustomPaint(
+            size: Size(w, size),
+            painter: _LedCharPainter(char: ch, activeColor: color),
+          ),
+        ],
+      ],
+    );
+  }
 }
