@@ -26,7 +26,8 @@ void main() {
     // 2) 트래커 이동 (포모도로 사이클 | 무중단 확인)
     await tester.tap(find.text('트래커').first);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('포모도로'), findsOneWidget);
+    // 왼쪽 메뉴의 포모도로 칸 + 보기 캡슐의 포모도로(원판)
+    expect(find.text('포모도로'), findsNWidgets(2));
     expect(find.text('사이클'), findsOneWidget);
     expect(find.text('무중단'), findsOneWidget);
 

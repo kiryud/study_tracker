@@ -366,8 +366,8 @@ void main() {
       t.element(find.byType(StudyTrackerApp)),
     ).read(appStateProvider.notifier);
     n.selectMainTab(.tracker);
-    n.setTrackerSubTab(.timer);
-    n.setTimerMethod(.pomo);
+    n.setTrackerSubTab(.pomo);
+    n.setPomoView(.dial);
     n.startOrTogglePauseTimer();
     await _settle(t);
     expect(st().activeRun, isNotNull);
@@ -381,27 +381,14 @@ void main() {
     expect(find.text('포모도로 색'), findsNothing);
     expect(st().activeRun, isNotNull, reason: '측정은 그대로');
 
-    // 방식 탭: 아이콘이 있고 측정 중에는 전환이 막힌다.
+    // 보기 캡슐(포모도로 | 카운트다운)은 같은 측정의 보기라 측정 중에도 바뀐다.
     expect(find.byIcon(LucideIcons.clock), findsWidgets);
     expect(find.byIcon(LucideIcons.hourglass), findsWidgets);
-    expect(find.byIcon(LucideIcons.timer), findsWidgets);
-    // 방식 캡슐은 타이머 아래쪽에 있다
     await t.ensureVisible(find.text('카운트다운'));
     await t.tap(find.text('카운트다운'));
     await _settle(t);
-    expect(st().timerMethod, TimerMethod.pomo);
-
-    n.stopActiveTimer();
-    n.dismissStopResultWithoutSaving();
-    await _settle(t);
-    // 앞의 '측정 중에는…' 스낵바가 아래쪽 캡슐을 덮고 있으니 사라질 때까지
-    await t.pump(const Duration(seconds: 5));
-    await _settle(t);
-    // 방식 캡슐은 타이머 아래쪽에 있다
-    await t.ensureVisible(find.text('카운트다운'));
-    await t.tap(find.text('카운트다운'));
-    await _settle(t);
-    expect(st().timerMethod, TimerMethod.down);
+    expect(st().pomoView, PomoView.countdown);
+    expect(st().activeRun, isNotNull, reason: '측정은 그대로');
     expect(find.byTooltip('숫자 표시 바꾸기'), findsOneWidget);
     await _teardown(t);
   });

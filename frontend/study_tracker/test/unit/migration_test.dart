@@ -2,9 +2,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/feature/local/service/sqlite_service.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
+import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
 import 'package:study_tracker/models/seed_data.dart';
 
@@ -69,8 +71,8 @@ void main() {
       for (final e in out['nodes'] as List) TreeNode.fromJson(e as Map<String, dynamic>),
     ]);
 
-    test('버전 2, 줄에서 area·path를 지우고 parts 등은 그대로', () {
-      expect(out['schemaVersion'], 2);
+    test('최신 버전, 줄에서 area·path를 지우고 parts 등은 그대로', () {
+      expect(out['schemaVersion'], AppState.schemaVersion);
       for (final l in out['lanes'] as List) {
         expect((l as Map).containsKey('area'), isFalse);
         expect(l.containsKey('path'), isFalse);
@@ -156,7 +158,7 @@ void main() {
     );
     expect(writes, 1);
     final j = jsonDecode(stored!) as Map<String, dynamic>;
-    expect(j['schemaVersion'], 2);
+    expect(j['schemaVersion'], AppState.schemaVersion);
     expect(j['nodes'], isNotEmpty);
   });
 
@@ -167,6 +169,57 @@ void main() {
       write: (_) async => writes++,
     );
     expect(writes, 0);
+  });
+
+  group('v2 → v3: 트래커 칸 포모도로 | 스톱워치 | 시험 | 기록', () {
+    Map<String, dynamic> v2(String method, {bool withRun = false}) => {
+      'schemaVersion': 2,
+      'timerMethod': method,
+      'countdownMinutes': 40,
+      if (withRun) 'activeRun': {'startMs': 1000, 'pauseAccMs': 0},
+    };
+
+    test('카운트다운은 포모도로 칸의 카운트다운 보기, countdownMinutes는 버림', () {
+      final j = migrateAppStateJson(v2('down'));
+      expect(j['schemaVersion'], 3);
+      expect(j['pomoView'], 'countdown');
+      expect(j.containsKey('timerMethod'), isFalse);
+      expect(j.containsKey('countdownMinutes'), isFalse);
+    });
+
+    test('포모도로·카운트업은 원판 보기', () {
+      expect(migrateAppStateJson(v2('pomo'))['pomoView'], 'dial');
+      expect(migrateAppStateJson(v2('up'))['pomoView'], 'dial');
+    });
+
+    test('저장된 측정에 종류: 카운트업이면 스톱워치, 아니면 포모도로', () {
+      final up = migrateAppStateJson(v2('up', withRun: true));
+      expect(ActiveTimerRun.fromJson(up['activeRun'] as Map<String, dynamic>).kind,
+          TimerKind.stopwatch);
+      final down = migrateAppStateJson(v2('down', withRun: true));
+      expect(ActiveTimerRun.fromJson(down['activeRun'] as Map<String, dynamic>).kind,
+          TimerKind.pomo);
+    });
+
+    test('불러오면 보기가 들어오고 다시 돌려도 같음', () {
+      expect(AppState.initial().mergePersisted(v2('down')).pomoView, PomoView.countdown);
+      final once = migrateAppStateJson(v2('up', withRun: true));
+      final twice = migrateAppStateJson(jsonDecode(jsonEncode(once)) as Map<String, dynamic>);
+      expect(jsonEncode(twice), jsonEncode(once));
+    });
+
+    test('측정·구간 JSON 왕복', () {
+      const run = ActiveTimerRun(
+        startMs: 5,
+        kind: TimerKind.stopwatch,
+        laps: [LapRecord(name: '개념', elapsedSeconds: 12.5)],
+      );
+      final back = ActiveTimerRun.fromJson(
+        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+      );
+      expect(back.kind, TimerKind.stopwatch);
+      expect(back.laps, run.laps);
+    });
   });
 
   test('예시 데이터: 계획·기록·측정이 가리키는 줄은 모두 있음(bio→bio27, lin 없음)', () {

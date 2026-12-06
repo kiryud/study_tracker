@@ -99,9 +99,8 @@ void main() {
       const startMs = 1000000;
       // 35분 경과 -> 30분 1바퀴 완료 후 2바퀴째 진행 (별 1개, lap = 2)
       final view1 = svc.computeView(
-        method: .pomo,
+        kind: .pomo,
         pomoMode: .nonStop,
-        countdownMinutes: 25,
         run: const ActiveTimerRun(startMs: startMs),
         nowMs: startMs + 35 * 60 * 1000,
         effectiveFocusMin: 25,
@@ -113,9 +112,8 @@ void main() {
 
       // 30바퀴 경과 시에도 별은 24개로 제한되고 타이머는 계속 돈다
       final viewMax = svc.computeView(
-        method: .pomo,
+        kind: .pomo,
         pomoMode: .nonStop,
-        countdownMinutes: 25,
         run: const ActiveTimerRun(startMs: startMs),
         nowMs: startMs + 30 * 30 * 60 * 1000,
         effectiveFocusMin: 25,

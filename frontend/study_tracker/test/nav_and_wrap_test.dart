@@ -176,11 +176,33 @@ void main() {
     _expectUnselected(t, AnalysisSubTab.views.label);
 
     n.selectMainTab(.tracker);
-    n.setTrackerSubTab(.timer);
-    n.setTimerMethod(.down);
+    // 트래커 위 캡슐: 포모도로 | 스톱워치 | 시험 | 기록
+    n.setTrackerSubTab(.stopwatch);
     await _settle(t);
-    _expectSelected(t, TimerMethod.down.label);
-    _expectUnselected(t, TimerMethod.pomo.label);
+    _expectIcons(t, {
+      TrackerSubTab.pomo.label: LucideIcons.clock,
+      TrackerSubTab.stopwatch.label: LucideIcons.timer,
+      TrackerSubTab.exam.label: LucideIcons.clipboardClock,
+      TrackerSubTab.log.label: LucideIcons.history,
+    });
+    _expectSelected(t, TrackerSubTab.stopwatch.label);
+    _expectUnselected(t, TrackerSubTab.pomo.label);
+    // 포모도로 칸 아래 캡슐: 포모도로(원판) | 카운트다운
+    n.setTrackerSubTab(.pomo);
+    n.setPomoView(.countdown);
+    await _settle(t);
+    // '포모도로'는 위 캡슐(칸)과 아래 캡슐(보기)에 다 있어 아래 캡슐에서 본다
+    final viewBar = find.byType(NavCapsuleBar).last;
+    Material bgOf(String label) => t.widget<Material>(
+      find
+          .descendant(
+            of: find.descendant(of: viewBar, matching: _cell(label)),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(bgOf(PomoView.countdown.label).color, AppColors.primaryColor);
+    expect(bgOf(PomoView.dial.label).color, Colors.transparent);
 
     // 탭을 눌러도 바뀐다
     n.selectMainTab(.planner);

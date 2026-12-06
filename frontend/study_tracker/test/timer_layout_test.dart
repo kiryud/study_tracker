@@ -31,8 +31,8 @@ Future<void> _launch(WidgetTester t, Size size) async {
     t.element(find.byType(StudyTrackerApp)),
   ).read(appStateProvider.notifier);
   n.selectMainTab(.tracker);
-  n.setTrackerSubTab(.timer);
-  n.setTimerMethod(.pomo);
+  n.setTrackerSubTab(.pomo);
+  n.setPomoView(.dial);
   await _settle(t);
 }
 
@@ -107,7 +107,8 @@ void main() {
     final n = ProviderScope.containerOf(
       t.element(find.byType(StudyTrackerApp)),
     ).read(appStateProvider.notifier);
-    n.setTimerMethod(.up);
+    // 같은 배치(포모도로 칸)에서 보기만 카운트다운으로
+    n.setPomoView(.countdown);
     await _settle(t);
     final digital = t.getSize(
       find.ancestor(

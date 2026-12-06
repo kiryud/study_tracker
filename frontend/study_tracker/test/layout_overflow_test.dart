@@ -158,22 +158,39 @@ final scenarios = <Scenario>[
   Scenario(
     '트래커/포모도로',
     _tab(.tracker, (n) {
-      n.setTrackerSubTab(.timer);
-      n.setTimerMethod(.pomo);
+      n.setTrackerSubTab(.pomo);
+      n.setPomoView(.dial);
     }),
   ),
   Scenario(
     '트래커/카운트다운',
     _tab(.tracker, (n) {
-      n.setTrackerSubTab(.timer);
-      n.setTimerMethod(.down);
+      n.setTrackerSubTab(.pomo);
+      n.setPomoView(.countdown);
     }),
   ),
   Scenario(
-    '트래커/카운트업',
+    '트래커/스톱워치',
+    _tab(.tracker, (n) => n.setTrackerSubTab(.stopwatch)),
+  ),
+  Scenario(
+    '트래커/스톱워치 구간',
     _tab(.tracker, (n) {
-      n.setTrackerSubTab(.timer);
-      n.setTimerMethod(.up);
+      n.setTrackerSubTab(.stopwatch);
+      n.startOrTogglePauseTimer();
+      n.recordStopwatchLap();
+      n.renameStopwatchLap(0, '아주 긴 이름의 구간: 수학 기출 3회차 오답 다시 풀고 해설 정리하기');
+      n.recordStopwatchLap();
+    }),
+  ),
+  Scenario(
+    '트래커/스톱워치 결과 구간',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.stopwatch);
+      n.startOrTogglePauseTimer();
+      n.recordStopwatchLap();
+      n.renameStopwatchLap(0, '아주 긴 이름의 구간: 수학 기출 3회차 오답 다시 풀고 해설 정리하기');
+      n.stopActiveTimer();
     }),
   ),
   Scenario('트래커/시험', _tab(.tracker, (n) => n.setTrackerSubTab(.exam))),
@@ -181,15 +198,15 @@ final scenarios = <Scenario>[
   Scenario(
     '트래커/전체화면',
     _tab(.tracker, (n) {
-      n.setTrackerSubTab(.timer);
-      n.setTimerMethod(.pomo);
+      n.setTrackerSubTab(.pomo);
+      n.setPomoView(.dial);
       n.setTimerFullscreen(true);
     }),
   ),
   Scenario(
     '트래커/측정 결과 시트',
     _tab(.tracker, (n) {
-      n.setTrackerSubTab(.timer);
+      n.setTrackerSubTab(.pomo);
       n.startOrTogglePauseTimer();
       n.stopActiveTimer();
     }),
@@ -291,8 +308,8 @@ final scenarios = <Scenario>[
       sub: const Color(0xFFABCDEF),
     );
     n.selectMainTab(.tracker);
-    n.setTrackerSubTab(.timer);
-    n.setTimerMethod(.pomo);
+    n.setTrackerSubTab(.pomo);
+    n.setPomoView(.dial);
     await _settle(t);
     await t.tap(find.byTooltip('포모도로 색 바꾸기'));
   }),
@@ -318,8 +335,8 @@ final scenarios = <Scenario>[
   }),
   Scenario('트래커/숫자 표시 시트', (t, n) async {
     n.selectMainTab(.tracker);
-    n.setTrackerSubTab(.timer);
-    n.setTimerMethod(.down);
+    n.setTrackerSubTab(.pomo);
+    n.setPomoView(.countdown);
     await _settle(t);
     await _tapVisible(t, find.byTooltip('숫자 표시 바꾸기'));
   }),
