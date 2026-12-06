@@ -437,7 +437,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 노드 자기 기간을 [wanted]로(null이면 지워 상위를 따르거나 무기한).
   /// 상위 기간을 넘으면 바꾸지 않고 [PeriodExceedsParent]를 돌려준다.
-  PeriodChange setNodePeriod(String nodeId, DayPeriod? wanted) {
+  PeriodChange setNodePeriod(String nodeId, NodePeriod? wanted) {
     final r = state.tree.setPeriod(nodeId, wanted);
     if (r is PeriodApplied) {
       state = state.copyWith(nodes: r.nodes);
@@ -447,13 +447,13 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 상위까지 늘리기
-  void widenNodePeriodToFit(String nodeId, DayPeriod wanted) {
+  void widenNodePeriodToFit(String nodeId, NodePeriod wanted) {
     state = state.copyWith(nodes: state.tree.widenAncestors(nodeId, wanted));
     _persist();
   }
 
   /// 상위 기간 안으로 맞추기
-  void clampNodePeriodToParent(String nodeId, DayPeriod wanted) {
+  void clampNodePeriodToParent(String nodeId, NodePeriod wanted) {
     state = state.copyWith(nodes: state.tree.clampToParent(nodeId, wanted));
     _persist();
   }

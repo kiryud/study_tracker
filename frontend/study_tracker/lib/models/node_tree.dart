@@ -9,7 +9,7 @@ import 'dart:math' as math;
 /// 물려받고, 상위 어디에도 없으면 무기한이다(목업 perOwn / perOf).
 
 /// 기간 [s, e] (하루 번호, 양끝 포함)
-typedef DayPeriod = ({int s, int e});
+typedef NodePeriod = ({int s, int e});
 
 /// 물려받은 기간: 어느 노드([by])의 기간인지까지
 typedef InheritedPeriod = ({int s, int e, String by});
@@ -44,7 +44,7 @@ class TreeNode {
   bool get isRoot => parentId == null;
 
   /// 자기 기간 (없으면 null)
-  DayPeriod? get ownPeriod =>
+  NodePeriod? get ownPeriod =>
       startDay == null ? null : (s: startDay!, e: endDay!);
 
   static String rootIdOf(String areaName) => 'A:$areaName';
@@ -65,7 +65,7 @@ class TreeNode {
   );
 
   /// 자기 기간 바꾸기. null이면 지움(상위를 따르거나 무기한).
-  TreeNode withPeriod(DayPeriod? p) => TreeNode(
+  TreeNode withPeriod(NodePeriod? p) => TreeNode(
     id: id,
     parentId: parentId,
     name: name,
@@ -130,7 +130,7 @@ class PeriodApplied extends PeriodChange {
 /// 상위 기간을 넘어서 물어봐야 함(목업: 상위까지 늘리기 / 안으로 맞추기 / 취소)
 class PeriodExceedsParent extends PeriodChange {
   const PeriodExceedsParent({required this.wanted, required this.parent});
-  final DayPeriod wanted;
+  final NodePeriod wanted;
   final InheritedPeriod parent;
 }
 
@@ -223,7 +223,7 @@ class NodeTree {
 
   // ── 기간 ──
 
-  DayPeriod? ownPeriod(String id) => nodeOf(id)?.ownPeriod;
+  NodePeriod? ownPeriod(String id) => nodeOf(id)?.ownPeriod;
 
   /// 자기 기간, 없으면 가장 가까운 상위의 기간. 어디에도 없으면 null(무기한).
   InheritedPeriod? effectivePeriod(String? id) {
@@ -270,7 +270,7 @@ class NodeTree {
   ];
 
   /// 자기 기간을 [wanted]로 (null이면 지움). 상위 기간을 넘으면 묻는다.
-  PeriodChange setPeriod(String id, DayPeriod? wanted) {
+  PeriodChange setPeriod(String id, NodePeriod? wanted) {
     final n = nodeOf(id);
     if (n == null) return PeriodApplied(nodes);
     final pp = parentPeriod(id);
@@ -282,7 +282,7 @@ class NodeTree {
 
   /// 상위까지 늘리기: 자기 기간이 있는 상위를 모두 [wanted]를 덮도록 넓히고
   /// 이 노드에 [wanted]를 넣는다.
-  List<TreeNode> widenAncestors(String id, DayPeriod wanted) {
+  List<TreeNode> widenAncestors(String id, NodePeriod wanted) {
     final changed = <String, TreeNode>{};
     final a = ancestors(id);
     for (final anc in a.take(math.max(0, a.length - 1))) {
@@ -299,7 +299,7 @@ class NodeTree {
   }
 
   /// 상위 기간 안으로 맞추기. 끝이 시작보다 앞이 되면 시작에 맞춘다.
-  List<TreeNode> clampToParent(String id, DayPeriod wanted) {
+  List<TreeNode> clampToParent(String id, NodePeriod wanted) {
     final n = nodeOf(id);
     final pp = parentPeriod(id);
     if (n == null) return nodes;

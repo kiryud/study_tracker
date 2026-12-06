@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'views/node_period_card.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
@@ -771,6 +772,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             color: c.ink,
           ),
         ),
+        // 1층 칸이면 대응 트리 노드의 기간 (목업 x.L===1 → PeriodBox)
+        if (node.nodeIdInTree case final treeId? when st.tree.contains(treeId)) ...[
+          const SizedBox(height: 14),
+          NodePeriodCard(nodeId: treeId),
+        ],
         const SizedBox(height: 14),
         Text(
           '진도',
