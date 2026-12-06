@@ -261,7 +261,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
     return Column(
       children: [
         // 상단 미니 내비: 전체 | 루틴 | 복습 | 투두 (오늘 남은 갈래에 점 표시)
-        NavTabBar(
+        NavCapsuleBar(
           items: [
             for (final b in ReminderBranch.values)
               NavTabItem(

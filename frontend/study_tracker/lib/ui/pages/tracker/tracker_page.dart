@@ -624,7 +624,7 @@ class _NormalTimerView extends ConsumerWidget {
     return Column(
       children: [
         // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
-        NavTabBar(
+        NavCapsuleBar(
           items: [
             for (final m in TimerMethod.values)
               NavTabItem(

@@ -23,7 +23,7 @@ class NavTabItem {
 
 /// 앱 공통 내비 탭 줄: 아이콘 위, 이름 아래 작은 글씨.
 /// 선택된 항목은 프라임 배경 + onPri(흰색) 아이콘·글자. 밑줄·알약 표시 없음.
-/// 트래커 방식 탭, 플래너·리마인더·분석 미니 탭, 하단 내비가 같이 쓴다.
+/// 하단 내비가 쓴다. 페이지 안 미니 탭은 [NavCapsuleBar].
 class NavTabBar extends StatelessWidget {
   const NavTabBar({
     super.key,
@@ -75,6 +75,69 @@ class NavTabBar extends StatelessWidget {
   }
 }
 
+/// 페이지 안 미니 탭: 본문 위에 뜬 작은 캡슐.
+/// 칸마다 아이콘과 이름을 한 줄로, 선택 칸은 프라임 배경 + onPri 아이콘·글자.
+/// 플래너·분석·리마인더·타이머 방식 전환이 같이 쓴다. 하단 내비는 [NavTabBar].
+class NavCapsuleBar extends StatelessWidget {
+  const NavCapsuleBar({super.key, required this.items});
+
+  final List<NavTabItem> items;
+
+  /// 캡슐 높이
+  static const double capsuleHeight = 34;
+
+  /// 캡슐이 차지하는 줄 높이(위아래 여백 포함)
+  static const double zoneHeight = 46;
+
+  /// 칸 하나의 최대 폭. 넓은 창에서도 캡슐이 길게 늘어나지 않게.
+  static const double _maxCellWidth = 124;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox(
+      height: zoneHeight,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = (box.maxWidth - 24).clamp(0.0, _maxCellWidth * items.length + 6);
+          return Center(
+            child: Container(
+              width: w,
+              height: capsuleHeight,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: c.surf,
+                borderRadius: BorderRadius.circular(capsuleHeight / 2),
+                border: Border.all(color: c.line),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F000000),
+                    blurRadius: 10,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  for (final it in items)
+                    Expanded(
+                      child: NavTabCell(
+                        item: it,
+                        iconSize: 15,
+                        labelSize: 12.5,
+                        inline: true,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// 탭 칸 하나(선택 배경 포함).
 class NavTabCell extends StatelessWidget {
   const NavTabCell({
@@ -82,16 +145,75 @@ class NavTabCell extends StatelessWidget {
     required this.item,
     this.iconSize = 20,
     this.labelSize = 11,
+    this.inline = false,
   });
 
   final NavTabItem item;
   final double iconSize;
   final double labelSize;
 
+  /// true면 아이콘 옆에 이름(캡슐 미니 탭), false면 아이콘 위·이름 아래
+  final bool inline;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final fg = item.selected ? c.onPri : c.mute;
+    final icon = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(item.icon, size: iconSize, color: fg),
+        if (item.dotColor != null)
+          Positioned(
+            right: -5,
+            top: -2,
+            child: Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: item.dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+      ],
+    );
+    if (inline) {
+      return Semantics(
+        selected: item.selected,
+        button: true,
+        child: Material(
+          color: item.selected ? c.pri : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: item.onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  icon,
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: labelSize,
+                        fontWeight: FontWeight.w600,
+                        color: fg,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       selected: item.selected,
       button: true,
@@ -107,25 +229,7 @@ class NavTabCell extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Icon(item.icon, size: iconSize, color: fg),
-                      if (item.dotColor != null)
-                        Positioned(
-                          right: -5,
-                          top: -2,
-                          child: Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: item.dotColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                  icon,
                   const SizedBox(height: 2),
                   Text(
                     item.label,

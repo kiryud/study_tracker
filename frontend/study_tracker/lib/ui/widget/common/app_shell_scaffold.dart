@@ -291,7 +291,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     AppState st,
     AppStateNotifier notifier,
   ) {
-    return NavTabBar(
+    return NavCapsuleBar(
       items: [
         for (final sub in PlannerSubTab.values)
           NavTabItem(
@@ -309,7 +309,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     AppState st,
     AppStateNotifier notifier,
   ) {
-    return NavTabBar(
+    return NavCapsuleBar(
       items: [
         for (final sub in AnalysisSubTab.values)
           NavTabItem(

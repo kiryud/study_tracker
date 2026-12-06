@@ -118,7 +118,7 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('미니 탭: 아이콘 위·이름 아래, 선택 표시 통일, 제안한 아이콘', (t) async {
+  testWidgets('미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘', (t) async {
     final n = await _launch(t, 400);
 
     n.selectMainTab(.planner);
@@ -131,16 +131,19 @@ void main() {
     });
     _expectSelected(t, PlannerSubTab.areas.label);
     _expectUnselected(t, PlannerSubTab.calendar.label);
-    // 아이콘이 이름보다 위
+    // 캡슐 안, 아이콘이 이름 왼쪽 같은 줄, 캡슐 높이는 34
     final cell = _cell(PlannerSubTab.areas.label);
     expect(
-      t.getCenter(find.descendant(of: cell, matching: find.byType(Icon))).dy,
-      lessThan(
-        t.getCenter(
-          find.descendant(of: cell, matching: find.text(PlannerSubTab.areas.label)),
-        ).dy,
-      ),
+      find.ancestor(of: cell, matching: find.byType(NavCapsuleBar)),
+      findsOneWidget,
     );
+    final iconC = t.getCenter(find.descendant(of: cell, matching: find.byType(Icon)));
+    final textC = t.getCenter(
+      find.descendant(of: cell, matching: find.text(PlannerSubTab.areas.label)),
+    );
+    expect(iconC.dx, lessThan(textC.dx));
+    expect((iconC.dy - textC.dy).abs(), lessThan(2));
+    expect(t.getSize(cell).height, lessThanOrEqualTo(NavCapsuleBar.capsuleHeight));
 
     n.selectMainTab(.reminder);
     n.setReminderBranch(.review);
