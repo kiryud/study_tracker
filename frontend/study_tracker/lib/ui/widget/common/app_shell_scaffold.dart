@@ -6,6 +6,7 @@ import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
+import 'nav_tab_bar.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../pages/analysis/analysis_page.dart';
@@ -273,54 +274,33 @@ class _HomePageState extends ConsumerState<HomePage> {
     .analysis => const AnalysisPage(),
   };
 
+  static IconData plannerSubIcon(PlannerSubTab sub) => switch (sub) {
+    .calendar => LucideIcons.calendarDays,
+    .areas => LucideIcons.network,
+    .templates => LucideIcons.calendarRange,
+  };
+
+  static IconData analysisSubIcon(AnalysisSubTab sub) => switch (sub) {
+    .views => LucideIcons.chartNoAxesColumn,
+    .graph => LucideIcons.share2,
+    .retro => LucideIcons.notebookPen,
+  };
+
   Widget _buildPhonePlannerTabs(
     AppColors c,
     AppState st,
     AppStateNotifier notifier,
   ) {
-    return Container(
-      height: 46,
-      decoration: BoxDecoration(
-        color: c.bg,
-        border: Border(bottom: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        children: [
-          for (final sub in PlannerSubTab.values)
-            Expanded(
-              child: InkWell(
-                onTap: () => notifier.setPlannerSubTab(sub),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Text(
-                      sub.label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: st.plannerSubTab == sub ? c.pri : c.mute,
-                      ),
-                    ),
-                    if (st.plannerSubTab == sub)
-                      Positioned(
-                        bottom: 0,
-                        width: 48,
-                        height: 3,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: c.pri,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(3),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+    return NavTabBar(
+      items: [
+        for (final sub in PlannerSubTab.values)
+          NavTabItem(
+            icon: plannerSubIcon(sub),
+            label: sub.label,
+            selected: st.plannerSubTab == sub,
+            onTap: () => notifier.setPlannerSubTab(sub),
+          ),
+      ],
     );
   }
 
@@ -329,49 +309,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     AppState st,
     AppStateNotifier notifier,
   ) {
-    return Container(
-      height: 46,
-      decoration: BoxDecoration(
-        color: c.bg,
-        border: Border(bottom: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        children: [
-          for (final sub in AnalysisSubTab.values)
-            Expanded(
-              child: InkWell(
-                onTap: () => notifier.setAnalysisSubTab(sub),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Text(
-                      sub.label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: st.analysisSubTab == sub ? c.pri : c.mute,
-                      ),
-                    ),
-                    if (st.analysisSubTab == sub)
-                      Positioned(
-                        bottom: 0,
-                        width: 48,
-                        height: 3,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: c.pri,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(3),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+    return NavTabBar(
+      items: [
+        for (final sub in AnalysisSubTab.values)
+          NavTabItem(
+            icon: analysisSubIcon(sub),
+            label: sub.label,
+            selected: st.analysisSubTab == sub,
+            onTap: () => notifier.setAnalysisSubTab(sub),
+          ),
+      ],
     );
   }
 
@@ -520,13 +467,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? c.priC : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                  color: selected ? c.pri : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
                   size: 22,
-                  color: selected ? c.pri : c.ink,
+                  color: selected ? c.onPri : c.ink,
                 ),
               ),
             ),
@@ -538,13 +485,13 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
           height: 48,
           decoration: BoxDecoration(
-            color: selected ? c.priC : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            color: selected ? c.pri : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
             children: [
@@ -554,7 +501,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   child: Icon(
                     icon,
                     size: 22,
-                    color: selected ? c.pri : c.ink,
+                    color: selected ? c.onPri : c.ink,
                   ),
                 ),
               ),
@@ -566,7 +513,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? c.pri : c.ink,
+                    color: selected ? c.onPri : c.ink,
                   ),
                 ),
               ),
@@ -579,7 +526,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ? LucideIcons.chevronDown
                         : LucideIcons.chevronRight,
                     size: 18,
-                    color: c.mute,
+                    color: selected ? c.onPri : c.mute,
                   ),
                 ),
             ],
@@ -598,17 +545,15 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
           height: 38,
           padding: const EdgeInsets.only(left: 48, right: 14),
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(
-            color: selected
-                ? c.priC.withValues(alpha: 0.55)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            color: selected ? c.pri : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             label,
@@ -616,7 +561,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? c.pri : c.mute,
+              color: selected ? c.onPri : c.mute,
             ),
           ),
         ),
@@ -629,52 +574,21 @@ class _HomePageState extends ConsumerState<HomePage> {
     AppState st,
     AppStateNotifier notifier,
   ) {
-    return Container(
+    return NavTabBar(
       height: 72,
-      decoration: BoxDecoration(
-        color: c.surf,
-        border: Border(top: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        children: [
-          for (final (tab, icon) in _navItems)
-            Expanded(
-              child: InkWell(
-                onTap: () => notifier.selectMainTab(tab),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: st.mainTab == tab ? c.priC : Colors.transparent,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: 21,
-                        color: st.mainTab == tab ? c.pri : c.mute,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tab.label,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: st.mainTab == tab
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: st.mainTab == tab ? c.ink : c.mute,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+      iconSize: 22,
+      labelSize: 11.5,
+      background: c.surf,
+      topBorder: true,
+      items: [
+        for (final (tab, icon) in _navItems)
+          NavTabItem(
+            icon: icon,
+            label: tab.label,
+            selected: st.mainTab == tab,
+            onTap: () => notifier.selectMainTab(tab),
+          ),
+      ],
     );
   }
 
@@ -748,16 +662,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                               ),
                               decoration: BoxDecoration(
                                 color: st.mainTab == tab
-                                    ? c.priC
+                                    ? c.pri
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                               child: Row(
                                 children: [
                                   Icon(
                                     icon,
                                     size: 22,
-                                    color: st.mainTab == tab ? c.pri : c.ink,
+                                    color: st.mainTab == tab ? c.onPri : c.ink,
                                   ),
                                   const SizedBox(width: 12),
                                   Text(
@@ -767,7 +681,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                                       fontWeight: st.mainTab == tab
                                           ? FontWeight.w600
                                           : FontWeight.w400,
-                                      color: st.mainTab == tab ? c.pri : c.ink,
+                                      color: st.mainTab == tab
+                                          ? c.onPri
+                                          : c.ink,
                                     ),
                                   ),
                                 ],

@@ -18,6 +18,7 @@ import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import 'widgets/tracker_visuals.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
+import '../../widget/common/nav_tab_bar.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -337,68 +338,25 @@ class _NormalTimerView extends ConsumerWidget {
 
     return Column(
       children: [
-        // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업
-        // 아이콘 위, 이름 아래. 선택된 탭은 강조색 배경 + 흰 아이콘·글자.
-        Container(
-          height: 58,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          decoration: BoxDecoration(
-            color: c.bg,
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              for (final m in TimerMethod.values)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: Material(
-                      color: st.timerMethod == m ? c.pri : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () {
-                          if (run != null) {
-                            context.showAppSnackBar(
-                              '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-                            );
-                          } else {
-                            notifier.setTimerMethod(m);
-                          }
-                        },
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _methodIcon(m),
-                                  size: 20,
-                                  color: st.timerMethod == m ? c.onPri : c.mute,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  m.label,
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                    color: st.timerMethod == m
-                                        ? c.onPri
-                                        : c.mute,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
+        NavTabBar(
+          items: [
+            for (final m in TimerMethod.values)
+              NavTabItem(
+                icon: _methodIcon(m),
+                label: m.label,
+                selected: st.timerMethod == m,
+                onTap: () {
+                  if (run != null) {
+                    context.showAppSnackBar(
+                      '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
+                    );
+                  } else {
+                    notifier.setTimerMethod(m);
+                  }
+                },
+              ),
+          ],
         ),
 
         Expanded(

@@ -11,6 +11,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/nav_tab_bar.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -258,65 +259,22 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
     return Column(
       children: [
         // 상단 미니 내비: 전체 | 루틴 | 복습 | 투두 (오늘 남은 갈래에 점 표시)
-        Container(
-          height: 46,
-          decoration: BoxDecoration(
-            color: c.bg,
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              for (final b in ReminderBranch.values)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => notifier.setReminderBranch(b),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              b.label,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: st.reminderBranch == b ? c.pri : c.mute,
-                              ),
-                            ),
-                            if (hasDot(b)) ...[
-                              const SizedBox(width: 5),
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: c.amber,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (st.reminderBranch == b)
-                          Positioned(
-                            bottom: 0,
-                            width: 48,
-                            height: 3,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: c.pri,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(3),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        NavTabBar(
+          items: [
+            for (final b in ReminderBranch.values)
+              NavTabItem(
+                icon: switch (b) {
+                  .all => LucideIcons.list,
+                  .routine => LucideIcons.repeat,
+                  .review => LucideIcons.rotateCcw,
+                  .todo => LucideIcons.squareCheck,
+                },
+                label: b.label,
+                selected: st.reminderBranch == b,
+                onTap: () => notifier.setReminderBranch(b),
+                dotColor: hasDot(b) ? c.amber : null,
+              ),
+          ],
         ),
 
         Expanded(
