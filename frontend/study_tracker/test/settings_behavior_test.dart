@@ -1,4 +1,6 @@
 // 설정·나에게 맞추기 동작 검사 (2026-12-06 사용자 지시 반영분)
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -324,21 +326,36 @@ void main() {
     });
   });
 
-  testWidgets('설정 상단 칩: 폭 360이면 스크롤 없이 한 줄, 320이면 스크롤', (t) async {
-    for (final (w, scrolls) in [(360.0, false), (320.0, true)]) {
+  testWidgets('설정 상단 칩: 폭 360 이상이면 폭 전체에 펼침, 359면 가로 스크롤', (t) async {
+    for (final w in [360.0, 600.0, 359.0, 320.0]) {
       await _launch(t, AppPage.settings);
       t.view.physicalSize = Size(w, 800);
       await _settle(t);
+      final first = find.widgetWithText(ActionChip, '앱 전체');
+      final last = find.widgetWithText(ActionChip, '리마인더');
       final scroll = find.ancestor(
-        of: find.widgetWithText(ActionChip, '앱 전체'),
-        matching: find.byType(Scrollable),
+        of: first,
+        matching: find.byWidgetPredicate(
+          (wd) => wd is Scrollable && wd.axisDirection == AxisDirection.right,
+        ),
       );
-      final pos = t.state<ScrollableState>(scroll.first).position;
-      expect(
-        pos.maxScrollExtent > 0,
-        scrolls,
-        reason: 'w=$w maxScrollExtent=${pos.maxScrollExtent}',
-      );
+      if (w >= 360) {
+        expect(scroll, findsNothing, reason: 'w=$w');
+        final bodyW = math.min(w, 640.0);
+        final left = (w - bodyW) / 2;
+        expect(t.getTopLeft(first).dx, closeTo(left + 12, 0.5), reason: 'w=$w');
+        expect(
+          t.getTopRight(last).dx,
+          closeTo(left + bodyW - 12, 0.5),
+          reason: 'w=$w',
+        );
+      } else {
+        expect(scroll, findsOneWidget, reason: 'w=$w');
+        if (w <= 320) {
+          final pos = t.state<ScrollableState>(scroll).position;
+          expect(pos.maxScrollExtent > 0, isTrue, reason: 'w=$w');
+        }
+      }
       await _teardown(t);
     }
   });

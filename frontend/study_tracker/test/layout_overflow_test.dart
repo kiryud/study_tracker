@@ -2,12 +2,14 @@
 //
 // 폭 320 / 600 / 840 / 1280 × 글자 배율 1.0 / 1.3 에서 각 화면을 띄우고
 // RenderFlex overflow 등 레이아웃 오류가 하나도 나지 않는지 본다.
+// 또 허용 구역(AllowWrap) 밖에서 두 줄 이상으로 그려진 글자가 없는지 본다.
 // 글자 폭은 번들한 Noto Sans KR을 FontLoader로 불러와 실제 글꼴로 잰다.
 //
 // 아직 못 고친 화면은 [knownFailures]에 남겨 두고 skip 한다(다음 단계에서 처리).
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,7 @@ import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/ui/pages/planner/planner_page.dart';
 import 'package:study_tracker/ui/pages/reminder/reminder_page.dart';
 import 'package:study_tracker/ui/pages/tracker/tracker_page.dart';
+import 'package:study_tracker/ui/widget/common/allow_wrap.dart';
 import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
 import 'package:study_tracker/ui/widget/common/help_sheet.dart';
 import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
@@ -301,6 +304,62 @@ String _summarize(FlutterErrorDetails d) {
   return '$head @ [$chain]';
 }
 
+/// 허용 구역([AllowWrap]) 밖에서 두 줄 이상으로 그려진 글자를 찾는다.
+List<String> _multiLineTexts() {
+  final out = <String>[];
+  for (final el in find.byType(RichText).evaluate()) {
+    final ro = el.renderObject;
+    if (ro is! RenderParagraph || !ro.hasSize || ro.size.isEmpty) continue;
+    var allowed = false;
+    el.visitAncestorElements((a) {
+      if (a.widget is AllowWrap) allowed = true;
+      return !allowed;
+    });
+    if (allowed) continue;
+    final text = ro.text.toPlainText();
+    if (text.isEmpty) continue;
+    final boxes = ro.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: text.length),
+    );
+    // 줄 수: 세로 범위가 겹치는 글자 상자는 같은 줄(크기가 다른 글자가
+    // 섞여도 한 줄로 센다). 말줄임으로 가려진 줄은 세지 않는다.
+    final visible =
+        boxes.where((b) => b.top < ro.size.height - 1).toList()
+          ..sort((a, b) => a.top.compareTo(b.top));
+    var lines = 0;
+    var lineBottom = double.negativeInfinity;
+    for (final b in visible) {
+      if (b.top >= lineBottom - 0.5) {
+        lines++;
+        lineBottom = b.bottom;
+      } else if (b.bottom > lineBottom) {
+        lineBottom = b.bottom;
+      }
+    }
+    if (lines < 2) continue;
+    final at = ro.localToGlobal(Offset.zero);
+    String? src;
+    var depth = 0;
+    el.visitAncestorElements((a) {
+      final nodes = debugTransformDebugCreator([
+        DiagnosticsDebugCreator(DebugCreator(a)),
+      ]);
+      final m = RegExp(
+        r'lib/[\w/]+\.dart:\d+',
+      ).firstMatch(nodes.map((n) => n.toStringDeep()).join(' '));
+      if (m != null) src = m.group(0);
+      return src == null && ++depth < 12;
+    });
+    final head = text.length > 24 ? '${text.substring(0, 24)}…' : text;
+    out.add(
+      '두 줄 글자($lines줄) "${head.replaceAll('\n', '⏎')}" '
+      '@ (${at.dx.round()}, ${at.dy.round()}) w=${ro.size.width.round()} '
+      '[$src]',
+    );
+  }
+  return out;
+}
+
 Future<List<String>> _run(
   WidgetTester t,
   Scenario sc,
@@ -352,6 +411,8 @@ Future<List<String>> _run(
     if (marker != null && find.textContaining(marker).evaluate().isEmpty) {
       errors.add('화면 표식 "$marker"을 찾지 못함 (시나리오 준비 실패)');
     }
+
+    errors.addAll(_multiLineTexts());
 
     // 정리: 앱을 내리고 남은 타이머를 흘려보낸다.
     await t.pumpWidget(const SizedBox());
