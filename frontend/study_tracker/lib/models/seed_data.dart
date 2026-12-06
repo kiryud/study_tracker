@@ -1,5 +1,6 @@
 import '../core/utils/study_date_utils.dart';
 import 'domain_models.dart';
+import 'node_tree.dart';
 
 class SeedData {
   const SeedData._();
@@ -8,119 +9,200 @@ class SeedData {
 
   static List<LaneTarget> defaultLanes() => const [
     LaneTarget(
+      id: 'kor',
+      shortLabel: '국어',
+      parts: ['수능', '28학년도', '국어'],
+      colorHex: '#CF4A3F',
+    ),
+    LaneTarget(
       id: 'math',
-      area: '수능',
-      path: '수능 › 수학 › 개념 학습',
       shortLabel: '수학 개념',
-      parts: ['수능', '수학', '개념 학습'],
+      parts: ['수능', '28학년도', '수학 개념'],
       colorHex: '#2F63D8',
     ),
     LaneTarget(
       id: 'mathp',
-      area: '수능',
-      path: '수능 › 수학 › 기출 풀이',
       shortLabel: '수학 기출',
-      parts: ['수능', '수학', '기출 풀이'],
+      parts: ['수능', '28학년도', '수학 기출'],
       colorHex: '#5A86EA',
     ),
     LaneTarget(
-      id: 'kor',
-      area: '수능',
-      path: '수능 › 국어 › 문학 기출 분석',
-      shortLabel: '국어 문학',
-      parts: ['수능', '국어', '문학 기출 분석'],
-      colorHex: '#CF4A3F',
+      id: 'eng',
+      shortLabel: '영어',
+      parts: ['수능', '28학년도', '영어'],
+      colorHex: '#E08A1E',
     ),
     LaneTarget(
-      id: 'bio',
-      area: '수능',
-      path: '수능 › 탐구 › 생명과학Ⅰ',
-      shortLabel: '생명과학Ⅰ',
-      parts: ['수능', '탐구', '생명과학Ⅰ'],
-      colorHex: '#16946A',
+      id: 'hist',
+      shortLabel: '한국사',
+      parts: ['수능', '28학년도', '한국사'],
+      colorHex: '#8D6E63',
     ),
     LaneTarget(
-      id: 'lin',
-      area: '대학',
-      path: '대학 › 전공 › 선형대수',
-      shortLabel: '선형대수',
-      parts: ['대학', '전공', '선형대수'],
+      id: 'isoc',
+      shortLabel: '통합사회',
+      parts: ['수능', '28학년도', '통합사회'],
       colorHex: '#7A4FD0',
     ),
     LaneTarget(
+      id: 'isci',
+      shortLabel: '통합과학',
+      parts: ['수능', '28학년도', '통합과학'],
+      colorHex: '#16946A',
+    ),
+    LaneTarget(
+      id: 'kor27',
+      shortLabel: '27 국어',
+      parts: ['수능', '27학년도', '국어'],
+      colorHex: '#C9756D',
+    ),
+    LaneTarget(
+      id: 'math27',
+      shortLabel: '27 수학 개념',
+      parts: ['수능', '27학년도', '수학 개념'],
+      colorHex: '#6F8FD8',
+    ),
+    LaneTarget(
+      id: 'mathp27',
+      shortLabel: '27 수학 기출',
+      parts: ['수능', '27학년도', '수학 기출'],
+      colorHex: '#8AA6E6',
+    ),
+    LaneTarget(
+      id: 'eng27',
+      shortLabel: '27 영어',
+      parts: ['수능', '27학년도', '영어'],
+      colorHex: '#D9A35C',
+    ),
+    LaneTarget(
+      id: 'hist27',
+      shortLabel: '27 한국사',
+      parts: ['수능', '27학년도', '한국사'],
+      colorHex: '#A1887F',
+    ),
+    LaneTarget(
+      id: 'bio27',
+      shortLabel: '27 생명과학Ⅰ',
+      parts: ['수능', '27학년도', '생명과학Ⅰ'],
+      colorHex: '#4FAE8C',
+    ),
+    LaneTarget(
+      id: 'earth27',
+      shortLabel: '27 지구과학Ⅰ',
+      parts: ['수능', '27학년도', '지구과학Ⅰ'],
+      colorHex: '#5C9BB0',
+    ),
+    LaneTarget(
       id: 'gym',
-      area: '운동',
-      path: '운동 › 근력',
       shortLabel: '근력',
       parts: ['운동', '근력'],
       colorHex: '#D6790F',
     ),
     LaneTarget(
       id: 'score',
-      area: '입시',
-      path: '입시 › 수능 점수 발표',
-      shortLabel: '점수 발표',
-      parts: ['입시', '수능 점수 발표'],
+      shortLabel: '성적 통지',
+      parts: ['입시', '수능 성적 통지'],
       colorHex: '#B0457A',
     ),
     LaneTarget(
       id: 'apply',
-      area: '입시',
-      path: '입시 › 원서 접수',
       shortLabel: '원서 접수',
-      parts: ['입시', '원서 접수'],
+      parts: ['입시', '정시 원서 접수'],
       colorHex: '#C2185B',
     ),
     LaneTarget(
       id: 'essay',
-      area: '입시',
-      path: '입시 › 논술',
       shortLabel: '논술',
       parts: ['입시', '논술'],
       colorHex: '#8E24AA',
     ),
     LaneTarget(
       id: 'intv',
-      area: '입시',
-      path: '입시 › 면접',
       shortLabel: '면접',
       parts: ['입시', '면접'],
       colorHex: '#6A1B9A',
     ),
     LaneTarget(
       id: 'piano',
-      area: '취미',
-      path: '취미 › 피아노',
       shortLabel: '피아노',
       parts: ['취미', '피아노'],
       colorHex: '#00838F',
     ),
     LaneTarget(
       id: 'read',
-      area: '취미',
-      path: '취미 › 독서',
       shortLabel: '독서',
       parts: ['취미', '독서'],
       colorHex: '#558B2F',
     ),
     LaneTarget(
       id: 'trip',
-      area: '취미',
-      path: '취미 › 여행',
       shortLabel: '여행',
       parts: ['취미', '여행'],
       colorHex: '#EF6C00',
     ),
   ];
 
+  /// 1층 노드 트리 (목업 2026-12-03 TREE). 영역 = 루트, 줄 id = 노드 id.
+  static List<TreeNode> defaultNodes() {
+    int ix(String s) => StudyDateUtils.dayIndexFromIso(s);
+    final order = <String?, int>{};
+    TreeNode n(String id, String? pid, String name, [String? s, String? e]) =>
+        TreeNode(
+          id: id,
+          parentId: pid,
+          name: name,
+          startDay: s == null ? null : ix(s),
+          endDay: e == null ? null : ix(e),
+          order: order[pid] = (order[pid] ?? -1) + 1,
+        );
+    return [
+      n('A:수능', null, '수능'),
+      n('n27', 'A:수능', '27학년도 수능', '2026-01-01', '2026-11-19'),
+      n('n_kor27', 'n27', '국어'),
+      n('kor27', 'n_kor27', '독서·문학'),
+      n('n_math27', 'n27', '수학'),
+      n('math27', 'n_math27', '개념 학습'),
+      n('mathp27', 'n_math27', '기출 풀이'),
+      n('eng27', 'n27', '영어'),
+      n('hist27', 'n27', '한국사'),
+      n('n_tam27', 'n27', '탐구'),
+      n('bio27', 'n_tam27', '생명과학Ⅰ'),
+      n('earth27', 'n_tam27', '지구과학Ⅰ'),
+      n('n28', 'A:수능', '28학년도 수능', '2026-11-20', '2027-11-18'),
+      n('n_kor', 'n28', '국어'),
+      n('kor', 'n_kor', '독서·문학'),
+      n('n_math', 'n28', '수학'),
+      n('math', 'n_math', '개념 학습'),
+      n('mathp', 'n_math', '기출 풀이'),
+      n('eng', 'n28', '영어'),
+      n('hist', 'n28', '한국사'),
+      n('n_tam', 'n28', '탐구'),
+      n('isoc', 'n_tam', '통합사회'),
+      n('isci', 'n_tam', '통합과학'),
+      n('A:입시', null, '입시', '2026-11-20', '2027-02-28'),
+      n('score', 'A:입시', '수능 성적 통지'),
+      n('apply', 'A:입시', '정시 원서 접수'),
+      n('essay', 'A:입시', '논술'),
+      n('intv', 'A:입시', '면접'),
+      n('A:운동', null, '운동'),
+      n('gym', 'A:운동', '근력'),
+      n('cardio', 'A:운동', '유산소'),
+      n('A:취미', null, '취미'),
+      n('piano', 'A:취미', '피아노'),
+      n('read', 'A:취미', '독서'),
+      n('trip', 'A:취미', '여행'),
+      n('A:일상관리', null, '일상관리'),
+      n('chores', 'A:일상관리', '방 정리·세금 같은 투두'),
+    ];
+  }
+
   static const Map<String, String> todaySuggestedTasks = {
     'math': '미적분 인강 34~35강',
     'mathp': '2024 6월 모의 21~30번',
     'kor': '2023 수능 문학 세트 분석',
-    'bio': '생명과학Ⅰ 6단원 개념',
+    'bio27': '생명과학Ⅰ 6단원 개념',
     'gym': '하체 루틴',
     'piano': '체르니 30 5번',
-    'lin': '선형대수 6장 연습문제',
   };
 
   static List<PeriodPriorityRule> defaultPeriodPriorities() => [
@@ -149,7 +231,7 @@ class SeedData {
       name: '대학 기간',
       startDay: StudyDateUtils.dayIndexFromIso('2027-03-01'),
       endDay: 1000000,
-      areaOrder: const ['대학', '취미', '운동'],
+      areaOrder: const ['취미', '운동'],
       innerLaneOrder: const {
         '취미': ['read', 'piano', 'trip'],
       },
@@ -205,7 +287,7 @@ class SeedData {
       ),
       PlanBar(
         id: 'b5',
-        laneId: 'bio',
+        laneId: 'bio27',
         title: '생명과학Ⅰ 개념 완독',
         kind: '해야 하는 것',
         startDay: ix('2026-11-09'),
@@ -213,17 +295,6 @@ class SeedData {
         done: 7,
         total: 10,
         unit: '단원',
-      ),
-      PlanBar(
-        id: 'b6',
-        laneId: 'lin',
-        title: '선형대수 1~4장 예습',
-        kind: '해야 하는 것',
-        startDay: ix('2027-03-02'),
-        endDay: ix('2027-04-18'),
-        done: 0,
-        total: 4,
-        unit: '장',
       ),
       PlanBar(
         id: 'b7',
@@ -315,22 +386,6 @@ class SeedData {
 
   static List<ScheduleBlock> defaultSchedules() => const [
     ScheduleBlock(
-      id: 's1',
-      day: today,
-      startMin: 19 * 60 + 30,
-      endMin: 21 * 60,
-      laneId: 'lin',
-      title: '선형대수 스터디 (온라인)',
-    ),
-    ScheduleBlock(
-      id: 's2',
-      day: today + 2,
-      startMin: 15 * 60,
-      endMin: 16 * 60 + 30,
-      laneId: 'lin',
-      title: '선형대수 수업 보강',
-    ),
-    ScheduleBlock(
       id: 's3',
       day: today + 3,
       startMin: 14 * 60,
@@ -368,7 +423,7 @@ class SeedData {
     PlanCheckItem(
       id: 'c3',
       day: StudyDateUtils.dayIndexFromIso('2026-11-30'),
-      laneId: 'bio',
+      laneId: 'bio27',
       title: '5장 연습문제 1~20번',
       kindLabel: '일정식 · 14:00~16:00',
       status: .pending,
@@ -435,7 +490,7 @@ class SeedData {
       }
 
       if (j == 9 || j == 10) {
-        push('bio', '약 먹고 누워서 생명과학Ⅰ 요약본 훑어봄', 0, true);
+        push('bio27', '약 먹고 누워서 생명과학Ⅰ 요약본 훑어봄', 0, true);
         continue;
       }
       if (j == 15) {
@@ -454,17 +509,6 @@ class SeedData {
             endMin: 6 * 60 + 50,
           ),
         );
-        seq++;
-        out.add(
-          PlannerRecord(
-            id: 'pr_$seq',
-            day: day,
-            laneId: 'lin',
-            title: '선형대수 6장 개념 정리',
-            startMin: 8 * 60 + 45,
-            endMin: 9 * 60 + 30,
-          ),
-        );
         continue;
       }
       if (j <= 20 && j != 17 && j != 18) {
@@ -477,15 +521,11 @@ class SeedData {
         push('kor', '문학 기출 ${2020 + (j - 7) ~/ 5} 세트 분석', 50 + (rnd() * 4).round() * 10);
       }
       if (dow < 5 && j != 17) {
-        push('bio', '생명과학Ⅰ ${(1 + j ~/ 3).clamp(1, 7)}단원', 50 + (rnd() * 4).round() * 10);
-      }
-      if (j >= 21) {
-        push('lin', '선형대수 5장 정리', 90);
+        push('bio27', '생명과학Ⅰ ${(1 + j ~/ 3).clamp(1, 7)}단원', 50 + (rnd() * 4).round() * 10);
       }
       if ((dow == 0 || dow == 2 || dow == 4) && j != 17) {
         push('gym', '근력 (상체·하체 번갈아)', 50);
       }
-      if (j == 12) push('lin', '선형대수 과제 3 제출', 0, true);
       if (j == 19) push('math', '수학Ⅱ 오답 정리', 0, true);
     }
     return out;
@@ -510,6 +550,7 @@ class SeedData {
     ),
     'mathc': const GoalNode(
       id: 'mathc',
+      treeNodeId: 'math',
       layer: 1,
       path: '수능 › 수학',
       title: '개념 학습',
@@ -789,17 +830,9 @@ class SeedData {
         title: '모의고사 국어 채점·오답',
       ),
       TrackerLogEntry(
-        id: 't7',
-        startMs: novAt(30, 19, 10),
-        endMs: novAt(30, 21, 40),
-        laneId: 'lin',
-        registered: true,
-        title: '선형대수 6장 예습',
-      ),
-      TrackerLogEntry(
         id: 't8',
         startMs: novAt(30, 14, 0),
-        laneId: 'bio',
+        laneId: 'bio27',
         crashed: true,
       ),
       TrackerLogEntry(
@@ -834,7 +867,7 @@ class SeedData {
         ExamStepItem(breakMinutes: 20),
         ExamStepItem(subjectName: '한국사', minutes: 30),
         ExamStepItem(breakMinutes: 10),
-        ExamStepItem(subjectName: '탐구 1 · 생명과학Ⅰ', minutes: 30, laneId: 'bio'),
+        ExamStepItem(subjectName: '탐구 1 · 생명과학Ⅰ', minutes: 30, laneId: 'bio27'),
         ExamStepItem(breakMinutes: 2),
         ExamStepItem(subjectName: '탐구 2', minutes: 30),
       ],
@@ -858,7 +891,7 @@ class SeedData {
       name: '생명과학Ⅰ',
       kind: '단일',
       area: '수능',
-      items: [ExamStepItem(subjectName: '생명과학Ⅰ', minutes: 30, laneId: 'bio')],
+      items: [ExamStepItem(subjectName: '생명과학Ⅰ', minutes: 30, laneId: 'bio27')],
     ),
   ];
 
@@ -909,7 +942,7 @@ class SeedData {
     ReviewEntry(
       id: 'v2',
       title: '생명과학Ⅰ 3단원 유전 용어',
-      laneId: 'bio',
+      laneId: 'bio27',
       stage: 1,
       dueDay: today,
       postponements: 0,
@@ -925,15 +958,6 @@ class SeedData {
       status: .inProgress,
     ),
     ReviewEntry(
-      id: 'v4',
-      title: '선형대수 4장 정리',
-      laneId: 'lin',
-      stage: 0,
-      dueDay: today + 2,
-      postponements: 1,
-      status: .inProgress,
-    ),
-    ReviewEntry(
       id: 'v5',
       title: '수학Ⅱ 극한 성질',
       laneId: 'math',
@@ -943,7 +967,7 @@ class SeedData {
     ReviewEntry(
       id: 'v6',
       title: '생명과학Ⅰ 1단원 세포',
-      laneId: 'bio',
+      laneId: 'bio27',
       stage: 1,
       postponements: 3,
       status: .expired,

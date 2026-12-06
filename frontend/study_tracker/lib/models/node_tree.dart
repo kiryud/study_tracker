@@ -1,0 +1,370 @@
+import 'dart:math' as math;
+
+/// 1층 노드 트리 (ver.1.0.1 목업 2026-12-03 `TREE`).
+///
+/// 영역이 루트 노드이고 그 아래로 깊이 제한 없이 노드가 이어진다
+/// (영역 › 학년도 › 과목 › 세부). 줄(LaneTarget)은 같은 id의 노드를 가리킨다.
+///
+/// 기간: 노드는 자기 기간을 가질 수 있다. 없으면 가장 가까운 상위의 기간을
+/// 물려받고, 상위 어디에도 없으면 무기한이다(목업 perOwn / perOf).
+
+/// 기간 [s, e] (하루 번호, 양끝 포함)
+typedef DayPeriod = ({int s, int e});
+
+/// 물려받은 기간: 어느 노드([by])의 기간인지까지
+typedef InheritedPeriod = ({int s, int e, String by});
+
+class TreeNode {
+  const TreeNode({
+    required this.id,
+    required this.parentId,
+    required this.name,
+    this.startDay,
+    this.endDay,
+    this.order = 0,
+    this.hidden = false,
+  }) : assert(
+         (startDay == null) == (endDay == null),
+         '기간은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
+       );
+
+  /// 영역 루트는 'A:<이름>' (목업과 같음)
+  final String id;
+
+  /// 루트면 null
+  final String? parentId;
+  final String name;
+  final int? startDay;
+  final int? endDay;
+
+  /// 같은 부모 안의 순서. 루트끼리의 순서는 영역 우선순위.
+  final int order;
+  final bool hidden;
+
+  bool get isRoot => parentId == null;
+
+  /// 자기 기간 (없으면 null)
+  DayPeriod? get ownPeriod =>
+      startDay == null ? null : (s: startDay!, e: endDay!);
+
+  static String rootIdOf(String areaName) => 'A:$areaName';
+
+  TreeNode copyWith({
+    String? parentId,
+    String? name,
+    int? order,
+    bool? hidden,
+  }) => TreeNode(
+    id: id,
+    parentId: parentId ?? this.parentId,
+    name: name ?? this.name,
+    startDay: startDay,
+    endDay: endDay,
+    order: order ?? this.order,
+    hidden: hidden ?? this.hidden,
+  );
+
+  /// 자기 기간 바꾸기. null이면 지움(상위를 따르거나 무기한).
+  TreeNode withPeriod(DayPeriod? p) => TreeNode(
+    id: id,
+    parentId: parentId,
+    name: name,
+    startDay: p?.s,
+    endDay: p?.e,
+    order: order,
+    hidden: hidden,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'parentId': parentId,
+    'name': name,
+    if (startDay != null) 'startDay': startDay,
+    if (endDay != null) 'endDay': endDay,
+    'order': order,
+    if (hidden) 'hidden': true,
+  };
+
+  factory TreeNode.fromJson(Map<String, dynamic> j) => TreeNode(
+    id: j['id'] as String,
+    parentId: j['parentId'] as String?,
+    name: j['name'] as String,
+    startDay: j['startDay'] as int?,
+    endDay: j['endDay'] as int?,
+    order: (j['order'] as int?) ?? 0,
+    hidden: (j['hidden'] as bool?) ?? false,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TreeNode &&
+      other.id == id &&
+      other.parentId == parentId &&
+      other.name == name &&
+      other.startDay == startDay &&
+      other.endDay == endDay &&
+      other.order == order &&
+      other.hidden == hidden;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, parentId, name, startDay, endDay, order, hidden);
+
+  @override
+  String toString() =>
+      'TreeNode($id ← $parentId "$name"'
+      '${startDay == null ? '' : ' $startDay~$endDay'})';
+}
+
+/// 기간을 바꾸려 할 때의 결과
+sealed class PeriodChange {
+  const PeriodChange();
+}
+
+/// 그대로 적용됨
+class PeriodApplied extends PeriodChange {
+  const PeriodApplied(this.nodes);
+  final List<TreeNode> nodes;
+}
+
+/// 상위 기간을 넘어서 물어봐야 함(목업: 상위까지 늘리기 / 안으로 맞추기 / 취소)
+class PeriodExceedsParent extends PeriodChange {
+  const PeriodExceedsParent({required this.wanted, required this.parent});
+  final DayPeriod wanted;
+  final InheritedPeriod parent;
+}
+
+/// 트리 조회·기간 계산. 노드 목록에서 만들고 바꾸지 않는다.
+class NodeTree {
+  NodeTree(this.nodes)
+    : _byId = {for (final n in nodes) n.id: n},
+      _kids = _groupKids(nodes);
+
+  final List<TreeNode> nodes;
+  final Map<String, TreeNode> _byId;
+  final Map<String?, List<TreeNode>> _kids;
+
+  static Map<String?, List<TreeNode>> _groupKids(List<TreeNode> nodes) {
+    final out = <String?, List<TreeNode>>{};
+    for (final n in nodes) {
+      out.putIfAbsent(n.parentId, () => []).add(n);
+    }
+    for (final list in out.values) {
+      list.sort((a, b) => a.order.compareTo(b.order));
+    }
+    return out;
+  }
+
+  TreeNode? nodeOf(String? id) => id == null ? null : _byId[id];
+
+  bool contains(String? id) => id != null && _byId.containsKey(id);
+
+  /// 숨기지 않은 하위(순서대로). [parentId]가 null이면 영역 루트들.
+  List<TreeNode> kidsOf(String? parentId) => [
+    for (final n in _kids[parentId] ?? const <TreeNode>[])
+      if (!n.hidden) n,
+  ];
+
+  /// 숨긴 것까지 포함한 하위(순서대로)
+  List<TreeNode> allKidsOf(String? parentId) =>
+      List.unmodifiable(_kids[parentId] ?? const <TreeNode>[]);
+
+  List<TreeNode> get roots => kidsOf(null);
+
+  /// 루트부터 [id]까지 (자기 포함)
+  List<TreeNode> ancestors(String? id) {
+    final out = <TreeNode>[];
+    final seen = <String>{};
+    var n = nodeOf(id);
+    while (n != null && seen.add(n.id)) {
+      out.insert(0, n);
+      n = nodeOf(n.parentId);
+    }
+    return out;
+  }
+
+  /// "수능 › 28학년도 수능 › 국어 › 독서·문학". [from]을 주면 그 아래부터.
+  String pathOf(String? id, {String? from}) {
+    final a = ancestors(id);
+    final k = from == null ? 0 : a.indexWhere((n) => n.id == from) + 1;
+    return a.skip(k).map((n) => n.name).join(' › ');
+  }
+
+  TreeNode? rootOf(String? id) {
+    final a = ancestors(id);
+    return a.isEmpty ? null : a.first;
+  }
+
+  /// [id]가 [ancestor]이거나 그 아래인가
+  bool isDescendant(String? id, String? ancestor) =>
+      ancestor != null && ancestors(id).any((n) => n.id == ancestor);
+
+  /// [id] 아래 모든 노드(자기 제외, 숨긴 것 포함)
+  List<TreeNode> descendants(String id) {
+    final out = <TreeNode>[];
+    void walk(String pid) {
+      for (final k in allKidsOf(pid)) {
+        out.add(k);
+        walk(k.id);
+      }
+    }
+
+    walk(id);
+    return out;
+  }
+
+  /// 영역 루트 노드 (이름으로)
+  TreeNode? rootNamed(String areaName) {
+    for (final r in allKidsOf(null)) {
+      if (r.name == areaName) return r;
+    }
+    return null;
+  }
+
+  // ── 기간 ──
+
+  DayPeriod? ownPeriod(String id) => nodeOf(id)?.ownPeriod;
+
+  /// 자기 기간, 없으면 가장 가까운 상위의 기간. 어디에도 없으면 null(무기한).
+  InheritedPeriod? effectivePeriod(String? id) {
+    final a = ancestors(id);
+    for (var k = a.length - 1; k >= 0; k--) {
+      final p = a[k].ownPeriod;
+      if (p != null) return (s: p.s, e: p.e, by: a[k].id);
+    }
+    return null;
+  }
+
+  /// 바로 위 노드가 따르는 기간
+  InheritedPeriod? parentPeriod(String id) {
+    final n = nodeOf(id);
+    return n?.parentId == null ? null : effectivePeriod(n!.parentId);
+  }
+
+  /// 자기 기간이 이 노드의 자기 기간 밖으로 나간 하위 노드들 (경고용)
+  List<TreeNode> descendantsOutside(String id) {
+    final own = ownPeriod(id);
+    if (own == null) return const [];
+    return [
+      for (final d in descendants(id))
+        if (d.ownPeriod case final p? when p.s < own.s || p.e > own.e) d,
+    ];
+  }
+
+  /// 영역 기간 구간: 루트에 기간이 있으면 그 하나, 없으면 기간 있는 자식들
+  /// (시작 순). ∞ 보기 열 이어붙이기에서 쓴다.
+  List<({int s, int e, String id})> areaSegments(String areaName) {
+    final r = rootNamed(areaName);
+    if (r == null) return const [];
+    if (r.ownPeriod case final p?) return [(s: p.s, e: p.e, id: r.id)];
+    return [
+      for (final k in kidsOf(r.id))
+        if (k.ownPeriod case final p?) (s: p.s, e: p.e, id: k.id),
+    ]..sort((a, b) => a.s.compareTo(b.s));
+  }
+
+  // ── 기간 바꾸기 (목업 PeriodBox의 apply / widen / clamp) ──
+
+  List<TreeNode> _replace(Map<String, TreeNode> changed) => [
+    for (final n in nodes) changed[n.id] ?? n,
+  ];
+
+  /// 자기 기간을 [wanted]로 (null이면 지움). 상위 기간을 넘으면 묻는다.
+  PeriodChange setPeriod(String id, DayPeriod? wanted) {
+    final n = nodeOf(id);
+    if (n == null) return PeriodApplied(nodes);
+    final pp = parentPeriod(id);
+    if (wanted != null && pp != null && (wanted.s < pp.s || wanted.e > pp.e)) {
+      return PeriodExceedsParent(wanted: wanted, parent: pp);
+    }
+    return PeriodApplied(_replace({id: n.withPeriod(wanted)}));
+  }
+
+  /// 상위까지 늘리기: 자기 기간이 있는 상위를 모두 [wanted]를 덮도록 넓히고
+  /// 이 노드에 [wanted]를 넣는다.
+  List<TreeNode> widenAncestors(String id, DayPeriod wanted) {
+    final changed = <String, TreeNode>{};
+    final a = ancestors(id);
+    for (final anc in a.take(math.max(0, a.length - 1))) {
+      final p = anc.ownPeriod;
+      if (p == null) continue;
+      changed[anc.id] = anc.withPeriod((
+        s: math.min(p.s, wanted.s),
+        e: math.max(p.e, wanted.e),
+      ));
+    }
+    final n = nodeOf(id);
+    if (n != null) changed[id] = n.withPeriod(wanted);
+    return _replace(changed);
+  }
+
+  /// 상위 기간 안으로 맞추기. 끝이 시작보다 앞이 되면 시작에 맞춘다.
+  List<TreeNode> clampToParent(String id, DayPeriod wanted) {
+    final n = nodeOf(id);
+    final pp = parentPeriod(id);
+    if (n == null) return nodes;
+    if (pp == null) return _replace({id: n.withPeriod(wanted)});
+    final s = math.max(wanted.s, pp.s);
+    var e = math.min(wanted.e, pp.e);
+    if (e < s) e = s;
+    return _replace({id: n.withPeriod((s: s, e: e))});
+  }
+
+  // ── 노드 만들기 ──
+
+  /// [names] 경로(첫 칸은 영역)를 따라 노드를 찾거나 만든다. 마지막 노드의
+  /// id는 [leafId](없으면 새로 만든 id). 반환: (새 노드 목록, 마지막 노드 id)
+  (List<TreeNode>, String) ensurePath(
+    List<String> names, {
+    String? leafId,
+    String Function(String? parentId, String name)? newId,
+  }) {
+    assert(names.isNotEmpty);
+    final out = [...nodes];
+    final byId = {for (final n in out) n.id: n};
+    var seq = 0;
+    String makeId(String? pid, String name) =>
+        newId?.call(pid, name) ??
+        'nd_${DateTime.now().microsecondsSinceEpoch}_${seq++}';
+    int nextOrder(String? pid) =>
+        out.where((n) => n.parentId == pid).fold(-1, (m, n) => math.max(m, n.order)) +
+        1;
+
+    String? parent;
+    for (var k = 0; k < names.length; k++) {
+      final name = names[k];
+      final last = k == names.length - 1;
+      if (k == 0) {
+        final rid = TreeNode.rootIdOf(name);
+        if (!byId.containsKey(rid)) {
+          final r = TreeNode(id: rid, parentId: null, name: name, order: nextOrder(null));
+          out.add(r);
+          byId[rid] = r;
+        }
+        // 영역 자체가 마지막이면 루트를 그대로 쓴다
+        parent = rid;
+        continue;
+      }
+      if (last && leafId != null) {
+        if (!byId.containsKey(leafId)) {
+          final n = TreeNode(id: leafId, parentId: parent, name: name, order: nextOrder(parent));
+          out.add(n);
+          byId[leafId] = n;
+        }
+        parent = leafId;
+        continue;
+      }
+      final found = out.where((n) => n.parentId == parent && n.name == name);
+      if (found.isNotEmpty) {
+        parent = found.first.id;
+        continue;
+      }
+      final id = makeId(parent, name);
+      final n = TreeNode(id: id, parentId: parent, name: name, order: nextOrder(parent));
+      out.add(n);
+      byId[id] = n;
+      parent = id;
+    }
+    return (out, parent!);
+  }
+}

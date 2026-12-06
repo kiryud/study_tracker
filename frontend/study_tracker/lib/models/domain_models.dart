@@ -1,4 +1,5 @@
 import '../core/enum/app_enums.dart';
+import 'node_tree.dart';
 
 /// 1층 학습 대상 (영역 하위의 최말단 측정·계획 레인 포함)
 /// ver.1.0.1 노드별 집중·휴식 시간 상속 규칙 지원:
@@ -7,8 +8,6 @@ import '../core/enum/app_enums.dart';
 class LaneTarget {
   const LaneTarget({
     required this.id,
-    required this.area,
-    required this.path,
     required this.shortLabel,
     required this.parts,
     required this.colorHex,
@@ -16,12 +15,15 @@ class LaneTarget {
     this.isTimerOverridden = false,
     this.customFocusMin,
     this.customBreakMin,
+    this.tree,
   });
 
+  /// 같은 id의 1층 트리 노드를 가리킨다.
   final String id;
-  final String area;
-  final String path;
   final String shortLabel;
+
+  /// ∞ 보기 머리에 쓰는 줄인 이름들(영역 / 중간 / 짧은 이름). 트리 이름과
+  /// 다를 수 있어(예: '28학년도', '수학 개념') 줄에 따로 둔다.
   final List<String> parts;
   final String colorHex;
   final bool isHidden;
@@ -29,9 +31,30 @@ class LaneTarget {
   final int? customFocusMin;
   final int? customBreakMin;
 
+  /// 영역·경로를 계산할 트리. 저장하지 않고 AppState가 붙여 준다.
+  final NodeTree? tree;
+
+  /// 영역 이름: 트리 루트의 이름
+  String get area => tree?.rootOf(id)?.name ?? '';
+
+  /// 경로: "수능 › 28학년도 수능 › 국어 › 독서·문학"
+  String get path => tree?.pathOf(id) ?? '';
+
+  LaneTarget withTree(NodeTree t) => identical(tree, t)
+      ? this
+      : LaneTarget(
+          id: id,
+          shortLabel: shortLabel,
+          parts: parts,
+          colorHex: colorHex,
+          isHidden: isHidden,
+          isTimerOverridden: isTimerOverridden,
+          customFocusMin: customFocusMin,
+          customBreakMin: customBreakMin,
+          tree: t,
+        );
+
   LaneTarget copyWith({
-    String? area,
-    String? path,
     String? shortLabel,
     List<String>? parts,
     String? colorHex,
@@ -44,8 +67,6 @@ class LaneTarget {
   }) {
     return LaneTarget(
       id: id,
-      area: area ?? this.area,
-      path: path ?? this.path,
       shortLabel: shortLabel ?? this.shortLabel,
       parts: parts ?? this.parts,
       colorHex: colorHex ?? this.colorHex,
@@ -53,13 +74,13 @@ class LaneTarget {
       isTimerOverridden: isTimerOverridden ?? this.isTimerOverridden,
       customFocusMin: clearCustomFocus ? null : (customFocusMin ?? this.customFocusMin),
       customBreakMin: clearCustomBreak ? null : (customBreakMin ?? this.customBreakMin),
+      tree: tree,
     );
   }
 
+  /// area·path는 트리에서 계산하므로 저장하지 않는다.
   Map<String, dynamic> toJson() => {
     'id': id,
-    'area': area,
-    'path': path,
     'shortLabel': shortLabel,
     'parts': parts,
     'colorHex': colorHex,
@@ -71,8 +92,6 @@ class LaneTarget {
 
   factory LaneTarget.fromJson(Map<String, dynamic> j) => LaneTarget(
     id: j['id'] as String,
-    area: j['area'] as String,
-    path: j['path'] as String,
     shortLabel: j['shortLabel'] as String,
     parts: (j['parts'] as List<dynamic>).cast<String>(),
     colorHex: j['colorHex'] as String,
@@ -130,6 +149,7 @@ class GoalNode {
     this.goals = const [],
     this.notes = const [],
     this.links = const [],
+    this.treeNodeId,
   });
 
   final String id;
@@ -147,6 +167,13 @@ class GoalNode {
   final List<String> goals;
   final List<String> notes; // explain (제2의 뇌 메모)
   final List<List<String>> links; // [종류, 대상 설명]
+
+  /// 1층 칸이 가리키는 트리 노드 id. 칸 id와 같으면 비워 둔다
+  /// (목업 NODEMAP: 'mathc' → 'math').
+  final String? treeNodeId;
+
+  /// 이 칸에 대응하는 트리 노드 id (1층만)
+  String? get nodeIdInTree => layer == 1 ? (treeNodeId ?? id) : null;
 
   bool get isProgressFull => total > 0 ? done >= total : true;
 
@@ -181,6 +208,7 @@ class GoalNode {
       goals: goals ?? this.goals,
       notes: notes ?? this.notes,
       links: links ?? this.links,
+      treeNodeId: treeNodeId,
     );
   }
 
@@ -200,6 +228,7 @@ class GoalNode {
     'goals': goals,
     'notes': notes,
     'links': links,
+    if (treeNodeId != null) 'treeNodeId': treeNodeId,
   };
 
   factory GoalNode.fromJson(Map<String, dynamic> j) => GoalNode(
@@ -220,6 +249,7 @@ class GoalNode {
     links: (j['links'] as List<dynamic>? ?? const [])
         .map((e) => (e as List<dynamic>).cast<String>())
         .toList(),
+    treeNodeId: j['treeNodeId'] as String?,
   );
 }
 

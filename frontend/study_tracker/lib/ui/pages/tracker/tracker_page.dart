@@ -2223,6 +2223,8 @@ class _StopResultSheetOverlayState
                         hasAnyTarget
                             ? st.formatTargetPath(_target)
                             : '영역 없음',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: c.ink,

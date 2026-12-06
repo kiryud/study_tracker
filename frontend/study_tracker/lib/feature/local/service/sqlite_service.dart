@@ -4,6 +4,8 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../../models/app_state_migration.dart';
+
 /// 오프라인 우선(Offline-first) 로컬 SQLite 서비스
 /// - 비로그인: guest.db
 /// - 로그인 사용자: user_{UUIDv7}.db 파일 단위 격리
@@ -37,7 +39,7 @@ class SqliteService {
       final fullPath = p.join(dbDir, targetName);
       _db = await openDatabase(
         fullPath,
-        version: 1,
+        version: dbVersion,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -65,8 +67,52 @@ class SqliteService {
     ''');
   }
 
+  /// DB 버전. 1: 처음 / 2: 앱 상태 JSON에 1층 노드 트리(schemaVersion 2)
+  static const dbVersion = 2;
+
+  /// 앱 상태를 담는 칸 이름
+  static const appStateCollection = 'app_state_v1';
+
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     await _onCreate(db, newVersion);
+    if (oldVersion < 2) {
+      await migrateStoredAppState(
+        read: () async {
+          final rows = await db.query(
+            'app_store',
+            columns: ['payload'],
+            where: 'collection = ?',
+            whereArgs: [appStateCollection],
+            limit: 1,
+          );
+          return rows.isEmpty ? null : rows.first['payload'] as String?;
+        },
+        write: (payload) => db.update(
+          'app_store',
+          {
+            'payload': payload,
+            'updated_at': DateTime.now().millisecondsSinceEpoch,
+          },
+          where: 'collection = ?',
+          whereArgs: [appStateCollection],
+        ),
+      );
+    }
+  }
+
+  /// 저장된 앱 상태 JSON을 한 번 읽어 지금 형식으로 옮겨 다시 쓴다.
+  /// 없거나 읽을 수 없으면 아무것도 하지 않는다. (onUpgrade에서 쓰며, DB 없이
+  /// 시험할 수 있게 읽기·쓰기를 받는다.)
+  static Future<void> migrateStoredAppState({
+    required Future<String?> Function() read,
+    required Future<void> Function(String payload) write,
+  }) async {
+    final raw = await read();
+    if (raw == null || raw.isEmpty) return;
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic>) return;
+    final migrated = migrateAppStateJson(decoded);
+    await write(jsonEncode(migrated));
   }
 
   Future<void> saveCollection(String collection, Object jsonEncodable) async {

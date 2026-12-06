@@ -1,10 +1,12 @@
 import '../core/enum/app_enums.dart';
 import 'domain_models.dart';
+import 'app_state_migration.dart';
+import 'node_tree.dart';
 import 'pomodoro_color_pair.dart';
 import 'seed_data.dart';
 
 class AppState {
-  const AppState({
+  AppState({
     required this.initialized,
     required this.hasCompletedOnboarding,
     required this.user,
@@ -45,7 +47,8 @@ class AppState {
     required this.wideSevenLanes,
     required this.selectedHeaderKey,
     // 노드 & 플래너 데이터
-    required this.lanes,
+    required this.nodes,
+    required List<LaneTarget> lanes,
     required this.areaTimers,
     required this.goalNodes,
     required this.periodPriorities,
@@ -85,7 +88,21 @@ class AppState {
     required this.customAnalysisViews,
     required this.retros,
     this.editingRetroDraft,
-  });
+  }) : lanes = _bindLanes(lanes, treeOf(nodes));
+
+  /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
+  static const schemaVersion = 2;
+
+  /// 노드 목록마다 트리를 한 번만 만든다.
+  static final _trees = Expando<NodeTree>('NodeTree');
+  static NodeTree treeOf(List<TreeNode> nodes) =>
+      _trees[nodes] ??= NodeTree(nodes);
+
+  /// 줄이 영역·경로를 트리에서 계산하도록 트리를 붙인다.
+  static List<LaneTarget> _bindLanes(List<LaneTarget> lanes, NodeTree t) =>
+      lanes.every((l) => identical(l.tree, t))
+      ? lanes
+      : [for (final l in lanes) l.withTree(t)];
 
   final bool initialized;
   final bool hasCompletedOnboarding;
@@ -126,6 +143,12 @@ class AppState {
   final Map<String, bool> collapsedColumns;
   final Map<String, bool> wideSevenLanes;
   final String? selectedHeaderKey;
+
+  /// 1층 노드 트리 (영역 = 루트)
+  final List<TreeNode> nodes;
+
+  /// [nodes]로 만든 트리
+  NodeTree get tree => treeOf(nodes);
 
   final List<LaneTarget> lanes;
   final Map<String, AreaRootTimer> areaTimers;
@@ -231,6 +254,7 @@ class AppState {
       collapsedColumns: const {},
       wideSevenLanes: const {},
       selectedHeaderKey: null,
+      nodes: SeedData.defaultNodes(),
       lanes: SeedData.defaultLanes(),
       areaTimers: const {},
       goalNodes: SeedData.defaultGoalNodes(),
@@ -346,6 +370,7 @@ class AppState {
     Map<String, bool>? wideSevenLanes,
     String? selectedHeaderKey,
     bool clearSelectedHeader = false,
+    List<TreeNode>? nodes,
     List<LaneTarget>? lanes,
     Map<String, AreaRootTimer>? areaTimers,
     Map<String, GoalNode>? goalNodes,
@@ -432,6 +457,7 @@ class AppState {
       selectedHeaderKey: clearSelectedHeader
           ? null
           : (selectedHeaderKey ?? this.selectedHeaderKey),
+      nodes: nodes ?? this.nodes,
       lanes: lanes ?? this.lanes,
       areaTimers: areaTimers ?? this.areaTimers,
       goalNodes: goalNodes ?? this.goalNodes,
@@ -499,6 +525,8 @@ class AppState {
     'infiniteCalExpanded': infiniteCalExpanded,
     'collapsedColumns': collapsedColumns,
     'wideSevenLanes': wideSevenLanes,
+    'schemaVersion': schemaVersion,
+    'nodes': nodes.map((e) => e.toJson()).toList(),
     'lanes': lanes.map((e) => e.toJson()).toList(),
     'areaTimers': areaTimers.map((k, v) => MapEntry(k, v.toJson())),
     'goalNodes': goalNodes.map((k, v) => MapEntry(k, v.toJson())),
@@ -533,7 +561,9 @@ class AppState {
     'retros': retros.map((e) => e.toJson()).toList(),
   };
 
-  AppState mergePersisted(Map<String, dynamic> j) {
+  /// 저장된 JSON을 합친다. 예전 형식이면 먼저 지금 형식으로 옮긴다.
+  AppState mergePersisted(Map<String, dynamic> raw) {
+    final j = migrateAppStateJson(raw);
     return copyWith(
       initialized: true,
       hasCompletedOnboarding:
@@ -574,6 +604,10 @@ class AppState {
       wideSevenLanes: (j['wideSevenLanes'] as Map<String, dynamic>?)
               ?.map((k, v) => MapEntry(k, v as bool)) ??
           wideSevenLanes,
+      nodes: (j['nodes'] as List<dynamic>?)
+              ?.map((e) => TreeNode.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          nodes,
       lanes: (j['lanes'] as List<dynamic>?)
               ?.map((e) => LaneTarget.fromJson(e as Map<String, dynamic>))
               .toList() ??

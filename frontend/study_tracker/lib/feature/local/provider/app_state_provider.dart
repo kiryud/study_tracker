@@ -5,6 +5,7 @@ import '../../../core/models/result.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
+import '../../../models/node_tree.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/pomodoro_color_pair.dart';
 import '../../remote/provider/auth_provider.dart';
@@ -168,16 +169,18 @@ class AppStateNotifier extends Notifier<AppState> {
     String? motivationQuote,
   }) async {
     var updatedLanes = state.lanes;
+    var updatedNodes = state.nodes;
     if (firstAreaName != null && firstAreaName.trim().isNotEmpty) {
       final area = firstAreaName.trim();
       final exists = updatedLanes.any((l) => l.area == area);
       if (!exists) {
+        final id = 'lane_${DateTime.now().millisecondsSinceEpoch}';
+        final (nodes, _) = state.tree.ensurePath([area, '기본 학습'], leafId: id);
+        updatedNodes = nodes;
         updatedLanes = [
           ...updatedLanes,
           LaneTarget(
-            id: 'lane_${DateTime.now().millisecondsSinceEpoch}',
-            area: area,
-            path: '$area › 기본 학습',
+            id: id,
             shortLabel: '$area 기본',
             parts: [area, '기본 학습'],
             colorHex: '#3150D0',
@@ -197,6 +200,7 @@ class AppStateNotifier extends Notifier<AppState> {
           (dayStart != null && dayStart.trim().isNotEmpty)
               ? dayStart.trim()
               : state.dayStartTime,
+      nodes: updatedNodes,
       lanes: updatedLanes,
       defaultFocusMin: focusMin ?? state.defaultFocusMin,
       defaultBreakMin: breakMin ?? state.defaultBreakMin,
@@ -417,15 +421,40 @@ class AppStateNotifier extends Notifier<AppState> {
     if (a.isEmpty || t.isEmpty) return;
     final mid = middleGroup?.trim();
     final parts = (mid != null && mid.isNotEmpty) ? [a, mid, t] : [a, t];
+    final id = 'ln_${DateTime.now().millisecondsSinceEpoch}';
+    final (nodes, _) = state.tree.ensurePath(parts, leafId: id);
     final newLane = LaneTarget(
-      id: 'ln_${DateTime.now().millisecondsSinceEpoch}',
-      area: a,
-      path: parts.join(' › '),
+      id: id,
       shortLabel: t,
       parts: parts,
       colorHex: colorHex,
     );
-    state = state.copyWith(lanes: [...state.lanes, newLane]);
+    state = state.copyWith(nodes: nodes, lanes: [...state.lanes, newLane]);
+    _persist();
+  }
+
+  // ── 1층 노드 기간 (목업 PeriodBox) ──
+
+  /// 노드 자기 기간을 [wanted]로(null이면 지워 상위를 따르거나 무기한).
+  /// 상위 기간을 넘으면 바꾸지 않고 [PeriodExceedsParent]를 돌려준다.
+  PeriodChange setNodePeriod(String nodeId, DayPeriod? wanted) {
+    final r = state.tree.setPeriod(nodeId, wanted);
+    if (r is PeriodApplied) {
+      state = state.copyWith(nodes: r.nodes);
+      _persist();
+    }
+    return r;
+  }
+
+  /// 상위까지 늘리기
+  void widenNodePeriodToFit(String nodeId, DayPeriod wanted) {
+    state = state.copyWith(nodes: state.tree.widenAncestors(nodeId, wanted));
+    _persist();
+  }
+
+  /// 상위 기간 안으로 맞추기
+  void clampNodePeriodToParent(String nodeId, DayPeriod wanted) {
+    state = state.copyWith(nodes: state.tree.clampToParent(nodeId, wanted));
     _persist();
   }
 
