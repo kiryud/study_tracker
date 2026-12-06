@@ -13,6 +13,7 @@ import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
+import '../../../widget/common/allow_wrap.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
 /// - 왼쪽 달력(고정) + 특이사항 열 1칸(고정) + 영역 묶음(영역 열 1칸 + 대상 열 3칸/7칸/4칸)
@@ -1524,10 +1525,16 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    '종류: ${selectedBar.kind}\n기간: ${StudyDateUtils.formatMonthDayWeek(selectedBar.startDay)} ~ ${StudyDateUtils.formatMonthDayWeek(selectedBar.endDay)}',
-                    style: TextStyle(fontSize: 12.5, color: c.mute, height: 1.5),
-                  ),
+                  for (final line in [
+                    '종류: ${selectedBar.kind}',
+                    '기간: ${StudyDateUtils.formatMonthDayWeek(selectedBar.startDay)} ~ ${StudyDateUtils.formatMonthDayWeek(selectedBar.endDay)}',
+                  ])
+                    Text(
+                      line,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, color: c.mute, height: 1.5),
+                    ),
                   if (selectedBar.total > 0) ...[
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
@@ -1666,10 +1673,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           for (final r in st.reasons)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Text(
+              child: AllowWrap(child: Text(
                 '• ${r.text} (${StudyDateUtils.formatMonthDay(r.startDay)}${r.endDay > r.startDay ? '~${StudyDateUtils.dateFromDayIndex(r.endDay).day}일' : ''})',
                 style: TextStyle(fontSize: 12.5, color: c.mute),
-              ),
+              )),
             ),
         ],
       ),

@@ -10,6 +10,8 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/chip_row.dart';
 
 Map<int, Map<String, double>> _computeMinutesByDayAndLane(
   AppState st,
@@ -158,9 +160,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Wrap(
+                ChipRow(
                   spacing: 6,
-                  runSpacing: 6,
                   children: [
                     for (final l in st.lanes)
                       FilterChip(
@@ -404,9 +405,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 56),
           children: [
             // 기본 보기 + 사용자 보기 + 보기 만들기 칩
-            Wrap(
+            ChipRow(
               spacing: 6,
-              runSpacing: 6,
               children: [
                 for (final p in const [
                   ('today', '오늘'),
@@ -583,24 +583,32 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                                   ),
                                   if (chartDays.length <= 14) ...[
                                     const SizedBox(height: 4),
-                                    Text(
-                                      chartDays.length <= 7
-                                          ? '${dtObj.month}/${dtObj.day}\n${StudyDateUtils.weekdayOf(d)}'
-                                          : '${dtObj.day}',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        height: 1.2,
-                                        fontWeight: d == st.todayIndex
-                                            ? FontWeight.w700
-                                            : FontWeight.w400,
-                                        color: isFuture
-                                            ? c.mute.withValues(alpha: 0.5)
-                                            : (d == st.todayIndex
-                                                  ? c.pri
-                                                  : c.mute),
+                                    // 7일 이하면 날짜와 요일을 한 줄짜리 글자 두 개로 쌓는다.
+                                    for (final line
+                                        in chartDays.length <= 7
+                                            ? [
+                                                '${dtObj.month}/${dtObj.day}',
+                                                StudyDateUtils.weekdayOf(d),
+                                              ]
+                                            : ['${dtObj.day}'])
+                                      Text(
+                                        line,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          height: 1.2,
+                                          fontWeight: d == st.todayIndex
+                                              ? FontWeight.w700
+                                              : FontWeight.w400,
+                                          color: isFuture
+                                              ? c.mute.withValues(alpha: 0.5)
+                                              : (d == st.todayIndex
+                                                    ? c.pri
+                                                    : c.mute),
+                                        ),
                                       ),
-                                    ),
                                   ],
                                 ],
                               );
@@ -734,6 +742,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                         child: Text(
                           StudyDateUtils.formatMonthDay(rec.day),
                           style: TextStyle(fontSize: 12, color: c.mute),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Expanded(
@@ -950,9 +960,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 48),
       children: [
-        Wrap(
+        ChipRow(
           spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ChoiceChip(
               label: const Text('완성도'),
@@ -1085,10 +1094,10 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             ),
           )
         else
-          Text(
+          AllowWrap(child: Text(
             '노드를 누르면 설명이 나와요. 여기서는 보기만 하고, 고치는 곳은 영역 관리예요.',
             style: TextStyle(fontSize: 13, color: c.mute),
-          ),
+          )),
       ],
     );
   }
@@ -1200,6 +1209,8 @@ class _RetroListScreen extends ConsumerWidget {
                     Text(
                       '날짜별 회고 문서 (근거 + 생각 중첩)',
                       style: TextStyle(fontSize: 12, color: c.mute),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                   ),
@@ -1468,9 +1479,8 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
           ),
           if (_addingUnit) ...[
             const SizedBox(height: 8),
-            Wrap(
+            ChipRow(
               spacing: 6,
-              runSpacing: 6,
               children: [
                 for (final opt in const [
                   ('plan', '계획 대비 실제'),

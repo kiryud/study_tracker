@@ -138,6 +138,33 @@ class _PomodoroPairEditorState extends ConsumerState<_PomodoroPairEditor> {
     Navigator.of(context).pop();
   }
 
+  Widget _swatch(
+    String label,
+    TextEditingController ctrl,
+    Color sw,
+    Color? current,
+  ) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: '$label ${colorToHex(sw)}',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: () => setState(() => ctrl.text = colorToHex(sw)),
+        child: Container(
+          decoration: BoxDecoration(
+            color: sw,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: current == sw ? c.ink : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _colorSection(String label, TextEditingController ctrl) {
     final c = context.colors;
     final current = hexToColor(ctrl.text);
@@ -145,35 +172,43 @@ class _PomodoroPairEditorState extends ConsumerState<_PomodoroPairEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 13, color: c.mute)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 13, color: c.mute),
+        ),
         const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final sw in pomodoroSwatches)
-              Semantics(
-                button: true,
-                label: '$label ${colorToHex(sw)}',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(6),
-                  onTap: () => setState(() => ctrl.text = colorToHex(sw)),
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: sw,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: current == sw ? c.ink : Colors.transparent,
-                        width: 2,
+        // 견본은 8칸 × 2줄 고정 격자. 칸 크기는 폭에 맞춰 줄어든다(최대 26).
+        for (var row = 0; row < 2; row++)
+          Padding(
+            padding: EdgeInsets.only(top: row == 0 ? 0 : 6),
+            child: Row(
+              children: [
+                for (var col = 0; col < 8; col++)
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: col == 0 ? 0 : 6),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 26),
+                          child: AspectRatio(
+                            aspectRatio: 1,
+                            child: _swatch(
+                              label,
+                              ctrl,
+                              pomodoroSwatches[row * 8 + col],
+                              current,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
+              ],
+            ),
+          ),
         const SizedBox(height: 8),
         TextField(
           controller: ctrl,
@@ -183,7 +218,7 @@ class _PomodoroPairEditorState extends ConsumerState<_PomodoroPairEditor> {
             isDense: true,
             border: const OutlineInputBorder(),
             errorText: valid ? null : '#RRGGBB 형식으로 적어 주세요.',
-            errorMaxLines: 2,
+            errorMaxLines: 1,
           ),
           onChanged: (_) => setState(() {}),
         ),

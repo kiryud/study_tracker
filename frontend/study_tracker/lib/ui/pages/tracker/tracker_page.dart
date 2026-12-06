@@ -19,6 +19,8 @@ import '../../widget/common/node_picker_sheet.dart';
 import 'widgets/tracker_visuals.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
 import '../../widget/common/nav_tab_bar.dart';
+import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/chip_row.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -104,10 +106,10 @@ class _NormalTimerView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AllowWrap(child: Text(
                   '모양만 바뀌고 기록에는 영향이 없어요. 서식과 꾸미기는 설정에서 더 다뤄요.',
                   style: TextStyle(fontSize: 13, color: c.mute),
-                ),
+                )),
                 const SizedBox(height: 14),
                 for (final skin in NumberSkin.values)
                   Padding(
@@ -219,10 +221,10 @@ class _NormalTimerView extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    Text(
+                    AllowWrap(child: Text(
                       '모양만 바뀌고 기록에는 영향이 없어요. 측정 중에도 바꿀 수 있어요.',
                       style: TextStyle(fontSize: 13, color: c.mute),
-                    ),
+                    )),
                     const SizedBox(height: 14),
                     Flexible(
                       child: ListView(
@@ -936,6 +938,8 @@ class _NormalTimerView extends ConsumerWidget {
                           color: c.mute,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Expanded(
@@ -988,6 +992,8 @@ class _NormalTimerView extends ConsumerWidget {
                   Text(
                     '템플릿 ${st.examTemplates.length}개 · 시험 타이머로 전환',
                     style: TextStyle(fontSize: 12, color: c.mute),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -1142,19 +1148,19 @@ class _ExamTimerView extends ConsumerWidget {
                         Text(
                           '${tpl.kind} · ${tpl.area}${tpl.kind == '복합' ? ' · ${tpl.testOnlyItems.length}과목' : ''} · ${tpl.totalTestMinutes}분',
                           style: TextStyle(fontSize: 12, color: c.mute),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (tpl.kind == '복합') ...[
                           const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 4,
-                            children: [
+                          Text(
+                            [
                               for (final s in tpl.testOnlyItems)
-                                Text(
-                                  '${s.subjectName} ${s.minutes}분',
-                                  style: TextStyle(fontSize: 12, color: c.mute),
-                                ),
-                            ],
+                                '${s.subjectName} ${s.minutes}분',
+                            ].join('  '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, color: c.mute),
                           ),
                         ],
                       ],
@@ -1168,10 +1174,10 @@ class _ExamTimerView extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: 6),
-          Text(
+          AllowWrap(child: Text(
             '카운트다운만 써요. 일찍 멈추면 지난 시간을 기록하고, 0에 닿으면 그 과목이 끝나요. 시험 시간은 공부 시간으로 세지 않아요.',
             style: TextStyle(fontSize: 12.5, color: c.mute),
-          ),
+          )),
         ],
       );
     }
@@ -1204,10 +1210,9 @@ class _ExamTimerView extends ConsumerWidget {
                   icon: const Icon(LucideIcons.maximize2, size: 20),
                 ),
               ),
-              Wrap(
+              ChipRow(
                 spacing: 6,
-                runSpacing: 6,
-                alignment: WrapAlignment.center,
+                center: true,
                 children: [
                   for (final (idx, tItem) in tests.indexed)
                     Container(
@@ -1611,12 +1616,8 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.line)),
           ),
-          // 좁으면 정렬 메뉴가 다음 줄로 내려간다.
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
+          // 보기 전환 + 정렬 메뉴는 한 줄. 정렬 메뉴는 남는 폭 안에서 오른쪽 끝.
+          child: Row(
             children: [
               SegmentedButton<String>(
                 showSelectedIcon: false,
@@ -1628,22 +1629,68 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                 selected: {_view},
                 onSelectionChanged: (s) => setState(() => _view = s.first),
               ),
-              DropdownButton<String>(
-                value: _sort,
-                underline: const SizedBox.shrink(),
-                items: _view == 'time'
-                    ? const [
-                        DropdownMenuItem(value: 'new', child: Text('최근 순')),
-                        DropdownMenuItem(value: 'old', child: Text('오래된 순')),
-                        DropdownMenuItem(value: 'len', child: Text('긴 순')),
-                      ]
-                    : const [
-                        DropdownMenuItem(value: 'new', child: Text('많은 순')),
-                        DropdownMenuItem(value: 'old', child: Text('적은 순')),
-                      ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _sort = v);
-                },
+              const SizedBox(width: 8),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: DropdownButton<String>(
+                    value: _sort,
+                    underline: const SizedBox.shrink(),
+                    isExpanded: true,
+                    alignment: AlignmentDirectional.centerEnd,
+                    items: _view == 'time'
+                        ? const [
+                            DropdownMenuItem(
+                              value: 'new',
+                              child: Text(
+                                '최근 순',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: 'old',
+                              child: Text(
+                                '오래된 순',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: 'len',
+                              child: Text(
+                                '긴 순',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ]
+                        : const [
+                            DropdownMenuItem(
+                              value: 'new',
+                              child: Text(
+                                '많은 순',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: 'old',
+                              child: Text(
+                                '적은 순',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _sort = v);
+                    },
+                  ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -2167,6 +2214,8 @@ class _StopResultSheetOverlayState
                     title: const Text(
                       '이번 시기에 하기로 한 이것을 했다',
                       style: TextStyle(fontSize: 14),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: Text(
                       periodBar.title,
@@ -2190,12 +2239,12 @@ class _StopResultSheetOverlayState
                   ),
               ],
               const SizedBox(height: 16),
-              // 좁으면 버튼이 다음 줄로 내려간다.
-              Wrap(
-                alignment: WrapAlignment.end,
-                runSpacing: 6,
+              // 버튼은 한 줄. 좁으면 버튼 글자가 말줄임.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
+                  Flexible(
+                    child: TextButton(
                     onPressed: () {
                       notifier.finalizeStopResult(
                         registerToPlanner: false,
@@ -2205,10 +2254,16 @@ class _StopResultSheetOverlayState
                         '트래커 기록에만 남겼어요. 나중에 영역을 붙여 등록할 수 있어요.',
                       );
                     },
-                    child: const Text('등록 없이 넘기기'),
+                    child: const Text(
+                      '등록 없이 넘기기',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(
+                  Flexible(
+                    child: FilledButton(
                     onPressed: !hasAnyTarget
                         ? null
                         : () {
@@ -2222,7 +2277,12 @@ class _StopResultSheetOverlayState
                             );
                             context.showAppSnackBar('플래너에 "한 일"로 등록했어요.');
                           },
-                    child: const Text('플래너에 등록'),
+                    child: const Text(
+                      '플래너에 등록',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   ),
                 ],
               ),

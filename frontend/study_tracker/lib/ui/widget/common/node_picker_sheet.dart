@@ -7,6 +7,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/seed_data.dart';
+import 'allow_wrap.dart';
 
 /// 트래커·플래너 공용 고르기 트리 시트
 /// ver.1.0.1: 고르기와 새 노드 만들기만 허용하며 기존 구조는 바꾸지 않음
@@ -118,10 +119,10 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AllowWrap(child: Text(
                 '영역 경로를 고르고, 원하면 계획을 연결해요. 계획 없이 영역만 골라도 돼요.',
                 style: TextStyle(fontSize: 13, color: c.mute),
-              ),
+              )),
               const SizedBox(height: 12),
               Flexible(
                 child: SingleChildScrollView(

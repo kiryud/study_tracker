@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../models/seed_data.dart';
+import 'allow_wrap.dart';
 
 Future<void> showScreenHelpSheet(BuildContext context, String helpKey) {
   final lines =
@@ -49,14 +50,14 @@ Future<void> showScreenHelpSheet(BuildContext context, String helpKey) {
               for (final p in paragraphs)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(
+                  child: AllowWrap(child: Text(
                     p,
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.55,
                       color: c.mute,
                     ),
-                  ),
+                  )),
                 ),
               Align(
                 alignment: Alignment.centerRight,

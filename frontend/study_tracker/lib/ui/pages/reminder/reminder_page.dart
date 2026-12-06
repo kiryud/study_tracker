@@ -12,6 +12,7 @@ import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/nav_tab_bar.dart';
+import '../../widget/common/chip_row.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -492,6 +493,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                           ? TextDecoration.lineThrough
                                           : null,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   if (t.dueDay != null)
                                     Text(
@@ -500,6 +503,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                         fontSize: 11.5,
                                         color: c.pri,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                 ],
                               ),
@@ -572,6 +577,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                 Text(
                   v.title,
                   style: TextStyle(fontSize: 14, color: c.ink),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   '${v.stage + 1}회차${missed ? ' · 어제 놓침 → 미룬 것으로 셈' : ''}${postCnt > 0 ? ' · 미룸 $postCnt/${st.maxPostponements}' : ''}${!actionable && v.dueDay != null ? ' · ${StudyDateUtils.formatMonthDayWeek(v.dueDay!)}' : ''}',
@@ -579,6 +586,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                     fontSize: 12,
                     color: missed ? c.amber : c.mute,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -642,6 +651,8 @@ class _SectionHeader extends StatelessWidget {
             child: Text(
               subtitle,
               style: TextStyle(fontSize: 12, color: c.mute),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           TextButton.icon(
@@ -755,7 +766,7 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
           ),
           if (widget.branchType == 'routine') ...[
             const SizedBox(height: 14),
-            Wrap(
+            ChipRow(
               spacing: 8,
               children: [
                 for (final r in const ['매일', '평일', '주말'])
@@ -809,9 +820,8 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
               onChanged: (v) => setState(() => _laneId = v),
             ),
             const SizedBox(height: 14),
-            Wrap(
+            ChipRow(
               spacing: 6,
-              runSpacing: 6,
               children: [
                 for (final d in _intervals)
                   InputChip(

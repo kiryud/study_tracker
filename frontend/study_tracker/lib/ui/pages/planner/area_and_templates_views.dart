@@ -11,6 +11,7 @@ import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/seed_data.dart';
 import '../../widget/common/node_picker_sheet.dart';
+import '../../widget/common/allow_wrap.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -74,46 +75,77 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                // 보기 전환 + 경로는 한 줄. 좁으면 경로 글자가 말줄임.
+                child: LayoutBuilder(
+                  builder: (context, cons) => Row(
                   children: [
-                    SegmentedButton<String>(
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: cons.maxWidth * 0.6,
+                      ),
+                      child: SegmentedButton<String>(
                       showSelectedIcon: false,
                       style: const ButtonStyle(
                         visualDensity: VisualDensity.compact,
                       ),
                       segments: const [
-                        ButtonSegment(value: 'graph', label: Text('목표 그래프')),
-                        ButtonSegment(value: 'tree', label: Text('구조 편집')),
+                        ButtonSegment(
+                          value: 'graph',
+                          label: Text(
+                            '목표 그래프',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: 'tree',
+                          label: Text(
+                            '구조 편집',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                       selected: {_mode},
                       onSelectionChanged: (s) => setState(() {
                         _mode = s.first;
                         _selectedNodeOrGateId = null;
                       }),
-                    ),
-                    if (_mode == 'graph')
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          TextButton(
-                            onPressed: () => setState(() {
-                              _zoomedNodeId = null;
-                              _selectedNodeOrGateId = null;
-                            }),
-                            child: const Text('수능'),
-                          ),
-                          Text(
-                            _zoomedNodeId != null
-                                ? '› 수학 › 개념 학습 (2층 해야 할 일)'
-                                : '› 1층 학습 대상',
-                            style: TextStyle(fontSize: 13, color: c.mute),
-                          ),
-                        ],
+                    )),
+                    if (_mode == 'graph') ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: TextButton(
+                                onPressed: () => setState(() {
+                                  _zoomedNodeId = null;
+                                  _selectedNodeOrGateId = null;
+                                }),
+                                child: const Text(
+                                  '수능',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                _zoomedNodeId != null
+                                    ? '› 수학 › 개념 학습 (2층 해야 할 일)'
+                                    : '› 1층 학습 대상',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, color: c.mute),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    ],
                   ],
+                ),
                 ),
               ),
               Expanded(
@@ -325,6 +357,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                               fontWeight: FontWeight.w600,
                                               color: c.pri,
                                             ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                       ),
@@ -341,10 +375,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          AllowWrap(child: Text(
             '실선 화살표: 시퀀스(선행 조건) · 점선: 다대다 연결 · 노드의 완료 표시는 상세 창에서 수동으로 해요.',
             style: TextStyle(fontSize: 12, color: c.mute),
-          ),
+          )),
         ],
       ),
     );
@@ -648,10 +682,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
       child: id == null
           ? Padding(
               padding: const EdgeInsets.all(20),
-              child: Text(
+              child: AllowWrap(child: Text(
                 '노드나 "n개 중 k개" 문을 누르면 상세가 열려요. 완료 표시는 노드 상세에서만 할 수 있어요.',
                 style: TextStyle(fontSize: 13.5, color: c.mute, height: 1.5),
-              ),
+              )),
             )
           : SeedData.sequenceGates.containsKey(id)
           ? _buildGateDetail(c, st, SeedData.sequenceGates[id]!, isPhone)
@@ -995,6 +1029,8 @@ class PeriodTemplatesView extends ConsumerWidget {
                     Text(
                       t.periodLabel,
                       style: TextStyle(fontSize: 13, color: c.mute),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -1035,7 +1071,7 @@ class PeriodTemplatesView extends ConsumerWidget {
                                       ),
                                       child: Text(
                                         t.days[k],
-                                        maxLines: 2,
+                                        maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 9.5,
@@ -1055,16 +1091,18 @@ class PeriodTemplatesView extends ConsumerWidget {
                       Text(
                         t.warning,
                         style: TextStyle(fontSize: 12.5, color: c.amber),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ],
                 ),
               ),
             const SizedBox(height: 6),
-            Text(
+            AllowWrap(child: Text(
               '템플릿은 초깃값이라 미래에만 적용돼요. 그 주만 바꾸기와 직접 세운 계획은 템플릿을 고쳐도 남아요.',
               style: TextStyle(fontSize: 12.5, color: c.mute),
-            ),
+            )),
           ],
         ),
         Positioned(
@@ -1150,9 +1188,15 @@ class SpecialListPage extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    title: Text(ck.title),
+                    title: Text(
+                      ck.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     subtitle: Text(
                       '${StudyDateUtils.formatMonthDayWeek(ck.day)} · ${st.laneById(ck.laneId)?.shortLabel ?? ''} · ${ck.status.label}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     trailing: const Icon(LucideIcons.chevronRight, size: 18),
                     onTap: () {
@@ -1179,7 +1223,11 @@ class SpecialListPage extends ConsumerWidget {
                 for (final r in sortedReasons)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(r.text),
+                    title: Text(
+                      r.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     subtitle: Text(
                       '${StudyDateUtils.formatMonthDayWeek(r.startDay)}${r.endDay > r.startDay ? ' ~ ${StudyDateUtils.formatMonthDayWeek(r.endDay)}' : ''}',
                     ),

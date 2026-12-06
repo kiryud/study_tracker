@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/extensions/context_extensions.dart';
+import 'allow_wrap.dart';
 
 /// ver.1.0.1 입력 화면 전용 틀:
 /// 메인 앱바와 하단 내비게이션을 숨기고 오른쪽 위에 '나가기'와 '저장'만 있는 작은 커스텀 바 제공
@@ -76,14 +77,14 @@ class CustomInputScaffold extends StatelessWidget {
                         ),
                         if (leadText != null) ...[
                           const SizedBox(height: 6),
-                          Text(
+                          AllowWrap(child: Text(
                             leadText!,
                             style: TextStyle(
                               fontSize: 14,
                               color: c.mute,
                               height: 1.5,
                             ),
-                          ),
+                          )),
                         ],
                         const SizedBox(height: 20),
                         child,

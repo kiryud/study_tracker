@@ -14,6 +14,7 @@ import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/seed_data.dart';
 import '../../widget/common/node_picker_sheet.dart';
+import '../../widget/common/chip_row.dart';
 
 class DashboardCatalogItem {
   const DashboardCatalogItem({
@@ -346,6 +347,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               child: ClippedColumn(
                 children: [
             RichText(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               text: TextSpan(
                 style: TextStyle(fontSize: 28, color: c.ink),
                 children: [
@@ -539,7 +542,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ),
                 child: Text(
                   '이번 주 3회 중 1회 했어요. 오늘 근력 하실래요?',
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
@@ -691,6 +694,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               child: ClippedColumn(
                 children: [
             RichText(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               text: TextSpan(
                 style: TextStyle(fontSize: 26, color: c.ink),
                 children: [
@@ -814,6 +819,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               Text(
                 '미룬 것으로 세요 · 눌러서 처리',
                 style: TextStyle(fontSize: 11, color: c.amber),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
           ],
         );
@@ -880,6 +887,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 fontWeight: FontWeight.w600,
                 color: c.ink,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             Text(
               '계획 대비 ${per == 'month' ? '68' : '72'}%',
@@ -1025,10 +1034,14 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                               Text(
                                 item.name,
                                 style: TextStyle(fontSize: 14, color: c.ink),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                               Text(
                                 '${item.pageLabel} · ${item.spanColumns == 2 ? '2×1' : '1×1'}',
                                 style: TextStyle(fontSize: 12, color: c.mute),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -1075,9 +1088,8 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
+              ChipRow(
                 spacing: 6,
-                runSpacing: 6,
                 children: [
                   for (final chip in const [
                     ('all', '전체'),

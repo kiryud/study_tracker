@@ -10,6 +10,7 @@ import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
 import '../../../widget/common/clipped_column.dart';
+import '../../../widget/common/chip_row.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -776,6 +777,8 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                 return Text(
                                   '루틴 $doneCnt/${activeR.length}',
                                   style: TextStyle(fontSize: 9.5, color: c.pri),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 );
                               },
                             ),
@@ -853,6 +856,8 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                       fontSize: 9.5,
                                       color: c.mute,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
@@ -865,6 +870,8 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                       fontSize: 9.5,
                                       color: c.mute,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
@@ -939,10 +946,9 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: c.line)),
           ),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            children: [
+          child: ChipRow(
+              spacing: 12,
+              children: [
               Text('■ 측정 기록(채움)', style: TextStyle(fontSize: 11, color: c.mute)),
               Text(
                 '□ 직접 남긴 기록(점선)',

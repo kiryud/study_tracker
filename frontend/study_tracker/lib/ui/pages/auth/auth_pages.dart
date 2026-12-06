@@ -9,6 +9,7 @@ import '../../../core/models/result.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/max_lines_formatter.dart';
+import '../../widget/common/allow_wrap.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -103,6 +104,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     '내가 해온 것을 보고, 이유를 남기는 기록',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: c.mute),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 28),
                   TextField(
@@ -135,18 +138,30 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      TextButton(
-                        onPressed: () => context.push(AppPage.signup.path),
-                        child: const Text('회원가입'),
+                      Flexible(
+                        child: TextButton(
+                          onPressed: () => context.push(AppPage.signup.path),
+                          child: const Text(
+                            '회원가입',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
                       Text('·', style: TextStyle(color: c.mute)),
-                      TextButton(
-                        onPressed: () => context.push(AppPage.findAccount.path),
-                        child: const Text('아이디·비밀번호 찾기'),
+                      Flexible(
+                        child: TextButton(
+                          onPressed: () =>
+                              context.push(AppPage.findAccount.path),
+                          child: const Text(
+                            '아이디·비밀번호 찾기',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -400,12 +415,14 @@ class _FindAccountPageState extends State<FindAccountPage> {
                       fontWeight: FontWeight.w700,
                       color: c.ink,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  AllowWrap(child: Text(
                     '가입할 때 적은 이메일로 아이디와 비밀번호 재설정 링크를 보내요.',
                     style: TextStyle(fontSize: 14, color: c.mute),
-                  ),
+                  )),
                   const SizedBox(height: 18),
                   TextField(
                     controller: _emailCtrl,
@@ -601,14 +618,14 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                           for (final d in cur.desc)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(
+                              child: AllowWrap(child: Text(
                                 d,
                                 style: TextStyle(
                                   fontSize: 14,
                                   height: 1.55,
                                   color: c.ink,
                                 ),
-                              ),
+                              )),
                             ),
                         ],
                       ),

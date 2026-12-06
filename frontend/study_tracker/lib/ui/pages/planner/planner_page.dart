@@ -11,6 +11,8 @@ import '../../widget/common/custom_input_scaffold.dart';
 import 'area_and_templates_views.dart';
 import 'views/infinite_calendar_view.dart';
 import 'views/standard_calendar_views.dart';
+import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/chip_row.dart';
 
 class _ActivePlannerInput {
   const _ActivePlannerInput({
@@ -715,6 +717,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                     onPressed: () => _pickDay(isStart: true),
                     child: Text(
                       '시작: ${StudyDateUtils.isoFromDayIndex(_startDay)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -724,6 +728,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                     onPressed: () => _pickDay(isStart: false),
                     child: Text(
                       '끝날: ${StudyDateUtils.isoFromDayIndex(_endDay)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -736,10 +742,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                 color: c.surf,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
+              child: AllowWrap(child: Text(
                 '∞ 보기에서는 특이사항 열에 그 기간만큼 세로로 이어서 쓰여요. 사유가 있어도 달성률 분모에서는 빠지지 않아요.',
                 style: TextStyle(fontSize: 12.5, color: c.mute),
-              ),
+              )),
             ),
           ],
         ),
@@ -772,9 +778,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
               },
             ),
             const SizedBox(height: 14),
-            Wrap(
+            ChipRow(
               spacing: 8,
-              runSpacing: 8,
               children: [
                 for (final k in const ['투두', '시간식', '해야 하는 것', '일정식'])
                   ChoiceChip(
@@ -801,6 +806,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                     onPressed: () => _pickDay(isStart: true),
                     child: Text(
                       '시작: ${StudyDateUtils.isoFromDayIndex(_startDay)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -810,6 +817,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                     onPressed: () => _pickDay(isStart: false),
                     child: Text(
                       '${_kind == '일정식' ? '날짜' : '기한'}: ${StudyDateUtils.isoFromDayIndex(_endDay)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -848,6 +857,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                 title: const Text(
                   '복습 사이클 연결 (이해·암기 개념 계획)',
                   style: TextStyle(fontSize: 14),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 value: _connectReviewCycle,
                 onChanged: (v) => setState(() => _connectReviewCycle = v),
@@ -923,7 +934,11 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
             const SizedBox(height: 10),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('시간 없이 "한 일"로만 남기기'),
+              title: const Text(
+                '시간 없이 "한 일"로만 남기기',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               value: _isUntimedDid,
               onChanged: (v) => setState(() => _isUntimedDid = v),
             ),

@@ -6,6 +6,7 @@ import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/extensions/context_extensions.dart';
 import 'feature/local/provider/app_state_provider.dart';
+import 'ui/widget/common/truncated_text_reveal.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,7 +45,9 @@ class StudyTrackerApp extends ConsumerWidget {
       locale: DevicePreview.locale(context),
       builder: (context, child) => DevicePreview.appBuilder(
         context,
-        MinWidthFrame(child: child ?? const SizedBox.shrink()),
+        MinWidthFrame(
+          child: TruncatedTextReveal(child: child ?? const SizedBox.shrink()),
+        ),
       ),
       themeMode: themeMode,
       theme: AppTheme.light,

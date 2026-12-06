@@ -12,6 +12,8 @@ import '../../../models/pomodoro_color_pair.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
 import '../tracker/widgets/tracker_visuals.dart';
+import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/chip_row.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
 /// 상단 칩(앱 전체, 대시보드, 플래너, 타이머, 리마인더)과 진입 앵커 자동 스크롤·강조 지원
@@ -118,19 +120,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: Column(
             children: [
-              // 상단 고정 구역 이동 칩
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                decoration: BoxDecoration(
-                  color: c.bg,
-                  border: Border(bottom: BorderSide(color: c.line)),
-                ),
-                // 한 줄. 폭 360 이상이면 스크롤 없이 들어가고, 더 좁을 때만 가로 스크롤.
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                  children: [
+              // 상단 고정 구역 이동 칩: 폭 360 이상이면 폭 전체에 고르게
+              // 펼치고(spaceBetween), 더 좁을 때만 한 줄 가로 스크롤.
+              LayoutBuilder(
+                builder: (context, cons) {
+                  final chips = [
                     for (final entry in const [
                       ('app', '앱 전체'),
                       ('dash', '대시보드'),
@@ -138,22 +132,41 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ('timer', '타이머'),
                       ('reminder', '리마인더'),
                     ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: ActionChip(
-                          side: BorderSide.none,
-                          padding: EdgeInsets.zero,
-                          labelPadding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                          ),
-                          visualDensity: VisualDensity.compact,
-                          label: Text(entry.$2),
-                          onPressed: () => _jumpToSection(entry.$1),
-                        ),
+                      ActionChip(
+                        side: BorderSide.none,
+                        padding: EdgeInsets.zero,
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                        visualDensity: VisualDensity.compact,
+                        label: Text(entry.$2, maxLines: 1),
+                        onPressed: () => _jumpToSection(entry.$1),
                       ),
-                  ],
-                  ),
-                ),
+                  ];
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                    decoration: BoxDecoration(
+                      color: c.bg,
+                      border: Border(bottom: BorderSide(color: c.line)),
+                    ),
+                    child: cons.maxWidth >= 360
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: chips,
+                          )
+                        : SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final chip in chips)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 4),
+                                    child: chip,
+                                  ),
+                              ],
+                            ),
+                          ),
+                  );
+                },
               ),
 
               Expanded(
@@ -196,7 +209,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('복습 알림'),
-                            subtitle: const Text('정한 간격에 OS 푸시 알림'),
+                            subtitle: const Text(
+                              '정한 간격에 OS 푸시 알림',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             value: st.pushReviewEnabled,
                             onChanged: (v) =>
                                 notifier.updateGeneralPlannerSettings(
@@ -217,6 +234,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             title: const Text('동기화'),
                             subtitle: const Text(
                               '프로필의 동기화 화면 · 내보내기·가져오기 포함',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             trailing: const Icon(
                               LucideIcons.chevronRight,
@@ -355,6 +374,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                         fontSize: 12,
                                         color: c.mute,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
                                 ),
@@ -382,15 +403,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          // 좁으면 버튼 묶음이 다음 줄로 내려간다.
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 6,
+                          // 라벨 + 세그먼트는 한 줄(좁으면 라벨이 말줄임).
+                          LayoutBuilder(
+                            builder: (context, cons) => Row(
                             children: [
-                              const Text('∞ 보기 반 칸 모양'),
-                              SegmentedButton<BarPrecision>(
+                              const Expanded(
+                                child: Text(
+                                  '∞ 보기 반 칸 모양',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // 세그먼트는 줄 폭의 2/3까지. 좁으면 칸이 줄고 글자가 말줄임.
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: cons.maxWidth * 2 / 3,
+                                ),
+                                child: SegmentedButton<BarPrecision>(
                                 showSelectedIcon: false,
                                 style: const ButtonStyle(
                                   visualDensity: VisualDensity.compact,
@@ -399,14 +429,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                   for (final p in BarPrecision.values)
                                     ButtonSegment(
                                       value: p,
-                                      label: Text(p.label),
+                                      label: Text(
+                                        p.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                 ],
                                 selected: {st.barPrecision},
                                 onSelectionChanged: (s) =>
                                     notifier.setBarPrecision(s.first),
-                              ),
+                              )),
                             ],
+                          ),
                           ),
                         ],
                       ),
@@ -518,9 +553,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Wrap(
+                          ChipRow(
                             spacing: 8,
-                            runSpacing: 8,
                             children: [
                               for (final pair in st.pomoPairs)
                                 pair.builtIn
@@ -583,15 +617,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               keepScreenAwake: v,
                             ),
                           ),
-                          // 좁으면 버튼 묶음이 다음 줄로 내려간다.
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 6,
+                          // 라벨 + 세그먼트는 한 줄(좁으면 라벨이 말줄임).
+                          LayoutBuilder(
+                            builder: (context, cons) => Row(
                             children: [
-                              const Text('숫자 표시 기본 스킨'),
-                              SegmentedButton<NumberSkin>(
+                              const Expanded(
+                                child: Text(
+                                  '숫자 표시 기본 스킨',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // 세그먼트는 줄 폭의 2/3까지. 좁으면 칸이 줄고 글자가 말줄임.
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: cons.maxWidth * 2 / 3,
+                                ),
+                                child: SegmentedButton<NumberSkin>(
                                 showSelectedIcon: false,
                                 style: const ButtonStyle(
                                   visualDensity: VisualDensity.compact,
@@ -600,14 +643,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                   for (final sk in NumberSkin.values)
                                     ButtonSegment(
                                       value: sk,
-                                      label: Text(sk.label),
+                                      label: Text(
+                                        sk.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                 ],
                                 selected: {st.numberSkin},
                                 onSelectionChanged: (s) =>
                                     notifier.updateTimerSettings(skin: s.first),
-                              ),
+                              )),
                             ],
+                          ),
                           ),
                         ],
                       ),
@@ -626,9 +674,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               style: TextStyle(fontSize: 12, color: c.mute),
                             )
                           else
-                            Wrap(
+                            ChipRow(
                               spacing: 6,
-                              runSpacing: 6,
                               children: [
                                 for (final d in st.reviewIntervals)
                                   InputChip(
@@ -789,7 +836,11 @@ class _StepperRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(label)),
+          Expanded(child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          )),
           Row(
             children: [
               IconButton(
@@ -887,6 +938,8 @@ class ProfilePage extends ConsumerWidget {
                               ? '이 기기(guest.db)에만 저장돼요. 로그인하면 지금까지의 기록이 계정에 합쳐져요.'
                               : '${st.user.email} · ${st.user.lastSyncLabel}',
                           style: TextStyle(fontSize: 12.5, color: c.mute),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -941,7 +994,11 @@ class ProfilePage extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('예시 초기 상태로 리셋'),
-                subtitle: const Text('테스트용 시드 데이터를 처음 상태로 되돌려요'),
+                subtitle: const Text(
+                  '테스트용 시드 데이터를 처음 상태로 되돌려요',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 trailing: const Icon(LucideIcons.rotateCcw, size: 18),
                 onTap: () async {
                   await notifier.resetToInitialSeed();
@@ -1066,10 +1123,10 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     color: c.surf,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
+                  child: AllowWrap(child: Text(
                     '게스트는 서버와 동기화할 수 없어요. 로그인하면 쓸 수 있어요. 내보내기·가져오기는 게스트도 돼요.',
                     style: TextStyle(fontSize: 13.5, color: c.mute),
-                  ),
+                  )),
                 )
               else ...[
                 Text(
@@ -1165,6 +1222,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 title: const Text('내보내기'),
                 subtitle: Text(
                   '내 SQLite DB 파일(${isGuest ? 'guest.db' : 'user_${st.user.uuid}.db'})로 저장',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
                 onTap: () async {
@@ -1276,7 +1335,7 @@ class _NumberSaveFieldState extends State<_NumberSaveField> {
             decoration: InputDecoration(
               labelText: widget.label,
               errorText: _error,
-              errorMaxLines: 2,
+              errorMaxLines: 1,
               border: const OutlineInputBorder(),
               isDense: true,
             ),
@@ -1366,7 +1425,11 @@ class _NumberInputDialogState extends State<_NumberInputDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.title),
+    title: Text(
+      widget.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
     content: TextField(
       controller: _ctrl,
       autofocus: true,
@@ -1375,7 +1438,7 @@ class _NumberInputDialogState extends State<_NumberInputDialog> {
       decoration: InputDecoration(
         suffixText: widget.unit,
         errorText: _error,
-        errorMaxLines: 2,
+        errorMaxLines: 1,
         border: const OutlineInputBorder(),
       ),
       onChanged: (_) {
