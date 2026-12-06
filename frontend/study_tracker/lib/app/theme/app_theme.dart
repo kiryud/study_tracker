@@ -186,6 +186,9 @@ class AppColors extends ThemeExtension<AppColors> {
 class AppTheme {
   const AppTheme._();
 
+  /// 목업과 같은 글꼴. assets/fonts에 400/500/700 번들.
+  static const fontFamily = 'NotoSansKR';
+
   static ThemeData get light {
     const c = AppColors.light;
     final scheme = ColorScheme.fromSeed(
@@ -201,6 +204,7 @@ class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: Brightness.light,
       colorScheme: scheme,
       scaffoldBackgroundColor: c.bg,
@@ -239,6 +243,7 @@ class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: c.bg,
