@@ -1,0 +1,187 @@
+// 저장 형식 v1 → v2 (1층 노드 트리) 마이그레이션 (rework_plan 3장 1번)
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/feature/local/service/sqlite_service.dart';
+import 'package:study_tracker/models/app_state.dart';
+import 'package:study_tracker/models/app_state_migration.dart';
+import 'package:study_tracker/models/node_tree.dart';
+import 'package:study_tracker/models/seed_data.dart';
+
+/// 예전(v1) 앱이 저장하던 모양: 줄에 area·path, nodes·schemaVersion 없음
+Map<String, dynamic> _v1() => {
+  'themeSetting': 'dark',
+  'someFutureField': {'keep': true},
+  'lanes': [
+    {
+      'id': 'math',
+      'area': '수능',
+      'path': '수능 › 수학 › 개념 학습',
+      'shortLabel': '수학 개념',
+      'parts': ['수능', '수학', '개념 학습'],
+      'colorHex': '#2F63D8',
+    },
+    {
+      'id': 'mathp',
+      'area': '수능',
+      'path': '수능 › 수학 › 기출 풀이',
+      'shortLabel': '수학 기출',
+      'parts': ['수능', '수학', '기출 풀이'],
+      'colorHex': '#5A86EA',
+    },
+    {
+      'id': 'lin',
+      'area': '대학',
+      'path': '대학 › 전공 › 선형대수',
+      'shortLabel': '선형대수',
+      'parts': ['대학', '전공', '선형대수'],
+      'colorHex': '#7A4FD0',
+      'isHidden': true,
+    },
+    {
+      'id': 'gym',
+      'area': '운동',
+      'path': '운동 › 근력',
+      'shortLabel': '근력',
+      'parts': ['운동', '근력'],
+      'colorHex': '#D6790F',
+    },
+  ],
+  'bars': [
+    {
+      'id': 'b1',
+      'laneId': 'lin',
+      'title': '선형대수 예습',
+      'kind': '해야 하는 것',
+      'startDay': 10,
+      'endDay': 20,
+      'done': 0,
+      'total': 4,
+      'unit': '장',
+    },
+  ],
+};
+
+void main() {
+  group('v1 → v2', () {
+    final out = migrateAppStateJson(_v1());
+    final tree = NodeTree([
+      for (final e in out['nodes'] as List) TreeNode.fromJson(e as Map<String, dynamic>),
+    ]);
+
+    test('버전 2, 줄에서 area·path를 지우고 parts 등은 그대로', () {
+      expect(out['schemaVersion'], 2);
+      for (final l in out['lanes'] as List) {
+        expect((l as Map).containsKey('area'), isFalse);
+        expect(l.containsKey('path'), isFalse);
+        expect(l['parts'], isNotEmpty);
+      }
+    });
+
+    test('줄 path로 트리를 만듦: 영역 루트, 중간 노드 하나로 합침, 줄 id 그대로', () {
+      expect(tree.roots.map((n) => n.id), ['A:수능', 'A:대학', 'A:운동']);
+      expect(tree.pathOf('math'), '수능 › 수학 › 개념 학습');
+      expect(tree.pathOf('mathp'), '수능 › 수학 › 기출 풀이');
+      expect(
+        tree.nodeOf('math')!.parentId,
+        tree.nodeOf('mathp')!.parentId,
+        reason: '같은 부모·같은 이름(수학)은 노드 하나',
+      );
+      expect(tree.pathOf('gym'), '운동 › 근력');
+      expect(tree.nodeOf('gym')!.parentId, 'A:운동');
+    });
+
+    test('줄 순서가 노드 순서, 숨긴 줄은 숨긴 노드, 기간은 없음', () {
+      final mid = tree.nodeOf('math')!.parentId;
+      expect(tree.allKidsOf(mid).map((n) => n.id), ['math', 'mathp']);
+      expect(tree.nodeOf('lin')!.hidden, isTrue);
+      expect(tree.nodes.every((n) => n.ownPeriod == null), isTrue);
+    });
+
+    test('모르는 필드와 다른 데이터는 그대로', () {
+      expect(out['themeSetting'], 'dark');
+      expect(out['someFutureField'], {'keep': true});
+      expect((out['bars'] as List).single['laneId'], 'lin');
+    });
+
+    test('계획이 가리키는 줄은 모두 트리 노드로 존재', () {
+      for (final b in out['bars'] as List) {
+        expect(tree.contains((b as Map)['laneId'] as String), isTrue);
+      }
+    });
+
+    test('다시 돌려도 같음', () {
+      final again = migrateAppStateJson(jsonDecode(jsonEncode(out)) as Map<String, dynamic>);
+      expect(jsonEncode(again), jsonEncode(out));
+    });
+
+    test('입력 JSON은 건드리지 않음', () {
+      final input = _v1();
+      migrateAppStateJson(input);
+      expect((input['lanes'] as List).first['area'], '수능');
+      expect(input.containsKey('nodes'), isFalse);
+    });
+  });
+
+  test('불러오면 줄의 영역·경로를 트리에서 계산', () {
+    final st = AppState.initial().mergePersisted(_v1());
+    final lin = st.laneById('lin')!;
+    expect(lin.area, '대학');
+    expect(lin.path, '대학 › 전공 › 선형대수');
+    expect(st.lanes.map((l) => l.id), ['math', 'mathp', 'lin', 'gym']);
+    expect(st.lanes.every((l) => identical(l.tree, st.tree)), isTrue);
+  });
+
+  test('저장하면 v2: nodes가 있고 줄에는 area·path가 없음', () {
+    final j = AppState.initial().toPersistJson();
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j['nodes'], isNotEmpty);
+    expect((j['lanes'] as List).first.containsKey('area'), isFalse);
+    // 저장한 것을 다시 불러와도 같은 트리
+    final back = AppState.initial().mergePersisted(
+      jsonDecode(jsonEncode(j)) as Map<String, dynamic>,
+    );
+    expect(back.nodes, AppState.initial().nodes);
+  });
+
+  test('SQLite onUpgrade: 저장된 앱 상태를 읽어 옮겨 다시 씀', () async {
+    String? stored = jsonEncode(_v1());
+    var writes = 0;
+    await SqliteService.migrateStoredAppState(
+      read: () async => stored,
+      write: (p) async {
+        stored = p;
+        writes++;
+      },
+    );
+    expect(writes, 1);
+    final j = jsonDecode(stored!) as Map<String, dynamic>;
+    expect(j['schemaVersion'], 2);
+    expect(j['nodes'], isNotEmpty);
+  });
+
+  test('SQLite onUpgrade: 저장된 것이 없으면 아무것도 안 씀', () async {
+    var writes = 0;
+    await SqliteService.migrateStoredAppState(
+      read: () async => null,
+      write: (_) async => writes++,
+    );
+    expect(writes, 0);
+  });
+
+  test('예시 데이터: 계획·기록·측정이 가리키는 줄은 모두 있음(bio→bio27, lin 없음)', () {
+    final st = AppState.initial();
+    final ids = {for (final l in st.lanes) l.id};
+    final refs = {
+      ...st.bars.map((b) => b.laneId),
+      ...st.plannerRecords.map((r) => r.laneId),
+      ...st.trackerLogs.map((r) => r.laneId).whereType<String>(),
+      ...st.schedules.map((s) => s.laneId).whereType<String>(),
+    };
+    expect(refs.difference(ids), isEmpty);
+    expect(ids, contains('bio27'));
+    expect(ids, isNot(contains('lin')));
+    expect(ids, isNot(contains('bio')));
+    expect(SeedData.defaultLanes().length, 22);
+  });
+}

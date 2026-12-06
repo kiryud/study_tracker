@@ -799,19 +799,28 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${node.done} / ${node.total}${node.unit}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: c.ink,
+                  Flexible(
+                    child: Text(
+                      '${node.done} / ${node.total}${node.unit}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: c.ink,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   OutlinedButton(
                     onPressed: (full || node.isExternal)
                         ? null
                         : () => notifier.incrementGoalNodeProgress(node.id),
-                    child: Text('+1${node.unit}'),
+                    child: Text(
+                      '+1${node.unit}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -855,6 +864,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               full
                   ? '진도가 끝까지 갔어요. 끝났는지는 직접 정해요.'
                   : '진도가 끝까지 가야 표시할 수 있어요 (${node.total - node.done}${node.unit} 남음).',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: c.mute),
             ),
           ),
@@ -875,7 +886,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           for (final g in node.goals)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text('• $g', style: TextStyle(fontSize: 13, color: c.ink)),
+              // 사용자가 쓴 목표라 줄바꿈 허용
+              child: AllowWrap(
+                child: Text('• $g', style: TextStyle(fontSize: 13, color: c.ink)),
+              ),
             ),
         const SizedBox(height: 16),
         Text(
@@ -894,7 +908,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             decoration: BoxDecoration(
               border: Border(left: BorderSide(color: c.line, width: 3)),
             ),
-            child: Text(note, style: TextStyle(fontSize: 13, color: c.ink)),
+            // 사용자가 쓴 explain이라 줄바꿈 허용
+            child: AllowWrap(
+              child: Text(note, style: TextStyle(fontSize: 13, color: c.ink)),
+            ),
           ),
         Row(
           children: [

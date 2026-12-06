@@ -25,6 +25,7 @@ import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/ui/pages/planner/planner_page.dart';
 import 'package:study_tracker/ui/pages/reminder/reminder_page.dart';
+import 'package:study_tracker/ui/pages/planner/views/node_period_card.dart';
 import 'package:study_tracker/ui/pages/tracker/tracker_page.dart';
 import 'package:study_tracker/ui/widget/common/allow_wrap.dart';
 import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
@@ -74,6 +75,11 @@ const Map<String, String> screenMarkers = {
   '플래너/시간 블록 상세 시트': '·',
   '플래너/이월 묻기 창': '밀린 계획 이월',
   '대시보드/빠른 등록 시트': '영역이나 계획 붙이기',
+  '영역 관리/기간 카드 물려받음': '28학년도 수능의 기간',
+  '영역 관리/기간 카드 자기 기간': '상위 기간 따르기',
+  '기간 카드/하위 밖 경고': '이 기간 밖에 있어요',
+  '기간 카드/무기한': '무기한',
+  '기간 카드/상위 넘김 창': '상위 기간을 넘어요',
 };
 
 typedef Setup = Future<void> Function(WidgetTester t, AppStateNotifier n);
@@ -117,6 +123,14 @@ Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// 영역 관리 그래프에서 '개념 학습'(mathc → 트리 math) 칸을 눌러 상세를 연다.
+Future<void> _openMathDetail(WidgetTester t, AppStateNotifier n) async {
+  n.selectMainTab(.planner);
+  n.setPlannerSubTab(.areas);
+  await _settle(t);
+  await _tapVisible(t, find.text('개념 학습').first);
 }
 
 Future<void> _tapVisible(WidgetTester t, Finder f) async {
@@ -397,6 +411,49 @@ final scenarios = <Scenario>[
     await _tapVisible(t, log.first);
     await _tapVisible(t, log.first);
   }),
+  // ── 1층 노드 기간 카드 (3장 1번) ──
+  Scenario('영역 관리/기간 카드 물려받음', (t, n) async {
+    await _openMathDetail(t, n);
+  }),
+  Scenario('영역 관리/기간 카드 자기 기간', (t, n) async {
+    n.setNodePeriod('math', (s: 701, e: 760));
+    await _openMathDetail(t, n);
+  }),
+  Scenario(
+    '기간 카드/하위 밖 경고',
+    (t, n) async {
+      // 하위(국어)를 학년도 안에 두고, 학년도 기간을 줄여 하위가 밖으로
+      n.setNodePeriod('kor', (s: 1000, e: 1040));
+      n.setNodePeriod('n28', (s: 690, e: 900));
+    },
+    standalone: () => ListView(
+      padding: const EdgeInsets.all(16),
+      children: const [NodePeriodCard(nodeId: 'n28')],
+    ),
+  ),
+  Scenario(
+    '기간 카드/무기한',
+    _noop,
+    standalone: () => ListView(
+      padding: const EdgeInsets.all(16),
+      children: const [NodePeriodCard(nodeId: 'gym')],
+    ),
+  ),
+  Scenario(
+    '기간 카드/상위 넘김 창',
+    (t, n) async {
+      showExceedsParentDialog(
+        t.element(find.byType(NodePeriodCard)),
+        parentName: '28학년도 수능',
+        parent: (s: 690, e: 1053),
+        wanted: (s: 600, e: 760),
+      );
+    },
+    standalone: () => ListView(
+      padding: const EdgeInsets.all(16),
+      children: const [NodePeriodCard(nodeId: 'math')],
+    ),
+  ),
   Scenario('나에게 맞추기/설정에서 진입', (t, n) async {
     appRouter.go(AppPage.settings.path);
     await _settle(t);

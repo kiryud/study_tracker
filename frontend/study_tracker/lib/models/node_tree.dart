@@ -298,14 +298,17 @@ class NodeTree {
     return _replace(changed);
   }
 
-  /// 상위 기간 안으로 맞추기. 끝이 시작보다 앞이 되면 시작에 맞춘다.
+  /// 상위 기간 안으로 맞추기. 양끝을 상위 안으로 넣고, 끝이 시작보다 앞이
+  /// 되면 시작에 맞춘다.
   List<TreeNode> clampToParent(String id, NodePeriod wanted) {
     final n = nodeOf(id);
     final pp = parentPeriod(id);
     if (n == null) return nodes;
     if (pp == null) return _replace({id: n.withPeriod(wanted)});
-    final s = math.max(wanted.s, pp.s);
-    var e = math.min(wanted.e, pp.e);
+    // 목업은 시작을 max, 끝을 min으로만 자르는데, 고른 기간이 통째로 밖이면
+    // 결과가 상위 밖에 남는다. 양끝을 모두 상위 안으로 넣는다.
+    final s = wanted.s.clamp(pp.s, pp.e);
+    var e = wanted.e.clamp(pp.s, pp.e);
     if (e < s) e = s;
     return _replace({id: n.withPeriod((s: s, e: e))});
   }
