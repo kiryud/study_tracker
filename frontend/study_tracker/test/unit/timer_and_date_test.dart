@@ -16,9 +16,13 @@ void main() {
 
     test('하루 시작 시각(04:00) 경계에 따른 날짜 분리 검증', () {
       // 2026-12-01 02:30 KST -> 04:00 시작 기준 전날(11/30)로 산정
-      final earlyDec1Ms = DateTime.utc(2026, 12, 1, 2, 30)
-          .subtract(const Duration(hours: 9))
-          .millisecondsSinceEpoch;
+      final earlyDec1Ms = DateTime.utc(
+        2026,
+        12,
+        1,
+        2,
+        30,
+      ).subtract(const Duration(hours: 9)).millisecondsSinceEpoch;
       final midnightDay = StudyDateUtils.dayIndexFromEpochMs(
         earlyDec1Ms,
         dayStart: '00:00',

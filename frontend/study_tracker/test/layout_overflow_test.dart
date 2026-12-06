@@ -50,6 +50,9 @@ const Map<String, String> screenMarkers = {
   '입력/시험 템플릿': '시험 템플릿 만들기',
   '시트/대상 고르기': '측정 대상 고르기',
   '페이지/설정': '∞ 보기 반 칸 모양',
+  '설정/분 입력 창': '취소',
+  '설정/문구 고쳐 저장 대기': '동기부여 문구',
+  '나에게 맞추기/설정에서 진입': '이전',
 };
 
 typedef Setup = Future<void> Function(WidgetTester t, AppStateNotifier n);
@@ -83,6 +86,30 @@ Setup _calendar(CalendarViewMode mode) => _tab(.planner, (n) {
 });
 
 BuildContext _homeContext(WidgetTester t) => t.element(find.byType(HomePage));
+
+const longQuote =
+    '천천히 가도 멈추지만 않으면 된다. 오늘 한 시간이 내일의 나를 만든다.\n'
+    '계획이 틀어져도 기록은 남는다. 이유가 있었다는 걸 확인하면 된다.\n'
+    '숫자는 그대로 두고 옆에 사유를 단다. 앱은 판단하지 않는다.';
+
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 6; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// 설정 화면에서 [label] 줄의 값(숫자)을 눌러 숫자 입력 창을 연다.
+Future<void> _openMinutesDialog(WidgetTester t, String label) async {
+  final row = find.ancestor(of: find.text(label), matching: find.byType(Row));
+  // 값 글자("N분")를 누른다(IconButton 안 InkWell과 구분).
+  final value = find.descendant(
+    of: row.first,
+    matching: find.textContaining(RegExp(r'^\d+분$')),
+  );
+  await t.ensureVisible(value.first);
+  await _settle(t);
+  await t.tap(value.first);
+}
 
 final scenarios = <Scenario>[
   // ── 메인 탭과 하위 보기 ──
@@ -179,6 +206,26 @@ final scenarios = <Scenario>[
 
   // ── 설정 등 별도 페이지 ──
   Scenario('페이지/설정', _route(.settings)),
+  Scenario('설정/분 입력 창', (t, n) async {
+    appRouter.go(AppPage.settings.path);
+    await _settle(t);
+    await _openMinutesDialog(t, '집중 시간 (기본값)');
+  }),
+  Scenario('설정/문구 고쳐 저장 대기', (t, n) async {
+    appRouter.go(AppPage.settings.path);
+    await _settle(t);
+    final field = find.widgetWithText(TextField, '동기부여 문구');
+    await t.ensureVisible(field);
+    await t.enterText(field, longQuote);
+  }),
+  Scenario('나에게 맞추기/설정에서 진입', (t, n) async {
+    appRouter.go(AppPage.settings.path);
+    await _settle(t);
+    appRouter.push(AppPage.onboarding.path);
+  }),
+  Scenario('대시보드/긴 3줄 동기부여 문구', (t, n) async {
+    n.updateMotivationBand(visible: true, quote: longQuote);
+  }),
   Scenario('페이지/대시보드 설정', _route(.dashboardSettings)),
   Scenario('페이지/프로필', _route(.profile)),
   Scenario('페이지/동기화', _route(.syncPage)),
