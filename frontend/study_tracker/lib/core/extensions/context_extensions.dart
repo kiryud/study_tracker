@@ -137,8 +137,9 @@ extension BuildContextExtensions on BuildContext {
             ? SnackBarAction(
                 label: actionLabel,
                 textColor: Theme.of(this).brightness == Brightness.dark
-                    ? const Color(0xFF3150D0)
-                    : const Color(0xFFA8C7FF),
+                    // 밝은 스낵바(다크 테마)엔 진한 청록, 어두운 스낵바엔 프라임
+                    ? const Color(0xFF1B7A9A)
+                    : AppColors.primaryColor,
                 onPressed: onAction,
               )
             : null,

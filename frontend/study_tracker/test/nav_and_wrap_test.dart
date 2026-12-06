@@ -84,6 +84,9 @@ void _expectIcons(WidgetTester t, Map<String, IconData> icons) {
 
 void main() {
   test('프라임 컬러는 한 곳(AppColors.primaryColor)에서 라이트·다크 공통', () {
+    expect(AppColors.primaryColor, const Color(0xFF50BCDF));
+    expect(AppColors.light.priC, const Color(0xFFDDF2F9));
+    expect(AppColors.dark.priC, const Color(0xFF163A48));
     expect(AppColors.light.pri, AppColors.primaryColor);
     expect(AppColors.dark.pri, AppColors.primaryColor);
     expect(AppColors.light.onPri, AppColors.onPrimaryColor);

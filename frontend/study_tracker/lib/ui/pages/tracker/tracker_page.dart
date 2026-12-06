@@ -2465,7 +2465,7 @@ class _FullscreenTimerOverlayState
                                 const SizedBox(width: 24),
                                 _CircleActionBtn(
                                   size: 80,
-                                  backgroundColor: const Color(0xFF3150D0),
+                                  backgroundColor: AppColors.primaryColor,
                                   foregroundColor: Colors.white,
                                   enabled: true,
                                   icon: (st.activeRun == null ||

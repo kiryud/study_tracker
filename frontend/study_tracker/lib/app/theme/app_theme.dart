@@ -43,9 +43,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color rec;
 
   /// 앱 프라임 컬러(라이트·다크 공통). 여기 한 곳만 바꾸면 된다.
-  /// 지금은 하늘색 시도 중: 흰 글자 대비 2.28:1 (4.5:1 미만).
-  /// 진하게 바꿀 후보: #4461E4(5.15) · #3656E2(5.86) · #294BE0(6.61)
-  static const primaryColor = Color(0xFF93A7FF);
+  /// 청록 #50BCDF. 내비 선택 표시(배경 + 흰 글자)도 이 색 그대로 쓴다.
+  static const primaryColor = Color(0xFF50BCDF);
+
+  /// 프라임의 연한 배경(같은 청록 계열). 라이트·다크 각각.
+  static const primaryContainerLight = Color(0xFFDDF2F9);
+  static const primaryContainerDark = Color(0xFF163A48);
 
   /// 프라임 위 글자·아이콘 색(선택된 내비 등)
   static const onPrimaryColor = Color(0xFFFFFFFF);
@@ -59,7 +62,7 @@ class AppColors extends ThemeExtension<AppColors> {
     faint: Color(0xFF8A909C),
     line: Color(0xFFDDE0E6),
     pri: primaryColor,
-    priC: Color(0xFFE4E9FF),
+    priC: primaryContainerLight,
     sel: Color(0xFF7CC8F2),
     onPri: onPrimaryColor,
     amber: Color(0xFFA86200),
@@ -80,7 +83,7 @@ class AppColors extends ThemeExtension<AppColors> {
     faint: Color(0xFF6F7684),
     line: Color(0xFF2C313B),
     pri: primaryColor,
-    priC: Color(0xFF232D57),
+    priC: primaryContainerDark,
     sel: Color(0xFF7CC8F2),
     onPri: onPrimaryColor,
     amber: Color(0xFFF2B24C),
@@ -110,7 +113,7 @@ class AppColors extends ThemeExtension<AppColors> {
     if (cleaned.length == 8) {
       return Color(int.parse(cleaned, radix: 16));
     }
-    return const Color(0xFF3150D0);
+    return primaryColor;
   }
 
   @override
@@ -205,6 +208,7 @@ class AppTheme {
       primary: c.pri,
       onPrimary: c.onPri,
       primaryContainer: c.priC,
+      onPrimaryContainer: const Color(0xFF0E4A5E),
       surface: c.bg,
       onSurface: c.ink,
       outline: c.line,
@@ -245,6 +249,7 @@ class AppTheme {
       primary: c.pri,
       onPrimary: c.onPri,
       primaryContainer: c.priC,
+      onPrimaryContainer: const Color(0xFFBDE7F5),
       surface: c.bg,
       onSurface: c.ink,
       outline: c.line,
