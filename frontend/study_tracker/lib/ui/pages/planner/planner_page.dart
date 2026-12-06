@@ -277,7 +277,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
           ),
           child: Row(
             children: [
+              // 왼쪽 묶음(보기 전환 + 기간 이동)은 남는 폭 안에서만. 넘치면 보기 전환은 가로 스크롤, 기간 글자는 말줄임.
+              Expanded(
+                child: Row(
+                  children: [
               Flexible(
+                flex: 2,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Container(
@@ -332,15 +337,19 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                   ),
                   icon: const Icon(LucideIcons.chevronLeft, size: 18),
                 ),
-                Text(
-                  _cursorPeriodLabel(
-                    st.calendarViewMode,
-                    st.calendarCursorDay,
-                  ),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: c.ink,
+                Flexible(
+                  child: Text(
+                    _cursorPeriodLabel(
+                      st.calendarViewMode,
+                      st.calendarCursorDay,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -351,7 +360,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                   icon: const Icon(LucideIcons.chevronRight, size: 18),
                 ),
               ],
-              const Spacer(),
+                  ],
+                ),
+              ),
               // 사유 직접 추가 빠른 버튼
               IconButton(
                 tooltip: '사유 기록 추가',
@@ -746,6 +757,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _laneId,
               decoration: const InputDecoration(
                 labelText: '영역 (1층)',
@@ -860,6 +872,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: candidateBars.any((b) => b.id == _selectedBarId)
                   ? _selectedBarId
                   : null,
@@ -883,6 +896,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
             const SizedBox(height: 14),
             if (_selectedBarId == null) ...[
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _laneId,
                 decoration: const InputDecoration(
                   labelText: '영역 (1층)',

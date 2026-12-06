@@ -1,6 +1,90 @@
 import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 
+/// 창 폭 구간. 앱 전체에서 이 정의만 쓴다.
+/// - compact  (< 600): 하단 내비 + 상단 미니 내비
+/// - medium   (600–839): 왼쪽 서랍/레일
+/// - expanded (>= 840): 사이드 패널 동시 표시 가능
+enum WindowSize {
+  compact,
+  medium,
+  expanded;
+
+  static const double mediumMin = 600;
+  static const double expandedMin = 840;
+
+  /// 앱이 받쳐 주는 최소 폭. 이보다 좁은 창은 가로 스크롤로 받는다.
+  static const double minSupportedWidth = 320;
+
+  /// 화면 폭 또는 LayoutBuilder가 준 본문 폭으로 구간을 정한다.
+  static WindowSize ofWidth(double width) {
+    if (width >= expandedMin) return expanded;
+    if (width >= mediumMin) return medium;
+    return compact;
+  }
+
+  bool get isCompact => this == compact;
+  bool get isMedium => this == medium;
+  bool get isExpanded => this == expanded;
+
+  /// medium 이상 (compact가 아님)
+  bool get atLeastMedium => this != compact;
+}
+
+/// 앱 셸이 LayoutBuilder로 잰 페이지 본문 폭(레일·서랍 제외)을 아래로 내려 준다.
+/// 페이지 안 배치는 [BuildContextExtensions.bodyWindowSize]로 이 값을 쓴다.
+class BodyWidthScope extends InheritedWidget {
+  const BodyWidthScope({super.key, required this.width, required super.child});
+
+  final double width;
+
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BodyWidthScope>()?.width;
+
+  @override
+  bool updateShouldNotify(BodyWidthScope oldWidget) => width != oldWidget.width;
+}
+
+/// [child]를 LayoutBuilder로 재서 [BodyWidthScope]로 감싼다.
+class BodyWidthProvider extends StatelessWidget {
+  const BodyWidthProvider({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) =>
+        BodyWidthScope(width: constraints.maxWidth, child: child),
+  );
+}
+
+/// 창이 [WindowSize.minSupportedWidth]보다 좁으면 그 폭으로 그리고 가로 스크롤로 받는다.
+class MinWidthFrame extends StatelessWidget {
+  const MinWidthFrame({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const minW = WindowSize.minSupportedWidth;
+      if (constraints.maxWidth >= minW) return child;
+      final mq = MediaQuery.of(context);
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: minW,
+          height: constraints.maxHeight,
+          child: MediaQuery(
+            data: mq.copyWith(size: Size(minW, mq.size.height)),
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
+}
+
 extension BuildContextExtensions on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>() ?? AppColors.light;
 
@@ -8,14 +92,15 @@ extension BuildContextExtensions on BuildContext {
   double get screenWidth => screenSize.width;
   double get screenHeight => screenSize.height;
 
-  /// < 600dp: 스마트폰 세로 화면 / 태블릿 좁은 분할 화면 (하단 내비 + 상단 미니 내비)
-  bool get isPhoneLayout => screenWidth < 600;
+  /// 창 전체 폭 기준 구간. 앱 셸(내비 형태)·창 단위 요소에서만 쓴다.
+  /// 페이지 본문 안 배치는 LayoutBuilder 제약으로 [WindowSize.ofWidth]를 쓴다.
+  WindowSize get windowSize => WindowSize.ofWidth(screenWidth);
 
-  /// >= 600dp: 태블릿 / 폴더블 / 스마트폰 가로 화면 (start drawer / rail)
-  bool get isTabletLayout => screenWidth >= 600;
+  /// 페이지 본문 폭(셸이 LayoutBuilder로 잰 값). 셸 밖(독립 페이지·시트)에서는 창 폭.
+  double get bodyWidth => BodyWidthScope.maybeOf(this) ?? screenWidth;
 
-  /// >= 840dp: 태블릿 가로 대화면 (사이드 패널 동시 표시 등)
-  bool get isExpandedLayout => screenWidth >= 840;
+  /// 페이지 본문 폭 기준 구간.
+  WindowSize get bodyWindowSize => WindowSize.ofWidth(bodyWidth);
 
   /// ver.1.0.1 스낵바 규칙:
   /// - 토스트를 쓰지 않고 화면 아래 4초 스낵바로 통일
@@ -31,7 +116,7 @@ extension BuildContextExtensions on BuildContext {
     if (messenger == null) return;
     messenger.clearSnackBars();
 
-    final isTablet = isTabletLayout;
+    final isTablet = windowSize.atLeastMedium;
     final c = colors;
 
     messenger.showSnackBar(

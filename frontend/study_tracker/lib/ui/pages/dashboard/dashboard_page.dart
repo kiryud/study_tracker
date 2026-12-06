@@ -6,6 +6,7 @@ import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
+import '../../widget/common/clipped_column.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
@@ -147,7 +148,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
-    final cols = context.isTabletLayout ? 4 : 2;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -158,6 +158,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
+          // 본문 폭(레일·서랍 제외)으로 열 수를 정한다.
+          final cols =
+              WindowSize.ofWidth(constraints.maxWidth).atLeastMedium ? 4 : 2;
           final availW = (constraints.maxWidth - 28).clamp(240.0, 2000.0);
           const gap = 10.0;
           final cellSize = (availW - gap * (cols - 1)) / cols;
@@ -334,6 +337,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             RichText(
               text: TextSpan(
                 style: TextStyle(fontSize: 28, color: c.ink),
@@ -351,7 +357,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ],
               ),
             ),
-            const Spacer(),
+                ],
+              ),
+            ),
             Row(
               children: [
                 if (st.activeRun != null) ...[
@@ -391,6 +399,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             for (final log in unreg.take(2))
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -444,7 +455,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   ),
                 ),
               ),
-            const Spacer(),
+                ],
+              ),
+            ),
             Text(
               unreg.isEmpty
                   ? '옮길 기록이 없어요'
@@ -470,6 +483,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             for (final b in todayBars)
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
@@ -497,7 +513,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   ],
                 ),
               ),
-            const Spacer(),
+                ],
+              ),
+            ),
             InkWell(
               borderRadius: BorderRadius.circular(10),
               onTap: () {
@@ -581,9 +599,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   onTap: () => setState(() => _weekWidgetOffset--),
                   child: Icon(LucideIcons.chevronLeft, size: 16, color: c.mute),
                 ),
-                Text(
-                  '$titleLabel · ${tot ~/ 60}시간 ${tot % 60}분',
-                  style: TextStyle(fontSize: 12, color: c.ink),
+                Flexible(
+                  child: Text(
+                    '$titleLabel · ${tot ~/ 60}시간 ${tot % 60}분',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: c.ink),
+                  ),
                 ),
                 InkWell(
                   onTap: _weekWidgetOffset >= 0
@@ -647,6 +669,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             const SizedBox(height: 4),
             Text(
               isPast ? '지난 기간 · 누르면 분석으로' : '지금 기간 · 누르면 플래너로',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: c.mute),
             ),
           ],
@@ -658,6 +682,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             RichText(
               text: TextSpan(
                 style: TextStyle(fontSize: 26, color: c.ink),
@@ -670,7 +697,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ],
               ),
             ),
-            const Spacer(),
+                ],
+              ),
+            ),
             for (final ck in openChecks.take(2))
               Padding(
                 padding: const EdgeInsets.only(top: 3),
@@ -698,11 +727,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             Text(
               '다음 주 취미 영역에 계획이 없어요.',
               style: TextStyle(fontSize: 13.5, color: c.ink, height: 1.35),
             ),
-            const Spacer(),
+                ],
+              ),
+            ),
             Text(
               '누르면 플래너 · 계획 편집',
               style: TextStyle(fontSize: 11.5, color: c.mute),
@@ -728,6 +762,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             if (list.isEmpty)
               Text(
                 isMiss ? '놓친 복습이 없어요' : '오늘 복습이 없어요',
@@ -765,7 +802,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                     ],
                   ),
                 ),
-            const Spacer(),
+                ],
+              ),
+            ),
             if (isMiss && list.isNotEmpty)
               Text(
                 '미룬 것으로 세요 · 눌러서 처리',
@@ -782,8 +821,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             .where((r) => r.isActiveOnDay(st.todayIndex))
             .take(3)
             .toList();
-        body = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        body = ClippedColumn(
           children: [
             for (final r in activeRoutines)
               InkWell(
@@ -827,6 +865,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Expanded(
+              child: ClippedColumn(
+                children: [
             Text(
               per == 'month' ? '지난달 84시간' : '지난주 21시간',
               style: TextStyle(
@@ -839,9 +880,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               '계획 대비 ${per == 'month' ? '68' : '72'}%',
               style: TextStyle(fontSize: 12, color: c.mute),
             ),
-            const Spacer(),
+                ],
+              ),
+            ),
             Text(
               '누르면 분석으로 이동',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: c.mute),
             ),
           ],

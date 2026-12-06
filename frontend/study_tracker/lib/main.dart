@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
+import 'core/extensions/context_extensions.dart';
 import 'feature/local/provider/app_state_provider.dart';
 
 void main() {
@@ -41,7 +42,10 @@ class StudyTrackerApp extends ConsumerWidget {
       title: 'study_tracker',
       debugShowCheckedModeBanner: false,
       locale: DevicePreview.locale(context),
-      builder: DevicePreview.appBuilder,
+      builder: (context, child) => DevicePreview.appBuilder(
+        context,
+        MinWidthFrame(child: child ?? const SizedBox.shrink()),
+      ),
       themeMode: themeMode,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

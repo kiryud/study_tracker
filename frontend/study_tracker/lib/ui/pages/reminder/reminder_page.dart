@@ -837,6 +837,7 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
           if (widget.branchType == 'review') ...[
             const SizedBox(height: 14),
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _laneId,
               decoration: const InputDecoration(
                 labelText: '연결할 영역 (선택)',

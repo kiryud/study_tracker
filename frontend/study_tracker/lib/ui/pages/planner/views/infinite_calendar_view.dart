@@ -228,7 +228,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       cellSize: cellSize,
     );
 
-    final showSidePanel = context.screenWidth >= 1020;
+    // 사이드 패널: 본문 폭이 expanded 구간이고, 패널을 빼고도
+    // 왼쪽 달력 + 대상 열 3개(90×3)가 들어갈 때만.
+    const sidePanelW = 300.0;
+    final bodyW = context.bodyWidth;
+    final showSidePanel =
+        WindowSize.ofWidth(bodyW).isExpanded &&
+        bodyW - sidePanelW >= calWidth + 90.0 * 3;
 
     return Row(
       children: [
@@ -239,7 +245,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 notifier.tapInfiniteHeaderCell(null);
               }
             },
-            child: Stack(
+            // 칸 크기는 30dp 고정이라 칸 안 글자는 배율을 키우지 않는다.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.0,
+              child: Stack(
               children: [
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -402,6 +411,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   ),
                 ),
               ],
+              ),
             ),
           ),
         ),
@@ -1472,7 +1482,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final openChecks = st.checks.where((ck) => ck.isOpen).toList();
 
     return Container(
-      width: 300,
+      width: 300, // = sidePanelW (build)
       decoration: BoxDecoration(
         color: c.surf,
         border: Border(left: BorderSide(color: c.line)),

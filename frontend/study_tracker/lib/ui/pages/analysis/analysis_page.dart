@@ -466,13 +466,16 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
             const SizedBox(height: 12),
 
             // 요약 카드 4종
-            GridView.count(
+            // 카드 높이는 글자 배율을 반영해 내용(제목·큰 값·설명)이 들어가게 잡는다.
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: context.isTabletLayout ? 4 : 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 1.55,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: context.bodyWindowSize.atLeastMedium ? 4 : 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: _SummaryStatCard.heightFor(context),
+              ),
               children: [
                 _SummaryStatCard(
                   title: '공부 시간',
@@ -780,6 +783,12 @@ class _SummaryStatCard extends StatelessWidget {
   final String subText;
   final VoidCallback onTap;
 
+  /// 안쪽 여백 24 + 제목(12) + 간격 4 + 큰 값(22) + 간격 8 + 설명(11.5), 줄 높이 1.5배.
+  static double heightFor(BuildContext context) {
+    final t = MediaQuery.textScalerOf(context);
+    return 24 + 4 + 8 + (t.scale(12) + t.scale(22) + t.scale(11.5)) * 1.5;
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -797,14 +806,24 @@ class _SummaryStatCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: TextStyle(fontSize: 12, color: c.mute)),
-              const SizedBox(height: 4),
               Text(
-                bigValue,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: c.ink,
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: c.mute),
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  bigValue,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: c.ink,
+                  ),
                 ),
               ),
               const Spacer(),
@@ -849,10 +868,12 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
-    final isPhone = context.isPhoneLayout;
-
-    final w = isPhone ? 350.0 : 720.0;
-    final h = 500.0;
+    // 본문 폭(좌우 여백 14씩 제외)에 맞춰 캔버스 폭을 정한다. 최대 720.
+    final w = (context.bodyWidth - 28).clamp(280.0, 720.0);
+    const h = 500.0;
+    // 바깥 고리 반지름: 라벨 반폭(36)이 캔버스 밖으로 나가지 않게, 최대 235.
+    final r2 = math.min(235.0, w / 2 - 14);
+    final r1 = r2 * 0.575;
     final cx = w / 2;
     final cy = h / 2;
 
@@ -887,7 +908,6 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
 
     for (int i = 0; i < areas.length; i++) {
       final ang = (i / areas.length) * 2 * math.pi - math.pi / 2;
-      final r1 = isPhone ? 92.0 : 135.0;
       final ax = cx + r1 * math.cos(ang);
       final ay = cy + r1 * math.sin(ang) * 0.9;
       final areaId = 'A_${areas[i].key}';
@@ -909,7 +929,6 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             ? (j / (ls.length - 1) - 0.5) * 0.9
             : 0.0;
         final ang2 = ang + spread;
-        final r2 = isPhone ? 162.0 : 235.0;
         final lx = cx + r2 * math.cos(ang2);
         final ly = cy + r2 * math.sin(ang2) * 0.9;
         nodes.add((
@@ -1166,7 +1185,8 @@ class _RetroListScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
+                Expanded(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -1182,7 +1202,9 @@ class _RetroListScreen extends ConsumerWidget {
                       style: TextStyle(fontSize: 12, color: c.mute),
                     ),
                   ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 FilledButton.icon(
                   onPressed: () => notifier.startRetroDraft(
                     RetroDocument(

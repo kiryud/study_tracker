@@ -347,8 +347,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // 좁으면 버튼 묶음이 다음 줄로 내려간다.
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 6,
                             children: [
                               const Text('∞ 보기 반 칸 모양'),
                               SegmentedButton<BarPrecision>(
@@ -453,7 +457,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                       pk,
                                     );
                                     return ChoiceChip(
-                                      avatar: Row(
+                                      // 칩 아이콘 칸에 맞춰 두 색 점을 줄여 넣는다.
+                                      avatar: FittedBox(
+                                        child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           CircleAvatar(
@@ -466,6 +472,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                             backgroundColor: c2,
                                           ),
                                         ],
+                                        ),
                                       ),
                                       label: Text(pk.label),
                                       selected: st.pomoColorKey == pk,
@@ -505,8 +512,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               keepScreenAwake: v,
                             ),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // 좁으면 버튼 묶음이 다음 줄로 내려간다.
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 6,
                             children: [
                               const Text('숫자 표시 기본 스킨'),
                               SegmentedButton<NumberSkin>(

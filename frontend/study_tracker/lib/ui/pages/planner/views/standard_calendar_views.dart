@@ -9,6 +9,7 @@ import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
+import '../../../widget/common/clipped_column.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -127,7 +128,7 @@ class YearCalendarView extends ConsumerWidget {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final year = StudyDateUtils.dateFromDayIndex(cursorDay).year;
-    final cols = context.isTabletLayout ? 4 : 2;
+    final cols = context.bodyWindowSize.atLeastMedium ? 4 : 2;
 
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 56),
@@ -283,7 +284,7 @@ class MonthCalendarView extends ConsumerWidget {
           child: GridView.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              childAspectRatio: context.isPhoneLayout ? 0.62 : 1.15,
+              childAspectRatio: context.bodyWindowSize.isCompact ? 0.62 : 1.15,
             ),
             itemCount: weeks * 7,
             itemBuilder: (ctx, k) {
@@ -292,7 +293,7 @@ class MonthCalendarView extends ConsumerWidget {
               final inMonth = cellDate.month == dObj.month;
               final dayBars = st.bars
                   .where((b) => b.startDay <= d && b.endDay >= d)
-                  .take(context.isPhoneLayout ? 2 : 3)
+                  .take(context.bodyWindowSize.isCompact ? 2 : 3)
                   .toList();
               final items = _collectDayItems(st, d);
               final studyMins = _studyMinutesOnDay(st, d);
@@ -326,7 +327,8 @@ class MonthCalendarView extends ConsumerWidget {
                                 border: Border.all(color: c.ink, width: 1.8),
                               )
                             : null),
-                  child: Column(
+                  // 칸 높이는 격자가 정한다. 넘치는 줄은 잘라서 숨긴다.
+                  child: ClippedColumn(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
@@ -366,12 +368,23 @@ class MonthCalendarView extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                          const Spacer(),
-                          if (d <= st.todayIndex && studyMins > 0)
-                            Text(
-                              StudyDateUtils.formatDurationMinutes(studyMins),
-                              style: TextStyle(fontSize: 9.5, color: c.mute),
-                            ),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            child: d <= st.todayIndex && studyMins > 0
+                                ? Text(
+                                    StudyDateUtils.formatDurationMinutes(
+                                      studyMins,
+                                    ),
+                                    textAlign: TextAlign.right,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      color: c.mute,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
                         ],
                       ),
                       if (reason != null)
@@ -579,7 +592,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final isSingleDay = widget.daysCount == 1;
-    final hourHeight = isSingleDay ? 52.0 : (context.isPhoneLayout ? 40.0 : 44.0);
+    final hourHeight = isSingleDay ? 52.0 : (context.bodyWindowSize.isCompact ? 40.0 : 44.0);
     final startDay = isSingleDay
         ? widget.cursorDay
         : widget.cursorDay - (((widget.cursorDay % 7) + 7) % 7);
@@ -1142,8 +1155,8 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                 horizontal: 5,
                                 vertical: 2,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              // 블록 높이 = 시간 길이. 넘치는 줄은 잘라서 숨긴다.
+                              child: ClippedColumn(
                                 children: [
                                   Text(
                                     item.title,
@@ -1449,7 +1462,7 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
         ? 30.0
         : (_scale == 'week' ? 12.0 : (_scale == 'month' ? 4.0 : 1.4));
     final timelineW = totalDays * dayWidth;
-    final leftLabelW = context.isPhoneLayout ? 112.0 : 164.0;
+    final leftLabelW = context.bodyWindowSize.isCompact ? 112.0 : 164.0;
     const rowHeight = 34.0;
 
     final priority = st.priorityAtDay(st.todayIndex);

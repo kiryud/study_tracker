@@ -89,7 +89,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
-    final isPhone = context.isPhoneLayout;
+    final isPhone = context.windowSize.isCompact;
 
     // 회고 편집 중이면 전용 커스텀 입력 화면을 전체 표시
     if (st.editingRetroDraft != null) {
@@ -223,7 +223,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                       Expanded(
                         child: Stack(
                           children: [
-                            Positioned.fill(child: _buildMainBody(st)),
+                            Positioned.fill(
+                              child: BodyWidthProvider(
+                                child: _buildMainBody(st),
+                              ),
+                            ),
                             // 모든 화면 우측 하단 동그라미 '?' 도움말 버튼
                             Positioned(
                               right: 14,

@@ -60,7 +60,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
-    final isPhone = context.isPhoneLayout;
+    final isPhone = context.bodyWindowSize.isCompact;
 
     if (isPhone && _selectedNodeOrGateId != null && _mode == 'graph') {
       return _buildNodeDetailPanel(c, st, isPhone: true);
@@ -126,7 +126,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         ),
         if (!isPhone && _mode == 'graph')
           SizedBox(
-            width: 330,
+            // 본문 폭의 40%, 260~330
+            width: (context.bodyWidth * 0.4).clamp(260.0, 330.0),
             child: _buildNodeDetailPanel(c, st, isPhone: false),
           ),
       ],

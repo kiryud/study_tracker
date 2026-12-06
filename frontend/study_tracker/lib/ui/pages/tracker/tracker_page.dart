@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -161,7 +162,7 @@ class _NormalTimerView extends ConsumerWidget {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     final timerSvc = ref.watch(timerServiceProvider);
-    final isPhone = context.isPhoneLayout;
+    final isPhone = context.bodyWindowSize.isCompact;
     final run = st.activeRun;
 
     final (focusMin, breakMin, _) = timerSvc.resolveFocusBreak(
@@ -395,25 +396,34 @@ class _NormalTimerView extends ConsumerWidget {
                           const SizedBox(height: 16),
 
                           // 시계 영역 (방식 전환 시 위아래로 흔들리지 않도록 고정 높이 유지)
-                          SizedBox(
-                            height: visualSize,
-                            child: Center(
-                              child: st.timerMethod == .pomo
-                                  ? PomodoroDiscWidget(
-                                      fraction: computed.fraction,
-                                      lap: computed.lap,
-                                      isBreak: computed.isBreak,
-                                      stars: computed.stars,
-                                      size: visualSize,
-                                      colorKey: st.pomoColorKey,
-                                      auraEnabled: st.pomoAuraEnabled,
-                                    )
-                                  : DigitalClockDisplay(
-                                      text: computed.displayClock,
-                                      skin: st.numberSkin,
-                                      large: true,
-                                    ),
-                            ),
+                          // 받은 폭보다 크지 않게 (최대 260/320)
+                          LayoutBuilder(
+                            builder: (context, cons) {
+                              final vs = math.min(visualSize, cons.maxWidth);
+                              return SizedBox(
+                                height: vs,
+                                child: Center(
+                                  child: st.timerMethod == .pomo
+                                      ? PomodoroDiscWidget(
+                                          fraction: computed.fraction,
+                                          lap: computed.lap,
+                                          isBreak: computed.isBreak,
+                                          stars: computed.stars,
+                                          size: vs,
+                                          colorKey: st.pomoColorKey,
+                                          auraEnabled: st.pomoAuraEnabled,
+                                        )
+                                      : FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: DigitalClockDisplay(
+                                            text: computed.displayClock,
+                                            skin: st.numberSkin,
+                                            large: true,
+                                          ),
+                                        ),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 8),
 
@@ -542,7 +552,7 @@ class _NormalTimerView extends ConsumerWidget {
               ),
 
               // 태블릿 오른쪽 '오늘 측정' 패널 (사이드바 아이콘으로 접기·펼치기 상태 저장)
-              if (!isPhone) _buildTabletTodayPanel(c, st, notifier),
+              if (!isPhone) _buildTabletTodayPanel(context, c, st, notifier),
             ],
           ),
         ),
@@ -729,6 +739,7 @@ class _NormalTimerView extends ConsumerWidget {
   }
 
   Widget _buildTabletTodayPanel(
+    BuildContext context,
     AppColors c,
     AppState st,
     AppStateNotifier notifier,
@@ -763,7 +774,8 @@ class _NormalTimerView extends ConsumerWidget {
       ..sort((a, b) => b.startMs.compareTo(a.startMs));
 
     return Container(
-      width: 300,
+      // 본문 폭의 36%, 240~300
+      width: (context.bodyWidth * 0.36).clamp(240.0, 300.0),
       decoration: BoxDecoration(
         color: c.surf,
         border: Border(left: BorderSide(color: c.line)),
@@ -1301,6 +1313,7 @@ class _CreateExamTemplateScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: laneId,
             decoration: const InputDecoration(
               labelText: '과목 노드 (1층)',
@@ -1494,7 +1507,12 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.line)),
           ),
-          child: Row(
+          // 좁으면 정렬 메뉴가 다음 줄로 내려간다.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               SegmentedButton<String>(
                 showSelectedIcon: false,
@@ -1506,7 +1524,6 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                 selected: {_view},
                 onSelectionChanged: (s) => setState(() => _view = s.first),
               ),
-              const Spacer(),
               DropdownButton<String>(
                 value: _sort,
                 underline: const SizedBox.shrink(),
@@ -2069,8 +2086,10 @@ class _StopResultSheetOverlayState
                   ),
               ],
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              // 좁으면 버튼이 다음 줄로 내려간다.
+              Wrap(
+                alignment: WrapAlignment.end,
+                runSpacing: 6,
                 children: [
                   TextButton(
                     onPressed: () {
@@ -2328,7 +2347,11 @@ class _FullscreenTimerOverlayState
       effectiveFocusMin: fMin,
       effectiveBreakMin: bMin,
     );
-    final sz = context.isPhoneLayout ? 300.0 : 440.0;
+    // 전체 화면 덮개는 창 전체가 본문이다. 창의 짧은 변에 맞추고 300~440 사이(좁으면 더 작게).
+    final scr = context.screenSize;
+    final base = context.windowSize.isCompact ? 300.0 : 440.0;
+    final sz = math.min(base, math.min(scr.width - 48, scr.height - 260))
+        .clamp(160.0, base);
     if (st.timerMethod == .pomo) {
       return PomodoroDiscWidget(
         fraction: computed.fraction,
@@ -2341,11 +2364,14 @@ class _FullscreenTimerOverlayState
         darkSurfaceOverride: const Color(0xFF1D212B),
       );
     }
-    return DigitalClockDisplay(
-      text: computed.displayClock,
-      skin: st.numberSkin,
-      large: true,
-      overrideTextColor: const Color(0xFFF3F4F7),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: DigitalClockDisplay(
+        text: computed.displayClock,
+        skin: st.numberSkin,
+        large: true,
+        overrideTextColor: const Color(0xFFF3F4F7),
+      ),
     );
   }
 
