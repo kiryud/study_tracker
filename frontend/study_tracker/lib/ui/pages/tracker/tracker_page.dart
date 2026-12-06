@@ -47,7 +47,7 @@ class _TrackerPageState extends ConsumerState<TrackerPage> {
       children: [
         Positioned.fill(
           child: switch (st.trackerSubTab) {
-            .timer => const _NormalTimerView(),
+            .pomo || .stopwatch => const _NormalTimerView(),
             .exam => _ExamTimerView(
               onCreateTemplate: () =>
                   setState(() => _creatingExamTemplate = true),
@@ -161,10 +161,9 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
-  static IconData _methodIcon(TimerMethod m) => switch (m) {
-    .pomo => LucideIcons.clock,
-    .down => LucideIcons.hourglass,
-    .up => LucideIcons.timer,
+  static IconData _viewIcon(PomoView v) => switch (v) {
+    .dial => LucideIcons.clock,
+    .countdown => LucideIcons.hourglass,
   };
 
   /// 포모도로 색 시트: 색 쌍마다 미리보기 원판과 이름. 누르면 바로 적용하고 닫힌다.
@@ -302,6 +301,9 @@ class _NormalTimerView extends ConsumerWidget {
     final timerSvc = ref.watch(timerServiceProvider);
     final isPhone = context.bodyWindowSize.isCompact;
     final run = st.activeRun;
+    // 측정 중에는 측정한 칸에만 머물 수 있어 칸 = 측정 종류
+    final isStopwatch = st.trackerSubTab == .stopwatch;
+    final showDial = !isStopwatch && st.pomoView == .dial;
 
     final (focusMin, breakMin, _) = timerSvc.resolveFocusBreak(
       target: st.trackerTarget,
@@ -312,9 +314,8 @@ class _NormalTimerView extends ConsumerWidget {
     );
 
     final computed = timerSvc.computeView(
-      method: st.timerMethod,
+      kind: isStopwatch ? .stopwatch : .pomo,
       pomoMode: st.pomoMode,
-      countdownMinutes: st.countdownMinutes,
       run: run,
       nowMs: st.nowEpochMs,
       effectiveFocusMin: focusMin,
@@ -423,13 +424,13 @@ class _NormalTimerView extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              // 포모도로: 색 쌍 시트, 카운트다운·업: 숫자 표시 시트.
+                              // 원판: 색 쌍 시트, 카운트다운·스톱워치: 숫자 표시 시트.
                               // 측정 중에도 바꿀 수 있다(모양만 바뀜).
                               IconButton(
-                                tooltip: st.timerMethod == .pomo
+                                tooltip: showDial
                                     ? '포모도로 색 바꾸기'
                                     : '숫자 표시 바꾸기',
-                                onPressed: () => st.timerMethod == .pomo
+                                onPressed: () => showDial
                                     ? _showPomoColorSheet(context)
                                     : _showSkinPicker(
                                         context,
@@ -472,7 +473,7 @@ class _NormalTimerView extends ConsumerWidget {
       builder: (context, cons) {
         final side = math.min(cons.maxWidth, cons.maxHeight);
         return Center(
-          child: st.timerMethod == .pomo
+          child: showDial
               ? PomodoroDiscWidget(
                   fraction: computed.fraction,
                   lap: computed.lap,
@@ -598,27 +599,35 @@ class _NormalTimerView extends ConsumerWidget {
             _buildChildTimerRow(c, st, run, kid, idx, notifier),
         ],
 
-        // 타이머 방식: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
-        const SizedBox(height: 10),
-        NavCapsuleBar(
-          items: [
-            for (final m in TimerMethod.values)
-              NavTabItem(
-                icon: _methodIcon(m),
-                label: m.label,
-                selected: st.timerMethod == m,
-                onTap: () {
-                  if (run != null) {
-                    context.showAppSnackBar(
-                      '측정 중에는 방식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-                    );
-                  } else {
-                    notifier.setTimerMethod(m);
-                  }
-                },
-              ),
-          ],
-        ),
+        // 포모도로 칸: 보기 포모도로(원판) | 카운트다운(숫자). 같은 측정이라 측정 중에도.
+        if (!isStopwatch) ...[
+          const SizedBox(height: 10),
+          NavCapsuleBar(
+            items: [
+              for (final v in PomoView.values)
+                NavTabItem(
+                  icon: _viewIcon(v),
+                  label: v.label,
+                  selected: st.pomoView == v,
+                  onTap: () => notifier.setPomoView(v),
+                ),
+            ],
+          ),
+        ],
+
+        // 스톱워치 칸: 끊은 구간. 무엇이었는지 바로 적거나 나중에 고친다.
+        if (isStopwatch && run != null && run.laps.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          for (final (idx, lap) in run.laps.indexed)
+            _StopwatchLapRow(
+              key: ValueKey('sw_lap_${run.startMs}_$idx'),
+              index: idx,
+              lap: lap,
+              splitSeconds: lap.elapsedSeconds -
+                  (idx == 0 ? 0.0 : run.laps[idx - 1].elapsedSeconds),
+              onRename: (v) => notifier.renameStopwatchLap(idx, v),
+            ),
+        ],
       ],
     );
 
@@ -662,121 +671,77 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
-  /// ver.1.0.1:
-  /// - 포모도로 모드 버튼(사이클 | 무중단)은 두 칸 동일 폭 + 좌우 여백으로 글자 잘림 방지
-  /// - 카운트다운 시간은 −10 | − | N분 | + | +10 (측정 중에는 숨기되 높이는 유지)
+  /// 고정 40dp 옵션 줄
+  /// - 포모도로 칸(원판·카운트다운 공통): 시간 규격 사이클 | 무중단. 두 칸 같은 폭.
+  /// - 스톱워치 칸: 구간 기록(측정 중, 일시정지 아닐 때만)
   Widget _buildFixedHeightOptionRow(
     BuildContext context,
     AppColors c,
     AppState st,
     AppStateNotifier notifier,
   ) {
-    if (st.timerMethod == .pomo) {
-      return Container(
-        width: 196,
-        height: 34,
-        decoration: BoxDecoration(
-          color: c.surf,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: c.line),
+    if (st.trackerSubTab == .stopwatch) {
+      final run = st.activeRun;
+      return OutlinedButton.icon(
+        onPressed: (run == null || run.paused)
+            ? null
+            : notifier.recordStopwatchLap,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 34),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shape: const StadiumBorder(),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          children: [
-            for (final mode in PomodoroMode.values)
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    if (st.activeRun != null) {
-                      context.showAppSnackBar(
-                        '측정 중에는 모드를 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-                      );
-                    } else {
-                      notifier.setPomodoroMode(mode);
-                    }
-                  },
-                  child: Container(
-                    alignment: Alignment.center,
-                    color: st.pomoMode == mode ? c.pri : Colors.transparent,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      mode.label,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: st.pomoMode == mode ? c.onPri : c.ink,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        icon: const Icon(LucideIcons.flag, size: 16),
+        label: const Text(
+          '구간 기록',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       );
     }
-
-    if (st.timerMethod == .down) {
-      return Visibility(
-        visible: st.activeRun == null,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: Container(
-          height: 36,
-          decoration: BoxDecoration(
-            color: c.surf,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: c.line),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _StepperCell(
-                label: '−10',
-                enabled: st.countdownMinutes > 1,
-                onTap: () => notifier.adjustCountdownMinutes(-10),
-              ),
-              Container(width: 1, height: 36, color: c.line),
-              _StepperCell(
-                label: '−',
-                enabled: st.countdownMinutes > 1,
-                onTap: () => notifier.adjustCountdownMinutes(-1),
-              ),
-              Container(width: 1, height: 36, color: c.line),
-              SizedBox(
-                width: 72,
-                child: Center(
+    // 포모도로 칸
+    return Container(
+      width: 196,
+      height: 34,
+      decoration: BoxDecoration(
+        color: c.surf,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: c.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          for (final mode in PomodoroMode.values)
+            Expanded(
+              child: InkWell(
+                onTap: () {
+                  if (st.activeRun != null) {
+                    context.showAppSnackBar(
+                      '측정 중에는 모드를 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
+                    );
+                  } else {
+                    notifier.setPomodoroMode(mode);
+                  }
+                },
+                child: Container(
+                  alignment: Alignment.center,
+                  color: st.pomoMode == mode ? c.pri : Colors.transparent,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    '${st.countdownMinutes}분',
+                    mode.label,
+                    maxLines: 1,
                     style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14.5,
-                      color: c.ink,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: st.pomoMode == mode ? c.onPri : c.ink,
                     ),
                   ),
                 ),
               ),
-              Container(width: 1, height: 36, color: c.line),
-              _StepperCell(
-                label: '+',
-                enabled: true,
-                onTap: () => notifier.adjustCountdownMinutes(1),
-              ),
-              Container(width: 1, height: 36, color: c.line),
-              _StepperCell(
-                label: '+10',
-                enabled: true,
-                onTap: () => notifier.adjustCountdownMinutes(10),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return const SizedBox.shrink();
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildChildTimerRow(
@@ -1028,34 +993,58 @@ class _NormalTimerView extends ConsumerWidget {
   }
 }
 
-class _StepperCell extends StatelessWidget {
-  const _StepperCell({
-    required this.label,
-    required this.enabled,
-    required this.onTap,
+/// 스톱워치 구간 한 줄: 무엇이었는지(이름 칸) · 구간 시간 · 누적 시간
+class _StopwatchLapRow extends StatelessWidget {
+  const _StopwatchLapRow({
+    super.key,
+    required this.index,
+    required this.lap,
+    required this.splitSeconds,
+    required this.onRename,
   });
 
-  final String label;
-  final bool enabled;
-  final VoidCallback onTap;
+  final int index;
+  final LapRecord lap;
+  final double splitSeconds;
+  final ValueChanged<String> onRename;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              color: enabled ? c.ink : c.line,
-              fontFeatures: const [FontFeature.tabularFigures()],
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextFormField(
+              initialValue: lap.name,
+              maxLines: 1,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                isDense: true,
+                hintText: '구간 ${index + 1}에 한 것',
+              ),
+              onChanged: onRename,
             ),
           ),
-        ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              '${StudyDateUtils.formatClockSeconds(splitSeconds)} · '
+              '${StudyDateUtils.formatClockSeconds(lap.elapsedSeconds)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: c.mute,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1374,7 +1363,7 @@ class _ExamTimerView extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '${lap.subject} · ${StudyDateUtils.formatClockSeconds(lap.elapsedSeconds)}',
+                          '${lap.subject ?? ''} · ${StudyDateUtils.formatClockSeconds(lap.elapsedSeconds)}',
                           style: TextStyle(fontSize: 12.5, color: c.mute),
                         ),
                       ],
@@ -2164,6 +2153,29 @@ class _StopResultSheetOverlayState
                   ),
                 ),
               ],
+              // 스톱워치 구간: 저장 전에 무엇이었는지 적거나 고친다
+              if (!res.isExam && res.laps.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  '구간 ${res.laps.length}개',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: c.mute,
+                  ),
+                ),
+                for (final (idx, lap) in res.laps.indexed)
+                  _StopwatchLapRow(
+                    key: ValueKey('result_lap_${res.startMs}_$idx'),
+                    index: idx,
+                    lap: lap,
+                    splitSeconds: lap.elapsedSeconds -
+                        (idx == 0 ? 0.0 : res.laps[idx - 1].elapsedSeconds),
+                    onRename: (v) => notifier.renameStopwatchLap(idx, v),
+                  ),
+              ],
               const SizedBox(height: 14),
               Text(
                 '대상',
@@ -2527,10 +2539,10 @@ class _FullscreenTimerOverlayState
       defaultFocusMin: st.defaultFocusMin,
       defaultBreakMin: st.defaultBreakMin,
     );
+    final isStopwatch = st.activeRun?.kind == TimerKind.stopwatch;
     final computed = timerSvc.computeView(
-      method: st.timerMethod,
+      kind: isStopwatch ? TimerKind.stopwatch : TimerKind.pomo,
       pomoMode: st.pomoMode,
-      countdownMinutes: st.countdownMinutes,
       run: st.activeRun,
       nowMs: st.nowEpochMs,
       effectiveFocusMin: fMin,
@@ -2541,7 +2553,7 @@ class _FullscreenTimerOverlayState
     final base = context.windowSize.isCompact ? 300.0 : 440.0;
     final sz = math.min(base, math.min(scr.width - 48, scr.height - 260))
         .clamp(160.0, base);
-    if (st.timerMethod == .pomo) {
+    if (!isStopwatch && st.pomoView == .dial) {
       return PomodoroDiscWidget(
         fraction: computed.fraction,
         lap: computed.lap,

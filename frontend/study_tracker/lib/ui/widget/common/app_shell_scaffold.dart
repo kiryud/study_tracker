@@ -40,7 +40,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   ];
 
   bool _isSubPage(AppState st) {
-    if (st.mainTab == .tracker && st.trackerSubTab != .timer) return true;
+    // 트래커: 포모도로·스톱워치는 첫 화면, 시험·기록은 하위 페이지
+    if (st.mainTab == .tracker && !st.trackerSubTab.isTimer) return true;
     if (st.mainTab == .planner && st.plannerSubTab != .calendar) return true;
     if (st.mainTab == .analysis && st.analysisSubTab != .views) return true;
     return false;
@@ -49,7 +50,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _handleBack(AppState st) {
     final n = ref.read(appStateProvider.notifier);
     if (st.mainTab == .tracker) {
-      n.setTrackerSubTab(.timer);
+      // 측정 중이면 측정하는 칸으로
+      n.setTrackerSubTab(st.activeRun?.kind.tab ?? .pomo);
     } else if (st.mainTab == .planner) {
       n.setPlannerSubTab(.calendar);
     } else if (st.mainTab == .analysis) {
@@ -60,7 +62,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   String _appBarTitle(AppState st) => switch (st.mainTab) {
     .dash => '대시보드',
     .tracker => switch (st.trackerSubTab) {
-      .timer => '트래커',
+      .pomo || .stopwatch => '트래커',
       .exam => '시험 타이머',
       .log => '트래커 기록',
     },
@@ -101,7 +103,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final showFullscreenTimer =
         st.isTimerFullscreen &&
         st.mainTab == .tracker &&
-        (st.trackerSubTab == .timer ||
+        (st.trackerSubTab.isTimer ||
             (st.trackerSubTab == .exam && st.activeExamRun != null));
 
     if (showFullscreenTimer) {
@@ -276,8 +278,19 @@ class _HomePageState extends ConsumerState<HomePage> {
     .analysis => const AnalysisPage(),
   };
 
+  /// 트래커 칸 열기. 측정 중에 다른 타이머 칸(포모도로 ↔ 스톱워치)은 막고 알린다.
+  void _openTrackerSub(TrackerSubTab sub) {
+    final n = ref.read(appStateProvider.notifier);
+    if (!n.canOpenTrackerSub(sub)) {
+      context.showAppSnackBar('측정 중에는 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.');
+      return;
+    }
+    n.navigateTo(mainTab: .tracker, trackerSub: sub);
+  }
+
   static IconData trackerSubIcon(TrackerSubTab sub) => switch (sub) {
-    .timer => LucideIcons.timer,
+    .pomo => LucideIcons.clock,
+    .stopwatch => LucideIcons.timer,
     .exam => LucideIcons.clipboardClock,
     .log => LucideIcons.history,
   };
@@ -306,7 +319,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             icon: trackerSubIcon(sub),
             label: sub.label,
             selected: st.trackerSubTab == sub,
-            onTap: () => notifier.setTrackerSubTab(sub),
+            onTap: () => _openTrackerSub(sub),
           ),
       ],
     );
@@ -414,10 +427,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           label: sub.label,
                           selected:
                               st.mainTab == .tracker && st.trackerSubTab == sub,
-                          onTap: () => notifier.navigateTo(
-                            mainTab: .tracker,
-                            trackerSub: sub,
-                          ),
+                          onTap: () => _openTrackerSub(sub),
                         ),
                     if (tab == .planner)
                       for (final sub in PlannerSubTab.values)
@@ -720,10 +730,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             for (final sub in TrackerSubTab.values)
                               _buildEndDrawerSubItem(c, sub.label, () {
                                 setState(() => _endDrawerOpen = false);
-                                notifier.navigateTo(
-                                  mainTab: .tracker,
-                                  trackerSub: sub,
-                                );
+                                _openTrackerSub(sub);
                               }),
                           if (tab == .planner)
                             for (final sub in PlannerSubTab.values)
