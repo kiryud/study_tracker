@@ -8,6 +8,7 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/models/result.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/domain_models.dart';
+import '../../widget/common/max_lines_formatter.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -447,7 +448,6 @@ class OnboardingFitPage extends ConsumerStatefulWidget {
 
 class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   int _step = 0;
-  bool _hideDesc = false;
 
   ThemeSetting _theme = .system;
   final _weekStartCtrl = TextEditingController();
@@ -515,10 +515,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
 
   Future<void> _next() async {
     if (_step < _steps.length - 1) {
-      setState(() {
-        _step++;
-        _hideDesc = false;
-      });
+      setState(() => _step++);
       return;
     }
 
@@ -591,8 +588,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  if (!_hideDesc)
-                    Container(
+                  Container(
                       padding: const EdgeInsets.all(14),
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
@@ -614,35 +610,24 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                                 ),
                               ),
                             ),
-                          if (cur.key != null)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: () => setState(() => _hideDesc = true),
-                                child: const Text('설명 건너뛰기'),
-                              ),
-                            ),
                         ],
                       ),
                     ),
                   _buildControl(cur.key),
-                  if (cur.key != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      '비워 두고 넘어가면 회색으로 보이는 기본값이 들어가요.',
-                      style: TextStyle(fontSize: 12, color: c.mute),
-                    ),
-                  ],
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       if (_step > 0)
                         TextButton(
-                          onPressed: () => setState(() {
-                            _step--;
-                            _hideDesc = false;
-                          }),
+                          onPressed: () => setState(() => _step--),
+                          child: const Text('이전'),
+                        )
+                      // 설정 등에서 들어왔으면 첫 단계에서도 온 곳으로 돌아간다.
+                      // 첫 실행(로그인 뒤 go로 진입)이면 돌아갈 곳이 없어 숨긴다.
+                      else if (context.canPop())
+                        TextButton(
+                          onPressed: () => context.pop(),
                           child: const Text('이전'),
                         )
                       else
@@ -749,7 +734,9 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
       case 'band':
         return TextField(
           controller: _quoteCtrl,
-          maxLines: 3,
+          minLines: 1,
+          maxLines: kMotivationMaxLines,
+          inputFormatters: const [MaxLinesInputFormatter()],
           decoration: const InputDecoration(
             labelText: '문구',
             hintText: '천천히 가도 멈추지만 않으면 된다.',

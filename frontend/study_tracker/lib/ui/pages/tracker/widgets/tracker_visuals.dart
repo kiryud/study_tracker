@@ -119,9 +119,10 @@ class _PomodoroDiscPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final r = (size.shortestSide / 2) - 26;
 
-    // 1) 은은한 아우라
+    // 1) 은은한 아우라: 원판 바깥으로만 빛난다(원판 안쪽 색은 그대로).
     if (auraEnabled) {
       final auraRadius = r + 20 * (0.98 + 0.05 * auraPulse);
+      final edge = r / auraRadius; // 원판 가장자리 위치(0~1)
       final auraPaint = Paint()
         ..shader = RadialGradient(
           colors: [
@@ -129,9 +130,14 @@ class _PomodoroDiscPainter extends CustomPainter {
             activeColor.withValues(alpha: 0.16 * auraPulse),
             activeColor.withValues(alpha: 0.0),
           ],
-          stops: const [0.55, 0.78, 1.0],
+          stops: [edge, edge + (1 - edge) * 0.45, 1.0],
         ).createShader(Rect.fromCircle(center: center, radius: auraRadius));
-      canvas.drawCircle(center, auraRadius, auraPaint);
+      final ring = Path.combine(
+        PathOperation.difference,
+        Path()..addOval(Rect.fromCircle(center: center, radius: auraRadius)),
+        Path()..addOval(Rect.fromCircle(center: center, radius: r)),
+      );
+      canvas.drawPath(ring, auraPaint);
     }
 
     // 2) 바탕 원판 (지나간 부분 회색, 무중단 2바퀴 이상은 1바퀴 색 연하게)

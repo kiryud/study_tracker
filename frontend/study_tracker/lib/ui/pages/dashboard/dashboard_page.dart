@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../widget/common/clipped_column.dart';
+import '../../widget/common/max_lines_formatter.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
@@ -189,11 +190,15 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          for (final (idx, line) in st.motivationQuote
-                              .split('\n')
-                              .indexed)
+                          // 최대 3줄. 줄마다 한 줄로 두고 넘치면 말줄임.
+                          for (final (idx, line) in limitLines(
+                            st.motivationQuote,
+                          ).split('\n').indexed)
                             Text(
                               line,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: idx == 0 ? 14 : 12,
                                 color: c.pri.withValues(
