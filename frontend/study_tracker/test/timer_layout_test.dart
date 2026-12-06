@@ -1,5 +1,6 @@
 // 타이머 크기 반응형(2026-12-06 지시): 남는 공간을 시계가 채우고, 높이가 낮고
 // 폭이 넉넉하면(가로 폰) 시계 왼쪽·조작 오른쪽으로 좌우 배치.
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,30 +69,64 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('가로 폰 844x390, 오늘 측정 패널 펼침: 폭이 모자라 위아래 + 시계 최솟값',
-      (t) async {
-    // 840 이상이라 서랍과 '오늘 측정' 패널이 함께 나와 타이머 폭이 368뿐
-    await _launch(t, const Size(844, 390));
-    expect(_body(t).isSideBySide, isFalse);
-    expect(_disc(t), TimerBodyLayout.minClock);
-    await _teardown(t);
-  });
-
   for (final size in const [Size(844, 390), Size(740, 360)]) {
-    testWidgets('가로 폰 ${size.width.toInt()}x${size.height.toInt()}: '
-        '시계 왼쪽·조작 오른쪽, 시계 ≥ 최솟값'
-        '${size.width >= 840 ? '(패널 접음)' : ''}', (t) async {
+    final name = '${size.width.toInt()}x${size.height.toInt()}';
+    testWidgets('가로 폰 $name: 시계 왼쪽·조작 오른쪽(줄여서), 스크롤 없이 다 보임',
+        (t) async {
       await _launch(t, size);
-      if (size.width >= 840) {
-        // 오늘 측정 패널을 접으면 좌우 배치가 된다
-        await t.tap(find.byTooltip('오늘 측정 접기'));
-        await _settle(t);
-      }
-      expect(_body(t).isSideBySide, isTrue);
+      final body = _body(t);
+      expect(body.isSideBySide, isTrue);
       expect(_disc(t), greaterThanOrEqualTo(TimerBodyLayout.minClock));
       final disc = t.getRect(find.byType(PomodoroDiscWidget));
-      expect(disc.right, lessThan(_play(t).dx));
+      final play = t.getRect(find.byTooltip('시작'));
+      expect(disc.right, lessThan(play.left));
+      // 오른쪽 칸을 줄여 넣어서 버튼까지 화면 안에 들어옴
+      expect(play.bottom, lessThanOrEqualTo(size.height));
+      expect(body.size.height, lessThanOrEqualTo(body.constraints.maxHeight));
       await _teardown(t);
     });
   }
+
+  testWidgets('가로 폰 844x390: 오늘 측정 패널은 숨기지 않고 폭만 줄임', (t) async {
+    await _launch(t, const Size(844, 390));
+    expect(find.byTooltip('오늘 측정 접기'), findsOneWidget);
+    final panel = t.getRect(
+      find.ancestor(
+        of: find.byTooltip('오늘 측정 접기'),
+        matching: find.byType(ListView),
+      ),
+    );
+    expect(panel.width, lessThan(240), reason: '보통 폭(240~300)보다 좁게');
+    expect(panel.width, greaterThanOrEqualTo(199), reason: "최소 200(왼쪽 테두리 1 제외)");
+    await _teardown(t);
+  });
+
+  testWidgets('숫자 시계도 포모도로 원판과 같은 정사각형 칸에 맞춤', (t) async {
+    await _launch(t, const Size(400, 860));
+    final disc = _disc(t);
+    final n = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    ).read(appStateProvider.notifier);
+    n.setTimerMethod(.up);
+    await _settle(t);
+    final digital = t.getSize(
+      find.ancestor(
+        of: find.byType(DigitalClockDisplay),
+        matching: find.byType(FittedBox),
+      ),
+    );
+    expect(digital.width, closeTo(disc, 0.5));
+    await _teardown(t);
+  });
+
+  testWidgets('마우스로 끌어도 스크롤(웹·DevicePreview)', (t) async {
+    await _launch(t, const Size(400, 860));
+    final app = t.widget<MaterialApp>(find.byType(MaterialApp));
+    final behavior = app.scrollBehavior!;
+    final ctx = t.element(find.byType(TimerBodyLayout));
+    expect(behavior.dragDevices, contains(PointerDeviceKind.mouse));
+    expect(ScrollConfiguration.of(ctx).dragDevices,
+        contains(PointerDeviceKind.mouse));
+    await _teardown(t);
+  });
 }

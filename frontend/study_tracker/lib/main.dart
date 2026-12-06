@@ -1,5 +1,6 @@
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -53,6 +54,10 @@ class StudyTrackerApp extends ConsumerWidget {
         MinWidthFrame(
           child: TruncatedTextReveal(child: child ?? const SizedBox.shrink()),
         ),
+      ),
+      // 웹·데스크톱(DevicePreview 포함)에서 마우스로 끌어도 스크롤되게
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
       ),
       themeMode: themeMode,
       theme: AppTheme.light,

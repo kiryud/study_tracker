@@ -482,12 +482,16 @@ class _NormalTimerView extends ConsumerWidget {
                   pair: st.pomoPair,
                   auraEnabled: st.pomoAuraEnabled,
                 )
-              : FittedBox(
-                  fit: BoxFit.contain,
-                  child: DigitalClockDisplay(
-                    text: computed.displayClock,
-                    skin: st.numberSkin,
-                    large: true,
+              // 포모도로 원판과 같은 정사각형 칸 폭에 맞춰 커지고 줄어든다
+              : SizedBox.square(
+                  dimension: side,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: DigitalClockDisplay(
+                      text: computed.displayClock,
+                      skin: st.numberSkin,
+                      large: true,
+                    ),
                   ),
                 ),
         );
@@ -641,25 +645,37 @@ class _NormalTimerView extends ConsumerWidget {
         ),
 
         Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 36),
-                    child: TimerBodyLayout(
-                      viewportHeight: math.max(0.0, box.maxHeight - 50),
-                      top: topRow,
-                      clock: clockArea,
-                      controls: controls,
+          child: LayoutBuilder(
+            builder: (context, area) => Row(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => SingleChildScrollView(
+                      padding: TimerBodyLayout.padding,
+                      child: TimerBodyLayout(
+                        viewportHeight: math.max(
+                          0.0,
+                          box.maxHeight - TimerBodyLayout.verticalPadding,
+                        ),
+                        top: topRow,
+                        clock: clockArea,
+                        controls: controls,
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              // 태블릿 오른쪽 '오늘 측정' 패널 (사이드바 아이콘으로 접기·펼치기 상태 저장)
-              if (!isPhone) _buildTabletTodayPanel(context, c, st, notifier),
-            ],
+                // 태블릿 오른쪽 '오늘 측정' 패널 (사이드바 아이콘으로 접기·펼치기 상태 저장)
+                if (!isPhone)
+                  _buildTabletTodayPanel(
+                    context,
+                    c,
+                    st,
+                    notifier,
+                    areaHeight: area.maxHeight,
+                  ),
+              ],
+            ),
           ),
         ),
       ],
@@ -844,12 +860,27 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
+  /// 오늘 측정 패널 폭: 보통은 본문 폭의 36%(240~300). 타이머 영역이 낮아
+  /// 좌우 배치가 될 때는 타이머가 시계 + 오른쪽 칸을 놓을 만큼 패널을 줄인다
+  /// (최소 [_todayPanelMinWidth]).
+  static const _todayPanelMinWidth = 200.0;
+  double _todayPanelWidth(double bodyWidth, double areaHeight) {
+    final normal = (bodyWidth * 0.36).clamp(240.0, 300.0);
+    final viewportH = areaHeight - TimerBodyLayout.verticalPadding;
+    if (!TimerBodyLayout.isShort(viewportH)) return normal;
+    final timerNeed =
+        TimerBodyLayout.horizontalPadding +
+        TimerBodyLayout.sideNeedWidth(viewportH);
+    return (bodyWidth - timerNeed).clamp(_todayPanelMinWidth, normal);
+  }
+
   Widget _buildTabletTodayPanel(
     BuildContext context,
     AppColors c,
     AppState st,
-    AppStateNotifier notifier,
-  ) {
+    AppStateNotifier notifier, {
+    required double areaHeight,
+  }) {
     if (st.trackerPanelCollapsed) {
       return Container(
         width: 56,
@@ -880,8 +911,7 @@ class _NormalTimerView extends ConsumerWidget {
       ..sort((a, b) => b.startMs.compareTo(a.startMs));
 
     return Container(
-      // 본문 폭의 36%, 240~300
-      width: (context.bodyWidth * 0.36).clamp(240.0, 300.0),
+      width: _todayPanelWidth(context.bodyWidth, areaHeight),
       decoration: BoxDecoration(
         color: c.surf,
         border: Border(left: BorderSide(color: c.line)),
@@ -892,19 +922,32 @@ class _NormalTimerView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: '오늘 측정 접기',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(LucideIcons.panelRight, size: 19, color: c.mute),
-                    onPressed: notifier.toggleTrackerPanelCollapsed,
-                  ),
-                  Text(
-                    '오늘 측정',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
-                  ),
-                ],
+              Flexible(
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: '오늘 측정 접기',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        LucideIcons.panelRight,
+                        size: 19,
+                        color: c.mute,
+                      ),
+                      onPressed: notifier.toggleTrackerPanelCollapsed,
+                    ),
+                    Flexible(
+                      child: Text(
+                        '오늘 측정',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: c.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               TextButton(
                 onPressed: () => notifier.setTrackerSubTab(.log),
