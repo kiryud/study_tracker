@@ -14,6 +14,7 @@ import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
 import '../../../widget/common/allow_wrap.dart';
+import 'selection_ring.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
 /// - 왼쪽 달력(고정) + 특이사항 열 1칸(고정) + 영역 묶음(영역 열 1칸 + 대상 열 3칸/7칸/4칸)
@@ -714,7 +715,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final rowEnd = rowModel.rowEndDay(rowIdx);
     final dObj = StudyDateUtils.dateFromDayIndex(rowStart);
 
-    // 선택된 막대/머리의 달력 하이라이트 범위 계산
+    // 달력 칠하기(목업 Gantt): 고른 계획은 그 날들을 줄 색으로 채우고,
+    // 고른 머리(또는 계획만 골랐으면 그 계획의 영역·줄)의 기간은 테두리.
+    // 바깥 링 = 영역, 안쪽 링 = 줄(또는 고른 중간 분류), 채우기 = 계획.
     final selectedBar = st.selectedBarId == null
         ? null
         : st.bars.where((b) => b.id == st.selectedBarId).firstOrNull;
@@ -722,41 +725,73 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         ? st.laneById(selectedBar.laneId)
         : null;
 
-    ({int s, int e, Color color})? planFill;
-    ({int s, int e, Color color})? laneOutline;
-    ({int s, int e, Color color})? areaOutline;
-
-    if (selectedBar != null && selectedLane != null) {
-      planFill = (
-        s: selectedBar.startDay,
-        e: selectedBar.endDay,
-        color: AppColors.parseHex(selectedLane.colorHex),
+    RingRange? spanOf(Iterable<String> laneIds, Color color) {
+      final ids = laneIds.toSet();
+      final bs = st.bars.where((b) => ids.contains(b.laneId)).toList();
+      if (bs.isEmpty) return null;
+      return (
+        s: bs.map((b) => b.startDay).reduce(math.min),
+        e: bs.map((b) => b.endDay).reduce(math.max),
+        color: color,
       );
-      final laneBars = st.bars
-          .where((b) => b.laneId == selectedLane.id)
-          .toList();
-      if (laneBars.isNotEmpty) {
-        laneOutline = (
-          s: laneBars.map((b) => b.startDay).reduce(math.min),
-          e: laneBars.map((b) => b.endDay).reduce(math.max),
-          color: AppColors.parseHex(selectedLane.colorHex),
-        );
-      }
-      final areaLaneIds = st.lanes
-          .where((l) => l.area == selectedLane.area)
-          .map((l) => l.id)
-          .toSet();
-      final areaBars = st.bars
-          .where((b) => areaLaneIds.contains(b.laneId))
-          .toList();
-      if (areaBars.isNotEmpty) {
-        areaOutline = (
-          s: areaBars.map((b) => b.startDay).reduce(math.min),
-          e: areaBars.map((b) => b.endDay).reduce(math.max),
-          color: AppColors.areaColor(selectedLane.area),
-        );
-      }
     }
+
+    RingRange? areaRange(String area) => spanOf(
+      st.lanes.where((l) => l.area == area).map((l) => l.id),
+      AppColors.areaColor(area),
+    );
+    RingRange? laneRange(LaneTarget l) =>
+        spanOf([l.id], AppColors.parseHex(l.colorHex));
+
+    final RingRange? planFill = (selectedBar != null && selectedLane != null)
+        ? (
+            s: selectedBar.startDay,
+            e: selectedBar.endDay,
+            color: AppColors.parseHex(selectedLane.colorHex),
+          )
+        : null;
+    RingRange? areaOutline;
+    RingRange? laneOutline;
+    final hsel = st.selectedHeaderKey;
+    if (hsel != null && hsel.startsWith('A:')) {
+      areaOutline = areaRange(hsel.substring(2));
+    } else if (hsel != null && hsel.startsWith('L:')) {
+      final l = st.laneById(hsel.substring(2));
+      if (l != null) {
+        areaOutline = areaRange(l.area);
+        laneOutline = laneRange(l);
+      }
+    } else if (hsel != null && hsel.startsWith('M:')) {
+      final parts = hsel.substring(2).split('/');
+      final ls = st.lanes
+          .where(
+            (l) =>
+                l.area == parts.first &&
+                l.parts.length > 1 &&
+                l.parts[1] == parts.last,
+          )
+          .toList();
+      areaOutline = areaRange(parts.first);
+      if (ls.isNotEmpty) {
+        laneOutline = spanOf(
+          ls.map((l) => l.id),
+          AppColors.parseHex(ls.first.colorHex),
+        );
+      }
+    } else if (selectedLane != null) {
+      areaOutline = areaRange(selectedLane.area);
+      laneOutline = laneRange(selectedLane);
+    }
+
+    // 칸 하나의 영역·줄 테두리(이웃 칸을 보고 변·오목 모서리 결정)
+    (RingCell?, RingCell?) ringsFor(DaySpan cell, RingNeighbors nb) => (
+      ringCellFor(areaOutline, cell, nb),
+      ringCellFor(laneOutline, cell, nb),
+    );
+    DaySpan d1(int i) => (i, i);
+    DaySpan? rowSpan(int r) => (r < 0 || r >= rowModel.rowCount)
+        ? null
+        : (rowModel.rowStartDay(r), rowModel.rowEndDay(r));
 
     // 특이사항 열(사유 및 확인필요/사유필요)
     final rowCheck = st.checks
@@ -859,6 +894,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               muted: false,
             ),
             Stack(
+              // 영역 테두리는 칸 바깥 격자선(1px)까지 그린다
+              clipBehavior: Clip.none,
               children: [
                 Row(
                   children: [
@@ -868,8 +905,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                         st: st,
                         dayIdx: d,
                         planFill: planFill,
-                        laneOutline: laneOutline,
-                        areaOutline: areaOutline,
+                        rings: ringsFor(
+                          d1(d),
+                          _weekNeighbors(d, st.infiniteCalExpanded),
+                        ),
                       ),
                   ],
                 ),
@@ -923,8 +962,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               st: st,
               dayIdx: rowStart,
               planFill: planFill,
-              laneOutline: laneOutline,
-              areaOutline: areaOutline,
+              rings: ringsFor(d1(rowStart), {
+                RingSide.t: d1(rowStart - 1),
+                RingSide.b: d1(rowStart + 1),
+              }),
             ),
             _buildCalMetaCell(
               c,
@@ -951,7 +992,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               text: dObj.month == 1 || rowIdx == 0 ? '${dObj.year}년' : '',
               muted: true,
             ),
-            Container(
+            _ringed(
+              ringsFor((rowStart, rowEnd), {
+                RingSide.t: rowSpan(rowIdx - 1),
+                RingSide.b: rowSpan(rowIdx + 1),
+              }),
+              Container(
               width: cellSize * 2,
               height: cellSize,
               alignment: Alignment.center,
@@ -984,6 +1030,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 ),
               ),
             ),
+            ),
             specialCell,
           ],
         ),
@@ -996,7 +1043,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       height: cellSize,
       child: Row(
         children: [
-          Container(
+          _ringed(
+            ringsFor((rowStart, rowEnd), {
+              RingSide.t: rowSpan(rowIdx - 1),
+              RingSide.b: rowSpan(rowIdx + 1),
+            }),
+            Container(
             width: cellSize * 4,
             height: cellSize,
             alignment: Alignment.center,
@@ -1024,6 +1076,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 ),
               ),
             ),
+          ),
           ),
           specialCell,
         ],
@@ -1060,92 +1113,94 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     );
   }
 
+  /// 칸 위에 영역·줄 선택 테두리를 그린다.
+  Widget _ringed((RingCell?, RingCell?) rings, Widget child) =>
+      SelectionRingPaint(area: rings.$1, lane: rings.$2, child: child);
+
+  /// 주 단위 칸의 이웃(목업 cell 함수): 펼침이면 7칸 격자, 접힘이면
+  /// 월·일 두 칸만 있어 서로가 좌우 이웃이고 대각선은 없다.
+  static RingNeighbors _weekNeighbors(int i, bool expanded) {
+    final d = i % 7;
+    DaySpan d1(int x) => (x, x);
+    if (expanded) {
+      return {
+        RingSide.l: d > 0 ? d1(i - 1) : null,
+        RingSide.r: d < 6 ? d1(i + 1) : null,
+        RingSide.t: d1(i - 7),
+        RingSide.b: d1(i + 7),
+        RingSide.tl: d > 0 ? d1(i - 8) : null,
+        RingSide.tr: d < 6 ? d1(i - 6) : null,
+        RingSide.bl: d > 0 ? d1(i + 6) : null,
+        RingSide.br: d < 6 ? d1(i + 8) : null,
+      };
+    }
+    return {
+      RingSide.l: d == 6 ? d1(i - 6) : null,
+      RingSide.r: d == 0 ? d1(i + 6) : null,
+      RingSide.t: d1(i - 7),
+      RingSide.b: d1(i + 7),
+    };
+  }
+
   Widget _buildDayButtonCell({
     required AppColors c,
     required AppState st,
     required int dayIdx,
-    required ({int s, int e, Color color})? planFill,
-    required ({int s, int e, Color color})? laneOutline,
-    required ({int s, int e, Color color})? areaOutline,
+    required RingRange? planFill,
+    required (RingCell?, RingCell?) rings,
   }) {
     final d = StudyDateUtils.dateFromDayIndex(dayIdx).day;
     final isToday = dayIdx == st.todayIndex;
     final isSelected = dayIdx == st.selectedDayIndex;
     final inFill =
         planFill != null && dayIdx >= planFill.s && dayIdx <= planFill.e;
-    final inLane =
-        laneOutline != null &&
-        dayIdx >= laneOutline.s &&
-        dayIdx <= laneOutline.e;
-    final inArea =
-        areaOutline != null &&
-        dayIdx >= areaOutline.s &&
-        dayIdx <= areaOutline.e;
-
-    return InkWell(
-      onTap: () => widget.onTapDay(dayIdx),
-      child: Container(
-        width: cellSize,
-        height: cellSize,
-        decoration: BoxDecoration(
-          color: inFill ? planFill.color.withValues(alpha: 0.28) : c.bg,
-          border: Border(
-            right: BorderSide(color: c.line),
-            bottom: BorderSide(color: c.line),
-          ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            if (inArea)
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: areaOutline.color, width: 1.5),
-                  ),
-                ),
-              ),
-            if (inLane)
-              Positioned.fill(
-                top: 2.5,
-                bottom: 2.5,
-                left: 2.5,
-                right: 2.5,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: laneOutline.color, width: 1.3),
-                  ),
-                ),
-              ),
-            if (isSelected)
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.sel, width: 2),
-                  ),
-                ),
-              ),
-            if (isToday)
-              Container(
-                width: 21,
-                height: 21,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: c.pri, width: 1.5),
-                ),
-              ),
-            Text(
-              '$d',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isToday || isSelected
-                    ? FontWeight.w700
-                    : FontWeight.w400,
-                color: c.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+    return _ringed(
+      rings,
+      InkWell(
+        onTap: () => widget.onTapDay(dayIdx),
+        child: Container(
+          width: cellSize,
+          height: cellSize,
+          decoration: BoxDecoration(
+            color: inFill ? planFill.color.withValues(alpha: 0.28) : c.bg,
+            border: Border(
+              right: BorderSide(color: c.line),
+              bottom: BorderSide(color: c.line),
             ),
-          ],
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (isSelected)
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: c.sel, width: 2),
+                    ),
+                  ),
+                ),
+              if (isToday)
+                Container(
+                  width: 21,
+                  height: 21,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: c.pri, width: 1.5),
+                  ),
+                ),
+              Text(
+                '$d',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: isToday || isSelected
+                      ? FontWeight.w700
+                      : FontWeight.w400,
+                  color: c.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
