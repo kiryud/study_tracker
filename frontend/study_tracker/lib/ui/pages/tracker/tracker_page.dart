@@ -598,32 +598,8 @@ class _NormalTimerView extends ConsumerWidget {
             _buildChildTimerRow(c, st, run, kid, idx, notifier),
         ],
 
-        // 스마트폰 하단 서브 페이지 빠른 이동 링크
-        if (isPhone) ...[
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextButton(
-                onPressed: () =>
-                    notifier.setTrackerSubTab(.exam),
-                child: const Text('시험 타이머'),
-              ),
-              const SizedBox(width: 8),
-              TextButton(
-                onPressed: () =>
-                    notifier.setTrackerSubTab(.log),
-                child: const Text('기록 보기'),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-
-    return Column(
-      children: [
-        // 상단 미니 내비: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
+        // 타이머 방식: 포모도로 | 카운트다운 | 카운트업 (측정 중에는 전환 막음)
+        const SizedBox(height: 10),
         NavCapsuleBar(
           items: [
             for (final m in TimerMethod.values)
@@ -643,7 +619,11 @@ class _NormalTimerView extends ConsumerWidget {
               ),
           ],
         ),
+      ],
+    );
 
+    return Column(
+      children: [
         Expanded(
           child: LayoutBuilder(
             builder: (context, area) => Row(

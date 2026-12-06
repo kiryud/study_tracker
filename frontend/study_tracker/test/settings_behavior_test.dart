@@ -385,6 +385,8 @@ void main() {
     expect(find.byIcon(LucideIcons.clock), findsWidgets);
     expect(find.byIcon(LucideIcons.hourglass), findsWidgets);
     expect(find.byIcon(LucideIcons.timer), findsWidgets);
+    // 방식 캡슐은 타이머 아래쪽에 있다
+    await t.ensureVisible(find.text('카운트다운'));
     await t.tap(find.text('카운트다운'));
     await _settle(t);
     expect(st().timerMethod, TimerMethod.pomo);
@@ -392,6 +394,11 @@ void main() {
     n.stopActiveTimer();
     n.dismissStopResultWithoutSaving();
     await _settle(t);
+    // 앞의 '측정 중에는…' 스낵바가 아래쪽 캡슐을 덮고 있으니 사라질 때까지
+    await t.pump(const Duration(seconds: 5));
+    await _settle(t);
+    // 방식 캡슐은 타이머 아래쪽에 있다
+    await t.ensureVisible(find.text('카운트다운'));
     await t.tap(find.text('카운트다운'));
     await _settle(t);
     expect(st().timerMethod, TimerMethod.down);

@@ -194,7 +194,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
 
-                // 2) 폰 세로에서 플래너 / 분석 서브 페이지 전환용 상단 미니 내비
+                // 2) 폰 세로에서 트래커 / 플래너 / 분석 서브 페이지 전환용 상단 미니 내비
+                if (isPhone && st.mainTab == .tracker)
+                  _buildPhoneTrackerTabs(c, st, notifier),
                 if (isPhone && st.mainTab == .planner)
                   _buildPhonePlannerTabs(c, st, notifier),
                 if (isPhone && st.mainTab == .analysis)
@@ -274,6 +276,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     .analysis => const AnalysisPage(),
   };
 
+  static IconData trackerSubIcon(TrackerSubTab sub) => switch (sub) {
+    .timer => LucideIcons.timer,
+    .exam => LucideIcons.clipboardClock,
+    .log => LucideIcons.history,
+  };
+
   static IconData plannerSubIcon(PlannerSubTab sub) => switch (sub) {
     .calendar => LucideIcons.calendarDays,
     .areas => LucideIcons.network,
@@ -285,6 +293,24 @@ class _HomePageState extends ConsumerState<HomePage> {
     .graph => LucideIcons.share2,
     .retro => LucideIcons.notebookPen,
   };
+
+  Widget _buildPhoneTrackerTabs(
+    AppColors c,
+    AppState st,
+    AppStateNotifier notifier,
+  ) {
+    return NavCapsuleBar(
+      items: [
+        for (final sub in TrackerSubTab.values)
+          NavTabItem(
+            icon: trackerSubIcon(sub),
+            label: sub.label,
+            selected: st.trackerSubTab == sub,
+            onTap: () => notifier.setTrackerSubTab(sub),
+          ),
+      ],
+    );
+  }
 
   Widget _buildPhonePlannerTabs(
     AppColors c,

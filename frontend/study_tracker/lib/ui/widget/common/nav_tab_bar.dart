@@ -77,7 +77,8 @@ class NavTabBar extends StatelessWidget {
 
 /// 페이지 안 미니 탭: 본문 위에 뜬 작은 캡슐.
 /// 칸마다 아이콘과 이름을 한 줄로, 선택 칸은 프라임 배경 + onPri 아이콘·글자.
-/// 플래너·분석·리마인더·타이머 방식 전환이 같이 쓴다. 하단 내비는 [NavTabBar].
+/// 트래커·플래너·분석(폰) 하위 페이지, 리마인더 갈래, 타이머 방식 전환이 같이 쓴다.
+/// 하단 내비는 [NavTabBar].
 class NavCapsuleBar extends StatelessWidget {
   const NavCapsuleBar({super.key, required this.items});
 
@@ -99,16 +100,15 @@ class NavCapsuleBar extends StatelessWidget {
       height: zoneHeight,
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = (box.maxWidth - 24).clamp(0.0, _maxCellWidth * items.length + 6);
+          final w = (box.maxWidth - 24).clamp(0.0, _maxCellWidth * items.length);
           return Center(
             child: Container(
               width: w,
               height: capsuleHeight,
-              padding: const EdgeInsets.all(3),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: c.surf,
                 borderRadius: BorderRadius.circular(capsuleHeight / 2),
-                border: Border.all(color: c.line),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x1F000000),
@@ -117,7 +117,9 @@ class NavCapsuleBar extends StatelessWidget {
                   ),
                 ],
               ),
+              // 선택 칸이 캡슐 높이를 꽉 채우게(바깥과 안쪽 사이 빈틈 없음)
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final it in items)
                     Expanded(

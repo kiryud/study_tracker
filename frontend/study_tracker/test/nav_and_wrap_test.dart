@@ -143,7 +143,14 @@ void main() {
     );
     expect(iconC.dx, lessThan(textC.dx));
     expect((iconC.dy - textC.dy).abs(), lessThan(2));
-    expect(t.getSize(cell).height, lessThanOrEqualTo(NavCapsuleBar.capsuleHeight));
+    // 선택 칸이 캡슐을 위아래 빈틈 없이 채움
+    final capsule = find.ancestor(of: cell, matching: find.byType(NavCapsuleBar));
+    final capsuleRect = t.getRect(
+      find.descendant(of: capsule, matching: find.byType(Container)).first,
+    );
+    expect(t.getRect(cell).top, capsuleRect.top);
+    expect(t.getRect(cell).bottom, capsuleRect.bottom);
+    expect(t.getSize(cell).height, NavCapsuleBar.capsuleHeight);
 
     n.selectMainTab(.reminder);
     n.setReminderBranch(.review);
