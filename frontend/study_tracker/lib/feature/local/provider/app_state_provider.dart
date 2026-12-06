@@ -4,7 +4,9 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/models/result.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../models/app_state.dart';
+import 'dart:ui' show Color;
 import '../../../models/domain_models.dart';
+import '../../../models/pomodoro_color_pair.dart';
 import '../../remote/provider/auth_provider.dart';
 import 'local_db_provider.dart';
 import '../../../ui/widget/common/max_lines_formatter.dart';
@@ -547,7 +549,7 @@ class AppStateNotifier extends Notifier<AppState> {
     int? focusMin,
     int? breakMin,
     PomodoroMode? pomoMode,
-    PomodoroColorKey? pomoColor,
+    String? pomoColorId,
     bool? auraEnabled,
     bool? keepScreenAwake,
     NumberSkin? skin,
@@ -556,10 +558,57 @@ class AppStateNotifier extends Notifier<AppState> {
       defaultFocusMin: focusMin?.clamp(5, 180),
       defaultBreakMin: breakMin?.clamp(1, 60),
       pomoMode: pomoMode,
-      pomoColorKey: pomoColor,
+      pomoColorId: pomoColorId,
       pomoAuraEnabled: auraEnabled,
       keepScreenAwake: keepScreenAwake,
       numberSkin: skin,
+    );
+    _persist();
+  }
+
+  /// 새 색 쌍을 만들고 바로 고른다. 만든 쌍을 돌려준다.
+  PomodoroColorPair addPomoPair({
+    required String name,
+    required Color main,
+    required Color sub,
+  }) {
+    final pair = PomodoroColorPair(
+      id: 'pc_${DateTime.now().microsecondsSinceEpoch}',
+      name: name.trim(),
+      main: main,
+      sub: sub,
+    );
+    state = state.copyWith(
+      customPomoPairs: [...state.customPomoPairs, pair],
+      pomoColorId: pair.id,
+    );
+    _persist();
+    return pair;
+  }
+
+  /// 직접 만든 색 쌍 고치기 (기본 프리셋은 바꾸지 않음)
+  void updatePomoPair(
+    String id, {
+    required String name,
+    required Color main,
+    required Color sub,
+  }) {
+    state = state.copyWith(
+      customPomoPairs: [
+        for (final p in state.customPomoPairs)
+          p.id == id ? p.copyWith(name: name.trim(), main: main, sub: sub) : p,
+      ],
+    );
+    _persist();
+  }
+
+  /// 직접 만든 색 쌍 지우기. 쓰던 쌍이면 토마토로.
+  void deletePomoPair(String id) {
+    state = state.copyWith(
+      customPomoPairs: state.customPomoPairs.where((p) => p.id != id).toList(),
+      pomoColorId: state.pomoColorId == id
+          ? PomodoroColorPair.builtIns.first.id
+          : state.pomoColorId,
     );
     _persist();
   }
@@ -1500,7 +1549,8 @@ class AppStateNotifier extends Notifier<AppState> {
       title: title.trim(),
       laneId: laneId,
       stage: 0,
-      dueDay: state.todayIndex + safeIv.first,
+      // 간격이 하나도 없으면 다음 날짜 없이 등록(알림 작동 안 함).
+      dueDay: safeIv.isEmpty ? null : state.todayIndex + safeIv.first,
       customIntervals: safeIv,
     );
     state = state.copyWith(reviews: [...state.reviews, item]);

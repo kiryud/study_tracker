@@ -176,20 +176,6 @@ enum PomodoroMode {
       PomodoroMode.values.firstWhere((e) => e.key == k, orElse: () => .cycle);
 }
 
-enum PomodoroColorKey {
-  tomato('tomato', '토마토'),
-  ocean('ocean', '바다'),
-  forest('forest', '숲'),
-  grape('grape', '포도');
-
-  const PomodoroColorKey(this.key, this.label);
-  final String key;
-  final String label;
-
-  static PomodoroColorKey fromKey(String? k) =>
-      PomodoroColorKey.values.firstWhere((e) => e.key == k, orElse: () => .tomato);
-}
-
 enum ReminderBranch {
   all('all', '전체'),
   routine('routine', '루틴'),

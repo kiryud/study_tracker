@@ -410,7 +410,7 @@ class _NormalTimerView extends ConsumerWidget {
                                           isBreak: computed.isBreak,
                                           stars: computed.stars,
                                           size: vs,
-                                          colorKey: st.pomoColorKey,
+                                          pair: st.pomoPair,
                                           auraEnabled: st.pomoAuraEnabled,
                                         )
                                       : FittedBox(
@@ -2359,7 +2359,7 @@ class _FullscreenTimerOverlayState
         isBreak: computed.isBreak,
         stars: computed.stars,
         size: sz,
-        colorKey: st.pomoColorKey,
+        pair: st.pomoPair,
         auraEnabled: st.pomoAuraEnabled,
         darkSurfaceOverride: const Color(0xFF1D212B),
       );

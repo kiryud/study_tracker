@@ -1,5 +1,6 @@
 import '../core/enum/app_enums.dart';
 import 'domain_models.dart';
+import 'pomodoro_color_pair.dart';
 import 'seed_data.dart';
 
 class AppState {
@@ -58,7 +59,8 @@ class AppState {
     required this.timerMethod,
     required this.numberSkin,
     required this.pomoMode,
-    required this.pomoColorKey,
+    required this.pomoColorId,
+    required this.customPomoPairs,
     required this.pomoAuraEnabled,
     required this.keepScreenAwake,
     required this.defaultFocusMin,
@@ -139,7 +141,22 @@ class AppState {
   final TimerMethod timerMethod;
   final NumberSkin numberSkin;
   final PomodoroMode pomoMode;
-  final PomodoroColorKey pomoColorKey;
+  /// 고른 포모도로 색 쌍 id (기본 프리셋 또는 직접 만든 쌍)
+  final String pomoColorId;
+
+  /// 직접 만든 색 쌍 (기본 프리셋은 [PomodoroColorPair.builtIns])
+  final List<PomodoroColorPair> customPomoPairs;
+
+  /// 기본 프리셋 + 직접 만든 쌍
+  List<PomodoroColorPair> get pomoPairs => [
+    ...PomodoroColorPair.builtIns,
+    ...customPomoPairs,
+  ];
+
+  /// 지금 쓰는 색 쌍. 없으면 토마토.
+  PomodoroColorPair get pomoPair =>
+      pomoPairs.where((p) => p.id == pomoColorId).firstOrNull ??
+      PomodoroColorPair.builtIns.first;
   final bool pomoAuraEnabled;
   final bool keepScreenAwake;
   final int defaultFocusMin;
@@ -227,7 +244,8 @@ class AppState {
       timerMethod: .pomo,
       numberSkin: .plain,
       pomoMode: .cycle,
-      pomoColorKey: .tomato,
+      pomoColorId: 'tomato',
+      customPomoPairs: const [],
       pomoAuraEnabled: true,
       keepScreenAwake: true,
       defaultFocusMin: 25,
@@ -341,7 +359,8 @@ class AppState {
     TimerMethod? timerMethod,
     NumberSkin? numberSkin,
     PomodoroMode? pomoMode,
-    PomodoroColorKey? pomoColorKey,
+    String? pomoColorId,
+    List<PomodoroColorPair>? customPomoPairs,
     bool? pomoAuraEnabled,
     bool? keepScreenAwake,
     int? defaultFocusMin,
@@ -426,7 +445,8 @@ class AppState {
       timerMethod: timerMethod ?? this.timerMethod,
       numberSkin: numberSkin ?? this.numberSkin,
       pomoMode: pomoMode ?? this.pomoMode,
-      pomoColorKey: pomoColorKey ?? this.pomoColorKey,
+      pomoColorId: pomoColorId ?? this.pomoColorId,
+      customPomoPairs: customPomoPairs ?? this.customPomoPairs,
       pomoAuraEnabled: pomoAuraEnabled ?? this.pomoAuraEnabled,
       keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
       defaultFocusMin: defaultFocusMin ?? this.defaultFocusMin,
@@ -492,7 +512,8 @@ class AppState {
     'timerMethod': timerMethod.key,
     'numberSkin': numberSkin.key,
     'pomoMode': pomoMode.key,
-    'pomoColorKey': pomoColorKey.key,
+    'pomoColorKey': pomoColorId,
+    'pomoColorPairs': customPomoPairs.map((p) => p.toJson()).toList(),
     'pomoAuraEnabled': pomoAuraEnabled,
     'keepScreenAwake': keepScreenAwake,
     'defaultFocusMin': defaultFocusMin,
@@ -597,7 +618,14 @@ class AppState {
       timerMethod: TimerMethod.fromKey(j['timerMethod'] as String?),
       numberSkin: NumberSkin.fromKey(j['numberSkin'] as String?),
       pomoMode: PomodoroMode.fromKey(j['pomoMode'] as String?),
-      pomoColorKey: PomodoroColorKey.fromKey(j['pomoColorKey'] as String?),
+      pomoColorId: (j['pomoColorKey'] as String?) ?? pomoColorId,
+      customPomoPairs: (j['pomoColorPairs'] as List<dynamic>?)
+              ?.map(
+                (e) => PomodoroColorPair.fromJson(e as Map<String, dynamic>),
+              )
+              .whereType<PomodoroColorPair>()
+              .toList() ??
+          customPomoPairs,
       pomoAuraEnabled: (j['pomoAuraEnabled'] as bool?) ?? pomoAuraEnabled,
       keepScreenAwake: (j['keepScreenAwake'] as bool?) ?? keepScreenAwake,
       defaultFocusMin: (j['defaultFocusMin'] as int?) ?? defaultFocusMin,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/enum/app_enums.dart';
 
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -84,14 +83,6 @@ class AppColors extends ThemeExtension<AppColors> {
     ok: Color(0xFF5FD39A),
     rec: Color(0xFF6FD0A6),
   );
-
-  static (Color firstLap, Color secondLap) pomodoroColors(PomodoroColorKey key) =>
-      switch (key) {
-        .tomato => (const Color(0xFFE53935), const Color(0xFFF48FB1)),
-        .ocean => (const Color(0xFF1E88E5), const Color(0xFF90CAF9)),
-        .forest => (const Color(0xFF2E7D32), const Color(0xFFA5D6A7)),
-        .grape => (const Color(0xFF8E24AA), const Color(0xFFCE93D8)),
-      };
 
   static Color areaColor(String area) => switch (area) {
     '수능' => const Color(0xFF4A5A80),
@@ -186,6 +177,15 @@ class AppColors extends ThemeExtension<AppColors> {
 class AppTheme {
   const AppTheme._();
 
+  /// 모든 스위치(SwitchListTile 포함): 켜짐은 체크, 꺼짐은 X 아이콘.
+  static final _switchTheme = SwitchThemeData(
+    thumbIcon: WidgetStateProperty.resolveWith(
+      (states) => Icon(
+        states.contains(WidgetState.selected) ? Icons.check : Icons.close,
+      ),
+    ),
+  );
+
   /// 목업과 같은 글꼴. assets/fonts에 400/500/700 번들.
   static const fontFamily = 'NotoSansKR';
 
@@ -224,6 +224,7 @@ class AppTheme {
           side: BorderSide(color: c.line),
         ),
       ),
+      switchTheme: _switchTheme,
       extensions: const [c],
     );
   }
@@ -263,6 +264,7 @@ class AppTheme {
           side: BorderSide(color: c.line),
         ),
       ),
+      switchTheme: _switchTheme,
       extensions: const [c],
     );
   }

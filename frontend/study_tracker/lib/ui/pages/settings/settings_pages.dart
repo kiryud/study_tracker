@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/router/app_page.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/pomodoro_color_pair.dart';
 import '../../widget/common/max_lines_formatter.dart';
+import '../../widget/common/pomodoro_pair_editor.dart';
 import '../tracker/widgets/tracker_visuals.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
@@ -120,12 +121,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               // 상단 고정 구역 이동 칩
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                 decoration: BoxDecoration(
                   color: c.bg,
                   border: Border(bottom: BorderSide(color: c.line)),
                 ),
-                // 한 줄. 넘치면 가로 스크롤.
+                // 한 줄. 폭 360 이상이면 스크롤 없이 들어가고, 더 좁을 때만 가로 스크롤.
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -138,8 +139,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ('reminder', '리마인더'),
                     ])
                       Padding(
-                        padding: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsets.only(right: 4),
                         child: ActionChip(
+                          side: BorderSide.none,
+                          padding: EdgeInsets.zero,
+                          labelPadding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                          ),
+                          visualDensity: VisualDensity.compact,
                           label: Text(entry.$2),
                           onPressed: () => _jumpToSection(entry.$1),
                         ),
@@ -420,7 +427,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               focusMin: st.defaultFocusMin + 1,
                             ),
                             onTapValue: () async {
-                              final v = await showMinutesInputDialog(
+                              final v = await showNumberInputDialog(
                                 context,
                                 title: '집중 시간 (기본값)',
                                 initial: st.defaultFocusMin,
@@ -442,7 +449,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               breakMin: st.defaultBreakMin + 1,
                             ),
                             onTapValue: () async {
-                              final v = await showMinutesInputDialog(
+                              final v = await showNumberInputDialog(
                                 context,
                                 title: '휴식 시간 (기본값)',
                                 initial: st.defaultBreakMin,
@@ -459,7 +466,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('무중단 한 바퀴 (집중 + 휴식)'),
+                                const Expanded(
+                                  child: Text('무중단 한 바퀴 (집중 + 휴식)'),
+                                ),
                                 Text(
                                   '${st.defaultFocusMin + st.defaultBreakMin}분',
                                   style: TextStyle(
@@ -496,44 +505,53 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text('포모도로 색 쌍 (1바퀴 / 2바퀴)'),
-                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Flexible(child: Text('포모도로 색 쌍')),
+                              IconButton(
+                                tooltip: '새 색 쌍',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () =>
+                                    showPomodoroPairEditor(context),
+                                icon: const Icon(LucideIcons.plus, size: 18),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              for (final pk in PomodoroColorKey.values)
-                                Builder(
-                                  builder: (_) {
-                                    final (c1, c2) = AppColors.pomodoroColors(
-                                      pk,
-                                    );
-                                    return ChoiceChip(
-                                      // 칩 아이콘 칸에 맞춰 두 색 점을 줄여 넣는다.
-                                      avatar: FittedBox(
-                                        child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 6,
-                                            backgroundColor: c1,
-                                          ),
-                                          const SizedBox(width: 2),
-                                          CircleAvatar(
-                                            radius: 6,
-                                            backgroundColor: c2,
-                                          ),
-                                        ],
-                                        ),
+                              for (final pair in st.pomoPairs)
+                                pair.builtIn
+                                    ? ChoiceChip(
+                                        avatar: _PairDots(pair: pair),
+                                        label: Text(pair.name),
+                                        showCheckmark: false,
+                                        selected: st.pomoColorId == pair.id,
+                                        onSelected: (_) =>
+                                            notifier.updateTimerSettings(
+                                              pomoColorId: pair.id,
+                                            ),
+                                      )
+                                    // 직접 만든 쌍: 누르면 고르고 고치기 창, ×로 삭제
+                                    : InputChip(
+                                        avatar: _PairDots(pair: pair),
+                                        label: Text(pair.name),
+                                        showCheckmark: false,
+                                        selected: st.pomoColorId == pair.id,
+                                        onPressed: () {
+                                          notifier.updateTimerSettings(
+                                            pomoColorId: pair.id,
+                                          );
+                                          showPomodoroPairEditor(
+                                            context,
+                                            editing: pair,
+                                          );
+                                        },
+                                        onDeleted: () =>
+                                            _confirmDeletePair(context, pair),
                                       ),
-                                      label: Text(pk.label),
-                                      showCheckmark: false,
-                                      selected: st.pomoColorKey == pk,
-                                      onSelected: (_) => notifier
-                                          .updateTimerSettings(pomoColor: pk),
-                                    );
-                                  },
-                                ),
                             ],
                           ),
                           SwitchListTile(
@@ -552,7 +570,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 isBreak: false,
                                 stars: 2,
                                 size: 170,
-                                colorKey: st.pomoColorKey,
+                                pair: st.pomoPair,
                                 auraEnabled: st.pomoAuraEnabled,
                               ),
                             ),
@@ -602,23 +620,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         children: [
                           const Text('복습 기본 간격'),
                           const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final d in st.reviewIntervals)
-                                InputChip(
-                                  label: Text('$d일'),
-                                  onDeleted: st.reviewIntervals.length > 1
-                                      ? () => notifier.updateReminderSettings(
+                          if (st.reviewIntervals.isEmpty)
+                            Text(
+                              '복습 알림이 작동하지 않아요',
+                              style: TextStyle(fontSize: 12, color: c.mute),
+                            )
+                          else
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final d in st.reviewIntervals)
+                                  InputChip(
+                                    label: Text('$d일'),
+                                    onDeleted: () =>
+                                        notifier.updateReminderSettings(
                                           intervals: st.reviewIntervals
                                               .where((x) => x != d)
                                               .toList(),
-                                        )
-                                      : null,
-                                ),
-                            ],
-                          ),
+                                        ),
+                                  ),
+                              ],
+                            ),
                           const SizedBox(height: 8),
                           _NumberSaveField(
                             label: '간격 추가 (일)',
@@ -645,19 +668,46 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             onInc: () => notifier.updateReminderSettings(
                               maxPostponements: st.maxPostponements + 1,
                             ),
+                            onTapValue: () async {
+                              final v = await showNumberInputDialog(
+                                context,
+                                title: '연속 미루기 제한 횟수',
+                                initial: st.maxPostponements,
+                                min: 1,
+                                max: 10,
+                                unit: '번',
+                              );
+                              if (v != null) {
+                                notifier.updateReminderSettings(
+                                  maxPostponements: v,
+                                );
+                              }
+                            },
                           ),
-                          const SizedBox(height: 8),
-                          _NumberSaveField(
-                            // 저장된 값이 바뀌면 입력칸도 새 값으로.
-                            key: ValueKey('missDelay_${st.missDelayDays}'),
-                            label: '미루거나 놓친 복습을 미루는 간격 (일)',
-                            initial: st.missDelayDays,
-                            validate: (n) => n < 1 || n > 7
-                                ? '1~7일 사이로 적어 주세요.'
-                                : null,
-                            onSave: (n) => notifier.updateReminderSettings(
-                              missDelayDays: n,
+                          _StepperRow(
+                            label: '미루거나 놓친 복습을 미루는 간격',
+                            valueText: '${st.missDelayDays}일',
+                            onDec: () => notifier.updateReminderSettings(
+                              missDelayDays: st.missDelayDays - 1,
                             ),
+                            onInc: () => notifier.updateReminderSettings(
+                              missDelayDays: st.missDelayDays + 1,
+                            ),
+                            onTapValue: () async {
+                              final v = await showNumberInputDialog(
+                                context,
+                                title: '미루거나 놓친 복습을 미루는 간격',
+                                initial: st.missDelayDays,
+                                min: 1,
+                                max: 7,
+                                unit: '일',
+                              );
+                              if (v != null) {
+                                notifier.updateReminderSettings(
+                                  missDelayDays: v,
+                                );
+                              }
+                            },
                           ),
                         ],
                       ),
@@ -1163,17 +1213,14 @@ class _SaveButtonRow extends StatelessWidget {
 /// 숫자 키보드 입력칸 + 저장(또는 추가) 버튼. 버튼을 눌러야 반영된다.
 class _NumberSaveField extends StatefulWidget {
   const _NumberSaveField({
-    super.key,
     required this.label,
     required this.validate,
     required this.onSave,
-    this.initial,
     this.buttonLabel = '저장',
     this.clearOnSave = false,
   });
 
   final String label;
-  final int? initial;
   final String buttonLabel;
   final bool clearOnSave;
 
@@ -1186,9 +1233,7 @@ class _NumberSaveField extends StatefulWidget {
 }
 
 class _NumberSaveFieldState extends State<_NumberSaveField> {
-  late final _ctrl = TextEditingController(
-    text: widget.initial?.toString() ?? '',
-  );
+  final _ctrl = TextEditingController();
   String? _error;
 
   @override
@@ -1199,10 +1244,7 @@ class _NumberSaveFieldState extends State<_NumberSaveField> {
 
   int? get _value => int.tryParse(_ctrl.text.trim());
 
-  bool get _changed {
-    final v = _value;
-    return v != null && v != widget.initial;
-  }
+  bool get _changed => _value != null;
 
   void _save() {
     final v = _value;
@@ -1255,40 +1297,48 @@ class _NumberSaveFieldState extends State<_NumberSaveField> {
   );
 }
 
-/// 분 단위 숫자 입력 창. 기존 값이 들어 있고 커서는 끝에 있다.
+/// 숫자 입력 창. 기존 값이 들어 있고 커서는 끝에 있다.
 /// 저장하면 값을, 취소하면 null을 돌려준다.
-Future<int?> showMinutesInputDialog(
+Future<int?> showNumberInputDialog(
   BuildContext context, {
   required String title,
   required int initial,
   required int min,
   required int max,
+  String unit = '분',
 }) {
   return showDialog<int>(
     context: context,
-    builder: (_) =>
-        _MinutesInputDialog(title: title, initial: initial, min: min, max: max),
+    builder: (_) => _NumberInputDialog(
+      title: title,
+      initial: initial,
+      min: min,
+      max: max,
+      unit: unit,
+    ),
   );
 }
 
-class _MinutesInputDialog extends StatefulWidget {
-  const _MinutesInputDialog({
+class _NumberInputDialog extends StatefulWidget {
+  const _NumberInputDialog({
     required this.title,
     required this.initial,
     required this.min,
     required this.max,
+    required this.unit,
   });
 
   final String title;
   final int initial;
   final int min;
   final int max;
+  final String unit;
 
   @override
-  State<_MinutesInputDialog> createState() => _MinutesInputDialogState();
+  State<_NumberInputDialog> createState() => _NumberInputDialogState();
 }
 
-class _MinutesInputDialogState extends State<_MinutesInputDialog> {
+class _NumberInputDialogState extends State<_NumberInputDialog> {
   late final _ctrl = TextEditingController.fromValue(
     TextEditingValue(
       text: '${widget.initial}',
@@ -1306,7 +1356,9 @@ class _MinutesInputDialogState extends State<_MinutesInputDialog> {
   void _save() {
     final v = int.tryParse(_ctrl.text.trim());
     if (v == null || v < widget.min || v > widget.max) {
-      setState(() => _error = '${widget.min}~${widget.max}분 사이로 적어 주세요.');
+      setState(
+        () => _error = '${widget.min}~${widget.max}${widget.unit} 사이로 적어 주세요.',
+      );
       return;
     }
     Navigator.of(context).pop(v);
@@ -1321,7 +1373,7 @@ class _MinutesInputDialogState extends State<_MinutesInputDialog> {
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       decoration: InputDecoration(
-        suffixText: '분',
+        suffixText: widget.unit,
         errorText: _error,
         errorMaxLines: 2,
         border: const OutlineInputBorder(),
@@ -1339,4 +1391,50 @@ class _MinutesInputDialogState extends State<_MinutesInputDialog> {
       FilledButton(onPressed: _save, child: const Text('저장')),
     ],
   );
+}
+
+/// 칩 아이콘 칸의 두 색 점(메인·서브)
+class _PairDots extends StatelessWidget {
+  const _PairDots({required this.pair});
+
+  final PomodoroColorPair pair;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircleAvatar(radius: 6, backgroundColor: pair.main),
+        const SizedBox(width: 2),
+        CircleAvatar(radius: 6, backgroundColor: pair.sub),
+      ],
+    ),
+  );
+}
+
+Future<void> _confirmDeletePair(
+  BuildContext context,
+  PomodoroColorPair pair,
+) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text("'${pair.name}' 색 쌍을 지울까요?"),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('취소'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('지우기'),
+        ),
+      ],
+    ),
+  );
+  if (ok == true && context.mounted) {
+    ProviderScope.containerOf(
+      context,
+    ).read(appStateProvider.notifier).deletePomoPair(pair.id);
+  }
 }

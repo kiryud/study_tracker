@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../../../app/theme/app_theme.dart';
 import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../models/pomodoro_color_pair.dart';
 
 /// ver.1.0.1 포모도로 원판 위젯:
 /// - 숫자 없이 원판으로만 표시
 /// - 남은 시간이 시계 반대 방향으로 감소
-/// - 2바퀴째(무중단 초과)는 연한 색(기본 분홍)으로 덧칠
+/// - 색: 집중 = 색 쌍 메인, 휴식 = 서브, 무중단 2바퀴째부터 = 메인에 흰색을 섞은 색
+/// - 별 = 메인, 아우라 = 그 순간 원판 색에 흰색을 섞은 색
 /// - 아우라 발광 및 12시 방향부터 시계 방향 30°(1~12번째), 사이 15°(13~24번째) 십자별 최대 24개 표시
 class PomodoroDiscWidget extends StatefulWidget {
   const PomodoroDiscWidget({
@@ -17,7 +18,7 @@ class PomodoroDiscWidget extends StatefulWidget {
     required this.isBreak,
     required this.stars,
     required this.size,
-    required this.colorKey,
+    required this.pair,
     required this.auraEnabled,
     this.darkSurfaceOverride,
   });
@@ -27,7 +28,7 @@ class PomodoroDiscWidget extends StatefulWidget {
   final bool isBreak;
   final int stars;
   final double size;
-  final PomodoroColorKey colorKey;
+  final PomodoroColorPair pair;
   final bool auraEnabled;
   final Color? darkSurfaceOverride;
 
@@ -51,10 +52,11 @@ class _PomodoroDiscWidgetState extends State<PomodoroDiscWidget>
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (c1, c2) = AppColors.pomodoroColors(widget.colorKey);
-    final activeColor = widget.isBreak
-        ? const Color(0xFF26A69A)
-        : (widget.lap >= 2 ? c2 : c1);
+    final pair = widget.pair;
+    final activeColor = pair.activeColor(
+      isBreak: widget.isBreak,
+      lap: widget.lap,
+    );
     final passedBg = widget.darkSurfaceOverride ?? c.surf2;
 
     return SizedBox(
@@ -70,7 +72,8 @@ class _PomodoroDiscWidgetState extends State<PomodoroDiscWidget>
               lap: widget.lap,
               isBreak: widget.isBreak,
               stars: widget.stars.clamp(0, 24),
-              firstLapColor: c1,
+              firstLapColor: pair.main,
+              auraColor: PomodoroColorPair.auraOf(activeColor),
               activeColor: activeColor,
               passedColor: passedBg,
               pinFillColor: widget.darkSurfaceOverride != null
@@ -100,6 +103,7 @@ class _PomodoroDiscPainter extends CustomPainter {
     required this.tickColor,
     required this.auraEnabled,
     required this.auraPulse,
+    required this.auraColor,
   });
 
   final double fraction;
@@ -113,6 +117,7 @@ class _PomodoroDiscPainter extends CustomPainter {
   final Color tickColor;
   final bool auraEnabled;
   final double auraPulse;
+  final Color auraColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -126,9 +131,9 @@ class _PomodoroDiscPainter extends CustomPainter {
       final auraPaint = Paint()
         ..shader = RadialGradient(
           colors: [
-            activeColor.withValues(alpha: 0.34 * auraPulse),
-            activeColor.withValues(alpha: 0.16 * auraPulse),
-            activeColor.withValues(alpha: 0.0),
+            auraColor.withValues(alpha: 0.34 * auraPulse),
+            auraColor.withValues(alpha: 0.16 * auraPulse),
+            auraColor.withValues(alpha: 0.0),
           ],
           stops: [edge, edge + (1 - edge) * 0.45, 1.0],
         ).createShader(Rect.fromCircle(center: center, radius: auraRadius));
@@ -263,7 +268,10 @@ class _PomodoroDiscPainter extends CustomPainter {
         oldDelegate.stars != stars ||
         oldDelegate.activeColor != activeColor ||
         oldDelegate.auraEnabled != auraEnabled ||
-        oldDelegate.auraPulse != auraPulse;
+        oldDelegate.auraPulse != auraPulse ||
+        oldDelegate.auraColor != auraColor ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.firstLapColor != firstLapColor;
   }
 }
 
