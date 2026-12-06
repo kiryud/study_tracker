@@ -7,6 +7,7 @@
 //
 // 아직 못 고친 화면은 [knownFailures]에 남겨 두고 skip 한다(다음 단계에서 처리).
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -61,6 +62,14 @@ const Map<String, String> screenMarkers = {
   '트래커/포모도로 색 시트': '포모도로 색',
   '설정/문구 고쳐 저장 대기': '동기부여 문구',
   '나에게 맞추기/설정에서 진입': '이전',
+  '분석/보기 만들기 시트': '보기 만들기',
+  '트래커/기록 고치기 시트': '기록 고치기',
+  '트래커/숫자 표시 시트': '숫자 표시',
+  '리마인더/루틴 수량 시트': ' 수량',
+  '리마인더/투두 기한 시트': '기한 정하기',
+  '플래너/시간 블록 상세 시트': '·',
+  '플래너/이월 묻기 창': '밀린 계획 이월',
+  '대시보드/빠른 등록 시트': '영역이나 계획 붙이기',
 };
 
 typedef Setup = Future<void> Function(WidgetTester t, AppStateNotifier n);
@@ -104,6 +113,12 @@ Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
+}
+
+Future<void> _tapVisible(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await _settle(t);
+  await t.tap(f, warnIfMissed: false);
 }
 
 /// 설정 화면에서 [label] 줄의 값(숫자)을 눌러 숫자 입력 창을 연다.
@@ -262,6 +277,121 @@ final scenarios = <Scenario>[
     n.setTimerMethod(.pomo);
     await _settle(t);
     await t.tap(find.byTooltip('포모도로 색 바꾸기'));
+  }),
+  // ── 시트·창 (지난 단계에서 빠진 것) ──
+  Scenario('분석/보기 만들기 시트', (t, n) async {
+    n.selectMainTab(.analysis);
+    n.setAnalysisSubTab(.views);
+    await _settle(t);
+    await _tapVisible(t, find.widgetWithText(ActionChip, '보기 만들기'));
+  }),
+  Scenario('트래커/기록 고치기 시트', (t, n) async {
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.log);
+    await _settle(t);
+    // 기록 한 줄(최소 높이 58인 칸)을 누른다
+    final row = find.ancestor(
+      of: find.byWidgetPredicate(
+        (w) => w is Container && w.constraints?.minHeight == 58,
+      ),
+      matching: find.byType(InkWell),
+    );
+    await _tapVisible(t, row.first);
+  }),
+  Scenario('트래커/숫자 표시 시트', (t, n) async {
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.timer);
+    n.setTimerMethod(.down);
+    await _settle(t);
+    await _tapVisible(t, find.byTooltip('숫자 표시 바꾸기'));
+  }),
+  Scenario('리마인더/루틴 수량 시트', (t, n) async {
+    n.selectMainTab(.reminder);
+    n.setReminderBranch(.routine);
+    await _settle(t);
+    await _tapVisible(
+      t,
+      find
+          .ancestor(
+            of: find.textContaining(RegExp(r'^\d+/\d+')),
+            matching: find.byType(OutlinedButton),
+          )
+          .first,
+    );
+  }),
+  Scenario('리마인더/투두 기한 시트', (t, n) async {
+    n.selectMainTab(.reminder);
+    n.setReminderBranch(.todo);
+    await _settle(t);
+    await _tapVisible(
+      t,
+      find
+          .ancestor(
+            of: find.textContaining(RegExp(r'^기한 (정하기|바꾸기)$')),
+            matching: find.byType(TextButton),
+          )
+          .first,
+    );
+  }),
+  Scenario('플래너/시간 블록 상세 시트', (t, n) async {
+    n.selectMainTab(.planner);
+    n.setPlannerSubTab(.calendar);
+    n.setCalendarViewMode(.day);
+    await _settle(t);
+    final block = find.byWidgetPredicate(
+      (w) => w is GestureDetector && w.child is CustomPaint,
+    );
+    await _tapVisible(t, block.first);
+  }),
+  Scenario('플래너/이월 묻기 창', (t, n) async {
+    n.selectMainTab(.planner);
+    n.setPlannerSubTab(.calendar);
+    n.setCalendarViewMode(.infinite);
+    while (n.cyclePlannerInputMode() != PlannerInputMode.planEdit) {}
+    await _settle(t);
+    final st = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    ).read(appStateProvider);
+    // 덜 끝난 계획 하나를 사흘 전에 끝난 것으로 옮겨 "밀린 계획"을 만든다.
+    // 좁은 화면에서도 보이도록 앞쪽 줄의 계획을 고른다.
+    final laneOrder = [for (final l in st.lanes) l.id];
+    final candidates =
+        st.bars
+            .where((b) => b.done < b.total && b.endDay - b.startDay < 30)
+            .toList()
+          ..sort(
+            (a, b) => laneOrder
+                .indexOf(a.laneId)
+                .compareTo(laneOrder.indexOf(b.laneId)),
+          );
+    final pick = candidates.first;
+    n.carryOverPlanBar(
+      barId: pick.id,
+      shiftDays: st.todayIndex - 3 - pick.endDay,
+    );
+    await _settle(t);
+    final late = pick;
+    final bar = find.ancestor(
+      of: find.text(late.title),
+      matching: find.byType(GestureDetector),
+    );
+    await t.ensureVisible(bar.first);
+    await _settle(t);
+    // 막대가 화면 오른쪽에 걸쳐 있을 수 있어 화면 안에 보이는 부분을 누른다.
+    final r = t.getRect(bar.first);
+    final viewW = t.view.physicalSize.width / t.view.devicePixelRatio;
+    await t.tapAt(Offset(math.min(r.center.dx, viewW - 6), r.top + 12));
+  }),
+  Scenario('대시보드/빠른 등록 시트', (t, n) async {
+    n.selectMainTab(.dash);
+    await _settle(t);
+    // 미등록 기록을 한 번 골라 두고 다시 누르면 고르기 창
+    final log = find.ancestor(
+      of: find.textContaining(RegExp(r'^\d{1,2}:\d{2}')),
+      matching: find.byType(InkWell),
+    );
+    await _tapVisible(t, log.first);
+    await _tapVisible(t, log.first);
   }),
   Scenario('나에게 맞추기/설정에서 진입', (t, n) async {
     appRouter.go(AppPage.settings.path);
