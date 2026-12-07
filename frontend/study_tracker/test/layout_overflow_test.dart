@@ -69,6 +69,8 @@ const Map<String, String> screenMarkers = {
   '입력/리마인더 todo': '투두 추가',
   '입력/시험 템플릿': '시험 템플릿 만들기',
   '시트/대상 고르기': '측정 대상 고르기',
+  '페이지/알림': '처리할 것',
+  '페이지/알림 비어 있음': '알림이 없어요.',
   '페이지/설정': '∞ 보기 반 칸 모양',
   '설정/분 입력 창': '취소',
   '설정/미루기 입력 창': '취소',
@@ -275,6 +277,17 @@ final scenarios = <Scenario>[
 
   // ── 설정 등 별도 페이지 ──
   Scenario('페이지/설정', _route(.settings)),
+  Scenario('페이지/알림', (t, n) async {
+    n.updateGeneralPlannerSettings(pushRoutine: true);
+    appRouter.go(AppPage.notifications.path);
+  }),
+  Scenario('페이지/알림 비어 있음', (t, n) async {
+    for (final ck in [...n.state.checks]) {
+      n.markCheckDone(ck.id);
+    }
+    n.updateGeneralPlannerSettings(pushReview: false);
+    appRouter.go(AppPage.notifications.path);
+  }),
   Scenario('설정/분 입력 창', (t, n) async {
     appRouter.go(AppPage.settings.path);
     await _settle(t);
