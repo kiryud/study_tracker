@@ -56,7 +56,6 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
     j['trackerTarget'] = {
       'nodeId': targetNode,
       'barId': targetBar,
-      'todayTitle': rawTarget['todayTitle'],
     };
   }
 

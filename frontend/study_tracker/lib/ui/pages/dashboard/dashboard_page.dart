@@ -12,7 +12,6 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
-import '../../../models/seed_data.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
 
@@ -522,7 +521,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        SeedData.todaySuggestedTasks[b.laneId] ?? b.title,
+                        b.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: c.ink),

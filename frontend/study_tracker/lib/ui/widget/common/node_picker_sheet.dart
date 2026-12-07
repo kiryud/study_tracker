@@ -6,7 +6,6 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
-import '../../../models/seed_data.dart';
 import 'chip_row.dart';
 import 'node_color.dart';
 
@@ -154,7 +153,7 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
             b.startDay <= st.todayIndex + 14 &&
             b.endDay >= st.todayIndex - 7,
       );
-      if (hasBars || SeedData.todaySuggestedTasks[id] != null) {
+      if (hasBars) {
         setState(() => _chosenLaneId = id);
         return;
       }
@@ -351,7 +350,6 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
               b.endDay >= st.todayIndex - 7,
         )
         .toList();
-    final todayTask = SeedData.todaySuggestedTasks[lane.id];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,38 +412,6 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                     const SizedBox(height: 2),
                     Text(
                       '${StudyDateUtils.formatMonthDayWeek(bar.startDay)} ~ ${StudyDateUtils.formatMonthDayWeek(bar.endDay)} · 이번 시기 계획',
-                      style: TextStyle(fontSize: 12, color: c.mute),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        if (todayTask != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => Navigator.of(context).pop(
-                TrackerTarget(nodeId: lane.id, todayTitle: todayTask),
-              ),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: c.line),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      todayTask,
-                      style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '오늘 하기로 한 것',
                       style: TextStyle(fontSize: 12, color: c.mute),
                     ),
                   ],

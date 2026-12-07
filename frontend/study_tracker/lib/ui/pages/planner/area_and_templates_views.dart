@@ -51,11 +51,16 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     return count;
   }
 
-  bool _isNodeLocked(String nodeId, Map<String, GoalNode> nodes) {
-    if (nodeId == 'mathp') return nodes['mathc']?.completed != true;
-    if (nodeId == 'mock') {
-      final gm = SeedData.sequenceGates['g_m']!;
-      return _fulfilledGateCount(gm, nodes) < gm.requiredCount;
+  /// 선행 간선(src → 이 노드) 중 하나라도 안 끝났으면 잠김. src가 관문이면
+  /// 필요한 개수를 채웠는지, 노드면 끝냈는지로 본다.
+  bool _isNodeLocked(String nodeId, Map<String, GoalNode> nodes, int layer) {
+    for (final e in SeedData.graphEdges[layer] ?? const <List<String>>[]) {
+      if (e[1] != nodeId) continue;
+      final gate = SeedData.sequenceGates[e[0]];
+      final done = gate != null
+          ? _fulfilledGateCount(gate, nodes) >= gate.requiredCount
+          : nodes[e[0]]?.completed == true;
+      if (!done) return true;
     }
     return false;
   }
@@ -266,7 +271,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                       width: 150,
                       child: Builder(
                         builder: (_) {
-                          final locked = _isNodeLocked(n.id, st.goalNodes);
+                          final locked = _isNodeLocked(n.id, st.goalNodes, layer);
                           final pr = n.total > 0
                               ? (n.done / n.total).clamp(0.0, 1.0)
                               : 0.0;

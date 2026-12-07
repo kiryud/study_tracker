@@ -888,11 +888,10 @@ class AppStateNotifier extends Notifier<AppState> {
       }
     } else {
       final sid = res.sessionId ?? 'tl_$stamp';
-      // 기록 제목: 대상을 고를 때 연결한 계획 이름, 아니면 오늘 할 일 제목
+      // 기록 제목: 대상을 고를 때 연결한 계획 이름
       final tg = chosenTarget ?? res.target;
-      final title = tg?.todayTitle ??
-          state.bars.where((b) => b.id == tg?.barId).firstOrNull?.title ??
-          '';
+      final title =
+          state.bars.where((b) => b.id == tg?.barId).firstOrNull?.title ?? '';
       var segs = [
         for (final s in res.segments)
           if (s.endMs > s.startMs) s,
@@ -992,7 +991,7 @@ class AppStateNotifier extends Notifier<AppState> {
               barId: target.barId,
               registered: target.hasAny,
               kind: r.kind,
-              title: linkedBar?.title ?? (target.todayTitle ?? r.title),
+              title: linkedBar?.title ?? r.title,
               isExam: r.isExam,
               crashed: r.crashed,
               laps: r.laps,
@@ -1000,7 +999,7 @@ class AppStateNotifier extends Notifier<AppState> {
           else
             r.copyWith(
               registered: true,
-              title: linkedBar?.title ?? (target.todayTitle ?? r.title),
+              title: linkedBar?.title ?? r.title,
             ),
       ],
     );

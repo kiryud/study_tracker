@@ -419,9 +419,7 @@ class _NormalTimerView extends ConsumerWidget {
         ? '눌러서 대상 고르기 · 멈출 때 정해도 돼요'
         : (target.barId != null
               ? '계획: ${st.bars.where((b) => b.id == target.barId).firstOrNull?.title ?? ''}'
-              : (target.todayTitle != null
-                    ? '오늘: ${target.todayTitle}'
-                    : '계획 연결 없음'));
+              : '계획 연결 없음');
 
     // 대상 고르기 + 팔레트 + 전체화면 + 설정
     final topRow =

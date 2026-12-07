@@ -316,6 +316,25 @@ void main() {
       await _teardown(t);
     });
 
+    testWidgets('고르기 창 계획 연결 단계: 계획 막대만, 하드코딩된 오늘 할 일은 없음', (t) async {
+      await _launch(t);
+      TrackerTarget? picked;
+      showNodePickerSheet(
+        t.element(find.byType(Scaffold).first),
+        start: 'math',
+      ).then((v) => picked = v);
+      await _settle(t);
+      await t.tap(find.text('이 노드로 재기'));
+      await _settle(t);
+      expect(find.text('계획 연결 (선택)'), findsOneWidget);
+      expect(find.text('오늘 하기로 한 것'), findsNothing);
+      await t.tap(find.text('계획 연결 없이 시작'));
+      await _settle(t);
+      expect(picked?.nodeId, 'math');
+      expect(picked?.barId, isNull);
+      await _teardown(t);
+    });
+
     testWidgets('고르기 창: 하위 칩(하위 개수)로 내려가 중간 노드 확정', (t) async {
       await _launch(t);
       TrackerTarget? picked;

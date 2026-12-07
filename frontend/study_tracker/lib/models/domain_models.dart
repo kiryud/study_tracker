@@ -624,24 +624,21 @@ class PeriodTemplate {
 /// 트래커 측정 대상: 노드 트리의 노드 하나(깊이 제한 없음, 중간 노드도 됨).
 /// 경로·영역은 저장하지 않고 [nodeId]로 트리에서 계산한다.
 class TrackerTarget {
-  const TrackerTarget({this.nodeId, this.barId, this.todayTitle});
+  const TrackerTarget({this.nodeId, this.barId});
 
   final String? nodeId;
   final String? barId;
-  final String? todayTitle;
 
   bool get hasAny => nodeId != null && nodeId!.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
     'nodeId': nodeId,
     'barId': barId,
-    'todayTitle': todayTitle,
   };
 
   factory TrackerTarget.fromJson(Map<String, dynamic> j) => TrackerTarget(
     nodeId: j['nodeId'] as String?,
     barId: j['barId'] as String?,
-    todayTitle: j['todayTitle'] as String?,
   );
 }
 

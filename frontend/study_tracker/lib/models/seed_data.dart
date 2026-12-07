@@ -196,15 +196,6 @@ class SeedData {
     ];
   }
 
-  static const Map<String, String> todaySuggestedTasks = {
-    'math': '미적분 인강 34~35강',
-    'mathp': '2024 6월 모의 21~30번',
-    'kor': '2023 수능 문학 세트 분석',
-    'bio27': '생명과학Ⅰ 6단원 개념',
-    'gym': '하체 루틴',
-    'piano': '체르니 30 5번',
-  };
-
   static List<PeriodPriorityRule> defaultPeriodPriorities() => [
     PeriodPriorityRule(
       id: 'p_csat',
