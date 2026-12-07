@@ -74,25 +74,14 @@ class AppStateNotifier extends Notifier<AppState> {
     _catchUpExam(now);
   }
 
+  /// 앱을 켤 때: 마지막 사용자의 프로필 DB를 열어(처음이면 예시 데이터)
+  /// 그 상태로 시작한다.
   Future<void> _loadInitialFromDb() async {
     final db = ref.read(sqliteServiceProvider);
-    final loadSeed = ref.read(appSeedLoaderProvider);
-    await db.openForUser(isGuest: true, uuid: 'guest');
-    await db.seedIfFresh(await loadSeed());
-    final saved = await db.loadCollection('app_state_v1');
-    if (saved is Map<String, dynamic>) {
-      state = state.mergePersisted(saved);
-      if (!state.user.isGuest) {
-        await db.openForUser(isGuest: false, uuid: state.user.uuid);
-        await db.seedIfFresh(await loadSeed());
-        final userSaved = await db.loadCollection('app_state_v1');
-        if (userSaved is Map<String, dynamic>) {
-          state = state.mergePersisted(userSaved);
-        }
-      }
-    } else {
-      state = state.copyWith(initialized: true);
-    }
+    final user = await ref.read(sessionStoreProvider).lastUser();
+    await db.openForUser(isGuest: user.isGuest, uuid: user.uuid);
+    await db.seedIfFresh(await ref.read(appSeedLoaderProvider)());
+    state = _profileState(await db.loadCollection('app_state_v1'), user);
   }
 
   /// 프로필 DB에서 읽은 앱 상태를 [user]의 상태로. 저장본이 없으면 처음 상태
