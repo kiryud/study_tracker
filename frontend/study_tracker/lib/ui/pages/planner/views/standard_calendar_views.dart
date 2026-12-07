@@ -1480,8 +1480,9 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
     }
     final orderedAreas = areaGroups.keys.toList()
       ..sort((a, b) {
-        final ra = priority.areaOrder.indexOf(a);
-        final rb = priority.areaOrder.indexOf(b);
+        final order = priority?.areaOrder ?? const <String>[];
+        final ra = order.indexOf(a);
+        final rb = order.indexOf(b);
         return (ra < 0 ? 99 : ra).compareTo(rb < 0 ? 99 : rb);
       });
 

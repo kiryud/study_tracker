@@ -1853,22 +1853,24 @@ class _CreateExamTemplateScreenState
   @override
   Widget build(BuildContext context) {
     final st = ref.watch(appStateProvider);
-    final laneId = _selectedLaneId ?? st.lanes.first.id;
-    final lane = st.laneById(laneId) ?? st.lanes.first;
+    final laneId = _selectedLaneId ?? st.lanes.firstOrNull?.id;
+    final lane = st.laneById(laneId) ?? st.lanes.firstOrNull;
 
     return CustomInputScaffold(
       title: '시험 템플릿 만들기',
       leadText: '과목 노드에 제한 시간을 붙여 단일 시험 템플릿을 만들어요.',
       onExit: widget.onExit,
+      saveEnabled: lane != null,
       onSave: () {
+        final picked = lane!;
         final name = _nameCtrl.text.trim().isEmpty
-            ? lane.shortLabel
+            ? picked.shortLabel
             : _nameCtrl.text.trim();
         final mins = int.tryParse(_minsCtrl.text.trim()) ?? 60;
         ref.read(appStateProvider.notifier).addExamTemplate(
           name: name,
-          area: lane.area,
-          laneId: lane.id,
+          area: picked.area,
+          laneId: picked.id,
           minutes: mins,
         );
         context.showAppSnackBar('시험 템플릿을 추가했어요.');

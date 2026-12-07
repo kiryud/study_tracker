@@ -598,14 +598,20 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  '${curPriority.name} 순서',
-                  style: TextStyle(fontSize: 12, color: c.mute),
-                ),
+                if (curPriority != null)
+                  Flexible(
+                    child: Text(
+                      '${curPriority.name} 순서',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: c.mute),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
-            for (final (idx, area) in curPriority.areaOrder.indexed)
+            for (final (idx, area)
+                in (curPriority?.areaOrder ?? const <String>[]).indexed)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(

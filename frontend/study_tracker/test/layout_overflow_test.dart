@@ -21,6 +21,7 @@ import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
+import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/ui/pages/planner/planner_page.dart';
@@ -662,14 +663,56 @@ List<String> _multiLineTexts() {
   return out;
 }
 
+/// 빈 상태로도 돌리는 시나리오: 데이터를 고르는 준비 없이 화면만 여는 것
+const emptyScenarios = {
+  '대시보드',
+  '트래커/포모도로',
+  '트래커/카운트다운',
+  '트래커/스톱워치',
+  '트래커/시험',
+  '트래커/기록',
+  '플래너/∞',
+  '플래너/연',
+  '플래너/월',
+  '플래너/주',
+  '플래너/일',
+  '플래너/간트',
+  '플래너/영역 관리',
+  '플래너/기간 템플릿',
+  '리마인더/전체',
+  '리마인더/루틴',
+  '리마인더/복습',
+  '리마인더/투두',
+  '분석/기본 보기',
+  '분석/그래프 뷰',
+  '분석/회고',
+  '입력/계획',
+  '입력/기록',
+  '입력/사유',
+  '입력/기간 템플릿',
+  '입력/리마인더 routine',
+  '입력/리마인더 review',
+  '입력/리마인더 todo',
+  '입력/시험 템플릿',
+  '입력/회고',
+};
+
 Future<List<String>> _run(
   WidgetTester t,
   Scenario sc,
   double w,
   double s, {
   double h = viewHeight,
+  bool empty = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
+  // 빈 상태: 예시 데이터를 넣지 않는다(출시 때와 같음)
+  final overrides = [
+    if (empty)
+      appSeedLoaderProvider.overrideWithValue(
+        () async => <String, dynamic>{},
+      ),
+  ];
   t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
   t.platformDispatcher.textScaleFactorTestValue = s;
@@ -683,10 +726,13 @@ Future<List<String>> _run(
     appRouter.go(AppPage.home.path);
     final standalone = sc.standalone;
     if (standalone == null) {
-      await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
+      await t.pumpWidget(
+        ProviderScope(overrides: overrides, child: const StudyTrackerApp()),
+      );
     } else {
       await t.pumpWidget(
         ProviderScope(
+          overrides: overrides,
           child: MaterialApp(
             theme: AppTheme.light,
             builder: (context, child) => MinWidthFrame(child: child!),
@@ -708,6 +754,13 @@ Future<List<String>> _run(
     // 시트·전환 애니메이션이 끝날 때까지
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
+    }
+
+    if (empty) {
+      final st = container.read(appStateProvider);
+      if (st.nodes.isNotEmpty || st.bars.isNotEmpty || st.trackerLogs.isNotEmpty) {
+        errors.add('빈 상태가 아님 (예시 데이터가 들어감)');
+      }
     }
 
     final marker = screenMarkers[sc.name];
@@ -743,6 +796,21 @@ void main() {
 
     // Ahem은 모든 글자가 정사각형이라 폭이 같다. 실제 글꼴이면 i가 M보다 훨씬 좁다.
     expect(widthOf('iiii'), lessThan(widthOf('MMMM') * 0.6));
+  });
+
+  // 데이터가 하나도 없을 때(출시 첫 실행): 화면마다 깨지지 않는다.
+  group('빈 상태', () {
+    for (final sc in scenarios.where((x) => emptyScenarios.contains(x.name))) {
+      for (final w in widths) {
+        for (final s in textScales) {
+          final key = '빈 상태 ${sc.name} w=${w.toInt()} s=$s';
+          testWidgets('${sc.name} w=${w.toInt()} s=$s', (t) async {
+            final errors = await _run(t, sc, w, s, empty: true);
+            expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+          });
+        }
+      }
+    }
   });
 
   for (final sc in scenarios) {

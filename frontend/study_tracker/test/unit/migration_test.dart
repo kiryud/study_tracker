@@ -8,7 +8,7 @@ import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
-import 'package:study_tracker/models/seed_data.dart';
+import '../helpers/test_data.dart';
 
 /// 예전(v1) 앱이 저장하던 모양: 줄에 area·path, nodes·schemaVersion 없음
 Map<String, dynamic> _v1() => {
@@ -135,7 +135,7 @@ void main() {
   });
 
   test('저장하면 v2: nodes가 있고 줄에는 area·path가 없음', () {
-    final j = AppState.initial().toPersistJson();
+    final j = TestData.seedState().toPersistJson();
     expect(j['schemaVersion'], AppState.schemaVersion);
     expect(j['nodes'], isNotEmpty);
     expect((j['lanes'] as List).first.containsKey('area'), isFalse);
@@ -143,7 +143,7 @@ void main() {
     final back = AppState.initial().mergePersisted(
       jsonDecode(jsonEncode(j)) as Map<String, dynamic>,
     );
-    expect(back.nodes, AppState.initial().nodes);
+    expect(back.nodes, TestData.seedState().nodes);
   });
 
   test('SQLite onUpgrade: 저장된 앱 상태를 읽어 옮겨 다시 씀', () async {
@@ -223,7 +223,7 @@ void main() {
   });
 
   test('예시 데이터: 계획·기록·측정이 가리키는 줄은 모두 있음(bio→bio27, lin 없음)', () {
-    final st = AppState.initial();
+    final st = TestData.seedState();
     final ids = {for (final l in st.lanes) l.id};
     final refs = {
       ...st.bars.map((b) => b.laneId),
@@ -235,6 +235,6 @@ void main() {
     expect(ids, contains('bio27'));
     expect(ids, isNot(contains('lin')));
     expect(ids, isNot(contains('bio')));
-    expect(SeedData.defaultLanes().length, 22);
+    expect(TestData.seedLanesRaw().length, 22);
   });
 }

@@ -66,12 +66,15 @@ class AppStateNotifier extends Notifier<AppState> {
 
   Future<void> _loadInitialFromDb() async {
     final db = ref.read(sqliteServiceProvider);
+    final loadSeed = ref.read(appSeedLoaderProvider);
     await db.openForUser(isGuest: true, uuid: 'guest');
+    await db.seedIfFresh(await loadSeed());
     final saved = await db.loadCollection('app_state_v1');
     if (saved is Map<String, dynamic>) {
       state = state.mergePersisted(saved);
       if (!state.user.isGuest) {
         await db.openForUser(isGuest: false, uuid: state.user.uuid);
+        await db.seedIfFresh(await loadSeed());
         final userSaved = await db.loadCollection('app_state_v1');
         if (userSaved is Map<String, dynamic>) {
           state = state.mergePersisted(userSaved);
@@ -91,9 +94,17 @@ class AppStateNotifier extends Notifier<AppState> {
     await db.saveCollection('app_state_v1', state.toPersistJson());
   }
 
-  Future<void> resetToInitialSeed() async {
-    final fresh = AppState.initial().copyWith(initialized: true);
-    state = fresh;
+  /// 데이터 초기화: 지금 프로필 DB의 앱 데이터와 스냅샷을 지운다. 로그인
+  /// 계정은 남기고, 예시 데이터는 다시 넣지 않는다.
+  Future<void> resetAppData() async {
+    final db = ref.read(sqliteServiceProvider);
+    await db.openForUser(isGuest: state.user.isGuest, uuid: state.user.uuid);
+    await db.clearAppData();
+    state = AppState.initial().copyWith(
+      initialized: true,
+      user: state.user,
+      hasCompletedOnboarding: state.hasCompletedOnboarding,
+    );
     await _persist();
   }
 
@@ -503,6 +514,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   void reorderAreaPriorityInCurrentPeriod(int oldIndex, int newIndex) {
     final rule = state.priorityAtDay(state.todayIndex);
+    if (rule == null) return;
     final list = [...rule.areaOrder];
     if (oldIndex < 0 || oldIndex >= list.length) return;
     if (newIndex > oldIndex) newIndex -= 1;
@@ -1363,9 +1375,10 @@ class AppStateNotifier extends Notifier<AppState> {
     String endHhMm = '10:30',
     bool connectReviewCycle = false,
   }) {
-    final lane = state.laneById(laneId) ?? state.lanes.first;
-    final finalTitle =
-        title.trim().isEmpty ? '${lane.shortLabel} $kind' : title.trim();
+    final lane = state.laneById(laneId);
+    final finalTitle = title.trim().isNotEmpty
+        ? title.trim()
+        : '${lane?.shortLabel ?? state.nodeLabel(laneId)} $kind';
 
     if (kind == '일정식') {
       final sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
@@ -1685,11 +1698,12 @@ class AppStateNotifier extends Notifier<AppState> {
     final syncedBarId = 'todo_bar_$todoId';
     updatedBars.removeWhere((b) => b.id == syncedBarId);
 
-    if (dueDay != null) {
+    final todoLane = state.lanes.firstOrNull;
+    if (dueDay != null && todoLane != null) {
       updatedBars.add(
         PlanBar(
           id: syncedBarId,
-          laneId: state.lanes.first.id,
+          laneId: todoLane.id,
           title: target.title,
           kind: '투두',
           startDay: dueDay,

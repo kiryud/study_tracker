@@ -15,7 +15,7 @@ import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
-import 'package:study_tracker/models/seed_data.dart';
+import 'helpers/test_data.dart';
 import 'package:study_tracker/models/tracker_levels.dart';
 import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
 
@@ -428,7 +428,7 @@ void main() {
   group('v3 → v4 마이그레이션', () {
     Map<String, dynamic> v3({Map<String, dynamic>? run, Map<String, dynamic>? target}) => {
       'schemaVersion': 3,
-      'nodes': [for (final x in SeedData.defaultNodes()) x.toJson()],
+      'nodes': [for (final x in TestData.seedNodes()) x.toJson()],
       'trackerTarget': target ?? {'area': '수능', 'mid': '28학년도 수능'},
       'trackerLogs': [
         {'id': 'a', 'startMs': 0, 'endMs': 60000, 'laneId': 'math', 'area': '수능', 'barId': 'b2'},
@@ -495,7 +495,7 @@ void main() {
     });
 
     test('트리 계산: 노드 총 시간 = 그 노드와 자손 구간 합', () {
-      final tree = NodeTree(SeedData.defaultNodes());
+      final tree = NodeTree(TestData.seedNodes());
       const segs = [
         TimerSegment(nodeId: 'math', startMs: 0, endMs: 60000),
         TimerSegment(nodeId: 'n_math', startMs: 60000, endMs: 90000),

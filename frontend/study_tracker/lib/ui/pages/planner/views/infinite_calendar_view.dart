@@ -2067,7 +2067,7 @@ class _InfiniteGridLayout {
   static _InfiniteGridLayout compute({
     required AppState st,
     required _InfiniteRowModel rowModel,
-    required PeriodPriorityRule priority,
+    required PeriodPriorityRule? priority,
     required int topRow,
     required int bottomRow,
     required double cellSize,
@@ -2098,8 +2098,9 @@ class _InfiniteGridLayout {
     }
     final areaNames = areaMap.keys.toList()
       ..sort((a, b) {
-        final ra = priority.areaOrder.indexOf(a);
-        final rb = priority.areaOrder.indexOf(b);
+        final order = priority?.areaOrder ?? const <String>[];
+        final ra = order.indexOf(a);
+        final rb = order.indexOf(b);
         return (ra < 0 ? 99 : ra).compareTo(rb < 0 ? 99 : rb);
       });
 
@@ -2118,7 +2119,7 @@ class _InfiniteGridLayout {
 
     for (final areaName in areaNames) {
       final lanes = [...areaMap[areaName]!];
-      final innerOrder = priority.innerLaneOrder[areaName];
+      final innerOrder = priority?.innerLaneOrder[areaName];
       if (innerOrder != null) {
         lanes.sort(
           (a, b) => innerOrder.indexOf(a.id).compareTo(innerOrder.indexOf(b.id)),

@@ -505,7 +505,8 @@ class _PlannerInputScreen extends ConsumerStatefulWidget {
 }
 
 class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
-  late String _laneId;
+  /// 고른 줄. 줄이 하나도 없으면 null이고 계획·기록 저장을 막는다.
+  String? _laneId;
   late String _kind;
   late int _startDay;
   late int _endDay;
@@ -526,7 +527,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   void initState() {
     super.initState();
     final st = ref.read(appStateProvider);
-    _laneId = widget.spec.laneId ?? st.lanes.first.id;
+    _laneId = widget.spec.laneId ?? st.lanes.firstOrNull?.id;
     _kind = widget.spec.defaultKind ?? '해야 하는 것';
     _startDay = widget.spec.day ?? st.todayIndex;
     _endDay = widget.spec.type == 'plan' && _kind != '일정식'
@@ -571,7 +572,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     switch (widget.spec.type) {
       case 'plan':
         notifier.addPlanFromInput(
-          laneId: _laneId,
+          laneId: _laneId!,
           kind: _kind,
           title: _titleCtrl.text,
           startDay: _startDay,
@@ -586,7 +587,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
       case 'record':
         final overlap = notifier.addPlannerRecordFromInput(
           day: _startDay,
-          laneId: _laneId,
+          laneId: _laneId!,
           barId: _selectedBarId,
           title: _titleCtrl.text,
           isUntimedDid: _isUntimedDid,
@@ -738,6 +739,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     if (widget.spec.type == 'plan') {
       return CustomInputScaffold(
         title: '계획 입력',
+        saveEnabled: _laneId != null,
         leadText:
             '${StudyDateUtils.formatMonthDayWeek(_startDay)}부터 시작하는 계획이에요. 영역만 있어도 세울 수 있어요.',
         onExit: _handleExit,
@@ -858,6 +860,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           .toList();
       return CustomInputScaffold(
         title: '기록 입력',
+        saveEnabled: _laneId != null,
         leadText:
             '${StudyDateUtils.formatMonthDayWeek(_startDay)}에 한 일을 남겨요. 시간을 빼면 무시간 "한 일"로 남아요.',
         onExit: _handleExit,

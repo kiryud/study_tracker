@@ -992,18 +992,44 @@ class ProfilePage extends ConsumerWidget {
                 onTap: () => context.push(AppPage.settings.path),
               ),
               ListTile(
+                key: const ValueKey('profile_reset_data'),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('예시 초기 상태로 리셋'),
+                title: Text('데이터 초기화', style: TextStyle(color: c.need)),
                 subtitle: const Text(
-                  '테스트용 시드 데이터를 처음 상태로 되돌려요',
+                  '이 프로필의 모든 데이터를 지워요',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 trailing: const Icon(LucideIcons.rotateCcw, size: 18),
                 onTap: () async {
-                  await notifier.resetToInitialSeed();
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('데이터를 모두 지울까요?'),
+                      content: AllowWrap(
+                        child: Text(
+                          isGuest
+                              ? '이 기기의 게스트 데이터(노드, 계획, 기록, 루틴, 복습, 회고, 설정)와 백업 스냅샷을 지워요. 되돌릴 수 없어요.'
+                              : '이 계정의 이 기기 데이터(노드, 계획, 기록, 루틴, 복습, 회고, 설정)와 백업 스냅샷을 지워요. 로그인은 그대로예요. 되돌릴 수 없어요.',
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                          child: const Text('취소'),
+                        ),
+                        FilledButton(
+                          key: const ValueKey('profile_reset_confirm'),
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                          child: const Text('지우기'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true) return;
+                  await notifier.resetAppData();
                   if (context.mounted) {
-                    context.showAppSnackBar('처음 예시 데이터 상태로 되돌렸어요.');
+                    context.showAppSnackBar('데이터를 지웠어요.');
                   }
                 },
               ),

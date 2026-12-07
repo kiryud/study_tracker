@@ -1,7 +1,7 @@
 // 1층 노드 트리: 기간 물려받기, 상위 넘김 처리, 하위 밖 경고 (rework_plan 3장 1번)
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/models/node_tree.dart';
-import 'package:study_tracker/models/seed_data.dart';
+import '../helpers/test_data.dart';
 
 /// 영역(기간 없음) › 학년도(100~199) › 과목(기간 없음) › 세부(기간 없음)
 ///                                 › 과목2(120~150)
@@ -163,10 +163,10 @@ void main() {
   });
 
   group('예시 트리(목업)', () {
-    final t = NodeTree(SeedData.defaultNodes());
+    final t = NodeTree(TestData.seedNodes());
 
     test('줄은 모두 같은 id의 트리 노드를 가리킴', () {
-      for (final l in SeedData.defaultLanes()) {
+      for (final l in TestData.seedLanesRaw()) {
         expect(t.contains(l.id), isTrue, reason: l.id);
       }
     });

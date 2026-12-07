@@ -207,9 +207,13 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '${StudyDateUtils.formatMonthDayWeek(st.todayIndex)}${leftAll > 0 ? ' · 오늘 남은 것 $leftAll' : ' · 오늘 할 것을 다 했어요'}',
-                          style: TextStyle(fontSize: 13, color: c.mute),
+                        Expanded(
+                          child: Text(
+                            '${StudyDateUtils.formatMonthDayWeek(st.todayIndex)}${leftAll > 0 ? ' · 오늘 남은 것 $leftAll' : ' · 오늘 할 것을 다 했어요'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13, color: c.mute),
+                          ),
                         ),
                         IconButton(
                           tooltip: '리마인더 설정',

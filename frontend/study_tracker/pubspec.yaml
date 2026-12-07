@@ -42,6 +42,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # 예시 데이터(프로필 DB를 처음 열 때 한 번 넣음). 출시할 때는 내용을 {}로 비운다.
+  assets:
+    - assets/seed/app_state_seed.json
+
   fonts:
     - family: NotoSansKR
       fonts:

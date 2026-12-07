@@ -5,7 +5,6 @@ import 'domain_models.dart';
 import 'app_state_migration.dart';
 import 'node_tree.dart';
 import 'pomodoro_color_pair.dart';
-import 'seed_data.dart';
 
 class AppState {
   AppState({
@@ -267,7 +266,7 @@ class AppState {
       calendarViewMode: .infinite,
       plannerInputMode: .view,
       calendarCursorDay: today,
-      selectedBarId: 'b2',
+      selectedBarId: null,
       selectedDayIndex: null,
       infiniteUnit: .week,
       barPrecision: .sixDiagonal,
@@ -276,20 +275,20 @@ class AppState {
       collapsedColumns: const {},
       wideSevenLanes: const {},
       selectedHeaderKey: null,
-      nodes: SeedData.defaultNodes(),
-      lanes: SeedData.defaultLanes(),
+      nodes: const [],
+      lanes: const [],
       areaTimers: const {},
-      goalNodes: SeedData.defaultGoalNodes(),
-      goalGates: SeedData.defaultGoalGates(),
-      goalEdges: SeedData.defaultGoalEdges(),
-      nodeLinks: SeedData.defaultNodeLinks(),
-      periodPriorities: SeedData.defaultPeriodPriorities(),
-      bars: SeedData.defaultBars(),
-      schedules: SeedData.defaultSchedules(),
-      plannerRecords: SeedData.defaultPlannerRecords(),
-      checks: SeedData.defaultChecks(),
-      reasons: SeedData.defaultReasons(),
-      templates: SeedData.defaultTemplates(),
+      goalNodes: const {},
+      goalGates: const {},
+      goalEdges: const [],
+      nodeLinks: const [],
+      periodPriorities: const [],
+      bars: const [],
+      schedules: const [],
+      plannerRecords: const [],
+      checks: const [],
+      reasons: const [],
+      templates: const [],
       pomoView: .dial,
       numberSkin: .plain,
       pomoMode: .cycle,
@@ -299,30 +298,22 @@ class AppState {
       keepScreenAwake: true,
       defaultFocusMin: 25,
       defaultBreakMin: 5,
-      trackerTarget: const TrackerTarget(nodeId: 'math', barId: 'b2'),
+      trackerTarget: null,
       activeRun: null,
       activeExamRun: null,
       pendingStopResult: null,
-      trackerLogs: SeedData.defaultTrackerLogs(),
-      examTemplates: SeedData.defaultExamTemplates(),
+      trackerLogs: const [],
+      examTemplates: const [],
       isTimerFullscreen: false,
       isFullscreenRotated: false,
       reviewIntervals: const [1, 3, 7],
       maxPostponements: 3,
       missDelayDays: 1,
-      routines: SeedData.defaultRoutines(),
-      reviews: SeedData.defaultReviews(),
-      todos: SeedData.defaultTodos(),
-      customAnalysisViews: [
-        CustomAnalysisView(
-          id: 'cv1',
-          name: '수능 수학 · 30일',
-          startDay: today - 29,
-          endDay: today,
-          lanes: const ['math', 'mathp'],
-        ),
-      ],
-      retros: SeedData.defaultRetros(),
+      routines: const [],
+      reviews: const [],
+      todos: const [],
+      customAnalysisViews: const [],
+      retros: const [],
     );
   }
 
@@ -334,13 +325,14 @@ class AppState {
     return null;
   }
 
-  PeriodPriorityRule priorityAtDay(int dayIndex) {
+  /// 그날의 기간 우선순위. 걸치는 것이 없으면 첫 규칙, 규칙이 없으면 null.
+  PeriodPriorityRule? priorityAtDay(int dayIndex) {
     for (final p in periodPriorities) {
       if (dayIndex >= p.startDay && dayIndex <= p.endDay) {
         return p;
       }
     }
-    return periodPriorities.first;
+    return periodPriorities.firstOrNull;
   }
 
   String formatTargetPath(TrackerTarget? t) {

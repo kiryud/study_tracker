@@ -1,0 +1,2297 @@
+{
+  "schemaVersion": 5,
+  "nodes": [
+    {
+      "id": "A:수능",
+      "parentId": null,
+      "name": "수능",
+      "order": 0,
+      "colorHex": "#4A5A80"
+    },
+    {
+      "id": "n27",
+      "parentId": "A:수능",
+      "name": "27학년도 수능",
+      "startDay": 367,
+      "endDay": 689,
+      "order": 0
+    },
+    {
+      "id": "n_kor27",
+      "parentId": "n27",
+      "name": "국어",
+      "order": 0
+    },
+    {
+      "id": "kor27",
+      "parentId": "n_kor27",
+      "name": "독서·문학",
+      "order": 0
+    },
+    {
+      "id": "n_math27",
+      "parentId": "n27",
+      "name": "수학",
+      "order": 1
+    },
+    {
+      "id": "math27",
+      "parentId": "n_math27",
+      "name": "개념 학습",
+      "order": 0
+    },
+    {
+      "id": "mathp27",
+      "parentId": "n_math27",
+      "name": "기출 풀이",
+      "order": 1
+    },
+    {
+      "id": "eng27",
+      "parentId": "n27",
+      "name": "영어",
+      "order": 2
+    },
+    {
+      "id": "hist27",
+      "parentId": "n27",
+      "name": "한국사",
+      "order": 3
+    },
+    {
+      "id": "n_tam27",
+      "parentId": "n27",
+      "name": "탐구",
+      "order": 4
+    },
+    {
+      "id": "bio27",
+      "parentId": "n_tam27",
+      "name": "생명과학Ⅰ",
+      "order": 0
+    },
+    {
+      "id": "earth27",
+      "parentId": "n_tam27",
+      "name": "지구과학Ⅰ",
+      "order": 1
+    },
+    {
+      "id": "n28",
+      "parentId": "A:수능",
+      "name": "28학년도 수능",
+      "startDay": 690,
+      "endDay": 1053,
+      "order": 1
+    },
+    {
+      "id": "n_kor",
+      "parentId": "n28",
+      "name": "국어",
+      "order": 0
+    },
+    {
+      "id": "kor",
+      "parentId": "n_kor",
+      "name": "독서·문학",
+      "order": 0
+    },
+    {
+      "id": "n_math",
+      "parentId": "n28",
+      "name": "수학",
+      "order": 1
+    },
+    {
+      "id": "math",
+      "parentId": "n_math",
+      "name": "개념 학습",
+      "order": 0
+    },
+    {
+      "id": "mathp",
+      "parentId": "n_math",
+      "name": "기출 풀이",
+      "order": 1
+    },
+    {
+      "id": "eng",
+      "parentId": "n28",
+      "name": "영어",
+      "order": 2
+    },
+    {
+      "id": "hist",
+      "parentId": "n28",
+      "name": "한국사",
+      "order": 3
+    },
+    {
+      "id": "n_tam",
+      "parentId": "n28",
+      "name": "탐구",
+      "order": 4
+    },
+    {
+      "id": "isoc",
+      "parentId": "n_tam",
+      "name": "통합사회",
+      "order": 0
+    },
+    {
+      "id": "isci",
+      "parentId": "n_tam",
+      "name": "통합과학",
+      "order": 1
+    },
+    {
+      "id": "A:입시",
+      "parentId": null,
+      "name": "입시",
+      "startDay": 690,
+      "endDay": 790,
+      "order": 1,
+      "colorHex": "#AD1457"
+    },
+    {
+      "id": "score",
+      "parentId": "A:입시",
+      "name": "수능 성적 통지",
+      "order": 0
+    },
+    {
+      "id": "apply",
+      "parentId": "A:입시",
+      "name": "정시 원서 접수",
+      "order": 1
+    },
+    {
+      "id": "essay",
+      "parentId": "A:입시",
+      "name": "논술",
+      "order": 2
+    },
+    {
+      "id": "intv",
+      "parentId": "A:입시",
+      "name": "면접",
+      "order": 3
+    },
+    {
+      "id": "A:운동",
+      "parentId": null,
+      "name": "운동",
+      "order": 2,
+      "colorHex": "#D6790F"
+    },
+    {
+      "id": "gym",
+      "parentId": "A:운동",
+      "name": "근력",
+      "order": 0
+    },
+    {
+      "id": "cardio",
+      "parentId": "A:운동",
+      "name": "유산소",
+      "order": 1
+    },
+    {
+      "id": "A:취미",
+      "parentId": null,
+      "name": "취미",
+      "order": 3,
+      "colorHex": "#00838F"
+    },
+    {
+      "id": "piano",
+      "parentId": "A:취미",
+      "name": "피아노",
+      "order": 0
+    },
+    {
+      "id": "read",
+      "parentId": "A:취미",
+      "name": "독서",
+      "order": 1
+    },
+    {
+      "id": "trip",
+      "parentId": "A:취미",
+      "name": "여행",
+      "order": 2
+    },
+    {
+      "id": "A:일상관리",
+      "parentId": null,
+      "name": "일상관리",
+      "order": 4,
+      "colorHex": "#546E7A"
+    },
+    {
+      "id": "chores",
+      "parentId": "A:일상관리",
+      "name": "방 정리·세금 같은 투두",
+      "order": 0
+    }
+  ],
+  "lanes": [
+    {
+      "id": "kor",
+      "shortLabel": "국어",
+      "parts": [
+        "수능",
+        "28학년도",
+        "국어"
+      ],
+      "colorHex": "#CF4A3F",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "math",
+      "shortLabel": "수학 개념",
+      "parts": [
+        "수능",
+        "28학년도",
+        "수학 개념"
+      ],
+      "colorHex": "#2F63D8",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "mathp",
+      "shortLabel": "수학 기출",
+      "parts": [
+        "수능",
+        "28학년도",
+        "수학 기출"
+      ],
+      "colorHex": "#5A86EA",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "eng",
+      "shortLabel": "영어",
+      "parts": [
+        "수능",
+        "28학년도",
+        "영어"
+      ],
+      "colorHex": "#E08A1E",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "hist",
+      "shortLabel": "한국사",
+      "parts": [
+        "수능",
+        "28학년도",
+        "한국사"
+      ],
+      "colorHex": "#8D6E63",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "isoc",
+      "shortLabel": "통합사회",
+      "parts": [
+        "수능",
+        "28학년도",
+        "통합사회"
+      ],
+      "colorHex": "#7A4FD0",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "isci",
+      "shortLabel": "통합과학",
+      "parts": [
+        "수능",
+        "28학년도",
+        "통합과학"
+      ],
+      "colorHex": "#16946A",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "kor27",
+      "shortLabel": "27 국어",
+      "parts": [
+        "수능",
+        "27학년도",
+        "국어"
+      ],
+      "colorHex": "#C9756D",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "math27",
+      "shortLabel": "27 수학 개념",
+      "parts": [
+        "수능",
+        "27학년도",
+        "수학 개념"
+      ],
+      "colorHex": "#6F8FD8",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "mathp27",
+      "shortLabel": "27 수학 기출",
+      "parts": [
+        "수능",
+        "27학년도",
+        "수학 기출"
+      ],
+      "colorHex": "#8AA6E6",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "eng27",
+      "shortLabel": "27 영어",
+      "parts": [
+        "수능",
+        "27학년도",
+        "영어"
+      ],
+      "colorHex": "#D9A35C",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "hist27",
+      "shortLabel": "27 한국사",
+      "parts": [
+        "수능",
+        "27학년도",
+        "한국사"
+      ],
+      "colorHex": "#A1887F",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "bio27",
+      "shortLabel": "27 생명과학Ⅰ",
+      "parts": [
+        "수능",
+        "27학년도",
+        "생명과학Ⅰ"
+      ],
+      "colorHex": "#4FAE8C",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "earth27",
+      "shortLabel": "27 지구과학Ⅰ",
+      "parts": [
+        "수능",
+        "27학년도",
+        "지구과학Ⅰ"
+      ],
+      "colorHex": "#5C9BB0",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "gym",
+      "shortLabel": "근력",
+      "parts": [
+        "운동",
+        "근력"
+      ],
+      "colorHex": "#D6790F",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "score",
+      "shortLabel": "성적 통지",
+      "parts": [
+        "입시",
+        "수능 성적 통지"
+      ],
+      "colorHex": "#B0457A",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "apply",
+      "shortLabel": "원서 접수",
+      "parts": [
+        "입시",
+        "정시 원서 접수"
+      ],
+      "colorHex": "#C2185B",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "essay",
+      "shortLabel": "논술",
+      "parts": [
+        "입시",
+        "논술"
+      ],
+      "colorHex": "#8E24AA",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "intv",
+      "shortLabel": "면접",
+      "parts": [
+        "입시",
+        "면접"
+      ],
+      "colorHex": "#6A1B9A",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "piano",
+      "shortLabel": "피아노",
+      "parts": [
+        "취미",
+        "피아노"
+      ],
+      "colorHex": "#00838F",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "read",
+      "shortLabel": "독서",
+      "parts": [
+        "취미",
+        "독서"
+      ],
+      "colorHex": "#558B2F",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "trip",
+      "shortLabel": "여행",
+      "parts": [
+        "취미",
+        "여행"
+      ],
+      "colorHex": "#EF6C00",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    }
+  ],
+  "areaTimers": {},
+  "goalNodes": {
+    "kor": {
+      "id": "kor",
+      "layer": 1,
+      "path": "수능 › 국어",
+      "title": "문학 기출 분석",
+      "x": 11.0,
+      "y": 14.0,
+      "done": 9,
+      "total": 16,
+      "unit": "세트",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "문학 세트당 오답 2개 이하",
+        "세트당 18분 안에 풀기"
+      ],
+      "notes": [
+        "갈래별로 묶어 풀기. 고전시가는 현대어 풀이를 먼저 보지 않는다."
+      ],
+      "links": [
+        [
+          "연관",
+          "시험 국어 (수능 영역)"
+        ]
+      ]
+    },
+    "mathc": {
+      "id": "mathc",
+      "layer": 1,
+      "path": "수능 › 수학",
+      "title": "개념 학습",
+      "x": 31.0,
+      "y": 14.0,
+      "done": 26,
+      "total": 40,
+      "unit": "단계",
+      "completed": false,
+      "zoom": true,
+      "isExternal": false,
+      "goals": [
+        "개념 확인 문제 오답률 15% 이하"
+      ],
+      "notes": [
+        "개념교재 한 단원을 끝내면 인강 해당 강을 이어서 본다."
+      ],
+      "links": [
+        [
+          "동일",
+          "대학 › 교양 › 대학수학(미적분)"
+        ],
+        [
+          "시퀀스",
+          "→ 기출 풀이"
+        ]
+      ],
+      "treeNodeId": "math"
+    },
+    "mathp": {
+      "id": "mathp",
+      "layer": 1,
+      "path": "수능 › 수학",
+      "title": "기출 풀이",
+      "x": 31.0,
+      "y": 42.0,
+      "done": 0,
+      "total": 12,
+      "unit": "회",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "시간 제한 100분에 84점 이상"
+      ],
+      "notes": [],
+      "links": [
+        [
+          "시퀀스",
+          "개념 학습 → 이 노드"
+        ]
+      ]
+    },
+    "bio": {
+      "id": "bio",
+      "layer": 1,
+      "path": "수능 › 탐구",
+      "title": "생명과학Ⅰ",
+      "x": 53.0,
+      "y": 14.0,
+      "done": 7,
+      "total": 10,
+      "unit": "단원",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "유전 단원 오답률 20% 이하"
+      ],
+      "notes": [
+        "가계도 문제는 표를 먼저 그린다."
+      ],
+      "links": []
+    },
+    "earth": {
+      "id": "earth",
+      "layer": 1,
+      "path": "수능 › 탐구",
+      "title": "지구과학Ⅰ",
+      "x": 71.0,
+      "y": 14.0,
+      "done": 12,
+      "total": 12,
+      "unit": "단원",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "개념 완독"
+      ],
+      "notes": [
+        "완독 끝남. 완료 표시만 남았다."
+      ],
+      "links": []
+    },
+    "chem": {
+      "id": "chem",
+      "layer": 1,
+      "path": "수능 › 탐구",
+      "title": "화학Ⅰ",
+      "x": 89.0,
+      "y": 14.0,
+      "done": 2,
+      "total": 10,
+      "unit": "단원",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "선택할지 1월에 결정"
+      ],
+      "notes": [],
+      "links": []
+    },
+    "mock": {
+      "id": "mock",
+      "layer": 1,
+      "path": "수능",
+      "title": "실전 모의고사 (주 1회)",
+      "x": 41.0,
+      "y": 89.0,
+      "done": 0,
+      "total": 8,
+      "unit": "회",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "국수탐 합 3등급 이내"
+      ],
+      "notes": [],
+      "links": []
+    },
+    "t1": {
+      "id": "t1",
+      "layer": 2,
+      "path": "수능 › 수학 › 개념 학습",
+      "title": "수학Ⅱ 개념교재",
+      "x": 20.0,
+      "y": 16.0,
+      "done": 6,
+      "total": 6,
+      "unit": "단원",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "단원 끝 확인 문제 오답 2개 이하"
+      ],
+      "notes": [
+        "3단원 극한 부분은 두 번 봤다. 예전엔 단원당 3일 걸렸다."
+      ],
+      "links": [
+        [
+          "시퀀스",
+          "→ 미적분 인강"
+        ]
+      ]
+    },
+    "t2": {
+      "id": "t2",
+      "layer": 2,
+      "path": "수능 › 수학 › 개념 학습",
+      "title": "미적분 인강",
+      "x": 55.0,
+      "y": 16.0,
+      "done": 32,
+      "total": 40,
+      "unit": "강",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "강의 직후 예제 바로 풀기"
+      ],
+      "notes": [
+        "1.5배속이면 강당 45분. 필기는 개념교재에 직접 한다."
+      ],
+      "links": [
+        [
+          "다대다",
+          "미적분 개념교재 (같이 진행)"
+        ]
+      ]
+    },
+    "t3": {
+      "id": "t3",
+      "layer": 2,
+      "path": "수능 › 수학 › 개념 학습",
+      "title": "미적분 개념교재",
+      "x": 55.0,
+      "y": 52.0,
+      "done": 3,
+      "total": 8,
+      "unit": "단원",
+      "completed": false,
+      "zoom": false,
+      "isExternal": false,
+      "goals": [
+        "인강 진도 따라가기"
+      ],
+      "notes": [
+        "인강 25강에서 교재 2장과 3장을 같이 했다."
+      ],
+      "links": [
+        [
+          "다대다",
+          "미적분 인강"
+        ]
+      ]
+    },
+    "ext": {
+      "id": "ext",
+      "layer": 2,
+      "path": "수능 › 수학 › 기출 풀이",
+      "title": "기출 2024 6·9월 모의",
+      "x": 86.0,
+      "y": 84.0,
+      "done": 0,
+      "total": 4,
+      "unit": "회",
+      "completed": false,
+      "zoom": false,
+      "isExternal": true,
+      "goals": [],
+      "notes": [],
+      "links": []
+    }
+  },
+  "goalGates": {
+    "g_t": {
+      "id": "g_t",
+      "layer": 1,
+      "label": "탐구 2과목",
+      "sources": [
+        "bio",
+        "earth",
+        "chem"
+      ],
+      "requiredCount": 2,
+      "x": 71.0,
+      "y": 44.0
+    },
+    "g_m": {
+      "id": "g_m",
+      "layer": 1,
+      "label": "실전 진입",
+      "sources": [
+        "kor",
+        "mathp",
+        "g_t"
+      ],
+      "requiredCount": 3,
+      "x": 41.0,
+      "y": 68.0
+    },
+    "g_c": {
+      "id": "g_c",
+      "layer": 2,
+      "label": "미적분 개념 마무리",
+      "sources": [
+        "t2",
+        "t3"
+      ],
+      "requiredCount": 2,
+      "x": 55.0,
+      "y": 80.0
+    }
+  },
+  "goalEdges": [
+    {
+      "layer": 1,
+      "from": "mathc",
+      "to": "mathp",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "bio",
+      "to": "g_t",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "earth",
+      "to": "g_t",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "chem",
+      "to": "g_t",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "kor",
+      "to": "g_m",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "mathp",
+      "to": "g_m",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "g_t",
+      "to": "g_m",
+      "kind": "seq"
+    },
+    {
+      "layer": 1,
+      "from": "g_m",
+      "to": "mock",
+      "kind": "seq"
+    },
+    {
+      "layer": 2,
+      "from": "t1",
+      "to": "t2",
+      "kind": "seq"
+    },
+    {
+      "layer": 2,
+      "from": "t2",
+      "to": "g_c",
+      "kind": "seq"
+    },
+    {
+      "layer": 2,
+      "from": "t3",
+      "to": "g_c",
+      "kind": "seq"
+    },
+    {
+      "layer": 2,
+      "from": "g_c",
+      "to": "ext",
+      "kind": "seq"
+    },
+    {
+      "layer": 2,
+      "from": "t2",
+      "to": "t3",
+      "kind": "rel"
+    }
+  ],
+  "nodeLinks": [
+    {
+      "a": "math",
+      "b": "mathp",
+      "kind": "same"
+    }
+  ],
+  "periodPriorities": [
+    {
+      "id": "p_csat",
+      "name": "수능 기간",
+      "startDay": 0,
+      "endDay": 731,
+      "areaOrder": [
+        "수능",
+        "운동",
+        "취미"
+      ],
+      "innerLaneOrder": {
+        "취미": [
+          "piano",
+          "read",
+          "trip"
+        ]
+      }
+    },
+    {
+      "id": "p_adm",
+      "name": "입시 기간",
+      "startDay": 732,
+      "endDay": 790,
+      "areaOrder": [
+        "입시",
+        "취미",
+        "운동"
+      ],
+      "innerLaneOrder": {
+        "취미": [
+          "trip",
+          "piano",
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "p_uni",
+      "name": "대학 기간",
+      "startDay": 791,
+      "endDay": 1000000,
+      "areaOrder": [
+        "취미",
+        "운동"
+      ],
+      "innerLaneOrder": {
+        "취미": [
+          "read",
+          "piano",
+          "trip"
+        ]
+      }
+    }
+  ],
+  "bars": [
+    {
+      "id": "b1",
+      "laneId": "math",
+      "title": "수학Ⅱ 개념교재 1~6단원",
+      "kind": "해야 하는 것",
+      "startDay": 679,
+      "endDay": 695,
+      "done": 6,
+      "total": 6,
+      "unit": "단원",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b2",
+      "laneId": "math",
+      "title": "미적분 인강 21~40강",
+      "kind": "해야 하는 것",
+      "startDay": 696,
+      "endDay": 720,
+      "done": 12,
+      "total": 20,
+      "unit": "강",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b3",
+      "laneId": "mathp",
+      "title": "기출 2024 6·9월 모의 풀이",
+      "kind": "해야 하는 것",
+      "startDay": 709,
+      "endDay": 725,
+      "done": 0,
+      "total": 4,
+      "unit": "회",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b4",
+      "laneId": "kor",
+      "title": "문학 기출 2020~2023 분석",
+      "kind": "해야 하는 것",
+      "startDay": 691,
+      "endDay": 708,
+      "done": 9,
+      "total": 16,
+      "unit": "세트",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b5",
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 개념 완독",
+      "kind": "해야 하는 것",
+      "startDay": 679,
+      "endDay": 710,
+      "done": 7,
+      "total": 10,
+      "unit": "단원",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b7",
+      "laneId": "gym",
+      "title": "주 3회 근력",
+      "kind": "시간식",
+      "startDay": 679,
+      "endDay": 846,
+      "done": 9,
+      "total": 72,
+      "unit": "회",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b8",
+      "laneId": "score",
+      "title": "수능 성적 통지",
+      "kind": "일정식",
+      "startDay": 736,
+      "endDay": 736,
+      "done": 0,
+      "total": 0,
+      "unit": "",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b9",
+      "laneId": "apply",
+      "title": "정시 원서 접수",
+      "kind": "일정식",
+      "startDay": 737,
+      "endDay": 740,
+      "done": 0,
+      "total": 3,
+      "unit": "곳",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b10",
+      "laneId": "essay",
+      "title": "논술 대비 기출 8회",
+      "kind": "해야 하는 것",
+      "startDay": 735,
+      "endDay": 755,
+      "done": 0,
+      "total": 8,
+      "unit": "회",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b11",
+      "laneId": "intv",
+      "title": "면접 준비·실전",
+      "kind": "해야 하는 것",
+      "startDay": 758,
+      "endDay": 772,
+      "done": 0,
+      "total": 5,
+      "unit": "회",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b12",
+      "laneId": "piano",
+      "title": "체르니 30 1~10번",
+      "kind": "시간식",
+      "startDay": 672,
+      "endDay": 790,
+      "done": 4,
+      "total": 10,
+      "unit": "곡",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b13",
+      "laneId": "read",
+      "title": "한 달 두 권",
+      "kind": "해야 하는 것",
+      "startDay": 735,
+      "endDay": 881,
+      "done": 0,
+      "total": 10,
+      "unit": "권",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "b14",
+      "laneId": "trip",
+      "title": "제주 여행 준비·다녀오기",
+      "kind": "해야 하는 것",
+      "startDay": 744,
+      "endDay": 783,
+      "done": 0,
+      "total": 1,
+      "unit": "회",
+      "isNew": false,
+      "connectReviewCycle": false
+    }
+  ],
+  "schedules": [
+    {
+      "id": "s3",
+      "day": 704,
+      "startMin": 840,
+      "endMin": 1020,
+      "laneId": "mathp",
+      "title": "2024 6월 모의 실전 풀이"
+    },
+    {
+      "id": "s4",
+      "day": 700,
+      "startMin": 960,
+      "endMin": 1020,
+      "laneId": "kor",
+      "title": "국어 문학 인강 라이브"
+    }
+  ],
+  "plannerRecords": [
+    {
+      "id": "pr_1",
+      "day": 679,
+      "laneId": "math",
+      "title": "수학Ⅱ 1단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 640,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_2",
+      "day": 679,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 1단원",
+      "isUntimedDid": false,
+      "startMin": 670,
+      "endMin": 730,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_3",
+      "day": 679,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 750,
+      "endMin": 800,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_4",
+      "day": 680,
+      "laneId": "math",
+      "title": "수학Ⅱ 1단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 620,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_5",
+      "day": 680,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 1단원",
+      "isUntimedDid": false,
+      "startMin": 640,
+      "endMin": 710,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_6",
+      "day": 681,
+      "laneId": "math",
+      "title": "수학Ⅱ 1단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 650,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_7",
+      "day": 681,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 1단원",
+      "isUntimedDid": false,
+      "startMin": 690,
+      "endMin": 760,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_8",
+      "day": 681,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 790,
+      "endMin": 840,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_9",
+      "day": 682,
+      "laneId": "math",
+      "title": "수학Ⅱ 2단원",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 660,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_10",
+      "day": 682,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 2단원",
+      "isUntimedDid": false,
+      "startMin": 690,
+      "endMin": 760,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_11",
+      "day": 683,
+      "laneId": "math",
+      "title": "수학Ⅱ 2단원",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 630,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_12",
+      "day": 683,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 2단원",
+      "isUntimedDid": false,
+      "startMin": 670,
+      "endMin": 730,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_13",
+      "day": 683,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 750,
+      "endMin": 800,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_14",
+      "day": 684,
+      "laneId": "math",
+      "title": "수학Ⅱ 2단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 660,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_15",
+      "day": 685,
+      "laneId": "math",
+      "title": "수학Ⅱ 3단원",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 650,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_16",
+      "day": 686,
+      "laneId": "math",
+      "title": "수학Ⅱ 3단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 640,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_17",
+      "day": 686,
+      "laneId": "kor",
+      "title": "문학 기출 2020 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 670,
+      "endMin": 740,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_18",
+      "day": 686,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 3단원",
+      "isUntimedDid": false,
+      "startMin": 780,
+      "endMin": 860,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_19",
+      "day": 686,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 880,
+      "endMin": 930,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_20",
+      "day": 687,
+      "laneId": "math",
+      "title": "수학Ⅱ 3단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 610,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_21",
+      "day": 687,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 3단원",
+      "isUntimedDid": false,
+      "startMin": 650,
+      "endMin": 710,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_22",
+      "day": 688,
+      "laneId": "bio27",
+      "title": "약 먹고 누워서 생명과학Ⅰ 요약본 훑어봄",
+      "isUntimedDid": true,
+      "startMin": 0,
+      "endMin": 0,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_23",
+      "day": 689,
+      "laneId": "bio27",
+      "title": "약 먹고 누워서 생명과학Ⅰ 요약본 훑어봄",
+      "isUntimedDid": true,
+      "startMin": 0,
+      "endMin": 0,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_24",
+      "day": 690,
+      "laneId": "math",
+      "title": "수학Ⅱ 4단원",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 640,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_25",
+      "day": 690,
+      "laneId": "kor",
+      "title": "문학 기출 2020 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 680,
+      "endMin": 750,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_26",
+      "day": 690,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 4단원",
+      "isUntimedDid": false,
+      "startMin": 790,
+      "endMin": 870,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_27",
+      "day": 690,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 910,
+      "endMin": 960,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_28",
+      "day": 691,
+      "laneId": "math",
+      "title": "수학Ⅱ 5단원",
+      "isUntimedDid": false,
+      "startMin": 560,
+      "endMin": 640,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_29",
+      "day": 692,
+      "laneId": "math",
+      "title": "수학Ⅱ 5단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 670,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_30",
+      "day": 692,
+      "laneId": "kor",
+      "title": "문학 기출 2021 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 710,
+      "endMin": 770,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_31",
+      "day": 693,
+      "laneId": "math",
+      "title": "미적분 인강 21강",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 630,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_32",
+      "day": 693,
+      "laneId": "kor",
+      "title": "문학 기출 2021 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 670,
+      "endMin": 750,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_33",
+      "day": 693,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 5단원",
+      "isUntimedDid": false,
+      "startMin": 780,
+      "endMin": 860,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_34",
+      "day": 693,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 890,
+      "endMin": 940,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_35",
+      "day": 694,
+      "laneId": "math",
+      "title": "수학Ⅱ 5단원 예제",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 580,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_36",
+      "day": 695,
+      "laneId": "math",
+      "title": "미적분 인강 23강",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 600,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_37",
+      "day": 695,
+      "laneId": "kor",
+      "title": "문학 기출 2021 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 630,
+      "endMin": 710,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_38",
+      "day": 695,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 6단원",
+      "isUntimedDid": false,
+      "startMin": 730,
+      "endMin": 800,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_39",
+      "day": 695,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 840,
+      "endMin": 890,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_40",
+      "day": 697,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 7단원",
+      "isUntimedDid": false,
+      "startMin": 550,
+      "endMin": 610,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_41",
+      "day": 697,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 650,
+      "endMin": 700,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_42",
+      "day": 698,
+      "laneId": "math",
+      "title": "미적분 인강 26강",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 650,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_43",
+      "day": 698,
+      "laneId": "math",
+      "title": "수학Ⅱ 오답 정리",
+      "isUntimedDid": true,
+      "startMin": 0,
+      "endMin": 0,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_44",
+      "day": 699,
+      "laneId": "math",
+      "title": "미적분 인강 27강",
+      "isUntimedDid": false,
+      "startMin": 540,
+      "endMin": 620,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_45",
+      "day": 699,
+      "laneId": "kor",
+      "title": "문학 기출 2022 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 650,
+      "endMin": 730,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_46",
+      "day": 700,
+      "laneId": "kor",
+      "title": "문학 기출 2022 세트 분석",
+      "isUntimedDid": false,
+      "startMin": 560,
+      "endMin": 620,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_47",
+      "day": 700,
+      "laneId": "bio27",
+      "title": "생명과학Ⅰ 7단원",
+      "isUntimedDid": false,
+      "startMin": 650,
+      "endMin": 730,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_48",
+      "day": 700,
+      "laneId": "gym",
+      "title": "근력 (상체·하체 번갈아)",
+      "isUntimedDid": false,
+      "startMin": 750,
+      "endMin": 800,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    },
+    {
+      "id": "pr_49",
+      "day": 701,
+      "laneId": "math",
+      "title": "미적분 인강 33강",
+      "isUntimedDid": false,
+      "startMin": 360,
+      "endMin": 410,
+      "barId": null,
+      "amountText": null,
+      "hasOverlapWarning": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "day": 696,
+      "laneId": "math",
+      "title": "미적분 인강 31~33강",
+      "kindLabel": "시간식 · 2시간",
+      "status": "pending"
+    },
+    {
+      "id": "c2",
+      "day": 697,
+      "laneId": "kor",
+      "title": "2022 수능 문학 세트 분석",
+      "kindLabel": "해야 하는 것",
+      "status": "pending"
+    },
+    {
+      "id": "c3",
+      "day": 700,
+      "laneId": "bio27",
+      "title": "5장 연습문제 1~20번",
+      "kindLabel": "일정식 · 14:00~16:00",
+      "status": "pending"
+    }
+  ],
+  "reasons": [
+    {
+      "id": "r1",
+      "startDay": 688,
+      "endDay": 689,
+      "text": "감기 (열 38도, 이틀 누워 있음)"
+    },
+    {
+      "id": "r2",
+      "startDay": 694,
+      "endDay": 694,
+      "text": "가족 행사 (할머니 생신)"
+    }
+  ],
+  "templates": [
+    {
+      "id": "t1",
+      "name": "2학기",
+      "periodLabel": "9월 1일 ~ 12월 19일 · 공휴일과 개교기념일(10/12) 반영",
+      "colorHex": "#2F63D8",
+      "days": [
+        "수업 9–13",
+        "수업 10–15",
+        "수업 9–13",
+        "수업 13–17",
+        "공강",
+        "",
+        ""
+      ],
+      "warning": ""
+    },
+    {
+      "id": "t2",
+      "name": "편의점 아르바이트",
+      "periodLabel": "11월 1일 ~ 2월 28일 · 계약 기간 · 연차 2일 남음",
+      "colorHex": "#D6790F",
+      "days": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "근무 14–20",
+        "근무 14–20"
+      ],
+      "warning": "12월 12일(토) 2학기 보강과 겹쳐요. 출석할지는 직접 정해요."
+    },
+    {
+      "id": "t3",
+      "name": "겨울방학",
+      "periodLabel": "12월 20일 ~ 2월 28일 · 아직 시작 전",
+      "colorHex": "#16946A",
+      "days": [
+        "자습 9–18",
+        "자습 9–18",
+        "자습 9–18",
+        "자습 9–18",
+        "자습 9–18",
+        "",
+        "휴식"
+      ],
+      "warning": ""
+    }
+  ],
+  "trackerTarget": {
+    "nodeId": "math",
+    "barId": "b2"
+  },
+  "trackerLogs": [
+    {
+      "id": "t1",
+      "sessionId": "t1",
+      "startMs": 1795849800000,
+      "endMs": 1795855200000,
+      "nodeId": "math",
+      "barId": "b2",
+      "registered": true,
+      "kind": "일반",
+      "title": "미적분 인강 27~28강",
+      "isExam": false,
+      "crashed": false
+    },
+    {
+      "id": "t2",
+      "sessionId": "t2",
+      "startMs": 1795838700000,
+      "endMs": 1795841400000,
+      "nodeId": "gym",
+      "barId": null,
+      "registered": true,
+      "kind": "일반",
+      "title": "근력",
+      "isExam": false,
+      "crashed": false
+    },
+    {
+      "id": "t3",
+      "sessionId": "t3",
+      "startMs": 1795863600000,
+      "endMs": 1795868100000,
+      "nodeId": null,
+      "barId": null,
+      "registered": false,
+      "kind": "일반",
+      "title": "",
+      "isExam": false,
+      "crashed": false
+    },
+    {
+      "id": "t4",
+      "sessionId": "t4",
+      "startMs": 1795924800000,
+      "endMs": 1795929600000,
+      "nodeId": "kor",
+      "barId": null,
+      "registered": true,
+      "kind": "시험",
+      "title": "모의고사 · 국어",
+      "isExam": true,
+      "crashed": false
+    },
+    {
+      "id": "t5",
+      "sessionId": "t5",
+      "startMs": 1795931400000,
+      "endMs": 1795937400000,
+      "nodeId": "math",
+      "barId": null,
+      "registered": true,
+      "kind": "시험",
+      "title": "모의고사 · 수학",
+      "isExam": true,
+      "crashed": false
+    },
+    {
+      "id": "t6",
+      "sessionId": "t6",
+      "startMs": 1795948200000,
+      "endMs": 1795953000000,
+      "nodeId": "kor",
+      "barId": null,
+      "registered": true,
+      "kind": "일반",
+      "title": "모의고사 국어 채점·오답",
+      "isExam": false,
+      "crashed": false
+    },
+    {
+      "id": "t8",
+      "sessionId": "t8",
+      "startMs": 1796014800000,
+      "endMs": null,
+      "nodeId": "bio27",
+      "barId": null,
+      "registered": false,
+      "kind": "일반",
+      "title": "",
+      "isExam": false,
+      "crashed": true
+    },
+    {
+      "id": "t9",
+      "sessionId": "t9",
+      "startMs": 1796043600000,
+      "endMs": 1796046600000,
+      "nodeId": null,
+      "barId": null,
+      "registered": false,
+      "kind": "일반",
+      "title": "",
+      "isExam": false,
+      "crashed": false
+    },
+    {
+      "id": "t10",
+      "sessionId": "t10",
+      "startMs": 1796076300000,
+      "endMs": 1796079300000,
+      "nodeId": "math",
+      "barId": "b2",
+      "registered": true,
+      "kind": "일반",
+      "title": "미적분 인강 32강 복습",
+      "isExam": false,
+      "crashed": false
+    }
+  ],
+  "examTemplates": [
+    {
+      "id": "x1",
+      "name": "수능 (전 과목)",
+      "kind": "복합",
+      "area": "수능",
+      "items": [
+        {
+          "subjectName": "국어",
+          "minutes": 80,
+          "laneId": "kor",
+          "breakMinutes": null,
+          "breakLabel": null
+        },
+        {
+          "subjectName": null,
+          "minutes": 0,
+          "laneId": null,
+          "breakMinutes": 30,
+          "breakLabel": null
+        },
+        {
+          "subjectName": "수학",
+          "minutes": 100,
+          "laneId": "math",
+          "breakMinutes": null,
+          "breakLabel": null
+        },
+        {
+          "subjectName": null,
+          "minutes": 0,
+          "laneId": null,
+          "breakMinutes": 50,
+          "breakLabel": "점심"
+        },
+        {
+          "subjectName": "영어",
+          "minutes": 70,
+          "laneId": null,
+          "breakMinutes": null,
+          "breakLabel": null
+        },
+        {
+          "subjectName": null,
+          "minutes": 0,
+          "laneId": null,
+          "breakMinutes": 20,
+          "breakLabel": null
+        },
+        {
+          "subjectName": "한국사",
+          "minutes": 30,
+          "laneId": null,
+          "breakMinutes": null,
+          "breakLabel": null
+        },
+        {
+          "subjectName": null,
+          "minutes": 0,
+          "laneId": null,
+          "breakMinutes": 10,
+          "breakLabel": null
+        },
+        {
+          "subjectName": "탐구 1 · 생명과학Ⅰ",
+          "minutes": 30,
+          "laneId": "bio27",
+          "breakMinutes": null,
+          "breakLabel": null
+        },
+        {
+          "subjectName": null,
+          "minutes": 0,
+          "laneId": null,
+          "breakMinutes": 2,
+          "breakLabel": null
+        },
+        {
+          "subjectName": "탐구 2",
+          "minutes": 30,
+          "laneId": null,
+          "breakMinutes": null,
+          "breakLabel": null
+        }
+      ]
+    },
+    {
+      "id": "x2",
+      "name": "국어",
+      "kind": "단일",
+      "area": "수능",
+      "items": [
+        {
+          "subjectName": "국어",
+          "minutes": 80,
+          "laneId": "kor",
+          "breakMinutes": null,
+          "breakLabel": null
+        }
+      ]
+    },
+    {
+      "id": "x3",
+      "name": "수학",
+      "kind": "단일",
+      "area": "수능",
+      "items": [
+        {
+          "subjectName": "수학",
+          "minutes": 100,
+          "laneId": "math",
+          "breakMinutes": null,
+          "breakLabel": null
+        }
+      ]
+    },
+    {
+      "id": "x4",
+      "name": "생명과학Ⅰ",
+      "kind": "단일",
+      "area": "수능",
+      "items": [
+        {
+          "subjectName": "생명과학Ⅰ",
+          "minutes": 30,
+          "laneId": "bio27",
+          "breakMinutes": null,
+          "breakLabel": null
+        }
+      ]
+    }
+  ],
+  "routines": [
+    {
+      "id": "r1",
+      "title": "물 2L",
+      "done": true,
+      "dayRule": "매일",
+      "qtyUnit": null,
+      "qtyGoal": null,
+      "qtyVal": 0,
+      "history6Days": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "r2",
+      "title": "스트레칭 10분",
+      "done": false,
+      "dayRule": "매일",
+      "qtyUnit": null,
+      "qtyGoal": null,
+      "qtyVal": 0,
+      "history6Days": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "r3",
+      "title": "영단어",
+      "done": false,
+      "dayRule": "매일",
+      "qtyUnit": "개",
+      "qtyGoal": 30,
+      "qtyVal": 0,
+      "history6Days": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "r4",
+      "title": "등교 준비물 챙기기",
+      "done": false,
+      "dayRule": "평일",
+      "qtyUnit": null,
+      "qtyGoal": null,
+      "qtyVal": 0,
+      "history6Days": [
+        1,
+        1,
+        null,
+        null,
+        1,
+        1
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "v1",
+      "title": "미적분 21~25강 개념",
+      "laneId": "math",
+      "stage": 2,
+      "dueDay": 701,
+      "postponements": 0,
+      "status": "ing",
+      "customIntervals": null
+    },
+    {
+      "id": "v2",
+      "title": "생명과학Ⅰ 3단원 유전 용어",
+      "laneId": "bio27",
+      "stage": 1,
+      "dueDay": 701,
+      "postponements": 0,
+      "status": "ing",
+      "customIntervals": null
+    },
+    {
+      "id": "v3",
+      "title": "국어 문학 2021 갈래별 특징",
+      "laneId": "kor",
+      "stage": 1,
+      "dueDay": 700,
+      "postponements": 0,
+      "status": "ing",
+      "customIntervals": null
+    },
+    {
+      "id": "v5",
+      "title": "수학Ⅱ 극한 성질",
+      "laneId": "math",
+      "stage": 3,
+      "dueDay": null,
+      "postponements": 0,
+      "status": "ok",
+      "customIntervals": null
+    },
+    {
+      "id": "v6",
+      "title": "생명과학Ⅰ 1단원 세포",
+      "laneId": "bio27",
+      "stage": 1,
+      "dueDay": null,
+      "postponements": 3,
+      "status": "exp",
+      "customIntervals": null
+    }
+  ],
+  "todos": [
+    {
+      "id": "d1",
+      "title": "인강 패스 연장하기",
+      "done": false,
+      "dueDay": null
+    },
+    {
+      "id": "d2",
+      "title": "모의고사 오답노트 새로 사기",
+      "done": false,
+      "dueDay": null
+    },
+    {
+      "id": "d3",
+      "title": "원서 접수 서류 목록 정리",
+      "done": false,
+      "dueDay": 735
+    },
+    {
+      "id": "d4",
+      "title": "책상 정리",
+      "done": true,
+      "dueDay": null
+    }
+  ],
+  "customAnalysisViews": [
+    {
+      "id": "cv1",
+      "name": "수능 수학 · 30일",
+      "startDay": 672,
+      "endDay": 701,
+      "lanes": [
+        "math",
+        "mathp"
+      ]
+    }
+  ],
+  "retros": [
+    {
+      "id": "q1",
+      "date": 700,
+      "title": "11월 넷째 주",
+      "units": [
+        {
+          "kind": "plan",
+          "conditionLabel": "11월 23일 ~ 11월 29일 · 전체",
+          "plannedCount": 16,
+          "doneCount": 9,
+          "totalMinutes": 1230,
+          "topLanes": [],
+          "question": null,
+          "thought": "감기로 이틀 빠진 걸 빼면 나쁘지 않았다. 국어 세트는 계획대로 갔다.",
+          "recalculatedNow": false
+        },
+        {
+          "kind": "q",
+          "conditionLabel": null,
+          "plannedCount": null,
+          "doneCount": null,
+          "totalMinutes": null,
+          "topLanes": [],
+          "question": "아쉬운 것",
+          "thought": "미적분 인강이 계속 밀린다. 주말 오전에 몰아서 보는 게 맞는지 다시 생각해 보기.",
+          "recalculatedNow": false
+        }
+      ]
+    }
+  ]
+}

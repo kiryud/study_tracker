@@ -73,6 +73,49 @@ class SqliteService {
   /// 앱 상태를 담는 칸 이름
   static const appStateCollection = 'app_state_v1';
 
+  /// 이 프로필 DB에 예시 데이터를 넣었는지(또는 넣을 필요가 없었는지) 표시.
+  /// 데이터 초기화 뒤에도 남겨서 예시를 다시 넣지 않는다.
+  static const seedMarkerCollection = 'seed_applied';
+
+  /// 지금 프로필 DB를 처음 열었으면(앱 상태도 표시도 없으면) [seed]를 앱 상태로
+  /// 넣고 표시를 남긴다. [seed]가 비어 있으면 표시만 남긴다. 넣었으면 true.
+  Future<bool> seedIfFresh(Map<String, dynamic> seed) async {
+    if (await loadCollection(seedMarkerCollection) != null) return false;
+    if (await loadCollection(appStateCollection) != null) {
+      await saveCollection(seedMarkerCollection, true);
+      return false;
+    }
+    if (seed.isNotEmpty) await saveCollection(appStateCollection, seed);
+    await saveCollection(seedMarkerCollection, true);
+    return seed.isNotEmpty;
+  }
+
+  /// 지금 프로필 DB의 앱 데이터와 스냅샷을 지운다. 예시 표시는 남긴다.
+  Future<void> clearAppData() async {
+    _memoryStore[_currentDbFileName]?.removeWhere(
+      (k, _) => k != seedMarkerCollection,
+    );
+    if (_db != null) {
+      try {
+        await _db!.delete(
+          'app_store',
+          where: 'collection != ?',
+          whereArgs: [seedMarkerCollection],
+        );
+        await _db!.delete('db_snapshots');
+      } catch (_) {}
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final prefix = 'db:$_currentDbFileName:';
+      for (final k in prefs.getKeys().toList()) {
+        if (k.startsWith(prefix) && k != '$prefix$seedMarkerCollection') {
+          await prefs.remove(k);
+        }
+      }
+    } catch (_) {}
+  }
+
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     await _onCreate(db, newVersion);
     // 2: 1층 노드 트리, 3: 트래커 칸(포모도로 | 스톱워치 | 시험 | 기록)

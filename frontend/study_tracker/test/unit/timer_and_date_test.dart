@@ -3,7 +3,6 @@ import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/feature/timer/service/timer_service.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
-import 'package:study_tracker/models/seed_data.dart';
 import '../helpers/test_data.dart';
 
 void main() {
@@ -55,7 +54,7 @@ void main() {
       // 1) 미수정 자손 노드는 부모(수능) 값을 상속
       final (f1, b1, _) = svc.resolveFocusBreak(
         nodeId: 'math',
-        tree: NodeTree(SeedData.defaultNodes()),
+        tree: NodeTree(TestData.seedNodes()),
         lanes: lanes,
         areaTimers: areaTimers,
         defaultFocusMin: 25,
@@ -78,7 +77,7 @@ void main() {
           .toList();
       final (f2, b2, _) = svc.resolveFocusBreak(
         nodeId: 'math',
-        tree: NodeTree(SeedData.defaultNodes()),
+        tree: NodeTree(TestData.seedNodes()),
         lanes: overriddenLanes,
         areaTimers: areaTimers,
         defaultFocusMin: 25,
@@ -90,7 +89,7 @@ void main() {
       // 3) 영역 오버라이드도 없으면 전체 설정 기본값 사용
       final (f3, b3, _) = svc.resolveFocusBreak(
         nodeId: 'gym',
-        tree: NodeTree(SeedData.defaultNodes()),
+        tree: NodeTree(TestData.seedNodes()),
         lanes: lanes,
         areaTimers: areaTimers,
         defaultFocusMin: 25,

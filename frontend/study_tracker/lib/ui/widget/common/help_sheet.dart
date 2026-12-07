@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../core/extensions/context_extensions.dart';
-import '../../../models/seed_data.dart';
 import 'allow_wrap.dart';
+import 'help_texts.dart';
 
 Future<void> showScreenHelpSheet(BuildContext context, String helpKey) {
   final lines =
-      SeedData.screenHelpTexts[helpKey] ??
+      screenHelpTexts[helpKey] ??
       const ['도움말', '현재 보고 있는 화면의 사용 방법을 안내해요.'];
   final title = lines.first;
   final paragraphs = lines.skip(1).toList();

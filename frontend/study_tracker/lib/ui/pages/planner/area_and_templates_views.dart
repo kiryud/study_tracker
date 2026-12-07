@@ -390,7 +390,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '기간별 영역 우선순위 (${curPeriod.name})',
+              curPeriod == null
+                  ? '기간별 영역 우선순위'
+                  : '기간별 영역 우선순위 (${curPeriod.name})',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -416,10 +418,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: curPeriod.areaOrder.length,
+          itemCount: curPeriod?.areaOrder.length ?? 0,
           onReorder: notifier.reorderAreaPriorityInCurrentPeriod,
           itemBuilder: (ctx, idx) {
-            final areaName = curPeriod.areaOrder[idx];
+            final areaName = curPeriod!.areaOrder[idx];
             final areaTimer = st.areaTimers[areaName];
             final areaLanes = st.lanes
                 .where((l) => l.area == areaName)
