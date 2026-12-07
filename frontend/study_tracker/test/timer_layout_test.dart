@@ -102,11 +102,11 @@ void main() {
 
   for (final size in const [Size(844, 390), Size(780, 360), Size(740, 360)]) {
     final name = '${size.width.toInt()}x${size.height.toInt()}';
-    testWidgets('가로 폰 $name 포모도로: 시계 칸 = 본문 폭 60% × 높이 전체, 눈금이 높이에 맞음, LED 같은 중심',
+    testWidgets('가로 폰 $name 포모도로: 시계 칸은 높이만 한 정사각형(위아래 여백 고르게), 눈금이 높이에 맞음, LED 같은 중심',
         (t) async {
       await _launch(t, size);
       final bodyRect = t.getRect(find.byType(TimerBodyLayout));
-      // 본문 = 트래커 몸통 스크롤 영역(위아래 여백 포함)
+      // 본문 = 앱 바 아래 트래커 몸통 스크롤 영역(위아래 여백 포함)
       final area = t.getRect(
         find
             .ancestor(
@@ -116,20 +116,35 @@ void main() {
             .first,
       );
       final pager = t.getRect(find.byType(PageView));
-      expect(pager.width, closeTo(bodyRect.width * 0.6, 1));
       expect(pager.height, closeTo(bodyRect.height, 0.5));
-      expect(pager.top - area.top, lessThanOrEqualTo(8.5), reason: '위 여백 8 이하');
-      expect(area.bottom - pager.bottom, lessThanOrEqualTo(8.5), reason: '아래 여백 8 이하');
-      // 원판은 칸에 맞추고(높이, 칸 폭이 더 좁으면 폭) 칸 가운데.
-      // 눈금 바깥 지름 ≥ min(칸 폭, 본문 높이 − 16). 오른쪽 '오늘 측정' 패널이
-      // 펼쳐져 있으면 칸 폭(본문 60%)이 높이보다 좁다.
+      // 높이만 한 정사각형. 오른쪽 칸 최소 폭이 안 남을 때만(740×360) 폭을 줄임
+      final side = math.min(
+        pager.height,
+        bodyRect.width - TimerBodyLayout.sideGap - TimerBodyLayout.sideMinVisible,
+      );
+      expect(pager.width, closeTo(side, 0.5));
+      final topGap = pager.top - area.top;
+      final bottomGap = area.bottom - pager.bottom;
+      expect(topGap, lessThanOrEqualTo(8.5), reason: '위 여백 8 이하');
+      expect(bottomGap, closeTo(topGap, 0.5), reason: '위아래 여백 같음');
+      // 원판은 칸을 채우고 칸 가운데, 눈금 바깥 지름 ≥ 본문 높이 − 16
       final disc = t.getRect(find.byType(PomodoroDiscWidget));
-      expect(disc.height, closeTo(math.min(pager.width, pager.height), 0.5));
+      expect(disc.height, closeTo(side, 0.5));
+      final discTop = disc.top - area.top;
+      expect(area.bottom - disc.bottom, closeTo(discTop, 0.5), reason: '원판 위아래 여백 같음');
       expect(disc.center.dx, closeTo(pager.center.dx, 0.5));
       expect(disc.center.dy, closeTo(pager.center.dy, 0.5));
       expect(
         PomodoroDiscWidget.tickDiameter(disc.height, fitTicks: true),
-        greaterThanOrEqualTo(math.min(pager.width, area.height - 16) - 0.5),
+        greaterThanOrEqualTo(math.min(side, area.height - 16) - 0.5),
+      );
+      if (size.width >= 780) {
+        expect(side, closeTo(pager.height, 0.5), reason: '780 이상은 높이를 채움');
+      }
+      // 오른쪽 칸은 남는 폭 전부, 적어도 최소 폭
+      expect(
+        bodyRect.right - pager.right - TimerBodyLayout.sideGap,
+        greaterThanOrEqualTo(TimerBodyLayout.sideMinVisible - 0.5),
       );
       // 오른쪽 칸은 시계 칸 + 간격 뒤에서 몸통 끝까지
       final play = t.getRect(find.byTooltip('시작'));
