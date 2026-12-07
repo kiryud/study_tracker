@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// 타이머 화면 몸통 배치. 자식은 [위 줄(대상·아이콘), 시계, 조작] 세 개.
+/// 타이머 화면 몸통 배치. 자식은 [위 줄(대상·아이콘), 시계, 조작, 아래] 네 개.
+/// [below](계층별 시간)는 시계 크기를 정할 때 세지 않고 몸통 아래에 붙인다.
+/// 그래서 측정 중 계층 줄이 생겨도 시계·버튼은 제자리이고, 넘치는 만큼은
+/// 바깥 스크롤로 본다.
 ///
 /// - 위아래: 위 줄과 조작을 먼저 놓고 남는 높이를 시계 칸이 전부 차지한다.
 ///   창이 커지면 시계도 커지고, 줄면 작아진다(상한 없음).
@@ -27,7 +30,8 @@ class TimerBodyLayout extends MultiChildRenderObjectWidget {
     required Widget top,
     required Widget clock,
     required Widget controls,
-  }) : super(children: [top, clock, controls]);
+    Widget below = const SizedBox.shrink(),
+  }) : super(children: [top, clock, controls, below]);
 
   final double viewportHeight;
 
@@ -60,6 +64,9 @@ class TimerBodyLayout extends MultiChildRenderObjectWidget {
 
   /// 위 줄 아래, 조작 위 간격
   static const gapTop = 16.0;
+
+  /// 몸통과 아래(계층별 시간) 사이
+  static const gapBelow = 18.0;
   static const gapControls = 8.0;
 
   /// 좌우 배치: 시계와 오른쪽 칸 사이, 오른쪽 칸 폭 범위
@@ -132,6 +139,7 @@ class RenderTimerBodyLayout extends RenderBox
     final top = firstChild!;
     final clock = childAfter(top)!;
     final controls = childAfter(clock)!;
+    final below = childAfter(controls)!;
     final w = constraints.maxWidth;
     final h = _viewportHeight;
 
@@ -168,11 +176,16 @@ class RenderTimerBodyLayout extends RenderBox
       size = constraints.constrain(
         Size(
           w,
-          topH +
-              TimerBodyLayout.gapTop +
-              clockH +
-              TimerBodyLayout.gapControls +
-              ctrlH,
+          _placeBelow(
+            below,
+            w,
+            barW,
+            topH +
+                TimerBodyLayout.gapTop +
+                clockH +
+                TimerBodyLayout.gapControls +
+                ctrlH,
+          ),
         ),
       );
       return;
@@ -208,15 +221,29 @@ class RenderTimerBodyLayout extends RenderBox
     final ry = (h - rightH * scale) / 2;
     _place(top, rx, ry);
     _place(controls, rx, ry + (top.size.height + TimerBodyLayout.gapTop) * scale);
-    size = constraints.constrain(Size(w, h));
+    size = constraints.constrain(Size(w, _placeBelow(below, w, barW, h)));
+  }
+
+  /// 아래 자식을 몸통([mainH]) 밑 가운데에 놓고 전체 높이를 돌려준다.
+  double _placeBelow(RenderBox below, double w, double barW, double mainH) {
+    final bh = _layWidth(below, barW);
+    if (bh <= 0) {
+      _place(below, 0, mainH);
+      return mainH;
+    }
+    _place(below, (w - barW) / 2, mainH + TimerBodyLayout.gapBelow);
+    return mainH + TimerBodyLayout.gapBelow + bh;
   }
 
   /// 좌우 배치에서 오른쪽 칸(위 줄·조작)을 줄인 비율. 1이면 원래 크기.
   double get rightScale => _rightScale;
   double _rightScale = 1;
 
+  /// 줄이는 것은 오른쪽 칸(위 줄·조작)만
   bool _scaled(RenderBox child) =>
-      _side && _rightScale < 1 && child != childAfter(firstChild!);
+      _side &&
+      _rightScale < 1 &&
+      (child == firstChild || child == childAfter(childAfter(firstChild!)!));
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {

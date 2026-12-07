@@ -131,6 +131,7 @@ void main() {
         (t) async {
       await _launch(t, size);
       _notifier(t)
+        ..setTrackerTarget(null) // 계층별 시간 없이 구간 칸만
         ..setTrackerSubTab(.stopwatch)
         ..startOrTogglePauseTimer();
       await _settle(t);

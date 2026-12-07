@@ -8,6 +8,7 @@ class ChipRow extends StatelessWidget {
     required this.children,
     this.spacing = 6,
     this.center = false,
+    this.startAtEnd = false,
   });
 
   final List<Widget> children;
@@ -15,6 +16,9 @@ class ChipRow extends StatelessWidget {
 
   /// true면 남는 폭이 있을 때 가운데 정렬
   final bool center;
+
+  /// true면 넘칠 때 처음에 끝(오른쪽)이 보이게. 경로처럼 마지막이 중요한 줄.
+  final bool startAtEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,7 @@ class ChipRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, cons) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        reverse: startAtEnd,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: cons.hasBoundedWidth ? cons.maxWidth : 0,

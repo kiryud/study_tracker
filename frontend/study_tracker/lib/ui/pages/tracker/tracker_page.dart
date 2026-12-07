@@ -14,8 +14,11 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../feature/timer/provider/timer_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/node_tree.dart';
+import '../../../models/tracker_levels.dart';
 import '../../../models/seed_data.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/node_color.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import 'widgets/timer_body_layout.dart';
 import 'widgets/tracker_visuals.dart';
@@ -304,6 +307,79 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
+  /// 측정 중 대상 칸: 고르기 창을 지금 노드 자리에서 열고, 고르면
+  /// "지금 → 앞으로"를 확인한 뒤 재는 노드만 바꾼다(구간을 끊고 새로 엶).
+  Future<void> _moveActiveTarget(
+    BuildContext context,
+    AppState st,
+    AppStateNotifier notifier,
+  ) async {
+    final from = st.trackerTarget?.nodeId;
+    final picked = await showNodePickerSheet(
+      context,
+      title: '재는 대상 옮기기',
+      verb: '여기로 넘어가기',
+      allowPlanLink: false,
+      start: from,
+    );
+    if (picked == null || !context.mounted) return;
+    if (picked.nodeId == from) {
+      context.showAppSnackBar('지금 재고 있는 대상이에요.');
+      return;
+    }
+    final c = context.colors;
+    Widget line(String label, String path) => Row(
+      children: [
+        SizedBox(
+          width: 48,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, color: c.mute),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            path,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 14, color: c.ink),
+          ),
+        ),
+      ],
+    );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          '${st.nodeLabel(picked.nodeId)}로 넘어가기',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            line('지금', st.formatTargetPath(st.trackerTarget)),
+            const SizedBox(height: 8),
+            line('앞으로', st.formatTargetPath(picked)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('넘어가기'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) notifier.moveActiveTarget(picked);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
@@ -316,13 +392,17 @@ class _NormalTimerView extends ConsumerWidget {
     final isStopwatch = st.trackerSubTab == .stopwatch;
     final showDial = !isStopwatch && st.pomoView == .dial;
 
-    final (focusMin, breakMin, _) = timerSvc.resolveFocusBreak(
-      target: st.trackerTarget,
+    // 측정 중에는 시작할 때 정한 집중·휴식 시간(노드를 옮겨도 그대로)
+    final (resolvedFocus, resolvedBreak, _) = timerSvc.resolveFocusBreak(
+      nodeId: st.trackerTarget?.nodeId,
+      tree: st.tree,
       lanes: st.lanes,
       areaTimers: st.areaTimers,
       defaultFocusMin: st.defaultFocusMin,
       defaultBreakMin: st.defaultBreakMin,
     );
+    final focusMin = run?.focusMin ?? resolvedFocus;
+    final breakMin = run?.breakMin ?? resolvedBreak;
 
     final computed = timerSvc.computeView(
       kind: isStopwatch ? .stopwatch : .pomo,
@@ -334,13 +414,7 @@ class _NormalTimerView extends ConsumerWidget {
     );
 
     final target = st.trackerTarget;
-    final targetColor = target == null
-        ? c.line
-        : (target.laneId != null
-              ? AppColors.parseHex(
-                  st.laneById(target.laneId)?.colorHex ?? '#3150D0',
-                )
-              : AppColors.areaColor(target.area ?? ''));
+    final targetColor = nodeDotColor(st, target?.nodeId) ?? c.line;
 
     final targetSubText = target == null
         ? '눌러서 대상 고르기 · 멈출 때 정해도 돼요'
@@ -359,18 +433,17 @@ class _NormalTimerView extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
               onTap: () async {
                 if (run != null) {
-                  context.showAppSnackBar(
-                    '측정 중에는 대상을 바꿀 수 없어요.',
-                  );
-                                      return;
-                                    }
-                                    final picked = await showNodePickerSheet(
-                                      context,
-                                    );
-                                    if (picked != null) {
-                                      notifier.setTrackerTarget(picked);
-                                    }
-                                  },
+                  await _moveActiveTarget(context, st, notifier);
+                  return;
+                }
+                final picked = await showNodePickerSheet(
+                  context,
+                  start: target?.nodeId,
+                );
+                if (picked != null) {
+                  notifier.setTrackerTarget(picked);
+                }
+              },
                                   child: Container(
                                     constraints: const BoxConstraints(
                                       minHeight: 56,
@@ -423,9 +496,7 @@ class _NormalTimerView extends ConsumerWidget {
                                           ),
                                         ),
                                         Icon(
-                                          run != null
-                                              ? LucideIcons.lock
-                                              : LucideIcons.chevronRight,
+                                          LucideIcons.chevronRight,
                                           size: 16,
                                           color: c.mute,
                                         ),
@@ -516,7 +587,11 @@ class _NormalTimerView extends ConsumerWidget {
       pageBuilder: clockFor,
     );
 
-    // 옵션 바·조작 버튼·하위 대상 목록
+    // 측정 중이고 재는 노드가 있으면 루트부터 지금 노드까지 계층별 시간
+    final showLevels =
+        run != null && st.tree.contains(target?.nodeId);
+
+    // 옵션 바·조작 버튼·계층별 시간
     final controls = Column(
       children: [
         // 고정 40dp 옵션 바 (포모도로 칸: 사이클|무중단, 스톱워치: 구간 기록)
@@ -533,7 +608,7 @@ class _NormalTimerView extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
 
-        // 조작 버튼 (정지 / 시작·일시정지 / 하위 대상 동시 측정)
+        // 조작 버튼 (정지 / 시작·일시정지). 시작 버튼이 가운데에 오게 오른쪽은 빈칸.
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -562,59 +637,9 @@ class _NormalTimerView extends ConsumerWidget {
               onTap: notifier.startOrTogglePauseTimer,
             ),
             const SizedBox(width: 22),
-            _CircleActionBtn(
-              size: 56,
-              backgroundColor: c.surf2,
-              foregroundColor: c.ink,
-              enabled:
-                  run != null &&
-                  target != null &&
-                  target.area != null &&
-                  target.laneId == null,
-              icon: LucideIcons.layers,
-              tooltip: '하위 대상 동시 측정',
-              onTap: () async {
-                final child = await showNodePickerSheet(
-                  context,
-                  title: '하위 대상 더하기',
-                  allowParentArea: false,
-                  allowPlanLink: false,
-                  restrictToParentArea: target?.area,
-                );
-                if (!context.mounted || child?.laneId == null) {
-                  return;
-                }
-                final ok = notifier.addHierarchicalChildTimer(
-                  child!.laneId!,
-                );
-                if (!ok) {
-                  context.showAppSnackBar(
-                    '${st.formatTargetPath(target)} 아래 대상만 더할 수 있어요.',
-                  );
-                }
-              },
-            ),
+            const SizedBox(width: 56),
           ],
         ),
-
-        // 계층 동시 타이머 활성 자식 목록
-        if (run != null && run.children.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '동시에 재는 하위 대상',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: c.mute,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          for (final (idx, kid) in run.children.indexed)
-            _buildChildTimerRow(c, st, run, kid, idx, notifier),
-        ],
 
         // 포모도로 칸: 보기 원판(시계) | 카운트다운(LED 숫자), 아이콘만.
         // 눌러서 고르거나 캡슐·시계를 좌우로 밀어 옮긴다. 같은 측정이라 측정 중에도.
@@ -671,7 +696,28 @@ class _NormalTimerView extends ConsumerWidget {
                             skin: st.numberSkin,
                             large: true,
                           ),
-                          laps: lapList,
+                          // 계층별 시간은 구간 목록 칸 위쪽, 칸 높이의 절반까지만
+                          // (넘치면 그 안에서 스크롤). 숫자·버튼은 제자리.
+                          laps: showLevels
+                              ? LayoutBuilder(
+                                  builder: (context, box) => Column(
+                                    children: [
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxHeight: box.maxHeight / 2,
+                                        ),
+                                        // 넘치면 지금 노드(맨 아래)가 먼저 보이게
+                                        child: const SingleChildScrollView(
+                                          reverse: true,
+                                          child: _LevelTimes(),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Expanded(child: lapList),
+                                    ],
+                                  ),
+                                )
+                              : lapList,
                           controls: controls,
                           landscape: context.isHeightCompact,
                         )
@@ -687,6 +733,10 @@ class _NormalTimerView extends ConsumerWidget {
                               top: topRow,
                               clock: clockArea,
                               controls: controls,
+                              // 계층별 시간: 시계 크기에 안 들어가고 몸통 아래
+                              below: showLevels
+                                  ? const _LevelTimes()
+                                  : const SizedBox.shrink(),
                             ),
                           ),
                         ),
@@ -776,67 +826,6 @@ class _NormalTimerView extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChildTimerRow(
-    AppColors c,
-    AppState st,
-    ActiveTimerRun run,
-    ChildTimerRun kid,
-    int idx,
-    AppStateNotifier notifier,
-  ) {
-    final lane = st.laneById(kid.laneId);
-    final effectiveNow = run.paused ? (run.pausedAtMs ?? st.nowEpochMs) : st.nowEpochMs;
-    final sec = kid.ended
-        ? kid.frozenSeconds
-        : ((effectiveNow - kid.startMs - (run.pauseAccMs - kid.pauseAccAtStartMs)) /
-                  1000.0)
-              .clamp(0.0, 864000.0);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        border: Border.all(color: c.line),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 9,
-            height: 9,
-            decoration: BoxDecoration(
-              color: AppColors.parseHex(lane?.colorHex ?? '#3150D0'),
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              lane?.parts.skip(1).join(' › ') ?? kid.laneId,
-              style: TextStyle(fontSize: 13, color: c.ink),
-            ),
-          ),
-          Text(
-            StudyDateUtils.formatClockSeconds(sec),
-            style: TextStyle(
-              fontSize: 16,
-              color: c.ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (kid.ended)
-            Text('멈춤', style: TextStyle(fontSize: 12, color: c.mute))
-          else
-            TextButton(
-              onPressed: () => notifier.stopChildTimerAt(idx),
-              child: const Text('멈추기'),
             ),
         ],
       ),
@@ -970,13 +959,12 @@ class _NormalTimerView extends ConsumerWidget {
                     ),
                     Expanded(
                       child: Text(
-                        r.laneId != null
-                            ? (st.laneById(r.laneId)?.shortLabel ?? '')
-                            : '영역 없음',
+                        st.nodeLabel(r.nodeId),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          color: r.laneId != null ? c.ink : c.amber,
+                          color: r.nodeId != null ? c.ink : c.amber,
                         ),
                       ),
                     ),
@@ -1183,6 +1171,170 @@ class _CapsuleSwipeState extends State<_CapsuleSwipe> {
 /// 스톱워치 칸 몸통. 바깥 스크롤 없이 받은 높이 안에서만 배치한다.
 /// - 세로: 대상 줄, 숫자(높이의 30%), 구간 목록(남는 높이 전부), 버튼 묶음(아래 고정)
 /// - 가로 폰(heightCompact): 왼쪽 40%에 대상 줄·숫자·버튼 묶음, 오른쪽 60%에 구간 목록
+enum _LevelStop { thisLevel, all }
+
+/// 계층별 시간: 루트부터 지금 재는 노드까지 들여쓰기. 계층마다 이번 세션에서
+/// 그 노드와 자손을 잰 시간과 멈춤 버튼. 루트의 멈춤은 바로 모두 멈추기.
+class _LevelTimes extends ConsumerWidget {
+  const _LevelTimes();
+
+  static const rowHeight = 40.0;
+  static const indent = 18.0;
+
+  Future<void> _stop(
+    BuildContext context,
+    AppStateNotifier notifier,
+    TreeNode node,
+  ) async {
+    if (node.isRoot) {
+      notifier.stopLevel(node.id);
+      return;
+    }
+    final c = context.colors;
+    Widget choice(String label, String sub, _LevelStop v, BuildContext ctx) =>
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: () => Navigator.of(ctx).pop(v),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              alignment: Alignment.centerLeft,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
+                ),
+                Text(
+                  sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: c.mute),
+                ),
+              ],
+            ),
+          ),
+        );
+    final picked = await showDialog<_LevelStop>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          '${node.name} 멈추기',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AllowWrap(child: Text('어디까지 멈출까요?')),
+            const SizedBox(height: 14),
+            choice('이 계층만 멈추기', '위 계층은 계속 재요', .thisLevel, ctx),
+            const SizedBox(height: 8),
+            choice('모두 멈추기', '결과 창으로', .all, ctx),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('취소'),
+          ),
+        ],
+      ),
+    );
+    switch (picked) {
+      case .thisLevel:
+        notifier.stopLevel(node.id);
+      case .all:
+        notifier.stopActiveTimer();
+      case null:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final st = ref.watch(appStateProvider);
+    final notifier = ref.read(appStateProvider.notifier);
+    final chain = st.tree.ancestors(st.trackerTarget?.nodeId);
+    if (st.activeRun == null || chain.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const ValueKey('level_times'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '계층별 시간',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: c.mute,
+          ),
+        ),
+        const SizedBox(height: 6),
+        for (final (depth, n) in chain.indexed)
+          Container(
+            key: ValueKey('level_row_${n.id}'),
+            height: rowHeight,
+            margin: EdgeInsets.only(left: depth * indent, bottom: 6),
+            padding: const EdgeInsets.only(left: 10, right: 2),
+            decoration: BoxDecoration(
+              color: n.isRoot ? c.surf : null,
+              border: Border.all(color: c.line),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: nodeDotColor(st, n.id) ?? c.line,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    n.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: c.ink),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  StudyDateUtils.formatClockSeconds(
+                    notifier.sessionSecondsUnder(n.id),
+                  ),
+                  key: ValueKey('level_time_${n.id}'),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: c.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                IconButton(
+                  tooltip: '${n.name} 멈추기',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(LucideIcons.square, size: 16, color: c.ink),
+                  onPressed: () => _stop(context, notifier, n),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _StopwatchBody extends StatelessWidget {
   const _StopwatchBody({
     required this.top,
@@ -1900,12 +2052,20 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
 
-    final sorted = [...st.trackerLogs]..sort((a, b) {
-      if (_sort == 'old') return a.startMs.compareTo(b.startMs);
-      if (_sort == 'len') {
-        return b.durationSeconds.compareTo(a.durationSeconds);
-      }
-      return b.startMs.compareTo(a.startMs);
+    // 한 번 측정(세션) 단위로 묶어 정렬. 세션 안 구간은 시간순.
+    final bySession = <String, List<TrackerLogEntry>>{};
+    for (final r in st.trackerLogs) {
+      bySession.putIfAbsent(r.sessionId, () => []).add(r);
+    }
+    double len(List<TrackerLogEntry> ss) =>
+        ss.fold<double>(0, (a, r) => a + r.durationSeconds);
+    final sorted = [
+      for (final ss in bySession.values)
+        ss..sort((a, b) => a.startMs.compareTo(b.startMs)),
+    ]..sort((a, b) {
+      if (_sort == 'old') return a.first.startMs.compareTo(b.first.startMs);
+      if (_sort == 'len') return len(b).compareTo(len(a));
+      return b.first.startMs.compareTo(a.first.startMs);
     });
 
     return Column(
@@ -2003,16 +2163,52 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     );
   }
 
+  /// 구간이 여럿인 세션의 머리 줄: 시작~끝 · 구간 수 · 합
+  Widget _sessionHeader(AppColors c, List<TrackerLogEntry> ses) {
+    final end = ses.last.endMs;
+    final total = ses.fold<double>(0, (a, r) => a + r.durationSeconds);
+    return Container(
+      key: ValueKey('log_session_${ses.first.sessionId}'),
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: c.surf,
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${StudyDateUtils.formatHmFromEpochMs(ses.first.startMs)}~${end != null ? StudyDateUtils.formatHmFromEpochMs(end) : '??:??'} · 구간 ${ses.length}개',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: c.ink,
+              ),
+            ),
+          ),
+          Text(
+            StudyDateUtils.formatDurationSeconds(total),
+            maxLines: 1,
+            style: TextStyle(fontSize: 12.5, color: c.mute),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTimeLogList(
     AppColors c,
     AppState st,
-    List<TrackerLogEntry> sorted,
+    List<List<TrackerLogEntry>> sorted,
     AppStateNotifier notifier,
   ) {
-    final grouped = <String, List<TrackerLogEntry>>{};
-    for (final r in sorted) {
-      final k = StudyDateUtils.formatYmdWeekFromEpochMs(r.startMs);
-      grouped.putIfAbsent(k, () => []).add(r);
+    final grouped = <String, List<List<TrackerLogEntry>>>{};
+    for (final ses in sorted) {
+      final k = StudyDateUtils.formatYmdWeekFromEpochMs(ses.first.startMs);
+      grouped.putIfAbsent(k, () => []).add(ses);
     }
 
     return ListView(
@@ -2033,14 +2229,18 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                   ),
                 ),
                 Text(
-                  '${StudyDateUtils.formatDurationSeconds(entry.value.where((r) => r.endMs != null && !r.isExam).fold<double>(0, (a, r) => a + r.durationSeconds))} 공부',
+                  '${StudyDateUtils.formatDurationSeconds(entry.value.expand((ses) => ses).where((r) => r.endMs != null && !r.isExam).fold<double>(0, (a, r) => a + r.durationSeconds))} 공부',
                   style: TextStyle(fontSize: 12, color: c.mute),
                 ),
               ],
             ),
           ),
-          for (final r in entry.value)
-            InkWell(
+          for (final ses in entry.value) ...[
+            if (ses.length > 1) _sessionHeader(c, ses),
+            for (final r in ses)
+            Padding(
+              padding: EdgeInsets.only(left: ses.length > 1 ? 16 : 0),
+              child: InkWell(
               onTap: () => _openEditSheet(r),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 58),
@@ -2054,11 +2254,7 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                       width: 4,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: r.laneId != null
-                            ? AppColors.parseHex(
-                                st.laneById(r.laneId)?.colorHex ?? '#3150D0',
-                              )
-                            : Colors.transparent,
+                        color: nodeDotColor(st, r.nodeId) ?? Colors.transparent,
                         borderRadius: const BorderRadius.horizontal(
                           right: Radius.circular(3),
                         ),
@@ -2100,23 +2296,19 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            r.laneId != null
-                                ? (st.laneById(r.laneId)?.path ?? '')
-                                : (r.area ?? '영역 없음'),
+                            st.nodePath(r.nodeId),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: r.laneId != null || r.area != null
-                                  ? c.ink
-                                  : c.amber,
+                              color: r.nodeId != null ? c.ink : c.amber,
                             ),
                           ),
                           Text(
                             r.crashed
                                 ? '앱이 꺼져서 끝 시간이 비어 있어요 · 눌러서 고치기'
-                                : '${r.title.isNotEmpty ? r.title : (r.laneId != null ? '한 일' : '등록하면 플래너의 "한 일"이 돼요')}${r.isExam ? ' · 시험 (공부 시간 아님)' : ''}',
+                                : '${r.title.isNotEmpty ? r.title : (r.nodeId != null ? '한 일' : '등록하면 플래너의 "한 일"이 돼요')}${r.isExam ? ' · 시험 (공부 시간 아님)' : ''}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -2185,6 +2377,8 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                 ),
               ),
             ),
+            ),
+          ],
         ],
       ],
     );
@@ -2193,11 +2387,8 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
   Widget _buildNodeSummaryList(AppColors c, AppState st) {
     final map = <String, ({Color color, double studySec, double examSec})>{};
     for (final r in st.trackerLogs.where((x) => x.endMs != null)) {
-      final lane = st.laneById(r.laneId);
-      final key = lane?.path ?? (r.area ?? '영역 없음');
-      final col = lane != null
-          ? AppColors.parseHex(lane.colorHex)
-          : c.faint;
+      final key = st.nodePath(r.nodeId);
+      final col = nodeDotColor(st, r.nodeId) ?? c.faint;
       final prev = map[key] ?? (color: col, studySec: 0.0, examSec: 0.0);
       map[key] = (
         color: col,
@@ -2330,7 +2521,9 @@ class _StopResultSheetOverlayState
     final notifier = ref.read(appStateProvider.notifier);
     final res = widget.result;
 
-    final laneId = _target?.laneId;
+    // 계획 연결은 줄(말단)을 골랐을 때만
+    final laneId = st.laneById(_target?.nodeId)?.id;
+    final levels = res.isExam ? const <LevelTime>[] : levelTimes(st.tree, res.segments);
     final periodBar = laneId == null
         ? null
         : st.bars
@@ -2440,6 +2633,67 @@ class _StopResultSheetOverlayState
                   ),
                 ),
               ],
+              // 계층별 시간: 이번 세션에 거친 노드와 조상, 노드마다 자기와
+              // 자손에서 잰 시간
+              if (levels.length > 1) ...[
+                const SizedBox(height: 14),
+                Text(
+                  '계층별 시간',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: c.mute,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  key: const ValueKey('result_levels'),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: c.line),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      for (final lv in levels)
+                        Padding(
+                          key: ValueKey('result_level_${lv.node.id}'),
+                          padding: EdgeInsets.only(
+                            left: lv.depth * 14.0,
+                            top: 5,
+                            bottom: 5,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  lv.node.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 13, color: c.ink),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                StudyDateUtils.formatDurationSeconds(lv.seconds),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: c.ink,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               // 스톱워치 구간: 저장 전에 무엇이었는지 적거나 고친다
               if (!res.isExam && res.laps.isNotEmpty) ...[
                 const SizedBox(height: 14),
@@ -2479,6 +2733,7 @@ class _StopResultSheetOverlayState
                   final picked = await showNodePickerSheet(
                     context,
                     title: '대상 바꾸기',
+                    start: _target?.nodeId,
                   );
                   if (picked != null) {
                     setState(() {
@@ -2819,13 +3074,16 @@ class _FullscreenTimerOverlayState
   }
 
   Widget _buildNormalFullscreenCenter(AppState st, dynamic timerSvc) {
-    final (fMin, bMin, _) = timerSvc.resolveFocusBreak(
-      target: st.trackerTarget,
+    final (rf, rb, _) = timerSvc.resolveFocusBreak(
+      nodeId: st.trackerTarget?.nodeId,
+      tree: st.tree,
       lanes: st.lanes,
       areaTimers: st.areaTimers,
       defaultFocusMin: st.defaultFocusMin,
       defaultBreakMin: st.defaultBreakMin,
     );
+    final fMin = st.activeRun?.focusMin ?? rf;
+    final bMin = st.activeRun?.breakMin ?? rb;
     final isStopwatch = st.activeRun?.kind == TimerKind.stopwatch;
     final computed = timerSvc.computeView(
       kind: isStopwatch ? TimerKind.stopwatch : TimerKind.pomo,

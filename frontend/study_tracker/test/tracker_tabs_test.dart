@@ -184,15 +184,17 @@ void main() {
       expect(t.getRect(find.byType(PomodoroDiscWidget)).left, closeTo(discLeft, 0.5));
 
       final g = await t.startGesture(pager(t));
+      double? leftAt10;
       for (var i = 0; i < 20; i++) {
         await g.moveBy(const Offset(-12, 0));
         await t.pump(const Duration(milliseconds: 100));
+        if (i == 9) leftAt10 = t.getRect(find.byType(PomodoroDiscWidget)).left;
       }
-      // 끄는 중: 원판이 손가락만큼 왼쪽으로
-      expect(
-        t.getRect(find.byType(PomodoroDiscWidget)).left,
-        closeTo(discLeft - 240, 1),
-      );
+      // 끄는 중: 원판이 손가락만큼 왼쪽으로. 측정 중에는 계층별 시간이 몸통
+      // 아래에 붙어 세로 스크롤과 겨루므로 처음 터치 슬롭만큼은 늦게 따라온다.
+      final left = t.getRect(find.byType(PomodoroDiscWidget)).left;
+      expect(left, closeTo(leftAt10! - 120, 1), reason: '잡힌 뒤로는 손가락과 1:1');
+      expect(left, inInclusiveRange(discLeft - 240, discLeft - 240 + kTouchSlop + 6));
       expect(play(t), before, reason: '버튼은 넘겨도 제자리');
       // 멈췄다 놓음: 속도 없이 끈 거리(반 쪽 넘음)만으로 넘어가야 함
       await t.pump(const Duration(milliseconds: 300));
@@ -315,6 +317,7 @@ void main() {
 
   testWidgets('스톱워치 세로: 숫자 위, 구간 목록이 남는 높이, 버튼 아래 고정', (t) async {
     final (n, _) = await _launch(t);
+    n.setTrackerTarget(null); // 계층별 시간 없이 구간 칸만
     n.setTrackerSubTab(.stopwatch);
     n.startOrTogglePauseTimer();
     await _settle(t);
