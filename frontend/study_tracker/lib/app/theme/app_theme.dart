@@ -22,6 +22,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.reasonC,
     required this.ok,
     required this.rec,
+    required this.rest,
   });
 
   final Color bg;
@@ -46,6 +47,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color reasonC;
   final Color ok;
   final Color rec;
+
+  /// 쉬는 시간(시험 타이머 쉬는 시간 진행 막대 등)
+  final Color rest;
 
   /// 앱 프라임 컬러(라이트·다크 공통). 여기 한 곳만 바꾸면 된다.
   /// 청록 #50BCDF. 내비 선택 표시(배경 + 흰 글자)도 이 색 그대로 쓴다.
@@ -82,6 +86,7 @@ class AppColors extends ThemeExtension<AppColors> {
     reasonC: Color(0xFFEEF0F3),
     ok: Color(0xFF18804F),
     rec: Color(0xFF1D6F52),
+    rest: Color(0xFF26A69A),
   );
 
   static const dark = AppColors(
@@ -104,6 +109,7 @@ class AppColors extends ThemeExtension<AppColors> {
     reasonC: Color(0xFF22252C),
     ok: Color(0xFF5FD39A),
     rec: Color(0xFF6FD0A6),
+    rest: Color(0xFF4DB6AC),
   );
 
   /// 영역 루트에 색이 없을 때 쓰는 기본 영역 색
@@ -141,6 +147,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? reasonC,
     Color? ok,
     Color? rec,
+    Color? rest,
   }) {
     return AppColors(
       bg: bg ?? this.bg,
@@ -162,6 +169,7 @@ class AppColors extends ThemeExtension<AppColors> {
       reasonC: reasonC ?? this.reasonC,
       ok: ok ?? this.ok,
       rec: rec ?? this.rec,
+      rest: rest ?? this.rest,
     );
   }
 
@@ -188,6 +196,7 @@ class AppColors extends ThemeExtension<AppColors> {
       reasonC: Color.lerp(reasonC, other.reasonC, t)!,
       ok: Color.lerp(ok, other.ok, t)!,
       rec: Color.lerp(rec, other.rec, t)!,
+      rest: Color.lerp(rest, other.rest, t)!,
     );
   }
 }

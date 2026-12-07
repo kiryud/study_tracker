@@ -1665,7 +1665,7 @@ class _ExamTimerView extends ConsumerWidget {
                 minHeight: 6,
                 value: totalSec > 0 ? (elapsed / totalSec).clamp(0.0, 1.0) : 0,
                 backgroundColor: c.surf2,
-                color: isTest ? c.pri : const Color(0xFF26A69A),
+                color: isTest ? c.pri : c.rest,
               ),
             ),
           ),
