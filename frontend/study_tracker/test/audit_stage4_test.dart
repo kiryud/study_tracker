@@ -342,4 +342,39 @@ void main() {
       await h.dispose();
     });
   });
+
+  group('∞ 보기 주 시작 요일', () {
+    testWidgets('주 시작을 일요일로 하면 1행이 일요일부터, 머리 요일도 일부터', (t) async {
+      final h = await AppHarness.launch(t, size: const Size(1280, 900));
+      h.n.updateGeneralPlannerSettings(weekStartDay: 6);
+      h.n.selectMainTab(.planner);
+      h.n.setPlannerSubTab(.calendar);
+      h.n.setCalendarViewMode(.infinite);
+      h.n.setInfiniteUnit(.week);
+      await AppHarness.settle(t);
+      if (!h.st.infiniteCalExpanded) {
+        h.n.toggleInfiniteCalendarFold();
+        await AppHarness.settle(t);
+      }
+      final today = h.st.todayIndex;
+      final sun = h.st.weekStartOf(today);
+      double yOf(int d) => t.getTopLeft(find.byKey(ValueKey('inf_day_$d'))).dy;
+      expect(yOf(sun), yOf(today), reason: '일요일과 오늘이 같은 행');
+      expect(yOf(sun + 6), yOf(today));
+      expect(yOf(sun - 1), isNot(yOf(today)), reason: '토요일은 앞 행');
+      final heads = [
+        for (var k = 0; k < 7; k++)
+          t
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(ValueKey('inf_wd_$k')),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+      ];
+      expect(heads, ['일', '월', '화', '수', '목', '금', '토']);
+      await h.dispose();
+    });
+  });
 }

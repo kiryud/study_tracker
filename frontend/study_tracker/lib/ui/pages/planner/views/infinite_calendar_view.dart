@@ -54,15 +54,22 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   bool _syncingV = false;
   bool _syncingH = false;
   late int _topAnchoredDay;
-  InfiniteRowUnit? _lastUnit;
+
+  /// 지난 빌드의 행 나눔(단위·주 시작 요일). 바뀌면 맨 윗날을 다시 맞춘다.
+  (InfiniteRowUnit, int)? _lastUnit;
   double _pinchBaseScale = 1.0;
   bool _pinchTriggered = false;
 
   @override
   void initState() {
     super.initState();
-    _topAnchoredDay = ref.read(appStateProvider).todayIndex;
-    final initialRow = (_topAnchoredDay ~/ 7 - 3).clamp(0, 250);
+    final st0 = ref.read(appStateProvider);
+    _topAnchoredDay = st0.todayIndex;
+    final model0 = _InfiniteRowModel.of(st0.infiniteUnit, st0.weekStartDay);
+    final initialRow = (model0.rowOfDay(_topAnchoredDay) - 3).clamp(
+      0,
+      model0.rowCount - 1,
+    );
     final initialOffset = initialRow * cellSize;
 
     _vCalCtrl = ScrollController(initialScrollOffset: initialOffset);
@@ -116,7 +123,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
   void _updateTopDayFromScroll(double offset) {
     final st = ref.read(appStateProvider);
-    final model = _InfiniteRowModel.of(st.infiniteUnit);
+    final model = _InfiniteRowModel.of(st.infiniteUnit, st.weekStartDay);
     final row = (offset / cellSize).floor().clamp(0, model.rowCount - 1);
     final nextDay = model.rowStartDay(row);
     if ((model.rowOfDay(_topAnchoredDay) - row).abs() >= 1) {
@@ -206,8 +213,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
 
-    if (_lastUnit != null && _lastUnit != st.infiniteUnit) {
-      final newModel = _InfiniteRowModel.of(st.infiniteUnit);
+    final rowKey = (st.infiniteUnit, st.weekStartDay);
+    if (_lastUnit != null && _lastUnit != rowKey) {
+      final newModel = _InfiniteRowModel.of(st.infiniteUnit, st.weekStartDay);
       final targetOffset = (newModel.rowOfDay(_topAnchoredDay) * cellSize)
           .clamp(0.0, 999999.0);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -215,9 +223,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         if (_vLaneCtrl.hasClients) _vLaneCtrl.jumpTo(targetOffset);
       });
     }
-    _lastUnit = st.infiniteUnit;
+    _lastUnit = rowKey;
 
-    final rowModel = _InfiniteRowModel.of(st.infiniteUnit);
+    final rowModel = _InfiniteRowModel.of(st.infiniteUnit, st.weekStartDay);
     final headerRows = st.infiniteHeaderLines; // 2 or 3
     final headerHeight = headerRows * cellSize;
     final isWeekUnit = st.infiniteUnit == .week;
@@ -548,11 +556,17 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   child: Icon(LucideIcons.rotateCcw, size: 14, color: c.mute),
                 ),
                 if (isWeekUnit)
-                  for (final wd
-                      in (st.infiniteCalExpanded
-                          ? StudyDateUtils.weekdaysKo
-                          : const ['월', '일']))
-                    _HeaderStaticCell(width: cellSize, label: wd)
+                  for (final (k, wd)
+                      in StudyDateUtils.weekdaysFrom(
+                        st.weekStartDay,
+                      ).indexed.where(
+                        (e) => st.infiniteCalExpanded || e.$1 % 6 == 0,
+                      ))
+                    _HeaderStaticCell(
+                      key: ValueKey('inf_wd_$k'),
+                      width: cellSize,
+                      label: wd,
+                    )
                 else if (st.infiniteUnit == .day) ...[
                   const _HeaderStaticCell(width: cellSize, label: '일'),
                   const _HeaderStaticCell(width: cellSize, label: '요일'),
@@ -951,7 +965,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                         planFill: planFill,
                         rings: ringsFor(
                           d1(d),
-                          _weekNeighbors(d, st.infiniteCalExpanded),
+                          _weekNeighbors(
+                            d - rowStart,
+                            d,
+                            st.infiniteCalExpanded,
+                          ),
                         ),
                       ),
                   ],
@@ -1176,8 +1194,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
   /// 주 단위 칸의 이웃(목업 cell 함수): 펼침이면 7칸 격자, 접힘이면
   /// 월·일 두 칸만 있어 서로가 좌우 이웃이고 대각선은 없다.
-  static RingNeighbors _weekNeighbors(int i, bool expanded) {
-    final d = i % 7;
+  /// [d]는 행 안 자리(0~6), [i]는 날짜.
+  static RingNeighbors _weekNeighbors(int d, int i, bool expanded) {
     DaySpan d1(int x) => (x, x);
     if (expanded) {
       return {
@@ -1214,6 +1232,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     return _ringed(
       rings,
       InkWell(
+        key: ValueKey('inf_day_$dayIdx'),
         onTap: () => widget.onTapDay(dayIdx),
         child: Container(
           width: cellSize,
@@ -1886,7 +1905,11 @@ class _HeaderGridButton extends StatelessWidget {
 }
 
 class _HeaderStaticCell extends StatelessWidget {
-  const _HeaderStaticCell({required this.width, required this.label});
+  const _HeaderStaticCell({
+    super.key,
+    required this.width,
+    required this.label,
+  });
 
   final double width;
   final String label;
@@ -1908,18 +1931,24 @@ class _HeaderStaticCell extends StatelessWidget {
 }
 
 class _InfiniteRowModel {
-  _InfiniteRowModel._(this.unit, this.rowRanges);
+  _InfiniteRowModel._(this.unit, this.rowRanges, {this.weekStart = 0});
 
   final InfiniteRowUnit unit;
   final List<({int s, int e})> rowRanges;
+
+  /// 주 단위 행의 시작 요일(0=월 … 6=일)
+  final int weekStart;
 
   int get rowCount => rowRanges.length;
   int rowStartDay(int r) => rowRanges[r.clamp(0, rowCount - 1)].s;
   int rowEndDay(int r) => rowRanges[r.clamp(0, rowCount - 1)].e;
 
+  /// 주 단위 행 안에서 [day]의 자리(0~6)
+  int posInWeek(int day) => (((day - weekStart) % 7) + 7) % 7;
+
   int rowOfDay(int dayIndex) {
     if (unit == .week) {
-      return (dayIndex ~/ 7).clamp(0, rowCount - 1);
+      return ((dayIndex - rowRanges.first.s) ~/ 7).clamp(0, rowCount - 1);
     }
     if (unit == .day) {
       return dayIndex.clamp(0, rowCount - 1);
@@ -1938,18 +1967,18 @@ class _InfiniteRowModel {
     return r * cellSize + frac * cellSize;
   }
 
-  static final Map<InfiniteRowUnit, _InfiniteRowModel> _cache = {};
+  static final Map<(InfiniteRowUnit, int), _InfiniteRowModel> _cache = {};
 
-  static _InfiniteRowModel of(InfiniteRowUnit unit) {
-    return _cache.putIfAbsent(unit, () {
+  /// [weekStart]는 주 단위에서만 쓴다. 첫 행은 그리드 첫날(day 0)을 품는 주.
+  static _InfiniteRowModel of(InfiniteRowUnit unit, int weekStart) {
+    final ws = unit == .week ? weekStart : 0;
+    return _cache.putIfAbsent((unit, ws), () {
       if (unit == .week) {
-        return _InfiniteRowModel._(
-          unit,
-          List.generate(
-            StudyDateUtils.totalWeeks,
-            (w) => (s: w * 7, e: w * 7 + 6),
-          ),
-        );
+        final first = StudyDateUtils.weekStartOf(0, ws);
+        final days = StudyDateUtils.totalWeeks * 7;
+        return _InfiniteRowModel._(unit, [
+          for (var s = first; s < days; s += 7) (s: s, e: s + 6),
+        ], weekStart: ws);
       }
       if (unit == .day) {
         return _InfiniteRowModel._(
@@ -2474,14 +2503,14 @@ class _PlanBarPolygonPainter extends CustomPainter {
     final totalHalves = cellsInTrack * 2;
     final coarse = precision == .three;
     if (isSevenWide) {
-      final w = ((day % 7) + 7) % 7;
+      final w = rowModel.posInWeek(day);
       return isEnd ? 2 * w + 2 : 2 * w;
     }
     if (rowModel.unit == .day) {
       return isEnd ? totalHalves : 0;
     }
     if (rowModel.unit == .week) {
-      final w = ((day % 7) + 7) % 7;
+      final w = rowModel.posInWeek(day);
       if (isEnd) return coarse ? _h3s[w] + 2 : _h6s[w] + 1;
       return coarse ? _h3s[w] : _h6s[w];
     }
