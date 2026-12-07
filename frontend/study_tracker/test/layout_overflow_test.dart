@@ -58,6 +58,11 @@ const Map<String, String> knownFailures = {};
 const Map<String, String> screenMarkers = {
   '대시보드': '오늘 공부 시간',
   '트래커/측정 결과 시트': '등록 없이 넘기기',
+  '트래커/측정 결과 계층별 시간': '계층별 시간',
+  '트래커/포모도로 계층별 시간': '계층별 시간',
+  '트래커/계층 멈춤 창': '어디까지 멈출까요?',
+  '트래커/기록 세션 묶음': '구간 2개',
+  '시트/재는 대상 옮기기': '여기로 넘어가기',
   '플래너/∞': '2025 ~ 2029',
   '분석/기본 보기': '공부 시간',
   '입력/계획': '계획 입력',
@@ -110,6 +115,22 @@ class Scenario {
 }
 
 Future<void> _noop(WidgetTester t, AppStateNotifier n) async {}
+
+extension on AppStateNotifier {
+  /// 지금 시각을 [m]분 뒤로(계층별 시간에 값이 들어가게)
+  void advance(int m) {
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    state = state.copyWith(nowEpochMs: state.nowEpochMs + m * 60000);
+  }
+
+  /// 예시 대상(개념 학습)에서 재다가 기출 풀이로 옮긴 측정
+  void measureTwoNodes() {
+    startOrTogglePauseTimer();
+    advance(25);
+    moveActiveTarget(const TrackerTarget(nodeId: 'mathp'));
+    advance(95);
+  }
+}
 
 Setup _tab(MainNavTab tab, [void Function(AppStateNotifier n)? more]) =>
     (t, n) async {
@@ -206,6 +227,55 @@ final scenarios = <Scenario>[
       n.stopActiveTimer();
     }),
   ),
+  Scenario(
+    '트래커/포모도로 계층별 시간',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.pomo);
+      n.measureTwoNodes();
+    }),
+  ),
+  Scenario(
+    '트래커/측정 결과 계층별 시간',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.stopwatch);
+      n.measureTwoNodes();
+      n.moveActiveTarget(const TrackerTarget(nodeId: 'chores'));
+      n.advance(3);
+      n.stopActiveTimer();
+    }),
+  ),
+  Scenario(
+    '트래커/기록 세션 묶음',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.pomo);
+      n.measureTwoNodes();
+      n.stopActiveTimer();
+      n.finalizeStopResult(registerToPlanner: false);
+      n.setTrackerSubTab(.log);
+    }),
+  ),
+  Scenario('트래커/계층 멈춤 창', (t, n) async {
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.stopwatch);
+    n.measureTwoNodes();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    final stop = find.byTooltip('수학 멈추기');
+    await t.ensureVisible(stop);
+    await t.tap(stop, warnIfMissed: false);
+  }),
+  Scenario('시트/재는 대상 옮기기', (t, n) async {
+    n.selectMainTab(.tracker);
+    n.startOrTogglePauseTimer();
+    await t.pump();
+    showNodePickerSheet(
+      _homeContext(t),
+      title: '재는 대상 옮기기',
+      verb: '여기로 넘어가기',
+      allowPlanLink: false,
+      start: 'chores',
+    );
+  }),
   Scenario('트래커/시험', _tab(.tracker, (n) => n.setTrackerSubTab(.exam))),
   Scenario('트래커/기록', _tab(.tracker, (n) => n.setTrackerSubTab(.log))),
   Scenario(
