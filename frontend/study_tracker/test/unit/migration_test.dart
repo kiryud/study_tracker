@@ -351,4 +351,16 @@ void main() {
     expect([for (final r in st.areaRootsAt(0)) r.id], ['r2', 'r1']);
     expect(migrateAppStateJson(Map.of(j)), j);
   });
+
+  test('v10 → v11: 측정 시계·앱이 죽은 기록 고치기는 없으면 빈 값', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 10,
+      'activeRun': {'startMs': 1000},
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.measureClock, isNull);
+    expect(st.crashFixLogId, isNull);
+    expect(st.activeRun!.startMs, 1000);
+  });
 }

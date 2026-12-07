@@ -1,5 +1,8 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
+#include <chrono>
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -25,6 +28,33 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  // 측정 시계: 단조 시계 GetTickCount64(잠든 시간 포함)와 부팅 시각
+  // (지금 벽시계 − 부팅 뒤 경과). Windows는 부팅 식별값을 따로 주지 않는다.
+  clock_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "study_tracker/clock",
+      &flutter::StandardMethodCodec::GetInstance());
+  clock_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        if (call.method_name() != "read") {
+          result->NotImplemented();
+          return;
+        }
+        const int64_t mono = static_cast<int64_t>(GetTickCount64());
+        const int64_t wall =
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::system_clock::now().time_since_epoch())
+                .count();
+        flutter::EncodableMap out{
+            {flutter::EncodableValue("monoMs"), flutter::EncodableValue(mono)},
+            {flutter::EncodableValue("bootKind"),
+             flutter::EncodableValue("bootWall")},
+            {flutter::EncodableValue("bootValue"),
+             flutter::EncodableValue(wall - mono)},
+        };
+        result->Success(flutter::EncodableValue(out));
+      });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -40,6 +70,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  clock_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

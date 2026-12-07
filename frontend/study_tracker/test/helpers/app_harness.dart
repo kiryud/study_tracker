@@ -30,6 +30,7 @@ class AppHarness {
     ),
   ];
   static int _now = fixedTestNowMs;
+  static int _mono = fixedTestMonoMs;
 
   AppStateNotifier get n => container.read(appStateProvider.notifier);
   AppState get st => container.read(appStateProvider);
@@ -41,8 +42,10 @@ class AppHarness {
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     _now = fixedTestNowMs;
+    _mono = fixedTestMonoMs;
     AppClock.nowMs = () => _now;
-    addTearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+    AppClock.monoMs = () => _mono;
+    addTearDown(() => resetTestClock());
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -69,13 +72,27 @@ class AppHarness {
     while (left > 0) {
       final step = left < stepMs ? left : stepMs;
       _now += step;
+      _mono += step;
       await t.pump(Duration(milliseconds: step));
       left -= step;
     }
   }
 
-  /// 앱 틱 없이 실제 시계만 [ms]만큼(앱이 멈춰 있던 동안)
-  void jumpWallClock(int ms) => _now += ms;
+  /// 앱 틱 없이 시간만 [ms]만큼(앱이 멈춰 있던 동안). 단조 시계도 흐른다.
+  void jumpWallClock(int ms) {
+    _now += ms;
+    _mono += ms;
+  }
+
+  /// 사용자가 기기 시각을 [ms]만큼 바꿈(단조 시계는 그대로)
+  void setDeviceTimeBy(int ms) => _now += ms;
+
+  /// 기기를 다시 켬: 부팅 식별값이 바뀌고 단조 시계가 0부터
+  void reboot() {
+    _mono = 0;
+    final boot = BootId.exact('test-boot-${_now.toRadixString(36)}');
+    AppClock.bootId = () => boot;
+  }
 
   int get wallNow => _now;
 

@@ -66,7 +66,7 @@ List<TrackerLogEntry> _session(AppState s, String sid) =>
       ..sort((a, b) => a.startMs.compareTo(b.startMs));
 
 void main() {
-  tearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+  tearDown(() => resetTestClock());
   group('측정·구간', () {
     testWidgets('중간 노드(수학)를 잼: 기록 구간 하나가 그 노드', (t) async {
       final (n, st) = await _launch(t);

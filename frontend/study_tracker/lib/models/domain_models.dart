@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../core/enum/app_enums.dart';
+import '../core/utils/app_clock.dart';
 import 'node_tree.dart';
 
 /// 1층 학습 대상 (영역 하위의 최말단 측정·계획 레인 포함)
@@ -738,6 +739,13 @@ class TimerSegment {
 
   double get seconds => ((endMs - startMs) / 1000.0).clamp(0, 864000);
 
+  TimerSegment shifted(int deltaMs) => TimerSegment(
+    nodeId: nodeId,
+    barId: barId,
+    startMs: startMs + deltaMs,
+    endMs: endMs + deltaMs,
+  );
+
   Map<String, dynamic> toJson() => {
     'nodeId': nodeId,
     'barId': barId,
@@ -768,6 +776,51 @@ class PomodoroCycle {
 }
 
 /// 구간을 닫아 [segments]에 넣는다.
+/// 측정 시계: 측정을 시작할 때 읽은 시계([anchor])와 측정 중 마지막으로 앱이
+/// 살아 있던 때([alive], 30초마다). 측정 중 시각은 [timelineAt]으로 단조 시계를
+/// 따라 흘러 기기 시각을 바꿔도 경과가 변하지 않는다. 멈출 때 벽시계에 맞춰
+/// 거꾸로 옮긴다([shiftToWallAt]).
+class MeasureClock {
+  const MeasureClock({required this.anchor, required this.alive});
+
+  factory MeasureClock.startAt(ClockStamp r) =>
+      MeasureClock(anchor: r, alive: r);
+
+  /// 이 간격마다 [alive]를 새로 저장한다(앱이 죽으면 여기까지 기록)
+  static const aliveEveryMs = 30000;
+
+  final ClockStamp anchor;
+  final ClockStamp alive;
+
+  /// [r]을 읽은 때의 측정 시각. 같은 부팅이면 시작 벽시계 + 단조 경과,
+  /// 다른 부팅이면 단조 시계를 이어 쓸 수 없어 벽시계.
+  int timelineAt(ClockStamp r) => r.boot.sameBootAs(anchor.boot)
+      ? anchor.wallMs + (r.monoMs - anchor.monoMs)
+      : r.wallMs;
+
+  /// 측정 시각을 [r] 때의 벽시계에 맞추려면 더할 값
+  int shiftToWallAt(ClockStamp r) => r.wallMs - timelineAt(r);
+
+  /// 앱이 마지막으로 살아 있던 측정 시각
+  int get aliveTimelineMs => timelineAt(alive);
+
+  bool aliveIsStale(ClockStamp r) =>
+      !r.boot.sameBootAs(alive.boot) || r.monoMs - alive.monoMs >= aliveEveryMs;
+
+  MeasureClock withAlive(ClockStamp r) =>
+      MeasureClock(anchor: anchor, alive: r);
+
+  Map<String, dynamic> toJson() => {
+    'anchor': anchor.toJson(),
+    'alive': alive.toJson(),
+  };
+
+  factory MeasureClock.fromJson(Map<String, dynamic> j) => MeasureClock(
+    anchor: ClockStamp.fromJson(Map<String, dynamic>.from(j['anchor'] as Map)),
+    alive: ClockStamp.fromJson(Map<String, dynamic>.from(j['alive'] as Map)),
+  );
+}
+
 class ActiveTimerRun {
   const ActiveTimerRun({
     required this.startMs,
@@ -921,8 +974,10 @@ class TrackerLogEntry {
     this.title = '',
     this.isExam = false,
     this.crashed = false,
+    this.lastAliveMs,
     this.laps = const [],
-  }) : sessionId = sessionId ?? id;
+  }) : sessionId = sessionId ?? id,
+       assert(!crashed || endMs == null, '앱이 죽은 기록은 끝 시각이 비어 있다');
 
   final String id;
   final String sessionId;
@@ -934,13 +989,34 @@ class TrackerLogEntry {
   final String kind;
   final String title;
   final bool isExam;
+
+  /// 재던 중에 앱이 죽어 끝 시각을 모르는 기록(끝은 비어 있고 고쳐야 함)
   final bool crashed;
+
+  /// 앱이 죽은 기록: 앱이 마지막으로 살아 있던 시각(고칠 때 끝 시각의 처음 값)
+  final int? lastAliveMs;
 
   /// 스톱워치 구간 또는 그 과목의 시험 랩(세션의 첫 구간에만)
   final List<LapRecord> laps;
 
   double get durationSeconds =>
       endMs == null ? 0 : ((endMs! - startMs) / 1000.0).clamp(0, 864000);
+
+  /// 재던 중에 앱이 죽은 기록으로: 끝 시각을 비우고 마지막 생존 시각을 남긴다
+  TrackerLogEntry asCrashed({required int? lastAliveMs}) => TrackerLogEntry(
+    id: id,
+    sessionId: sessionId,
+    startMs: startMs,
+    nodeId: nodeId,
+    barId: barId,
+    registered: false,
+    kind: kind,
+    title: title,
+    isExam: isExam,
+    crashed: true,
+    lastAliveMs: lastAliveMs,
+    laps: laps,
+  );
 
   TrackerLogEntry copyWith({
     int? startMs,
@@ -963,6 +1039,7 @@ class TrackerLogEntry {
       title: title ?? this.title,
       isExam: isExam,
       crashed: crashed ?? this.crashed,
+      lastAliveMs: lastAliveMs,
       laps: laps,
     );
   }
@@ -979,6 +1056,7 @@ class TrackerLogEntry {
     'title': title,
     'isExam': isExam,
     'crashed': crashed,
+    'lastAliveMs': ?lastAliveMs,
     if (laps.isNotEmpty) 'laps': laps.map((e) => e.toJson()).toList(),
   };
 
@@ -994,6 +1072,7 @@ class TrackerLogEntry {
     title: (j['title'] as String?) ?? '',
     isExam: (j['isExam'] as bool?) ?? false,
     crashed: (j['crashed'] as bool?) ?? false,
+    lastAliveMs: j['lastAliveMs'] as int?,
     laps: _lapsFromJson(j['laps']),
   );
 }
@@ -1275,6 +1354,29 @@ class StopResultPayload {
   final String? examName;
 
   bool get isExam => examOutcomes != null;
+
+  /// 모든 시각을 [deltaMs]만큼 옮긴 결과(측정 시각 → 벽시계)
+  StopResultPayload shifted(int deltaMs) => deltaMs == 0
+      ? this
+      : StopResultPayload(
+          startMs: startMs + deltaMs,
+          endMs: endMs + deltaMs,
+          totalSeconds: totalSeconds,
+          pauses: pauses,
+          target: target,
+          examOutcomes: examOutcomes == null
+              ? null
+              : [
+                  for (final o in examOutcomes!)
+                    o.startMs == null
+                        ? o
+                        : o.copyWith(startMs: o.startMs! + deltaMs),
+                ],
+          laps: laps,
+          examName: examName,
+          sessionId: sessionId,
+          segments: [for (final s in segments) s.shifted(deltaMs)],
+        );
 
   Map<String, dynamic> toJson() => {
     'startMs': startMs,

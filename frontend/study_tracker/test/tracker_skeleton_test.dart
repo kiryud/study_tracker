@@ -269,7 +269,7 @@ void main() {
             final total = tpl.items.fold<int>(0, (a, i) => a + i.durationMs);
             final end = AppClock.nowMs() + total;
             AppClock.nowMs = () => end;
-            addTearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+            addTearDown(() => resetTestClock());
             n.refreshClock();
           } else {
             n.stopEntireExam();

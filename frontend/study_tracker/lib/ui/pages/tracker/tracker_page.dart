@@ -1981,11 +1981,35 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
   String _view = 'time'; // 'time' | 'node'
   String _sort = 'new'; // 'new' | 'old' | 'len'
 
+  /// 앱이 죽은 측정을 남긴 뒤 켜지면 그 기록의 고치기 창을 바로 연다.
+  /// 닫으면 대시보드로.
+  void _openCrashFixIfAny(AppState st) {
+    final id = st.crashFixLogId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final n = ref.read(appStateProvider.notifier);
+      if (ref.read(appStateProvider).crashFixLogId != id) return;
+      n.clearCrashFix();
+      final log = ref
+          .read(appStateProvider)
+          .trackerLogs
+          .where((l) => l.id == id)
+          .firstOrNull;
+      if (log == null) return;
+      await _openEditSheet(log);
+      n.selectMainTab(.dash);
+    });
+  }
+
   Future<void> _openEditSheet(TrackerLogEntry log) async {
     final startStr = StudyDateUtils.formatHmFromEpochMs(log.startMs);
-    final endStr = log.endMs != null
-        ? StudyDateUtils.formatHmFromEpochMs(log.endMs!)
-        : StudyDateUtils.formatHmFromEpochMs(log.startMs + 30 * 60000);
+    // 끝: 있으면 그 시각, 앱이 죽은 기록이면 마지막으로 살아 있던 시각, 그것도
+    // 모르면 비워 둔다(지어내지 않음)
+    final endAt = log.endMs ?? log.lastAliveMs;
+    final endStr = endAt != null
+        ? StudyDateUtils.formatHmFromEpochMs(endAt)
+        : '';
     final sCtrl = TextEditingController(text: startStr);
     final eCtrl = TextEditingController(text: endStr);
 
@@ -2122,6 +2146,7 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
+    _openCrashFixIfAny(st);
 
     // 한 번 측정(세션) 단위로 묶어 정렬. 세션 안 구간은 시간순.
     final bySession = <String, List<TrackerLogEntry>>{};

@@ -7,12 +7,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/extensions/context_extensions.dart';
+import 'core/utils/monotonic_clock.dart';
 import 'feature/local/provider/app_state_provider.dart';
 import 'ui/widget/common/resume_clock_refresh.dart';
 import 'ui/widget/common/truncated_text_reveal.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 측정 시계의 기준(단조 시계·부팅 식별값)을 플랫폼에서 받아 둔다
+  await MonotonicClock.instance.sync();
   // 웹 디버그 빌드(DDC)는 라이브러리를 처음 쓰는 순간 불러온다. 아이콘 수천 개짜리
   // Lucide를 깊은 위젯 빌드 도중 처음 불러오면 브라우저 스택이 넘쳐
   // (StackOverflowError) 화면이 깨지므로, 시작할 때 얕은 곳에서 미리 불러 둔다.

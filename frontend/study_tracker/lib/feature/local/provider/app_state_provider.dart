@@ -56,9 +56,17 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// '지금'을 실제 시계로 맞추고, 시간이 다 된 시험 단계를 넘긴다.
-  /// 측정이 없으면 [_idlePushMs]마다·날짜가 바뀔 때만 다시 그린다.
+  /// 측정 중이면 '지금'은 측정 시계(단조 시계)를 따르고, 30초마다 앱이 살아
+  /// 있던 때를 저장한다. 측정이 없으면 [_idlePushMs]마다·날짜가 바뀔 때만
+  /// 다시 그린다.
   void _tick({required bool force}) {
-    final now = AppClock.nowMs();
+    final r = AppClock.read();
+    final mc = state.measureClock;
+    final now = mc?.timelineAt(r) ?? r.wallMs;
+    if (mc != null && mc.aliveIsStale(r)) {
+      state = state.copyWith(measureClock: mc.withAlive(r));
+      _persist();
+    }
     final today = StudyDateUtils.dayIndexFromEpochMs(
       now,
       dayStart: state.dayStartTime,
@@ -82,6 +90,116 @@ class AppStateNotifier extends Notifier<AppState> {
     await db.openForUser(isGuest: user.isGuest, uuid: user.uuid);
     await db.seedIfFresh(await ref.read(appSeedLoaderProvider)());
     state = _profileState(await db.loadCollection('app_state_v1'), user);
+    _recoverDeadMeasurement();
+  }
+
+  /// 앱을 켤 때 재던 측정(일시정지 아님)이 남아 있으면 앱이 그사이 죽은 것
+  /// (기기를 다시 켠 경우, 웹 새로고침 포함): 단조 시계로 이어 잴 수 없으므로
+  /// 마지막으로 살아 있던 때까지를 기록으로 남기고, 그때 재던 구간은 끝을
+  /// 비운 '앱이 죽은 기록'으로 둔 뒤 기록 고치기 창을 연다.
+  void _recoverDeadMeasurement() {
+    if (state.pendingStopResult != null) return;
+    final run = state.activeRun;
+    final ex = state.activeExamRun;
+    final running = run != null && !run.paused;
+    if (!running && ex == null) return;
+    // 측정 시각 → 벽시계: 마지막으로 살아 있던 때 기준(시계가 없던 예전
+    // 저장본은 옮기지 않음). 아래에서 결과를 직접 옮기므로 시계는 먼저 비운다.
+    final mc = state.measureClock;
+    final shift = mc?.shiftToWallAt(mc.alive) ?? 0;
+    state = state.copyWith(clearMeasureClock: true);
+    final before = {for (final l in state.trackerLogs) l.id};
+
+    TrackerLogEntry? crashed;
+    if (running) {
+      // 마지막 생존 때까지 닫는다. 그때 재던 조각이 앱이 죽은 기록이 된다.
+      final open = run.openSegStart!;
+      final end = mc?.aliveTimelineMs ?? open;
+      final segments = _closedSegments(run, end);
+      final openPieces = segments.length - run.segments.length;
+      state = state.copyWith(
+        pendingStopResult: StopResultPayload(
+          startMs: run.startMs,
+          endMs: end,
+          totalSeconds: segments.fold<double>(0, (a, s) => a + s.seconds),
+          pauses: run.pauses,
+          target: state.trackerTarget,
+          laps: run.laps,
+          sessionId: run.sessionId,
+          segments: segments,
+        ).shifted(shift),
+      );
+      finalizeStopResult(registerToPlanner: false);
+      if (openPieces == 0) {
+        // 열린 조각을 하나도 닫지 못함(끝을 모름): 시작만 아는 기록
+        final tg = state.trackerTarget;
+        crashed = TrackerLogEntry(
+          id: '${run.sessionId}_crashed',
+          sessionId: run.sessionId,
+          startMs: open + shift,
+          nodeId: tg?.nodeId,
+          barId: tg?.barId,
+          title: _barTitle(tg?.barId),
+          crashed: true,
+        );
+        state = state.copyWith(trackerLogs: [...state.trackerLogs, crashed]);
+      }
+    } else {
+      final tpl = state.activeExamTemplate;
+      if (tpl != null) {
+        final end = mc?.aliveTimelineMs ?? ex!.stepStartMs;
+        // 시험 단계는 시각이 정해져 있다: 살아 있던 때까지 지난 경계는 넘긴다
+        _catchUpExam(end);
+        final cur = state.activeExamRun;
+        if (cur != null) {
+          _finishExamRun(
+            tpl,
+            cur,
+            _outcomesWithStepEnded(cur, tpl, atMs: end, skip: false),
+            endMs: end,
+          );
+        }
+        state = state.copyWith(
+          pendingStopResult: state.pendingStopResult?.shifted(shift),
+        );
+        finalizeStopResult(registerToPlanner: false);
+      }
+    }
+    if (crashed == null) {
+      final added = [
+        for (final l in state.trackerLogs)
+          if (!before.contains(l.id)) l,
+      ]..sort((a, b) => a.startMs.compareTo(b.startMs));
+      final last = added.lastOrNull;
+      if (last != null) {
+        crashed = last.asCrashed(lastAliveMs: mc == null ? null : last.endMs);
+        state = state.copyWith(
+          trackerLogs: [
+            for (final l in state.trackerLogs) l.id == last.id ? crashed : l,
+          ],
+        );
+      }
+    }
+    state = state.copyWith(
+      clearActiveRun: true,
+      clearActiveExamRun: true,
+      clearPendingStopResult: true,
+      crashFixLogId: crashed?.id,
+      mainTab: crashed == null ? null : MainNavTab.tracker,
+      trackerSubTab: crashed == null ? null : TrackerSubTab.log,
+    );
+    _persist();
+  }
+
+  /// 계획 [barId]의 제목(기록 제목). 없으면 빈 글자.
+  String _barTitle(String? barId) =>
+      state.bars.where((b) => b.id == barId).firstOrNull?.title ?? '';
+
+  /// 앱이 죽은 기록의 고치기 창을 열었음(다시 열지 않게)
+  void clearCrashFix() {
+    if (state.crashFixLogId == null) return;
+    state = state.copyWith(clearCrashFixLogId: true);
+    _persist();
   }
 
   /// 프로필 DB에서 읽은 앱 상태를 [user]의 상태로. 저장본이 없으면 처음 상태
@@ -417,8 +535,8 @@ class AppStateNotifier extends Notifier<AppState> {
       mainTab: .tracker,
       trackerSubTab: .stopwatch,
       trackerTarget: TrackerTarget(nodeId: laneId, barId: barId),
-      activeRun: _newRun(.stopwatch, laneId),
     );
+    _beginRun(.stopwatch);
     _persist();
     return null;
   }
@@ -725,12 +843,12 @@ class AppStateNotifier extends Notifier<AppState> {
           '일반 타이머는 포모도로·스톱워치 칸에서만 시작한다: ${state.trackerSubTab}',
         ),
       };
-      state = state.copyWith(
-        activeRun: _newRun(kind, state.trackerTarget?.nodeId),
-      );
+      _beginRun(kind);
     } else if (run.paused) {
-      // 다시 시작: 같은 노드로 새 구간
-      final addedPause = now - (run.pausedAtMs ?? now);
+      // 다시 시작: 같은 노드로 새 구간. 측정 시각은 단조 시계라 뒤로 가지
+      // 않지만, 기기를 다시 켜 벽시계로 이어진 경우 시각이 뒤로 갔으면 쉰
+      // 시간을 알 수 없으므로 0으로 본다.
+      final addedPause = math.max(0, now - (run.pausedAtMs ?? now));
       state = state.copyWith(
         activeRun: run.copyWith(
           paused: false,
@@ -754,9 +872,12 @@ class AppStateNotifier extends Notifier<AppState> {
     return null;
   }
 
-  /// 새 측정. 집중·휴식 시간은 지금 노드 기준으로 정해 세션 끝까지 그대로.
-  ActiveTimerRun _newRun(TimerKind kind, String? nodeId) {
-    final now = _actionNow();
+  /// 지금 대상으로 새 측정 시작. 측정 시계를 지금 시계로 맞춘다. 집중·휴식
+  /// 시간은 지금 노드 기준으로 정해 세션 끝까지 그대로.
+  void _beginRun(TimerKind kind) {
+    final clock = MeasureClock.startAt(AppClock.read());
+    final now = clock.anchor.wallMs;
+    final nodeId = state.trackerTarget?.nodeId;
     final (f, b, _) = const TimerService().resolveFocusBreak(
       nodeId: nodeId,
       tree: state.tree,
@@ -765,12 +886,20 @@ class AppStateNotifier extends Notifier<AppState> {
       defaultFocusMin: state.defaultFocusMin,
       defaultBreakMin: state.defaultBreakMin,
     );
-    return ActiveTimerRun(
-      startMs: now,
-      kind: kind,
-      segStartMs: now,
-      focusMin: f,
-      breakMin: b,
+    state = state.copyWith(
+      measureClock: clock,
+      nowEpochMs: now,
+      todayIndex: StudyDateUtils.dayIndexFromEpochMs(
+        now,
+        dayStart: state.dayStartTime,
+      ),
+      activeRun: ActiveTimerRun(
+        startMs: now,
+        kind: kind,
+        segStartMs: now,
+        focusMin: f,
+        breakMin: b,
+      ),
     );
   }
 
@@ -798,10 +927,12 @@ class AppStateNotifier extends Notifier<AppState> {
     final segments = _closedSegments(run, endMs);
     // 공부한 시간 = 구간의 합(일시정지·포모도로 휴식은 빠짐)
     final totalSec = segments.fold<double>(0, (a, s) => a + s.seconds);
+    final shift = state.measureClock?.shiftToWallAt(AppClock.read()) ?? 0;
 
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
+      clearMeasureClock: true,
       activeRun: run.copyWith(
         paused: true,
         pausedAtMs: endMs,
@@ -817,7 +948,7 @@ class AppStateNotifier extends Notifier<AppState> {
         laps: run.laps,
         sessionId: run.sessionId,
         segments: segments,
-      ),
+      ).shifted(shift),
     );
     _persist();
   }
@@ -944,8 +1075,7 @@ class AppStateNotifier extends Notifier<AppState> {
       final sid = res.sessionId ?? 'tl_$stamp';
       // 기록 제목: 대상을 고를 때 연결한 계획 이름
       final tg = chosenTarget ?? res.target;
-      final title =
-          state.bars.where((b) => b.id == tg?.barId).firstOrNull?.title ?? '';
+      final title = _barTitle(tg?.barId);
       var segs = [
         for (final s in res.segments)
           if (s.endMs > s.startMs) s,
@@ -1000,6 +1130,7 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
+      clearMeasureClock: true,
       clearPendingStopResult: true,
       clearActiveRun: true,
     );
@@ -1075,7 +1206,8 @@ class AppStateNotifier extends Notifier<AppState> {
   TrackerBlock? startExam(ExamTemplate tpl) {
     final block = state.startBlock;
     if (block != null) return block;
-    final now = _actionNow();
+    final clock = MeasureClock.startAt(AppClock.read());
+    final now = clock.anchor.wallMs;
     final outcomes = tpl.testOnlyItems
         .map(
           (i) => ExamOutcomeRow(
@@ -1086,6 +1218,8 @@ class AppStateNotifier extends Notifier<AppState> {
         )
         .toList();
     state = state.copyWith(
+      measureClock: clock,
+      nowEpochMs: now,
       activeExamRun: ActiveExamRun(
         templateId: tpl.id,
         stepIndex: 0,
@@ -1111,6 +1245,7 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
+      clearMeasureClock: true,
       clearActiveExamRun: true,
     );
     _persist();
@@ -1243,9 +1378,11 @@ class AppStateNotifier extends Notifier<AppState> {
       0.0,
       (a, o) => a + (o.usedSeconds ?? 0.0),
     );
+    final shift = state.measureClock?.shiftToWallAt(AppClock.read()) ?? 0;
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
+      clearMeasureClock: true,
       clearActiveExamRun: true,
       pendingStopResult: StopResultPayload(
         startMs: ex.overallStartMs,
@@ -1255,7 +1392,7 @@ class AppStateNotifier extends Notifier<AppState> {
         examOutcomes: outcomes,
         laps: ex.laps,
         examName: tpl.name,
-      ),
+      ).shifted(shift),
     );
   }
 

@@ -38,7 +38,7 @@ Future<(AppStateNotifier, AppState Function())> _launch(
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  addTearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+  addTearDown(() => resetTestClock());
   appRouter.go(AppPage.home.path);
   await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
   await _settle(t);

@@ -815,7 +815,7 @@ Future<List<String>> _run(
 }
 
 void main() {
-  tearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+  tearDown(() => resetTestClock());
   setUpAll(_loadFonts);
 
   test('Noto Sans KR이 실제로 불러와졌다 (테스트 글꼴 Ahem이 아님)', () {

@@ -78,6 +78,8 @@ class AppState {
     required this.activeRun,
     required this.activeExamRun,
     required this.pendingStopResult,
+    this.measureClock,
+    this.crashFixLogId,
     required this.trackerLogs,
     required this.examTemplates,
     required this.isTimerFullscreen,
@@ -145,7 +147,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 10;
+  static const schemaVersion = 11;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -263,6 +265,12 @@ class AppState {
   final ActiveTimerRun? activeRun;
   final ActiveExamRun? activeExamRun;
   final StopResultPayload? pendingStopResult;
+
+  /// 측정(일반·시험) 중의 시계. 측정이 없으면 null.
+  final MeasureClock? measureClock;
+
+  /// 앱이 죽은 측정을 기록으로 남긴 뒤 열 '기록 고치기' 창의 기록
+  final String? crashFixLogId;
   final List<TrackerLogEntry> trackerLogs;
   final List<ExamTemplate> examTemplates;
   final bool isTimerFullscreen;
@@ -519,6 +527,10 @@ class AppState {
     bool clearActiveExamRun = false,
     StopResultPayload? pendingStopResult,
     bool clearPendingStopResult = false,
+    MeasureClock? measureClock,
+    bool clearMeasureClock = false,
+    String? crashFixLogId,
+    bool clearCrashFixLogId = false,
     List<TrackerLogEntry>? trackerLogs,
     List<ExamTemplate>? examTemplates,
     bool? isTimerFullscreen,
@@ -616,6 +628,12 @@ class AppState {
       pendingStopResult: clearPendingStopResult
           ? null
           : (pendingStopResult ?? this.pendingStopResult),
+      measureClock: clearMeasureClock
+          ? null
+          : (measureClock ?? this.measureClock),
+      crashFixLogId: clearCrashFixLogId
+          ? null
+          : (crashFixLogId ?? this.crashFixLogId),
       trackerLogs: trackerLogs ?? this.trackerLogs,
       examTemplates: examTemplates ?? this.examTemplates,
       isTimerFullscreen: isTimerFullscreen ?? this.isTimerFullscreen,
@@ -683,6 +701,8 @@ class AppState {
     'activeRun': activeRun?.toJson(),
     'activeExamRun': activeExamRun?.toJson(),
     'pendingStopResult': pendingStopResult?.toJson(),
+    'measureClock': measureClock?.toJson(),
+    'crashFixLogId': crashFixLogId,
     'trackerLogs': trackerLogs.map((e) => e.toJson()).toList(),
     'examTemplates': examTemplates.map((e) => e.toJson()).toList(),
     'reviewIntervals': reviewIntervals,
@@ -865,6 +885,14 @@ class AppState {
             )
           : null,
       clearPendingStopResult: j['pendingStopResult'] is! Map,
+      measureClock: j['measureClock'] is Map
+          ? MeasureClock.fromJson(
+              Map<String, dynamic>.from(j['measureClock'] as Map),
+            )
+          : null,
+      clearMeasureClock: j['measureClock'] is! Map,
+      crashFixLogId: j['crashFixLogId'] as String?,
+      clearCrashFixLogId: j['crashFixLogId'] is! String,
       trackerLogs:
           (j['trackerLogs'] as List<dynamic>?)
               ?.map((e) => TrackerLogEntry.fromJson(e as Map<String, dynamic>))

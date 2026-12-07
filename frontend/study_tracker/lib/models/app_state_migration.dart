@@ -16,6 +16,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 8) j = _v7ToV8(j);
   if (version < 9) j = _v8ToV9(j);
   if (version < 10) j = _v9ToV10(j);
+  if (version < 11) j = _v10ToV11(j);
+  return j;
+}
+
+/// 10 → 11: 측정 시계(measureClock: 시작·마지막 생존 시계)와 앱이 죽은 기록
+/// 고치기(crashFixLogId, 기록의 lastAliveMs)가 생겼다. 예전 저장본에는 없으므로
+/// 비어 있는 그대로 둔다. 진행 중이던 측정은 시계 없이 벽시계로 이어진다.
+Map<String, dynamic> _v10ToV11(Map<String, dynamic> j) {
+  j['schemaVersion'] = 11;
   return j;
 }
 
