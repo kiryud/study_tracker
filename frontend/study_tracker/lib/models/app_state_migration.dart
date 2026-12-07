@@ -11,6 +11,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 3) j = _v2ToV3(j);
   if (version < 4) j = _v3ToV4(j);
   if (version < 5) j = _v4ToV5(j);
+  if (version < 6) j = _v5ToV6(j);
+  return j;
+}
+
+/// 5 → 6: 트래커 '오늘 측정' 패널을 없애 접힘 상태(trackerPanelCollapsed)를 버린다.
+/// 시험 칸에서 고른 템플릿(examTemplateId)이 생겼다. 없으면 첫 템플릿이라 넣지 않는다.
+Map<String, dynamic> _v5ToV6(Map<String, dynamic> j) {
+  j.remove('trackerPanelCollapsed');
+  j['schemaVersion'] = 6;
   return j;
 }
 

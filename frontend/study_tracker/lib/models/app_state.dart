@@ -22,8 +22,8 @@ class AppState {
     required this.reminderBranch,
     required this.railCollapsed,
     this.railCollapsedCompact = true,
-    required this.trackerPanelCollapsed,
     required this.pinnedPlannerMain,
+    this.examTemplateId = '',
     required this.settingsAnchor,
     this.pendingReasonCheckId,
     // 대시보드 설정
@@ -95,8 +95,13 @@ class AppState {
     this.editingRetroDraft,
   }) : lanes = _bindLanes(lanes, treeOf(nodes));
 
+  /// 시험 칸의 템플릿: 고른 것, 없으면 첫 템플릿, 템플릿이 없으면 null
+  ExamTemplate? get selectedExamTemplate =>
+      examTemplates.where((t) => t.id == examTemplateId).firstOrNull ??
+      examTemplates.firstOrNull;
+
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 5;
+  static const schemaVersion = 6;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -126,8 +131,10 @@ class AppState {
   /// 가로 폰(heightCompact)의 서랍 접힘. 처음엔 아이콘 레일. 저장하지 않는다
   /// (태블릿 접힘 [railCollapsed]와 따로).
   final bool railCollapsedCompact;
-  final bool trackerPanelCollapsed;
   final String pinnedPlannerMain; // 'calendar' | 'areas'
+
+  /// 시험 칸에서 고른 템플릿 id. 비었거나 없는 id면 첫 템플릿.
+  final String examTemplateId;
   final String? settingsAnchor;
 
   /// 플래너에 사유 입력을 열어 달라는 일회성 요청(알림함·특이사항 목록에서).
@@ -247,7 +254,6 @@ class AppState {
       analysisSubTab: .views,
       reminderBranch: .all,
       railCollapsed: false,
-      trackerPanelCollapsed: false,
       pinnedPlannerMain: 'calendar',
       settingsAnchor: null,
       showMotivationBand: true,
@@ -381,8 +387,8 @@ class AppState {
     ReminderBranch? reminderBranch,
     bool? railCollapsed,
     bool? railCollapsedCompact,
-    bool? trackerPanelCollapsed,
     String? pinnedPlannerMain,
+    String? examTemplateId,
     String? settingsAnchor,
     bool clearSettingsAnchor = false,
     String? pendingReasonCheckId,
@@ -471,9 +477,8 @@ class AppState {
       reminderBranch: reminderBranch ?? this.reminderBranch,
       railCollapsed: railCollapsed ?? this.railCollapsed,
       railCollapsedCompact: railCollapsedCompact ?? this.railCollapsedCompact,
-      trackerPanelCollapsed:
-          trackerPanelCollapsed ?? this.trackerPanelCollapsed,
       pinnedPlannerMain: pinnedPlannerMain ?? this.pinnedPlannerMain,
+      examTemplateId: examTemplateId ?? this.examTemplateId,
       settingsAnchor:
           clearSettingsAnchor ? null : (settingsAnchor ?? this.settingsAnchor),
       pendingReasonCheckId: clearPendingReasonCheckId
@@ -557,8 +562,8 @@ class AppState {
     'user': user.toJson(),
     'themeSetting': themeSetting.key,
     'railCollapsed': railCollapsed,
-    'trackerPanelCollapsed': trackerPanelCollapsed,
     'pinnedPlannerMain': pinnedPlannerMain,
+    'examTemplateId': examTemplateId,
     'showMotivationBand': showMotivationBand,
     'motivationQuote': motivationQuote,
     'dashboardWidgets': dashboardWidgets,
@@ -623,10 +628,9 @@ class AppState {
           : user,
       themeSetting: ThemeSetting.fromKey(j['themeSetting'] as String?),
       railCollapsed: (j['railCollapsed'] as bool?) ?? railCollapsed,
-      trackerPanelCollapsed:
-          (j['trackerPanelCollapsed'] as bool?) ?? trackerPanelCollapsed,
       pinnedPlannerMain:
           (j['pinnedPlannerMain'] as String?) ?? pinnedPlannerMain,
+      examTemplateId: (j['examTemplateId'] as String?) ?? examTemplateId,
       showMotivationBand:
           (j['showMotivationBand'] as bool?) ?? showMotivationBand,
       motivationQuote: (j['motivationQuote'] as String?) ?? motivationQuote,

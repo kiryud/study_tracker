@@ -237,4 +237,23 @@ void main() {
     expect(ids, isNot(contains('bio')));
     expect(TestData.seedLanesRaw().length, 22);
   });
+
+  group('v5 → v6: 오늘 측정 패널 접힘 상태 삭제', () {
+    test('trackerPanelCollapsed 키를 버리고 버전을 올림, 두 번 불러도 같음', () {
+      final j = migrateAppStateJson({
+        'schemaVersion': 5,
+        'trackerPanelCollapsed': true,
+        'railCollapsed': true,
+      });
+      expect(j.containsKey('trackerPanelCollapsed'), isFalse);
+      expect(j['railCollapsed'], isTrue);
+      expect(j['schemaVersion'], AppState.schemaVersion);
+      expect(migrateAppStateJson(Map.of(j)), j);
+    });
+
+    test('저장 JSON에 trackerPanelCollapsed가 없음', () {
+      final j = TestData.seedState().toPersistJson();
+      expect(j.containsKey('trackerPanelCollapsed'), isFalse);
+    });
+  });
 }

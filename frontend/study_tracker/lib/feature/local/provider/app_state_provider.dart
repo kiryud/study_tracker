@@ -343,13 +343,6 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void toggleTrackerPanelCollapsed() {
-    state = state.copyWith(
-      trackerPanelCollapsed: !state.trackerPanelCollapsed,
-    );
-    _persist();
-  }
-
   void togglePinnedPlannerMain() {
     final current = state.plannerSubTab == .areas ? 'areas' : 'calendar';
     state = state.copyWith(pinnedPlannerMain: current);
@@ -1070,6 +1063,23 @@ class AppStateNotifier extends Notifier<AppState> {
         overallStartMs: now,
         outcomes: outcomes,
       ),
+    );
+  }
+
+  /// 시험 칸에서 템플릿 고르기(측정 중에는 바꾸지 않음)
+  void selectExamTemplate(String id) {
+    if (state.activeExamRun != null) return;
+    state = state.copyWith(examTemplateId: id);
+    _persist();
+  }
+
+  /// 시험 취소: 기록도 결과 창도 남기지 않는다.
+  void discardExam() {
+    if (state.activeExamRun == null) return;
+    state = state.copyWith(
+      isTimerFullscreen: false,
+      isFullscreenRotated: false,
+      clearActiveExamRun: true,
     );
   }
 

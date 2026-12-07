@@ -315,7 +315,7 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('스톱워치 세로: 숫자 위, 구간 목록이 남는 높이, 버튼 아래 고정', (t) async {
+  testWidgets('스톱워치 세로: 숫자 → 구간 기록 → 버튼 → 구간 목록(남는 높이)', (t) async {
     final (n, _) = await _launch(t);
     n.setTrackerTarget(null); // 계층별 시간 없이 구간 칸만
     n.setTrackerSubTab(.stopwatch);
@@ -325,12 +325,13 @@ void main() {
     final list = t.getRect(find.byKey(const ValueKey('sw_lap_list')));
     final lapBtn = t.getRect(find.text('구간 기록'));
     final stop = t.getRect(find.byTooltip('정지'));
-    expect(digits.bottom, lessThanOrEqualTo(list.top));
-    expect(list.bottom, lessThanOrEqualTo(lapBtn.top));
-    expect(list.height, greaterThan(200), reason: '구간이 없어도 영역은 남는 높이 전부');
-    // 버튼 묶음은 본문 아래(바닥 내비 바로 위 여백 16)
+    expect(digits.bottom, lessThanOrEqualTo(lapBtn.top));
+    expect(lapBtn.bottom, lessThanOrEqualTo(stop.top));
+    expect(stop.bottom, lessThanOrEqualTo(list.top));
+    expect(list.height, greaterThanOrEqualTo(100), reason: '구간이 없어도 영역은 남는 높이 전부');
+    // 목록은 하단 내비 바로 위까지
     final nav = t.getRect(find.byType(NavTabBar));
-    expect(nav.top - stop.bottom, lessThan(40));
+    expect(nav.top - list.bottom, lessThan(1));
     await _teardown(t);
   });
 

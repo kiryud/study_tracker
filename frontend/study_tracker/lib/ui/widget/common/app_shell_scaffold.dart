@@ -43,8 +43,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   ];
 
   bool _isSubPage(AppState st) {
-    // 트래커: 포모도로·스톱워치는 첫 화면, 시험·기록은 하위 페이지
-    if (st.mainTab == .tracker && !st.trackerSubTab.isTimer) return true;
+    // 트래커: 포모도로·스톱워치·시험은 첫 화면(같은 골격), 기록만 하위 페이지
+    if (st.mainTab == .tracker && st.trackerSubTab == .log) return true;
     if (st.mainTab == .planner && st.plannerSubTab != .calendar) return true;
     if (st.mainTab == .analysis && st.analysisSubTab != .views) return true;
     return false;
@@ -65,8 +65,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   String _appBarTitle(AppState st) => switch (st.mainTab) {
     .dash => '대시보드',
     .tracker => switch (st.trackerSubTab) {
-      .pomo || .stopwatch => '트래커',
-      .exam => '시험 타이머',
+      .pomo || .stopwatch || .exam => '트래커',
       .log => '트래커 기록',
     },
     .planner => switch (st.plannerSubTab) {
@@ -274,7 +273,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                           color: c.bg,
                           child: Padding(
                             padding: EdgeInsets.only(left: inset.left),
-                            child: _buildTabletSideNav(context, c, st, notifier),
+                            child: _buildTabletSideNav(
+                              context,
+                              c,
+                              st,
+                              notifier,
+                            ),
                           ),
                         ),
                       Expanded(
@@ -312,7 +316,8 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
 
             // 5) 우측 End Drawer 오버레이 (열면 햄버거와 같은 자리에 닫기 › 배치)
-            if (_endDrawerOpen) _buildEndDrawerOverlay(context, c, st, notifier),
+            if (_endDrawerOpen)
+              _buildEndDrawerOverlay(context, c, st, notifier),
           ],
         ),
       ),
@@ -561,7 +566,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     // 셸 context는 Scaffold 위라 DefaultTextStyle이 아직 기본값이다. 서랍 글자는
     // Material이 까는 bodyMedium 위에 그려지므로 그것으로 잰다.
     final base =
-        Theme.of(context).textTheme.bodyMedium ?? DefaultTextStyle.of(context).style;
+        Theme.of(context).textTheme.bodyMedium ??
+        DefaultTextStyle.of(context).style;
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
     double measure(String text, double size) {
@@ -652,11 +658,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   color: selected ? c.pri : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  icon,
-                  size: 22,
-                  color: selected ? c.onPri : c.ink,
-                ),
+                child: Icon(icon, size: 22, color: selected ? c.onPri : c.ink),
               ),
             ),
           ),
@@ -751,7 +753,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                   // alignment를 준 Container는 폭을 꽉 채우므로 Align(widthFactor: 1)로 글자 폭만
                   child: Container(
                     height: 30,
-                    padding: const EdgeInsets.symmetric(horizontal: _subPillPad),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _subPillPad,
+                    ),
                     child: Align(
                       widthFactor: 1,
                       alignment: Alignment.centerLeft,
@@ -761,8 +765,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: _subRowLabelSize,
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.w400,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                           color: selected ? c.onPri : c.mute,
                         ),
                       ),
@@ -1011,11 +1016,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildEndDrawerSubItem(
-    AppColors c,
-    String label,
-    VoidCallback onTap,
-  ) {
+  Widget _buildEndDrawerSubItem(AppColors c, String label, VoidCallback onTap) {
     return InkWell(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
@@ -1023,10 +1024,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         height: 36,
         padding: const EdgeInsets.only(left: 50, right: 14),
         alignment: Alignment.centerLeft,
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 14, color: c.mute),
-        ),
+        child: Text(label, style: TextStyle(fontSize: 14, color: c.mute)),
       ),
     );
   }
