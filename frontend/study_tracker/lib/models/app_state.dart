@@ -144,7 +144,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 17;
+  static const schemaVersion = 18;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');

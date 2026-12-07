@@ -533,8 +533,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   late final TextEditingController _amountCtrl;
   late final TextEditingController _reasonCtrl;
   late final TextEditingController _tplNameCtrl;
-  late final TextEditingController _tplStartCtrl;
-  late final TextEditingController _tplEndCtrl;
+
+  /// 기간 템플릿의 한 주(월~일)와 메모
+  late final List<TextEditingController> _tplDayCtrls;
+  late final TextEditingController _tplNoteCtrl;
 
   @override
   void initState() {
@@ -554,8 +556,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _amountCtrl = TextEditingController();
     _reasonCtrl = TextEditingController();
     _tplNameCtrl = TextEditingController();
-    _tplStartCtrl = TextEditingController(text: '2026-12-20');
-    _tplEndCtrl = TextEditingController(text: '2027-02-28');
+    _tplDayCtrls = [for (var k = 0; k < 7; k++) TextEditingController()];
+    _tplNoteCtrl = TextEditingController();
   }
 
   @override
@@ -566,8 +568,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _amountCtrl.dispose();
     _reasonCtrl.dispose();
     _tplNameCtrl.dispose();
-    _tplStartCtrl.dispose();
-    _tplEndCtrl.dispose();
+    for (final d in _tplDayCtrls) {
+      d.dispose();
+    }
+    _tplNoteCtrl.dispose();
     super.dispose();
   }
 
@@ -626,8 +630,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
       case 'template':
         notifier.addPeriodTemplate(
           name: _tplNameCtrl.text,
-          startIso: _tplStartCtrl.text,
-          endIso: _tplEndCtrl.text,
+          startDay: _startDay,
+          endDay: _endDay,
+          days: [for (final d in _tplDayCtrls) d.text],
+          note: _tplNoteCtrl.text,
         );
         context.showAppSnackBar('기간 템플릿을 추가했어요.');
     }
@@ -1004,25 +1010,61 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: _tplStartCtrl,
-                  decoration: const InputDecoration(
-                    labelText: '시작일 (YYYY-MM-DD)',
-                    border: OutlineInputBorder(),
+                child: OutlinedButton(
+                  key: const ValueKey('tpl_start'),
+                  onPressed: () => _pickDay(isStart: true),
+                  child: Text(
+                    '시작: ${StudyDateUtils.isoFromDayIndex(_startDay)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: TextField(
-                  controller: _tplEndCtrl,
-                  decoration: const InputDecoration(
-                    labelText: '종료일 (YYYY-MM-DD)',
-                    border: OutlineInputBorder(),
+                child: OutlinedButton(
+                  key: const ValueKey('tpl_end'),
+                  onPressed: () => _pickDay(isStart: false),
+                  child: Text(
+                    '끝: ${StudyDateUtils.isoFromDayIndex(_endDay)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            '한 주',
+            maxLines: 1,
+            style: TextStyle(fontSize: 13, color: c.mute),
+          ),
+          const SizedBox(height: 6),
+          for (final (k, wd) in StudyDateUtils.weekdaysKo.indexed) ...[
+            if (k > 0) const SizedBox(height: 6),
+            TextField(
+              key: ValueKey('tpl_day_$k'),
+              controller: _tplDayCtrls[k],
+              maxLines: 1,
+              decoration: InputDecoration(
+                labelText: '$wd요일',
+                hintText: '없음 (예: 수업 9–13)',
+                isDense: true,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          TextField(
+            key: const ValueKey('tpl_note'),
+            controller: _tplNoteCtrl,
+            maxLines: 1,
+            decoration: const InputDecoration(
+              labelText: '메모',
+              hintText: '예: 공휴일·개교기념일 반영',
+              border: OutlineInputBorder(),
+            ),
           ),
         ],
       ),

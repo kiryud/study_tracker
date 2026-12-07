@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../core/enum/app_enums.dart';
 import '../core/utils/app_clock.dart';
+import '../core/utils/study_date_utils.dart';
 import 'node_tree.dart';
 
 /// 1층 학습 대상(줄): 플래너에 계획을 그리는 끝 노드. 타이머 시간은 노드
@@ -634,32 +635,58 @@ class PeriodTemplate {
   const PeriodTemplate({
     required this.id,
     required this.name,
-    required this.periodLabel,
+    required this.startDay,
+    required this.endDay,
+    this.note = '',
     required this.colorHex,
     required this.days,
     this.warning = '',
-  });
+  }) : assert(startDay <= endDay, '기간이 거꾸로'),
+       assert(days.length == 7, '한 주는 월~일 7칸');
+
+  /// 새로 만든 템플릿의 색
+  static const defaultColorHex = '#7A4FD0';
 
   final String id;
   final String name;
-  final String periodLabel;
+
+  /// 적용 기간(첫날·끝날 포함)
+  final int startDay;
+  final int endDay;
+
+  /// 메모(예: 공휴일·개교기념일 반영)
+  final String note;
   final String colorHex;
-  final List<String> days; // 월~일 7개
+
+  /// 월~일 7칸. "이름 시작–끝"(예: 수업 9–13)이면 주·일 보기에 고정 일정으로
+  /// 깔린다(occupancy.dart).
+  final List<String> days;
   final String warning;
+
+  /// 카드에 보일 기간 줄: "9월 1일 ~ 12월 19일 · 메모"
+  String get periodText {
+    final span =
+        '${StudyDateUtils.formatMonthDay(startDay)} ~ ${StudyDateUtils.formatMonthDay(endDay)}';
+    return note.isEmpty ? span : '$span · $note';
+  }
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
-    'periodLabel': periodLabel,
+    'startDay': startDay,
+    'endDay': endDay,
+    if (note.isNotEmpty) 'note': note,
     'colorHex': colorHex,
     'days': days,
-    'warning': warning,
+    if (warning.isNotEmpty) 'warning': warning,
   };
 
   factory PeriodTemplate.fromJson(Map<String, dynamic> j) => PeriodTemplate(
     id: j['id'] as String,
     name: j['name'] as String,
-    periodLabel: j['periodLabel'] as String,
+    startDay: j['startDay'] as int,
+    endDay: j['endDay'] as int,
+    note: (j['note'] as String?) ?? '',
     colorHex: j['colorHex'] as String,
     days: (j['days'] as List<dynamic>).cast<String>(),
     warning: (j['warning'] as String?) ?? '',

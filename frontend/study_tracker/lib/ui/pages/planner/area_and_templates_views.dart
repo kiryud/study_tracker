@@ -1086,7 +1086,7 @@ class PeriodTemplatesView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      t.periodLabel,
+                      t.periodText,
                       style: TextStyle(fontSize: 13, color: c.mute),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

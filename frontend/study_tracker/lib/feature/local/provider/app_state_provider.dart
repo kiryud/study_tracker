@@ -1778,18 +1778,23 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 기간 템플릿 추가. [days]는 월~일 7칸(예: '수업 9–13', 없으면 빈칸).
   void addPeriodTemplate({
     required String name,
-    required String startIso,
-    required String endIso,
-    List<String>? weekdayLabels,
+    required int startDay,
+    required int endDay,
+    required List<String> days,
+    required String note,
   }) {
+    assert(days.length == 7);
     final tpl = PeriodTemplate(
       id: newId('tpl'),
       name: name.trim().isEmpty ? '새 템플릿' : name.trim(),
-      periodLabel: '$startIso ~ $endIso',
-      colorHex: '#7A4FD0',
-      days: weekdayLabels ?? const ['', '', '', '', '', '', ''],
+      startDay: startDay,
+      endDay: endDay < startDay ? startDay : endDay,
+      note: note.trim(),
+      colorHex: PeriodTemplate.defaultColorHex,
+      days: [for (final d in days) d.trim()],
     );
     state = state.copyWith(templates: [...state.templates, tpl]);
     _persist();

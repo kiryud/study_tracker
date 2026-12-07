@@ -26,7 +26,65 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 15) j = _v14ToV15(j);
   if (version < 16) j = _v15ToV16(j);
   if (version < 17) j = _v16ToV17(j);
+  if (version < 18) j = _v17ToV18(j);
   return j;
+}
+
+/// 17 → 18: 기간 템플릿의 기간을 글자(periodLabel)에서 날짜(startDay·endDay)와
+/// 메모(note)로. 'YYYY-MM-DD ~ YYYY-MM-DD'나 'M월 D일 ~ M월 D일'(연도가 없으면
+/// 옮기는 해, 끝이 앞서면 다음 해)을 읽고 ' · ' 뒤는 메모로 둔다. 기간을 못
+/// 읽으면 옮기는 날 하루로 두고 원래 글자를 메모에 남긴다. 한 주가 7칸이 아니면
+/// 빈칸으로 채운다.
+Map<String, dynamic> _v17ToV18(Map<String, dynamic> j) {
+  final tpls = j['templates'];
+  if (tpls is List) {
+    j['templates'] = [
+      for (final t in tpls)
+        if (t is Map) _templateWithDays(t) else t,
+    ];
+  }
+  j['schemaVersion'] = 18;
+  return j;
+}
+
+Map<String, dynamic> _templateWithDays(Map t) {
+  final out = Map<String, dynamic>.from(t);
+  if (out['startDay'] is int && out['endDay'] is int) return out;
+  final label = (out.remove('periodLabel') as String?) ?? '';
+  final now = DateTime.fromMillisecondsSinceEpoch(AppClock.nowMs());
+  final today = StudyDateUtils.dayIndexFromDate(now);
+  final iso = RegExp(r'(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})');
+  final ko = RegExp(r'(\d{1,2})월\s*(\d{1,2})일\s*~\s*(\d{1,2})월\s*(\d{1,2})일');
+  int? s, e;
+  Match? hit;
+  if (iso.firstMatch(label) case final m?) {
+    hit = m;
+    s = StudyDateUtils.dayIndexFromIso(m.group(1)!);
+    e = StudyDateUtils.dayIndexFromIso(m.group(2)!);
+  } else if (ko.firstMatch(label) case final m?) {
+    hit = m;
+    int at(int y, int mo, int d) =>
+        StudyDateUtils.dayIndexFromDate(DateTime.utc(y, mo, d));
+    final g = [for (var k = 1; k <= 4; k++) int.parse(m.group(k)!)];
+    s = at(now.year, g[0], g[1]);
+    e = at(now.year, g[2], g[3]);
+    if (e < s) e = at(now.year + 1, g[2], g[3]);
+  }
+  final ok = s != null && e != null && s <= e;
+  out['startDay'] = ok ? s : today;
+  out['endDay'] = ok ? e : today;
+  var note = label;
+  if (ok) {
+    note = label.substring(hit!.end).trim();
+    if (note.startsWith('·')) note = note.substring(1).trim();
+  }
+  out['note'] = note;
+  final days = out['days'];
+  out['days'] = [
+    for (var k = 0; k < 7; k++)
+      days is List && k < days.length && days[k] is String ? days[k] : '',
+  ];
+  return out;
 }
 
 /// 16 → 17: 투두의 기한(dueDay)을 계획 하나에만 둔다. 예전에 'todo_bar_<투두

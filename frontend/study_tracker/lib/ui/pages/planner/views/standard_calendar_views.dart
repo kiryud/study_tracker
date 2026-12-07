@@ -14,6 +14,7 @@ import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
 import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
+import '../../../../models/occupancy.dart';
 import '../../../../models/plan_progress.dart';
 import '../../../../core/utils/new_id.dart';
 
@@ -496,17 +497,6 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
     super.dispose();
   }
 
-  List<({int s, int e, String title})> _occupiedSlotsForDay(int day) {
-    final isWeekday = ((day % 7) + 7) % 7 < 5;
-    return [
-      (s: 0, e: 7 * 60, title: '잠'),
-      if (isWeekday) (s: 8 * 60, e: 8 * 60 + 40, title: '통학'),
-      (s: 12 * 60, e: 13 * 60, title: '점심'),
-      (s: 18 * 60, e: 19 * 60, title: '저녁'),
-      (s: 23 * 60 + 30, e: 24 * 60, title: '잠'),
-    ];
-  }
-
   void _showBlockDetailSheet(
     BuildContext context,
     AppState st,
@@ -940,11 +930,18 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                   ),
 
                   // 지금 시각 선 (오늘이 포함된 주/일 보기에 연한 선으로 관통 표시)
-                  if (days.contains(st.todayIndex))
+                  // 축은 달력 날짜 0~24시라 하루 시작 시각과 상관없이 달력 날짜로
+                  if (days.contains(
+                    StudyDateUtils.dayIndexFromEpochMs(st.nowEpochMs),
+                  ))
                     Positioned(
+                      key: const ValueKey('now_line'),
                       left: isSingleDay ? 0 : leftAxisW,
                       right: 0,
-                      top: ((9 * 60 + 41) / 60.0) * hourHeight,
+                      top:
+                          StudyDateUtils.minuteOfDayFromEpochMs(st.nowEpochMs) /
+                          60.0 *
+                          hourHeight,
                       child: IgnorePointer(
                         child: Container(
                           height: 2,
@@ -1097,8 +1094,8 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                   ),
                 ),
 
-                // 점유 시간 (잠, 식사, 통학)
-                for (final occ in _occupiedSlotsForDay(day))
+                // 점유 시간: 기간 템플릿의 그 요일 고정 일정
+                for (final occ in st.occupiedOn(day))
                   Positioned(
                     left: 0,
                     right: 0,
@@ -1107,9 +1104,13 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                     child: IgnorePointer(
                       child: Container(
                         padding: const EdgeInsets.all(3),
-                        color: c.line.withValues(alpha: 0.25),
+                        color: AppColors.parseHex(
+                          occ.colorHex,
+                        ).withValues(alpha: 0.12),
                         child: Text(
                           occ.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 9.5, color: c.mute),
                         ),
                       ),

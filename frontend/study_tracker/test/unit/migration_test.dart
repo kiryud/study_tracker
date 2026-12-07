@@ -588,4 +588,55 @@ void main() {
     expect((j['todos'] as List).first, isNot(contains('dueDay')));
     expect(migrateAppStateJson(Map.of(j)), j);
   });
+
+  test('v17 → v18: 템플릿 기간 글자를 날짜·메모로', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 17,
+      'templates': [
+        {
+          'id': 'a',
+          'name': '방학',
+          'periodLabel': '2026-12-20 ~ 2027-02-28',
+          'colorHex': '#000000',
+          'days': ['자습 9–18', '', '', '', '', '', ''],
+        },
+        {
+          'id': 'b',
+          'name': '학기',
+          'periodLabel': '11월 1일 ~ 2월 28일 · 계약 기간',
+          'colorHex': '#000000',
+          'days': ['', ''],
+        },
+        {
+          'id': 'c',
+          'name': '모름',
+          'periodLabel': '아무 글',
+          'colorHex': '#000000',
+          'days': <String>[],
+        },
+      ],
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final ts = AppState.initial().mergePersisted(j).templates;
+    expect(
+      (ts[0].startDay, ts[0].endDay, ts[0].note),
+      (
+        StudyDateUtils.dayIndexFromIso('2026-12-20'),
+        StudyDateUtils.dayIndexFromIso('2027-02-28'),
+        '',
+      ),
+    );
+    final y = DateTime.fromMillisecondsSinceEpoch(AppClock.nowMs()).year;
+    expect(
+      (ts[1].startDay, ts[1].endDay, ts[1].note, ts[1].days.length),
+      (
+        StudyDateUtils.dayIndexFromIso('$y-11-01'),
+        StudyDateUtils.dayIndexFromIso('${y + 1}-02-28'),
+        '계약 기간',
+        7,
+      ),
+    );
+    expect((ts[2].startDay == ts[2].endDay, ts[2].note), (true, '아무 글'));
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
 }
