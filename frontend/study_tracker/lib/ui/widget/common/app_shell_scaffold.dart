@@ -199,6 +199,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                         onPressed: () =>
                             context.push(AppPage.notifications.path),
                         icon: Badge(
+                          // ∞ 보기 처리할 것 개수와 같은 진한 회색
+                          backgroundColor: c.mute,
+                          textColor: c.bg,
                           isLabelVisible: st.inboxCount > 0,
                           label: Text(badgeText(st.inboxCount)),
                           child: const Icon(LucideIcons.bell),

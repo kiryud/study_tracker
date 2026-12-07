@@ -97,6 +97,14 @@ void main() {
     n.updateGeneralPlannerSettings(pushReview: false);
     await _settle(t);
     expect(_badge('6'), findsOneWidget);
+
+    // 색: 진한 회색 바탕(∞ 보기 개수와 같은 mute), 글자는 바탕색
+    final badge = t.widget<Badge>(
+      find.descendant(of: find.byTooltip('알림'), matching: find.byType(Badge)),
+    );
+    final c = Theme.of(t.element(find.byTooltip('알림'))).extension<AppColors>()!;
+    expect(badge.backgroundColor, c.mute);
+    expect(badge.textColor, c.bg);
     await _teardown(t);
   });
 
