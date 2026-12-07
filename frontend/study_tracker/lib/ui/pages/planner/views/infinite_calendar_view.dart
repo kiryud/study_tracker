@@ -13,6 +13,7 @@ import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
+import '../../../../models/inbox.dart';
 import '../../../widget/common/allow_wrap.dart';
 import 'selection_ring.dart';
 
@@ -559,13 +560,18 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   const _HeaderStaticCell(width: cellSize * 2, label: '월')
                 else
                   const _HeaderStaticCell(width: cellSize * 2, label: '연'),
-                // 특이사항 열 머리 벨 아이콘 -> 특이사항 목록 서브 페이지
+                // 특이사항 열 머리 -> 특이사항 목록. 처리할 것 개수를 옆 아이콘과
+                // 같은 진한 회색 숫자로 붙인다(0이면 아이콘만).
                 _HeaderGridButton(
                   width: cellSize,
                   hasBottomBorder: false,
                   tooltip: '특이사항 목록',
                   onTap: () => context.push(AppPage.specialList.path),
-                  child: Icon(LucideIcons.bell, size: 14, color: c.mute),
+                  child: _IconWithCount(
+                    icon: LucideIcons.listChecks,
+                    count: st.openChecksSorted.length,
+                    color: c.mute,
+                  ),
                 ),
               ],
             ),
@@ -1767,6 +1773,48 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 '• ${r.text} (${StudyDateUtils.formatMonthDay(r.startDay)}${r.endDay > r.startDay ? '~${StudyDateUtils.dateFromDayIndex(r.endDay).day}일' : ''})',
                 style: TextStyle(fontSize: 12.5, color: c.mute),
               )),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 칸 안 아이콘 + 오른쪽 위 작은 개수(배경 없이 아이콘과 같은 색). 칸을 넘으면 잘림.
+class _IconWithCount extends StatelessWidget {
+  const _IconWithCount({
+    required this.icon,
+    required this.count,
+    required this.color,
+  });
+
+  final IconData icon;
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: _InfiniteCalendarViewState.cellSize,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Center(child: Icon(icon, size: 14, color: color)),
+          if (count > 0)
+            Positioned(
+              key: const ValueKey('special_count'),
+              top: 1,
+              right: 1,
+              child: Text(
+                badgeText(count),
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 9,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
             ),
         ],
       ),

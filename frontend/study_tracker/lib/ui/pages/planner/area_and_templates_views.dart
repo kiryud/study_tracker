@@ -10,9 +10,11 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../feature/timer/provider/timer_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/inbox.dart';
 import '../../../models/seed_data.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/check_resolve_dialog.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -1154,12 +1156,7 @@ class SpecialListPage extends ConsumerWidget {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
 
-    final openChecks = st.checks.where((x) => x.isOpen).toList()
-      ..sort((a, b) {
-        final pri = (a.status == .needReason ? 0 : 1) -
-            (b.status == .needReason ? 0 : 1);
-        return pri != 0 ? pri : a.day.compareTo(b.day);
-      });
+    final openChecks = st.openChecksSorted;
     final sortedReasons = [...st.reasons]
       ..sort((a, b) => b.startDay.compareTo(a.startDay));
 
@@ -1222,10 +1219,8 @@ class SpecialListPage extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                    onTap: () {
-                      notifier.markCheckDone(ck.id);
-                      context.showAppSnackBar('했음으로 확인 처리했어요.');
-                    },
+                    // 플래너·알림함과 같은 처리: 확인 필요는 창, 못 했음·사유 필요는 사유 입력
+                    onTap: () => resolveCheckOutsidePlanner(context, ref, ck),
                   ),
               const SizedBox(height: 20),
               Text(
