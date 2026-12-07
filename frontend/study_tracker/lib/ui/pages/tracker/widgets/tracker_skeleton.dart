@@ -73,14 +73,19 @@ class TrackerSkeleton extends StatelessWidget {
     return math.max(byHeight, w - rightMaxWidth).clamp(0.0, w);
   }
 
-  List<Widget> _slots() => [
-    SizedBox(key: targetKey, height: targetHeight, child: target),
-    const SizedBox(height: gap),
-    SizedBox(key: optionsKey, height: optionsHeight, child: options),
-    const SizedBox(height: gap),
-    SizedBox(key: controlsKey, height: controlsHeight, child: controls),
-    const SizedBox(height: gap),
-  ];
+  /// 대상 → 옵션 → 조작, 칸마다 아래 간격 포함. 높이는 [slotsHeight]로 고정.
+  Widget _slotColumn() => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(key: targetKey, height: targetHeight, child: target),
+      const SizedBox(height: gap),
+      SizedBox(key: optionsKey, height: optionsHeight, child: options),
+      const SizedBox(height: gap),
+      SizedBox(key: controlsKey, height: controlsHeight, child: controls),
+      const SizedBox(height: gap),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +101,7 @@ class TrackerSkeleton extends StatelessWidget {
           final column = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ..._slots(),
+              _slotColumn(),
               if (fits)
                 Expanded(
                   child: KeyedSubtree(key: belowKey, child: below),
@@ -148,8 +153,7 @@ class TrackerSkeleton extends StatelessWidget {
               ),
             ),
             const SizedBox(height: gap),
-            for (final s in _slots())
-              s is SizedBox && s.child != null ? bar(s) : s,
+            bar(_slotColumn()),
             if (fits)
               Expanded(
                 child: bar(KeyedSubtree(key: belowKey, child: below)),
