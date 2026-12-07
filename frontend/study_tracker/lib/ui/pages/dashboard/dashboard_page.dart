@@ -316,11 +316,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               (r) =>
                   r.endMs != null &&
                   !r.isExam &&
-                  StudyDateUtils.dayIndexFromEpochMs(
-                        r.startMs,
-                        dayStart: st.dayStartTime,
-                      ) ==
-                      st.todayIndex,
+                  st.dayOf(r.startMs) == st.todayIndex,
             )
             .map((r) => r.sessionId)
             .toSet()

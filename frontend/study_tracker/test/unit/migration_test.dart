@@ -380,4 +380,20 @@ void main() {
     expect(st.weekStartDay, 5);
     expect(AppState.dayStartChoices, contains(st.dayStartTime));
   });
+
+  test('v12 → v13: 하루 시작 시각 이력은 비어 있음, 저장 후 다시 읽어도 같음', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 12,
+      'dayStartTime': '05:00',
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.pastDayStarts, isEmpty);
+    final withPast = st.copyWith(
+      pastDayStarts: const [DayStartSpan(untilMs: 100, value: '04:00')],
+    );
+    final back = AppState.initial().mergePersisted(withPast.toPersistJson());
+    expect(back.dayStartAt(99), '04:00');
+    expect(back.dayStartAt(100), '05:00');
+  });
 }

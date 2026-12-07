@@ -34,6 +34,7 @@ class AppState {
     // 플래너 상태 및 설정
     required this.weekStartDay,
     required this.dayStartTime,
+    this.pastDayStarts = const [],
     required this.pushReviewEnabled,
     required this.pushRoutineEnabled,
     required this.calendarViewMode,
@@ -148,7 +149,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 12;
+  static const schemaVersion = 13;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -195,7 +196,27 @@ class AppState {
 
   /// 주 시작 요일(0=월 … 6=일)
   final int weekStartDay;
+
+  /// 지금 하루 시작 시각
   final String dayStartTime;
+
+  /// 예전 하루 시작 시각들(바꾼 순서대로). [dayOf]가 기록마다 그때 값을 쓴다.
+  final List<DayStartSpan> pastDayStarts;
+
+  /// [epochMs] 순간에 쓰던 하루 시작 시각
+  String dayStartAt(int epochMs) {
+    for (final s in pastDayStarts) {
+      if (epochMs < s.untilMs) return s.value;
+    }
+    return dayStartTime;
+  }
+
+  /// [epochMs] 순간이 속한 날(그때 쓰던 하루 시작 시각 기준). 기록의 날짜는
+  /// 모두 이것으로 센다.
+  int dayOf(int epochMs) => StudyDateUtils.dayIndexFromEpochMs(
+    epochMs,
+    dayStart: dayStartAt(epochMs),
+  );
 
   /// 하루 시작 시각으로 고를 수 있는 값(설정·나에게 맞추기가 같이 씀)
   static const dayStartChoices = ['00:00', '03:00', '04:00', '05:00', '06:00'];
@@ -487,6 +508,7 @@ class AppState {
     Map<String, String>? dashboardPeriods,
     int? weekStartDay,
     String? dayStartTime,
+    List<DayStartSpan>? pastDayStarts,
     bool? pushReviewEnabled,
     bool? pushRoutineEnabled,
     CalendarViewMode? calendarViewMode,
@@ -583,6 +605,7 @@ class AppState {
       dashboardPeriods: dashboardPeriods ?? this.dashboardPeriods,
       weekStartDay: weekStartDay ?? this.weekStartDay,
       dayStartTime: dayStartTime ?? this.dayStartTime,
+      pastDayStarts: pastDayStarts ?? this.pastDayStarts,
       pushReviewEnabled: pushReviewEnabled ?? this.pushReviewEnabled,
       pushRoutineEnabled: pushRoutineEnabled ?? this.pushRoutineEnabled,
       calendarViewMode: calendarViewMode ?? this.calendarViewMode,
@@ -673,6 +696,7 @@ class AppState {
     'dashboardPeriods': dashboardPeriods,
     'weekStartDay': weekStartDay,
     'dayStartTime': dayStartTime,
+    'pastDayStarts': [for (final s in pastDayStarts) s.toJson()],
     'pushReviewEnabled': pushReviewEnabled,
     'pushRoutineEnabled': pushRoutineEnabled,
     'infiniteUnit': infiniteUnit.key,
@@ -762,6 +786,10 @@ class AppState {
           dashboardPeriods,
       weekStartDay: (j['weekStartDay'] as int?) ?? weekStartDay,
       dayStartTime: (j['dayStartTime'] as String?) ?? dayStartTime,
+      pastDayStarts: [
+        for (final s in (j['pastDayStarts'] as List?) ?? const [])
+          DayStartSpan.fromJson(Map<String, dynamic>.from(s as Map)),
+      ],
       pushReviewEnabled: (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
       pushRoutineEnabled:
           (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,

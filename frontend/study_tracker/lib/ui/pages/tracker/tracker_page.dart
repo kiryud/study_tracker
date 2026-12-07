@@ -2434,10 +2434,7 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                               color: c.priText,
                             ),
                             onPressed: () {
-                              final d = StudyDateUtils.dayIndexFromEpochMs(
-                                r.startMs,
-                                dayStart: st.dayStartTime,
-                              );
+                              final d = st.dayOf(r.startMs);
                               notifier.navigateTo(
                                 mainTab: .planner,
                                 plannerSub: .calendar,

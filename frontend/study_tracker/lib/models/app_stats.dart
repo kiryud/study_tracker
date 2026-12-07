@@ -38,10 +38,7 @@ Iterable<StudyEntry> studyEntries(AppState st, int startDay, int endDay) sync* {
   }
   for (final log in st.trackerLogs) {
     if (log.endMs == null || log.isExam) continue;
-    final d = StudyDateUtils.dayIndexFromEpochMs(
-      log.startMs,
-      dayStart: st.dayStartTime,
-    );
+    final d = st.dayOf(log.startMs);
     if (d < startDay || d > endDay) continue;
     yield (
       id: log.id,
@@ -145,10 +142,7 @@ int sessionCountOf(AppState st, String nodeId, int startDay, int endDay) {
   final ids = <String>{};
   for (final log in st.trackerLogs) {
     if (log.nodeId != nodeId || log.isExam) continue;
-    final d = StudyDateUtils.dayIndexFromEpochMs(
-      log.startMs,
-      dayStart: st.dayStartTime,
-    );
+    final d = st.dayOf(log.startMs);
     if (d >= startDay && d <= endDay) ids.add(log.sessionId);
   }
   return ids.length;

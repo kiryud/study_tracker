@@ -20,6 +20,14 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 10) j = _v9ToV10(j);
   if (version < 11) j = _v10ToV11(j);
   if (version < 12) j = _v11ToV12(j);
+  if (version < 13) j = _v12ToV13(j);
+  return j;
+}
+
+/// 12 → 13: 예전 하루 시작 시각 이력(pastDayStarts)이 생겼다. 예전 저장본은
+/// 바꾼 이력을 모르므로 비어 있는 그대로(모든 기록이 지금 값).
+Map<String, dynamic> _v12ToV13(Map<String, dynamic> j) {
+  j['schemaVersion'] = 13;
   return j;
 }
 

@@ -776,6 +776,20 @@ class PomodoroCycle {
 }
 
 /// 구간을 닫아 [segments]에 넣는다.
+/// 예전 하루 시작 시각: [untilMs] 순간 전까지 [value]를 썼다. 하루 시작
+/// 시각을 바꿔도 그 전 기록은 그때 쓰던 값으로 날짜를 센다.
+class DayStartSpan {
+  const DayStartSpan({required this.untilMs, required this.value});
+
+  final int untilMs;
+  final String value;
+
+  Map<String, dynamic> toJson() => {'untilMs': untilMs, 'value': value};
+
+  factory DayStartSpan.fromJson(Map<String, dynamic> j) =>
+      DayStartSpan(untilMs: j['untilMs'] as int, value: j['value'] as String);
+}
+
 /// 측정 시계: 측정을 시작할 때 읽은 시계([anchor])와 측정 중 마지막으로 앱이
 /// 살아 있던 때([alive], 30초마다). 측정 중 시각은 [timelineAt]으로 단조 시계를
 /// 따라 흘러 기기 시각을 바꿔도 경과가 변하지 않는다. 멈출 때 벽시계에 맞춰

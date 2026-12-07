@@ -332,11 +332,11 @@ class AppStateNotifier extends Notifier<AppState> {
       }
     }
 
+    if (dayStart != null) _setDayStart(dayStart);
     state = state.copyWith(
       hasCompletedOnboarding: true,
       themeSetting: theme ?? state.themeSetting,
       weekStartDay: weekStart,
-      dayStartTime: dayStart,
       nodes: updatedNodes,
       lanes: updatedLanes,
       defaultFocusMin: focusMin ?? state.defaultFocusMin,
@@ -487,6 +487,21 @@ class AppStateNotifier extends Notifier<AppState> {
     }
   }
 
+  /// 하루 시작 시각 바꾸기: 지금까지 쓰던 값은 이력에 남겨 지난 기록의 날짜가
+  /// 바뀌지 않게 하고, 오늘을 새 값으로 다시 센다.
+  void _setDayStart(String value) {
+    if (value == state.dayStartTime) return;
+    final now = _actionNow();
+    state = state.copyWith(
+      dayStartTime: value,
+      pastDayStarts: [
+        ...state.pastDayStarts,
+        DayStartSpan(untilMs: now, value: state.dayStartTime),
+      ],
+    );
+    _tick(force: true);
+  }
+
   void updateGeneralPlannerSettings({
     int? weekStartDay,
     String? dayStartTime,
@@ -497,9 +512,9 @@ class AppStateNotifier extends Notifier<AppState> {
       dayStartTime == null || AppState.dayStartChoices.contains(dayStartTime),
       '하루 시작 시각은 고를 수 있는 값 중 하나: $dayStartTime',
     );
+    if (dayStartTime != null) _setDayStart(dayStartTime);
     state = state.copyWith(
       weekStartDay: weekStartDay,
-      dayStartTime: dayStartTime,
       pushReviewEnabled: pushReview,
       pushRoutineEnabled: pushRoutine,
     );
