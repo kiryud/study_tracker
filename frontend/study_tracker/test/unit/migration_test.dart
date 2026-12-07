@@ -256,4 +256,12 @@ void main() {
       expect(j.containsKey('trackerPanelCollapsed'), isFalse);
     });
   });
+
+  test('v6 → v7: 버전만 올림(예전 저장본에는 진행 중 시험이 없음), 두 번 불러도 같음', () {
+    final j = migrateAppStateJson({'schemaVersion': 6, 'railCollapsed': true});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j.containsKey('activeExamRun'), isFalse);
+    expect(j['railCollapsed'], isTrue);
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
 }

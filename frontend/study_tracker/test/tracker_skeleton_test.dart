@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/core/utils/app_clock.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/app_state.dart';
@@ -18,6 +19,8 @@ import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_skeleton.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
 import 'package:study_tracker/ui/widget/common/nav_tab_bar.dart';
+
+import 'flutter_test_config.dart';
 
 extension on AppStateNotifier {
   // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
@@ -131,8 +134,9 @@ void main() {
     const size = Size(780, 360);
     const pad = FakeViewPadding(bottom: 21, left: 47);
 
-    testWidgets('780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖',
-        (t) async {
+    testWidgets('780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖', (
+      t,
+    ) async {
       await _launch(t, size: size, padding: pad);
       final body = t.getRect(find.byType(TrackerSkeleton));
       expect(body.bottom, size.height, reason: '본문은 화면 아래 끝까지');
@@ -140,8 +144,10 @@ void main() {
       final top = disc.top - body.top;
       final bottom = body.bottom - disc.bottom;
       expect((top - bottom).abs(), lessThanOrEqualTo(1));
-      expect(t.getRect(find.byKey(const ValueKey('side_nav'))).left,
-          greaterThanOrEqualTo(47));
+      expect(
+        t.getRect(find.byKey(const ValueKey('side_nav'))).left,
+        greaterThanOrEqualTo(47),
+      );
       await _teardown(t);
     });
 
@@ -176,40 +182,50 @@ void main() {
     ];
     for (final size in const [Size(780, 360), Size(844, 390), Size(390, 844)]) {
       final landscape = size.width > size.height;
-      testWidgets('${size.width.toInt()}x${size.height.toInt()}: 대상·옵션·조작·시계 칸 위치·크기 같음',
-          (t) async {
-        final (n, st) = await _launch(t, size: size);
-        Map<Key, Rect> rects() => {for (final k in slots) k: _rect(t, k)};
-        final pomo = rects();
-        for (final sub in [TrackerSubTab.stopwatch, TrackerSubTab.exam]) {
-          n.setTrackerSubTab(sub);
+      testWidgets(
+        '${size.width.toInt()}x${size.height.toInt()}: 대상·옵션·조작·시계 칸 위치·크기 같음',
+        (t) async {
+          final (n, st) = await _launch(t, size: size);
+          Map<Key, Rect> rects() => {for (final k in slots) k: _rect(t, k)};
+          final pomo = rects();
+          for (final sub in [TrackerSubTab.stopwatch, TrackerSubTab.exam]) {
+            n.setTrackerSubTab(sub);
+            await _settle(t);
+            expect(rects(), pomo, reason: '$sub');
+          }
+          // 시험 진행 중에도 같은 자리, 버튼은 화면 안
+          n.startExam(st().selectedExamTemplate!);
           await _settle(t);
-          expect(rects(), pomo, reason: '$sub');
-        }
-        // 시험 진행 중에도 같은 자리, 버튼은 화면 안
-        n.startExam(st().selectedExamTemplate!);
-        await _settle(t);
-        expect(rects(), pomo, reason: '시험 진행 중');
-        final screen = Offset.zero & size;
-        for (final tip in ['취소', '이 과목 끝내기', '정지']) {
-          final r = t.getRect(find.byTooltip(tip));
-          expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight),
-              isTrue, reason: tip);
-        }
-        expect(t.takeException(), isNull);
-        await _teardown(t);
-      });
+          expect(rects(), pomo, reason: '시험 진행 중');
+          final screen = Offset.zero & size;
+          for (final tip in ['취소', '이 과목 끝내기', '정지']) {
+            final r = t.getRect(find.byTooltip(tip));
+            expect(
+              screen.contains(r.topLeft) && screen.contains(r.bottomRight),
+              isTrue,
+              reason: tip,
+            );
+          }
+          expect(t.takeException(), isNull);
+          await _teardown(t);
+        },
+      );
 
       if (landscape) {
-        testWidgets('${size.width.toInt()}x${size.height.toInt()}: 눈금 바깥 지름 ≥ 본문 높이 - 16',
-            (t) async {
-          await _launch(t, size: size);
-          final body = t.getRect(find.byType(TrackerSkeleton));
-          final disc = t.getRect(find.byType(PomodoroDiscWidget));
-          final tick = PomodoroDiscWidget.tickDiameter(disc.width, fitTicks: true);
-          expect(tick, greaterThanOrEqualTo(body.height - 16));
-          await _teardown(t);
-        });
+        testWidgets(
+          '${size.width.toInt()}x${size.height.toInt()}: 눈금 바깥 지름 ≥ 본문 높이 - 16',
+          (t) async {
+            await _launch(t, size: size);
+            final body = t.getRect(find.byType(TrackerSkeleton));
+            final disc = t.getRect(find.byType(PomodoroDiscWidget));
+            final tick = PomodoroDiscWidget.tickDiameter(
+              disc.width,
+              fitTicks: true,
+            );
+            expect(tick, greaterThanOrEqualTo(body.height - 16));
+            await _teardown(t);
+          },
+        );
       }
     }
   });
@@ -228,28 +244,53 @@ void main() {
           final r = t.getRect(find.text(label));
           expect(screen.contains(r.center), isTrue, reason: label);
           // 버튼 위에 다른 것이 덮이지 않음
-          expect(t.hitTestOnBinding(r.center).path.any(
-                (e) => e.target == t.renderObject(find.text(label))),
-              isTrue, reason: '$label 눌림');
+          expect(
+            t
+                .hitTestOnBinding(r.center)
+                .path
+                .any((e) => e.target == t.renderObject(find.text(label))),
+            isTrue,
+            reason: '$label 눌림',
+          );
         }
       }
 
-      testWidgets('$name: 시험 과목 6개', (t) async {
-        final (n, st) = await _launch(t, size: size, sub: TrackerSubTab.exam);
-        final tpl = st().examTemplates.firstWhere(
-          (x) => x.testOnlyItems.length >= 6,
-        );
-        n.startExam(tpl);
-        n.stopEntireExam();
-        await _settle(t);
-        expect(find.byKey(const ValueKey('stop_result_dialog')), findsOneWidget);
-        expectButtonsVisible(t);
-        expect(t.takeException(), isNull);
-        await _teardown(t);
-      });
+      for (final full in [false, true]) {
+        testWidgets('$name: 시험 과목 6개${full ? '(모두 끝까지 씀)' : '(바로 멈춤)'}', (
+          t,
+        ) async {
+          final (n, st) = await _launch(t, size: size, sub: TrackerSubTab.exam);
+          final tpl = st().examTemplates.firstWhere(
+            (x) => x.testOnlyItems.length >= 6,
+          );
+          n.startExam(tpl);
+          if (full) {
+            // 시험 시간이 다 지남: 과목마다 쓴 시간이 다 채워진 결과 창
+            final total = tpl.items.fold<int>(0, (a, i) => a + i.durationMs);
+            final end = AppClock.nowMs() + total;
+            AppClock.nowMs = () => end;
+            addTearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+            n.refreshClock();
+          } else {
+            n.stopEntireExam();
+          }
+          await _settle(t);
+          expect(
+            find.byKey(const ValueKey('stop_result_dialog')),
+            findsOneWidget,
+          );
+          expectButtonsVisible(t);
+          expect(t.takeException(), isNull);
+          await _teardown(t);
+        });
+      }
 
       testWidgets('$name: 스톱워치 구간 50개', (t) async {
-        final (n, _) = await _launch(t, size: size, sub: TrackerSubTab.stopwatch);
+        final (n, _) = await _launch(
+          t,
+          size: size,
+          sub: TrackerSubTab.stopwatch,
+        );
         n.startOrTogglePauseTimer();
         for (var i = 0; i < 50; i++) {
           n.recordStopwatchLap();
@@ -310,7 +351,9 @@ void main() {
       expect(combined.top, lessThan(divider.top));
       expect(divider.bottom, lessThanOrEqualTo(single.top));
       // 과목별 템플릿을 고르면 대상 칸이 바뀜
-      final pick = st().examTemplates.firstWhere((x) => x.kind == ExamKind.single);
+      final pick = st().examTemplates.firstWhere(
+        (x) => x.kind == ExamKind.single,
+      );
       await t.tap(find.byKey(ValueKey('exam_tpl_${pick.id}')));
       await _settle(t);
       expect(st().selectedExamTemplate!.id, pick.id);
