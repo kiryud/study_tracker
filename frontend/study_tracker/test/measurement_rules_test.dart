@@ -193,7 +193,13 @@ void main() {
         () => st.copyWith(
           activeRun: const ActiveTimerRun(startMs: 0),
           activeExamRun: const ActiveExamRun(
-            templateId: 't',
+            template: ExamTemplate(
+              id: 't',
+              name: '',
+              kind: ExamKind.single,
+              area: '',
+              items: [],
+            ),
             stepIndex: 0,
             stepStartMs: 0,
             overallStartMs: 0,

@@ -1238,7 +1238,7 @@ class AppStateNotifier extends Notifier<AppState> {
       measureClock: clock,
       nowEpochMs: now,
       activeExamRun: ActiveExamRun(
-        templateId: tpl.id,
+        template: tpl,
         stepIndex: 0,
         stepStartMs: now,
         overallStartMs: now,

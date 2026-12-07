@@ -1275,7 +1275,7 @@ class ExamOutcomeRow {
 
 class ActiveExamRun {
   const ActiveExamRun({
-    required this.templateId,
+    required this.template,
     required this.stepIndex,
     required this.stepStartMs,
     required this.overallStartMs,
@@ -1283,7 +1283,11 @@ class ActiveExamRun {
     this.laps = const [],
   });
 
-  final String templateId;
+  /// 시작할 때의 템플릿(복사본). 템플릿을 고치거나 지워도 진행 중인 시험은
+  /// 이것으로 끝까지 간다.
+  final ExamTemplate template;
+
+  String get templateId => template.id;
   final int stepIndex;
   final int stepStartMs;
   final int overallStartMs;
@@ -1295,7 +1299,7 @@ class ActiveExamRun {
       stepStartMs + tpl.items[stepIndex].durationMs;
 
   Map<String, dynamic> toJson() => {
-    'templateId': templateId,
+    'template': template.toJson(),
     'stepIndex': stepIndex,
     'stepStartMs': stepStartMs,
     'overallStartMs': overallStartMs,
@@ -1304,7 +1308,9 @@ class ActiveExamRun {
   };
 
   factory ActiveExamRun.fromJson(Map<String, dynamic> j) => ActiveExamRun(
-    templateId: j['templateId'] as String,
+    template: ExamTemplate.fromJson(
+      Map<String, dynamic>.from(j['template'] as Map),
+    ),
     stepIndex: j['stepIndex'] as int,
     stepStartMs: j['stepStartMs'] as int,
     overallStartMs: j['overallStartMs'] as int,
@@ -1325,7 +1331,7 @@ class ActiveExamRun {
     List<LapRecord>? laps,
   }) {
     return ActiveExamRun(
-      templateId: templateId,
+      template: template,
       stepIndex: stepIndex ?? this.stepIndex,
       stepStartMs: stepStartMs ?? this.stepStartMs,
       overallStartMs: overallStartMs,

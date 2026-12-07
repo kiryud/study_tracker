@@ -117,12 +117,8 @@ class AppState {
     return res.isExam ? .exam : activeRun?.kind.tab;
   }
 
-  /// 진행 중인 시험의 템플릿(템플릿이 지워졌으면 null)
-  ExamTemplate? get activeExamTemplate {
-    final ex = activeExamRun;
-    if (ex == null) return null;
-    return examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
-  }
+  /// 진행 중인 시험의 템플릿(시작할 때의 복사본). 시험이 없으면 null.
+  ExamTemplate? get activeExamTemplate => activeExamRun?.template;
 
   /// [sub] 칸을 열 수 없는 이유. null이면 열 수 있다.
   /// - 결과 창이 떠 있으면 지금 칸에만 머문다.
@@ -149,7 +145,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 13;
+  static const schemaVersion = 14;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');

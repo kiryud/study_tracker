@@ -21,6 +21,29 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 11) j = _v10ToV11(j);
   if (version < 12) j = _v11ToV12(j);
   if (version < 13) j = _v12ToV13(j);
+  if (version < 14) j = _v13ToV14(j);
+  return j;
+}
+
+/// 13 → 14: 진행 중인 시험이 템플릿 id 대신 시작할 때의 템플릿 복사본을
+/// 가진다. 템플릿이 남아 있으면 그것을 넣고, 지워졌으면 이어 갈 단계를 알 수
+/// 없으므로 진행 중인 시험을 비운다(측정이 영구히 잠기지 않게).
+Map<String, dynamic> _v13ToV14(Map<String, dynamic> j) {
+  final ex = j['activeExamRun'];
+  if (ex is Map && ex['template'] == null) {
+    final tpl = ((j['examTemplates'] as List?) ?? const [])
+        .where((t) => t is Map && t['id'] == ex['templateId'])
+        .firstOrNull;
+    if (tpl == null) {
+      j.remove('activeExamRun');
+    } else {
+      j['activeExamRun'] = {
+        ...Map<String, dynamic>.from(ex)..remove('templateId'),
+        'template': tpl,
+      };
+    }
+  }
+  j['schemaVersion'] = 14;
   return j;
 }
 

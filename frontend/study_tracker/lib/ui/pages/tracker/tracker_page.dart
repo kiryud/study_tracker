@@ -3043,13 +3043,7 @@ class _FullscreenTimerOverlayState
                         Flexible(
                           child: Text(
                             isExam
-                                ? (st.examTemplates
-                                      .firstWhere(
-                                        (t) =>
-                                            t.id ==
-                                            st.activeExamRun!.templateId,
-                                      )
-                                      .name)
+                                ? st.activeExamRun!.template.name
                                 : st.formatTargetPath(st.trackerTarget),
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -3221,10 +3215,8 @@ class _FullscreenTimerOverlayState
 
   Widget _buildExamFullscreenCenter(AppState st) {
     final ex = st.activeExamRun!;
-    final tpl = st.examTemplates.firstWhere((t) => t.id == ex.templateId);
-    final step = tpl.items[ex.stepIndex];
-    final totalSec =
-        (step.isTest ? step.minutes : (step.breakMinutes ?? 10)) * 60.0;
+    final step = ex.template.items[ex.stepIndex];
+    final totalSec = step.durationMs / 1000.0;
     final elapsed = ((st.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
       0.0,
       totalSec,

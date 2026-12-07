@@ -287,7 +287,13 @@ void main() {
         {'subjectName': '국어', 'plannedMinutes': 80, 'usedSeconds': 60.0},
       ],
     };
-    final j = migrateAppStateJson({'schemaVersion': 7, 'activeExamRun': run});
+    final j = migrateAppStateJson({
+      'schemaVersion': 7,
+      'examTemplates': [
+        {'id': 'x', 'name': '', 'kind': 'single', 'area': '', 'items': []},
+      ],
+      'activeExamRun': run,
+    });
     expect(j['schemaVersion'], AppState.schemaVersion);
     final st = AppState.initial().mergePersisted(j);
     expect(st.activeExamRun!.outcomes.single.startMs, isNull);
@@ -395,5 +401,37 @@ void main() {
     final back = AppState.initial().mergePersisted(withPast.toPersistJson());
     expect(back.dayStartAt(99), '04:00');
     expect(back.dayStartAt(100), '05:00');
+  });
+
+  test('v13 → v14: 진행 중 시험에 템플릿 복사본, 템플릿이 없으면 시험을 비움', () {
+    Map<String, dynamic> run(String id) => {
+      'templateId': id,
+      'stepIndex': 0,
+      'stepStartMs': 0,
+      'overallStartMs': 0,
+      'outcomes': const [],
+    };
+    const tpl = {
+      'id': 'a',
+      'name': '모의고사',
+      'kind': 'single',
+      'area': '',
+      'items': [],
+    };
+    final kept = migrateAppStateJson({
+      'schemaVersion': 13,
+      'examTemplates': [tpl],
+      'activeExamRun': run('a'),
+    });
+    expect((kept['activeExamRun'] as Map)['template'], tpl);
+    final st = AppState.initial().mergePersisted(kept);
+    expect(st.activeExamTemplate!.name, '모의고사');
+    final gone = migrateAppStateJson({
+      'schemaVersion': 13,
+      'examTemplates': const [],
+      'activeExamRun': run('a'),
+    });
+    expect(gone.containsKey('activeExamRun'), isFalse);
+    expect(AppState.initial().mergePersisted(gone).isMeasuring, isFalse);
   });
 }
