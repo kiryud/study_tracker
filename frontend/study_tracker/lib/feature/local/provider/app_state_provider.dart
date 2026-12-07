@@ -1092,9 +1092,6 @@ class AppStateNotifier extends Notifier<AppState> {
       }
     } else {
       final sid = res.sessionId ?? 'tl_$stamp';
-      // 기록 제목: 대상을 고를 때 연결한 계획 이름
-      final tg = chosenTarget ?? res.target;
-      final title = _barTitle(tg?.barId);
       var segs = [
         for (final s in res.segments)
           if (s.endMs > s.startMs) s,
@@ -1128,7 +1125,8 @@ class AppStateNotifier extends Notifier<AppState> {
             barId: barId,
             registered: registerToPlanner && nodeId != null,
             kind: '일반',
-            title: title,
+            // 기록 제목: 그 구간에 연결한 계획 이름
+            title: _barTitle(barId),
             laps: i == 0 ? res.laps : const [],
           ),
         );

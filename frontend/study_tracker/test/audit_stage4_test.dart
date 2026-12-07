@@ -6,6 +6,7 @@ import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/app_stats.dart';
+import 'package:study_tracker/models/domain_models.dart';
 
 import 'helpers/app_harness.dart';
 
@@ -246,6 +247,29 @@ void main() {
       // 바꾼 뒤의 02:30은 새 값으로 그날
       final next0230 = StudyDateUtils.epochMsAt(today + 1, 2 * 60 + 30);
       expect(h.st.dayOf(next0230), today + 1);
+      await h.dispose();
+    });
+  });
+
+  group('여러 구간 세션', () {
+    testWidgets('측정 중 계획을 옮기면 구간마다 그 계획의 제목', (t) async {
+      final h = await AppHarness.launch(t);
+      final bars = h.st.bars.where((b) => b.title.isNotEmpty).toList();
+      final a = bars.first;
+      final b = bars.firstWhere((x) => x.title != a.title);
+      h.n.selectMainTab(.tracker);
+      h.n.setTrackerSubTab(TrackerSubTab.stopwatch);
+      h.n.setTrackerTarget(TrackerTarget(nodeId: a.laneId, barId: a.id));
+      h.n.startOrTogglePauseTimer();
+      h.jumpWallClock(10 * _min);
+      h.n.moveActiveTarget(TrackerTarget(nodeId: b.laneId, barId: b.id));
+      h.jumpWallClock(5 * _min);
+      h.n.stopActiveTimer();
+      final sid = h.st.pendingStopResult!.sessionId;
+      h.n.finalizeStopResult(registerToPlanner: false);
+      final logs = h.st.trackerLogs.where((l) => l.sessionId == sid).toList()
+        ..sort((x, y) => x.startMs.compareTo(y.startMs));
+      expect([for (final l in logs) l.title], [a.title, b.title]);
       await h.dispose();
     });
   });
