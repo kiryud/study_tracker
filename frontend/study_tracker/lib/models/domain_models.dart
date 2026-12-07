@@ -621,96 +621,85 @@ class PeriodTemplate {
   );
 }
 
-/// 트래커 측정 대상
+/// 트래커 측정 대상: 노드 트리의 노드 하나(깊이 제한 없음, 중간 노드도 됨).
+/// 경로·영역은 저장하지 않고 [nodeId]로 트리에서 계산한다.
 class TrackerTarget {
-  const TrackerTarget({
-    this.area,
-    this.mid,
-    this.laneId,
-    this.barId,
-    this.todayTitle,
-  });
+  const TrackerTarget({this.nodeId, this.barId, this.todayTitle});
 
-  final String? area;
-  final String? mid;
-  final String? laneId;
+  final String? nodeId;
   final String? barId;
   final String? todayTitle;
 
-  bool get hasAny => (laneId != null && laneId!.isNotEmpty) || (area != null && area!.isNotEmpty);
+  bool get hasAny => nodeId != null && nodeId!.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
-    'area': area,
-    'mid': mid,
-    'laneId': laneId,
+    'nodeId': nodeId,
     'barId': barId,
     'todayTitle': todayTitle,
   };
 
   factory TrackerTarget.fromJson(Map<String, dynamic> j) => TrackerTarget(
-    area: j['area'] as String?,
-    mid: j['mid'] as String?,
-    laneId: j['laneId'] as String?,
+    nodeId: j['nodeId'] as String?,
     barId: j['barId'] as String?,
     todayTitle: j['todayTitle'] as String?,
   );
 }
 
-/// 계층 동시 타이머 자식 세션
-class ChildTimerRun {
-  const ChildTimerRun({
-    required this.laneId,
+/// 측정 중 닫힌 구간: 노드 하나를 끊김 없이 잰 시간.
+/// 재는 노드가 바뀌거나 일시정지하면 닫힌다.
+class TimerSegment {
+  const TimerSegment({
+    this.nodeId,
+    this.barId,
     required this.startMs,
-    required this.pauseAccAtStartMs,
-    this.ended = false,
-    this.frozenSeconds = 0,
+    required this.endMs,
   });
 
-  final String laneId;
+  final String? nodeId;
+  final String? barId;
   final int startMs;
-  final int pauseAccAtStartMs;
-  final bool ended;
-  final double frozenSeconds;
+  final int endMs;
 
-  ChildTimerRun copyWith({bool? ended, double? frozenSeconds}) => ChildTimerRun(
-    laneId: laneId,
-    startMs: startMs,
-    pauseAccAtStartMs: pauseAccAtStartMs,
-    ended: ended ?? this.ended,
-    frozenSeconds: frozenSeconds ?? this.frozenSeconds,
-  );
+  double get seconds => ((endMs - startMs) / 1000.0).clamp(0, 864000);
 
   Map<String, dynamic> toJson() => {
-    'laneId': laneId,
+    'nodeId': nodeId,
+    'barId': barId,
     'startMs': startMs,
-    'pauseAccAtStartMs': pauseAccAtStartMs,
-    'ended': ended,
-    'frozenSeconds': frozenSeconds,
+    'endMs': endMs,
   };
 
-  factory ChildTimerRun.fromJson(Map<String, dynamic> j) => ChildTimerRun(
-    laneId: j['laneId'] as String,
+  factory TimerSegment.fromJson(Map<String, dynamic> j) => TimerSegment(
+    nodeId: j['nodeId'] as String?,
+    barId: j['barId'] as String?,
     startMs: j['startMs'] as int,
-    pauseAccAtStartMs: j['pauseAccAtStartMs'] as int,
-    ended: (j['ended'] as bool?) ?? false,
-    frozenSeconds: ((j['frozenSeconds'] as num?) ?? 0).toDouble(),
+    endMs: j['endMs'] as int,
   );
 }
 
-/// 실행 중인 일반 타이머 세션 (시작 즉시 저장되어 앱 강제 종료 복구 지원)
+/// 실행 중인 일반 타이머 세션 (시작 즉시 저장되어 앱 강제 종료 복구 지원).
+///
+/// 한 번에 노드 하나만 잰다. 재는 노드는 [AppState.trackerTarget]이고, 그
+/// 노드를 재기 시작한 때가 [segStartMs]다. 노드를 바꾸거나 일시정지하면 열린
+/// 구간을 닫아 [segments]에 넣는다.
 class ActiveTimerRun {
   const ActiveTimerRun({
     required this.startMs,
+    String? sessionId,
     this.kind = TimerKind.pomo,
     this.pauseAccMs = 0,
     this.paused = false,
     this.pausedAtMs,
     this.pauses = 0,
-    this.children = const [],
     this.laps = const [],
-  });
+    this.segStartMs,
+    this.segments = const [],
+    this.focusMin,
+    this.breakMin,
+  }) : sessionId = sessionId ?? 's_$startMs';
 
   final int startMs;
+  final String sessionId;
 
   /// 시작한 칸(포모도로 | 스톱워치). 측정 중에는 다른 칸으로 못 바꾼다.
   final TimerKind kind;
@@ -718,10 +707,24 @@ class ActiveTimerRun {
   final bool paused;
   final int? pausedAtMs;
   final int pauses;
-  final List<ChildTimerRun> children;
 
   /// 스톱워치 구간
   final List<LapRecord> laps;
+
+  /// 열린 구간 시작. 없으면 마지막 닫힌 구간 끝(없으면 측정 시작)부터.
+  final int? segStartMs;
+
+  /// 이번 세션에서 닫힌 구간
+  final List<TimerSegment> segments;
+
+  /// 세션을 시작할 때 정한 집중·휴식 시간. 측정 중 노드를 바꿔도 그대로.
+  final int? focusMin;
+  final int? breakMin;
+
+  /// 지금 열린 구간의 시작. 일시정지 중이면 null.
+  int? get openSegStart => paused
+      ? null
+      : (segStartMs ?? (segments.isEmpty ? startMs : segments.last.endMs));
 
   double elapsedSecondsAt(int nowMs) {
     final effectiveNow = paused ? (pausedAtMs ?? nowMs) : nowMs;
@@ -729,59 +732,90 @@ class ActiveTimerRun {
     return ms < 0 ? 0 : ms / 1000.0;
   }
 
+  /// 열린 구간을 [atMs]에 닫은 구간 목록(열린 구간이 없으면 그대로)
+  List<TimerSegment> segmentsClosedAt(
+    int atMs, {
+    required String? nodeId,
+    String? barId,
+  }) {
+    final s = openSegStart;
+    if (s == null || atMs <= s) return segments;
+    return [
+      ...segments,
+      TimerSegment(nodeId: nodeId, barId: barId, startMs: s, endMs: atMs),
+    ];
+  }
+
   ActiveTimerRun copyWith({
     int? pauseAccMs,
     bool? paused,
     int? pausedAtMs,
     int? pauses,
-    List<ChildTimerRun>? children,
     List<LapRecord>? laps,
+    int? segStartMs,
+    bool clearSegStart = false,
+    List<TimerSegment>? segments,
   }) {
     return ActiveTimerRun(
       startMs: startMs,
+      sessionId: sessionId,
       kind: kind,
       pauseAccMs: pauseAccMs ?? this.pauseAccMs,
       paused: paused ?? this.paused,
       pausedAtMs: pausedAtMs ?? this.pausedAtMs,
       pauses: pauses ?? this.pauses,
-      children: children ?? this.children,
       laps: laps ?? this.laps,
+      segStartMs: clearSegStart ? null : (segStartMs ?? this.segStartMs),
+      segments: segments ?? this.segments,
+      focusMin: focusMin,
+      breakMin: breakMin,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'startMs': startMs,
+    'sessionId': sessionId,
     'kind': kind.key,
     'pauseAccMs': pauseAccMs,
     'paused': paused,
     'pausedAtMs': pausedAtMs,
     'pauses': pauses,
-    'children': children.map((e) => e.toJson()).toList(),
     'laps': laps.map((e) => e.toJson()).toList(),
+    'segStartMs': segStartMs,
+    'segments': segments.map((e) => e.toJson()).toList(),
+    'focusMin': focusMin,
+    'breakMin': breakMin,
   };
 
   factory ActiveTimerRun.fromJson(Map<String, dynamic> j) => ActiveTimerRun(
     startMs: j['startMs'] as int,
+    sessionId: j['sessionId'] as String?,
     kind: TimerKind.fromKey(j['kind'] as String?),
     laps: _lapsFromJson(j['laps']),
     pauseAccMs: (j['pauseAccMs'] as int?) ?? 0,
     paused: (j['paused'] as bool?) ?? false,
     pausedAtMs: j['pausedAtMs'] as int?,
     pauses: (j['pauses'] as int?) ?? 0,
-    children: (j['children'] as List<dynamic>? ?? const [])
-        .map((e) => ChildTimerRun.fromJson(e as Map<String, dynamic>))
+    segStartMs: j['segStartMs'] as int?,
+    segments: (j['segments'] as List<dynamic>? ?? const [])
+        .map((e) => TimerSegment.fromJson(e as Map<String, dynamic>))
         .toList(),
+    focusMin: j['focusMin'] as int?,
+    breakMin: j['breakMin'] as int?,
   );
 }
 
-/// 트래커 측정 로그 항목 (플래너 한 일과 1:1 공유 가능)
+/// 트래커 측정 기록: 구간 하나(노드 하나를 끊김 없이 잰 시간).
+/// 한 번 측정(세션)은 [sessionId]가 같은 구간 여럿이다. 상위 노드 시간은
+/// 저장하지 않고, 그 노드와 자손 구간을 더해 계산한다.
+/// 플래너 한 일과 1:1 공유 가능.
 class TrackerLogEntry {
   const TrackerLogEntry({
     required this.id,
+    String? sessionId,
     required this.startMs,
     this.endMs,
-    this.laneId,
-    this.area,
+    this.nodeId,
     this.barId,
     this.registered = false,
     this.kind = '일반',
@@ -789,13 +823,13 @@ class TrackerLogEntry {
     this.isExam = false,
     this.crashed = false,
     this.laps = const [],
-  });
+  }) : sessionId = sessionId ?? id;
 
   final String id;
+  final String sessionId;
   final int startMs;
   final int? endMs;
-  final String? laneId;
-  final String? area;
+  final String? nodeId;
   final String? barId;
   final bool registered;
   final String kind;
@@ -803,7 +837,7 @@ class TrackerLogEntry {
   final bool isExam;
   final bool crashed;
 
-  /// 스톱워치 구간 또는 그 과목의 시험 랩
+  /// 스톱워치 구간 또는 그 과목의 시험 랩(세션의 첫 구간에만)
   final List<LapRecord> laps;
 
   double get durationSeconds =>
@@ -812,8 +846,7 @@ class TrackerLogEntry {
   TrackerLogEntry copyWith({
     int? startMs,
     int? endMs,
-    String? laneId,
-    String? area,
+    String? nodeId,
     String? barId,
     bool? registered,
     String? title,
@@ -821,10 +854,10 @@ class TrackerLogEntry {
   }) {
     return TrackerLogEntry(
       id: id,
+      sessionId: sessionId,
       startMs: startMs ?? this.startMs,
       endMs: endMs ?? this.endMs,
-      laneId: laneId ?? this.laneId,
-      area: area ?? this.area,
+      nodeId: nodeId ?? this.nodeId,
       barId: barId ?? this.barId,
       registered: registered ?? this.registered,
       kind: kind,
@@ -837,10 +870,10 @@ class TrackerLogEntry {
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'sessionId': sessionId,
     'startMs': startMs,
     'endMs': endMs,
-    'laneId': laneId,
-    'area': area,
+    'nodeId': nodeId,
     'barId': barId,
     'registered': registered,
     'kind': kind,
@@ -852,10 +885,10 @@ class TrackerLogEntry {
 
   factory TrackerLogEntry.fromJson(Map<String, dynamic> j) => TrackerLogEntry(
     id: j['id'] as String,
+    sessionId: j['sessionId'] as String?,
     startMs: j['startMs'] as int,
     endMs: j['endMs'] as int?,
-    laneId: j['laneId'] as String?,
-    area: j['area'] as String?,
+    nodeId: j['nodeId'] as String?,
     barId: j['barId'] as String?,
     registered: (j['registered'] as bool?) ?? false,
     kind: (j['kind'] as String?) ?? '일반',
@@ -1057,13 +1090,21 @@ class StopResultPayload {
     this.examOutcomes,
     this.laps = const [],
     this.examName,
+    this.sessionId,
+    this.segments = const [],
   });
 
   final int startMs;
   final int endMs;
   final double totalSeconds;
   final int pauses;
+
+  /// 멈출 때 재던 대상
   final TrackerTarget? target;
+  final String? sessionId;
+
+  /// 이번 세션의 구간(일반 측정). 계층별 시간과 기록 저장에 쓴다.
+  final List<TimerSegment> segments;
   final List<ExamOutcomeRow>? examOutcomes;
 
   /// 시험 랩 또는 스톱워치 구간

@@ -91,7 +91,7 @@ class AppState {
   }) : lanes = _bindLanes(lanes, treeOf(nodes));
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 3;
+  static const schemaVersion = 4;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -278,7 +278,7 @@ class AppState {
       keepScreenAwake: true,
       defaultFocusMin: 25,
       defaultBreakMin: 5,
-      trackerTarget: const TrackerTarget(laneId: 'math', barId: 'b2'),
+      trackerTarget: const TrackerTarget(nodeId: 'math', barId: 'b2'),
       activeRun: null,
       activeExamRun: null,
       pendingStopResult: null,
@@ -323,15 +323,31 @@ class AppState {
   }
 
   String formatTargetPath(TrackerTarget? t) {
-    if (t == null) return '대상 없이 측정';
-    if (t.laneId != null) {
-      return laneById(t.laneId)?.path ?? '대상 없이 측정';
-    }
-    if (t.mid != null && t.area != null) {
-      return '${t.area} › ${t.mid}';
-    }
-    return t.area ?? '대상 없이 측정';
+    if (t == null || !t.hasAny) return '대상 없이 측정';
+    return nodePath(t.nodeId);
   }
+
+  /// 노드 경로("수능 › 28학년도 수능 › 수학"). 트리에 없으면 줄 경로, 그래도
+  /// 없으면 '영역 없음'.
+  String nodePath(String? nodeId) {
+    if (nodeId == null) return '영역 없음';
+    final p = tree.pathOf(nodeId);
+    if (p.isNotEmpty) return p;
+    return laneById(nodeId)?.path ?? '영역 없음';
+  }
+
+  /// 짧은 이름: 줄이면 줄 이름, 아니면 노드 이름
+  String nodeLabel(String? nodeId) {
+    if (nodeId == null) return '영역 없음';
+    return laneById(nodeId)?.shortLabel ?? tree.nodeOf(nodeId)?.name ?? '영역 없음';
+  }
+
+  /// 노드가 속한 영역(루트) 이름
+  String? nodeArea(String? nodeId) =>
+      tree.rootOf(nodeId)?.name ?? laneById(nodeId)?.area;
+
+  /// 줄(말단)이면 줄 색. 중간 노드·루트는 null(영역 색을 쓴다).
+  String? nodeColorHex(String? nodeId) => laneById(nodeId)?.colorHex;
 
   AppState copyWith({
     bool? initialized,

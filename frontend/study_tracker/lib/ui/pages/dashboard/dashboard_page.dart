@@ -136,7 +136,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final picked = await showNodePickerSheet(
       context,
       title: '영역이나 계획 붙이기',
-      allowParentArea: true,
     );
     if (!mounted || picked == null) return;
     ref
@@ -328,6 +327,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       case 'study':
         final runSec = st.activeRun?.elapsedSecondsAt(st.nowEpochMs) ?? 0.0;
         final mins = _dayMinutes(st, st.todayIndex) + (runSec ~/ 60);
+        // 한 번 측정(세션)을 한 번으로 센다
         final countToday = st.trackerLogs
             .where(
               (r) =>
@@ -339,6 +339,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       ) ==
                       st.todayIndex,
             )
+            .map((r) => r.sessionId)
+            .toSet()
             .length;
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,17 +402,27 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           mainTab: .tracker,
           trackerSub: .log,
         );
-        final unreg = st.trackerLogs
-            .where((r) => !r.registered && r.endMs != null)
-            .toList()
-          ..sort((a, b) => b.startMs.compareTo(a.startMs));
+        // 미등록 측정은 세션 하나에 한 줄(첫 구간 시각, 구간 합)
+        final unregBySession = <String, List<TrackerLogEntry>>{};
+        for (final r in st.trackerLogs.where(
+          (r) => !r.registered && r.endMs != null,
+        )) {
+          unregBySession.putIfAbsent(r.sessionId, () => []).add(r);
+        }
+        final unreg = [
+          for (final ss in unregBySession.values)
+            (
+              log: ss.reduce((a, b) => a.startMs <= b.startMs ? a : b),
+              seconds: ss.fold<double>(0, (a, r) => a + r.durationSeconds),
+            ),
+        ]..sort((a, b) => b.log.startMs.compareTo(a.log.startMs));
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: ClippedColumn(
                 children: [
-            for (final log in unreg.take(2))
+            for (final (:log, :seconds) in unreg.take(2))
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: InkWell(
@@ -449,9 +461,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                           ),
                         ),
                         Text(
-                          StudyDateUtils.formatDurationSeconds(
-                            log.durationSeconds,
-                          ),
+                          StudyDateUtils.formatDurationSeconds(seconds),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,

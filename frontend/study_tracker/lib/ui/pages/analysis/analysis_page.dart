@@ -43,7 +43,7 @@ Map<int, Map<String, double>> _computeMinutesByDayAndLane(
         dayStart: st.dayStartTime,
       );
       if (d >= startDay && d <= endDay) {
-        add(d, log.laneId, (log.endMs! - log.startMs) / 60000.0);
+        add(d, log.nodeId, (log.endMs! - log.startMs) / 60000.0);
       }
     }
   }
@@ -269,7 +269,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                           Text(
                             e.key == 'none'
                                 ? '영역 없음'
-                                : (st.laneById(e.key)?.path ?? e.key),
+                                : st.nodePath(e.key),
                           ),
                           Text(
                             StudyDateUtils.formatDurationMinutes(e.value),
@@ -390,7 +390,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     for (final entry in byLane.entries) {
       final area = entry.key == 'none'
           ? '영역 없음'
-          : (st.laneById(entry.key)?.area ?? '기타');
+          : (st.nodeArea(entry.key) ?? '기타');
       areaMins[area] = (areaMins[area] ?? 0) + entry.value;
     }
     final maxAreaMin = areaMins.values.fold<double>(1, math.max);

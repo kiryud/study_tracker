@@ -514,7 +514,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                     Builder(
                       builder: (_) {
                         final (effF, effB, src) = timerSvc.resolveFocusBreak(
-                          target: TrackerTarget(laneId: lane.id),
+                          nodeId: lane.id,
+                          tree: st.tree,
                           lanes: st.lanes,
                           areaTimers: st.areaTimers,
                           defaultFocusMin: st.defaultFocusMin,

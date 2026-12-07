@@ -1,45 +1,48 @@
 import '../../../core/enum/app_enums.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/node_tree.dart';
 import '../models/timer_state.dart';
 
 class TimerService {
   const TimerService();
 
-  /// ver.1.0.1 노드별 집중·휴식 시간 상속 해석:
-  /// 1) 선택한 대상 노드(lane)에 직접 고친 값이 있으면 사용
-  /// 2) 없으면 부모 영역(area) 루트 노드의 값 사용
-  /// 3) 그래도 없으면 전체 설정 기본값(defaultFocus, defaultBreak) 사용
+  /// ver.1.0.1 노드별 집중·휴식 시간 상속 해석: [nodeId]에서 루트 쪽으로
+  /// 올라가며 처음 만나는 직접 고친 값을 쓴다.
+  /// 1) 노드(줄)에 직접 고친 값이 있으면 사용
+  /// 2) 없으면 위 노드, 루트(영역)면 영역 값
+  /// 3) 그래도 없으면 전체 설정 기본값(defaultFocus, defaultBreak)
   (int focusMin, int breakMin, String inheritedFrom) resolveFocusBreak({
-    required TrackerTarget? target,
+    required String? nodeId,
+    required NodeTree tree,
     required List<LaneTarget> lanes,
     required Map<String, AreaRootTimer> areaTimers,
     required int defaultFocusMin,
     required int defaultBreakMin,
   }) {
-    if (target?.laneId != null) {
-      final lane = lanes.where((l) => l.id == target!.laneId).firstOrNull;
-      if (lane != null) {
-        if (lane.isTimerOverridden &&
-            lane.customFocusMin != null &&
-            lane.customBreakMin != null) {
-          return (lane.customFocusMin!, lane.customBreakMin!, '이 대상 직접 설정');
-        }
-        final areaTimer = areaTimers[lane.area];
-        if (areaTimer != null &&
-            areaTimer.isOverridden &&
-            areaTimer.focusMin != null &&
-            areaTimer.breakMin != null) {
-          return (areaTimer.focusMin!, areaTimer.breakMin!, '${lane.area} 영역 값 상속');
-        }
+    final chain = tree.ancestors(nodeId).reversed;
+    for (final n in chain) {
+      final self = n.id == nodeId;
+      final lane = lanes.where((l) => l.id == n.id).firstOrNull;
+      if (lane != null &&
+          lane.isTimerOverridden &&
+          lane.customFocusMin != null &&
+          lane.customBreakMin != null) {
+        return (
+          lane.customFocusMin!,
+          lane.customBreakMin!,
+          self ? '이 대상 직접 설정' : '${n.name} 값 상속',
+        );
       }
-    } else if (target?.area != null) {
-      final areaTimer = areaTimers[target!.area!];
-      if (areaTimer != null &&
-          areaTimer.isOverridden &&
-          areaTimer.focusMin != null &&
-          areaTimer.breakMin != null) {
-        return (areaTimer.focusMin!, areaTimer.breakMin!, '${target.area} 영역 직접 설정');
+      if (n.isRoot) {
+        final t = areaTimers[n.name];
+        if (t != null && t.isOverridden && t.focusMin != null && t.breakMin != null) {
+          return (
+            t.focusMin!,
+            t.breakMin!,
+            self ? '${n.name} 영역 직접 설정' : '${n.name} 영역 값 상속',
+          );
+        }
       }
     }
     return (defaultFocusMin, defaultBreakMin, '전체 설정 기본값');

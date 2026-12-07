@@ -9,6 +9,93 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   final version = (j['schemaVersion'] as int?) ?? 1;
   if (version < 2) j = _v1ToV2(j);
   if (version < 3) j = _v2ToV3(j);
+  if (version < 4) j = _v3ToV4(j);
+  return j;
+}
+
+/// v3 → v4: 트래커 측정을 노드 트리의 노드 하나로, 기록을 구간 단위로.
+/// - 대상(area·mid·laneId) → nodeId 하나. laneId는 같은 id의 트리 노드, area만
+///   있으면 그 영역 루트, mid까지 있으면 영역 아래 그 이름의 노드.
+/// - 기록(laneId·area) → nodeId. 예전 기록은 세션마다 구간 하나라 sessionId는
+///   기록 id 그대로(일시정지 시간이 들어 있는 채로 남는다).
+/// - 측정 중이던 것: 동시에 재던 하위 대상(children)은 버리고, 지금까지를 재던
+///   노드의 구간 하나로 둔다(일시정지 중이면 닫힌 구간, 아니면 열린 구간).
+Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
+  final raw = j['nodes'];
+  final tree = NodeTree([
+    if (raw is List)
+      for (final e in raw) TreeNode.fromJson(Map<String, dynamic>.from(e as Map)),
+  ]);
+
+  String? nodeFor(Map m) {
+    final lane = m['laneId'] as String?;
+    if (lane != null && lane.isNotEmpty) return lane;
+    final area = m['area'] as String?;
+    if (area == null || area.isEmpty) return null;
+    final root = tree.rootNamed(area);
+    final rootId = root?.id ?? TreeNode.rootIdOf(area);
+    final mid = m['mid'] as String?;
+    if (mid != null && mid.isNotEmpty) {
+      for (final k in tree.allKidsOf(rootId)) {
+        if (k.name == mid) return k.id;
+      }
+    }
+    return rootId;
+  }
+
+  final rawTarget = j['trackerTarget'];
+  String? targetNode;
+  String? targetBar;
+  if (rawTarget is Map) {
+    if (rawTarget.containsKey('nodeId')) {
+      targetNode = rawTarget['nodeId'] as String?;
+    } else {
+      targetNode = nodeFor(rawTarget);
+    }
+    targetBar = rawTarget['barId'] as String?;
+    j['trackerTarget'] = {
+      'nodeId': targetNode,
+      'barId': targetBar,
+      'todayTitle': rawTarget['todayTitle'],
+    };
+  }
+
+  final logs = j['trackerLogs'];
+  if (logs is List) {
+    j['trackerLogs'] = [
+      for (final e in logs)
+        if (e is Map)
+          if (e.containsKey('sessionId'))
+            Map<String, dynamic>.from(e)
+          else
+            {
+              for (final kv in e.entries)
+                if (kv.key != 'laneId' && kv.key != 'area') kv.key as String: kv.value,
+              'sessionId': e['id'],
+              'nodeId': nodeFor(e),
+            },
+    ];
+  }
+
+  final run = j['activeRun'];
+  if (run is Map && !run.containsKey('segments')) {
+    final r = Map<String, dynamic>.from(run)..remove('children');
+    final startMs = r['startMs'] as int;
+    final pausedAt = r['pausedAtMs'] as int?;
+    r['sessionId'] ??= 's_$startMs';
+    if (r['paused'] == true && pausedAt != null) {
+      r['segments'] = [
+        if (pausedAt > startMs)
+          {'nodeId': targetNode, 'barId': targetBar, 'startMs': startMs, 'endMs': pausedAt},
+      ];
+    } else {
+      r['segments'] = <Map<String, dynamic>>[];
+      r['segStartMs'] = startMs;
+    }
+    j['activeRun'] = r;
+  }
+
+  j['schemaVersion'] = 4;
   return j;
 }
 

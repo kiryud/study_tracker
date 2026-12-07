@@ -7,6 +7,8 @@ import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
 import '../../../models/node_tree.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/tracker_levels.dart';
+import '../../timer/service/timer_service.dart';
 import '../../../models/pomodoro_color_pair.dart';
 import '../../remote/provider/auth_provider.dart';
 import 'local_db_provider.dart';
@@ -393,11 +395,8 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       mainTab: .tracker,
       trackerSubTab: .stopwatch,
-      trackerTarget: TrackerTarget(laneId: laneId, barId: barId),
-      activeRun: ActiveTimerRun(
-        startMs: state.nowEpochMs,
-        kind: .stopwatch,
-      ),
+      trackerTarget: TrackerTarget(nodeId: laneId, barId: barId),
+      activeRun: _newRun(.stopwatch, laneId),
     );
     _persist();
   }
@@ -689,38 +688,77 @@ class AppStateNotifier extends Notifier<AppState> {
           ? TimerKind.stopwatch
           : TimerKind.pomo;
       state = state.copyWith(
-        activeRun: ActiveTimerRun(startMs: now, kind: kind),
+        activeRun: _newRun(kind, state.trackerTarget?.nodeId),
       );
     } else if (run.paused) {
+      // 다시 시작: 같은 노드로 새 구간
       final addedPause = now - (run.pausedAtMs ?? now);
       state = state.copyWith(
         activeRun: run.copyWith(
           paused: false,
           pauseAccMs: run.pauseAccMs + addedPause,
+          segStartMs: now,
         ),
       );
     } else {
+      // 일시정지: 열린 구간을 닫는다
       state = state.copyWith(
         activeRun: run.copyWith(
           paused: true,
           pausedAtMs: now,
           pauses: run.pauses + 1,
+          segments: _closedSegments(run, now),
+          clearSegStart: true,
         ),
       );
     }
     _persist();
   }
 
+  /// 새 측정. 집중·휴식 시간은 지금 노드 기준으로 정해 세션 끝까지 그대로.
+  ActiveTimerRun _newRun(TimerKind kind, String? nodeId) {
+    final now = state.nowEpochMs;
+    final (f, b, _) = const TimerService().resolveFocusBreak(
+      nodeId: nodeId,
+      tree: state.tree,
+      lanes: state.lanes,
+      areaTimers: state.areaTimers,
+      defaultFocusMin: state.defaultFocusMin,
+      defaultBreakMin: state.defaultBreakMin,
+    );
+    return ActiveTimerRun(
+      startMs: now,
+      kind: kind,
+      segStartMs: now,
+      focusMin: f,
+      breakMin: b,
+    );
+  }
+
+  /// 지금 재던 노드의 열린 구간을 [atMs]에 닫은 구간 목록
+  List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) =>
+      run.segmentsClosedAt(
+        atMs,
+        nodeId: state.trackerTarget?.nodeId,
+        barId: state.trackerTarget?.barId,
+      );
+
   void stopActiveTimer() {
     final run = state.activeRun;
     if (run == null) return;
     final endMs = run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
     final totalSec = run.elapsedSecondsAt(endMs);
+    final segments = _closedSegments(run, endMs);
 
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
-      activeRun: run.copyWith(paused: true, pausedAtMs: endMs),
+      activeRun: run.copyWith(
+        paused: true,
+        pausedAtMs: endMs,
+        segments: segments,
+        clearSegStart: true,
+      ),
       pendingStopResult: StopResultPayload(
         startMs: run.startMs,
         endMs: endMs,
@@ -728,9 +766,51 @@ class AppStateNotifier extends Notifier<AppState> {
         pauses: run.pauses,
         target: state.trackerTarget,
         laps: run.laps,
+        sessionId: run.sessionId,
+        segments: segments,
       ),
     );
     _persist();
+  }
+
+  /// 측정 중 재는 노드 바꾸기: 지금 구간을 닫고 [next]로 새 구간을 연다.
+  /// 측정 중이 아니면 대상만 바꾼다.
+  void moveActiveTarget(TrackerTarget next) {
+    final run = state.activeRun;
+    if (run == null) {
+      setTrackerTarget(next);
+      return;
+    }
+    if (state.pendingStopResult != null) return;
+    final now = state.nowEpochMs;
+    state = state.copyWith(
+      trackerTarget: next,
+      activeRun: run.paused
+          ? run
+          : run.copyWith(segments: _closedSegments(run, now), segStartMs: now),
+    );
+    _persist();
+  }
+
+  /// 계층 [nodeId]만 멈추기: 재는 노드를 그 위 계층으로 옮겨 계속 잰다.
+  /// 지금 노드보다 위 계층이면 그 아래까지 함께 빠진다. 루트면 모두 멈춘다.
+  void stopLevel(String nodeId) {
+    final run = state.activeRun;
+    if (run == null) return;
+    final node = state.tree.nodeOf(nodeId);
+    if (node == null || node.isRoot) {
+      stopActiveTimer();
+      return;
+    }
+    moveActiveTarget(TrackerTarget(nodeId: node.parentId));
+  }
+
+  /// 이번 세션에서 [nodeId]와 그 자손을 잰 시간(지금 열린 구간 포함)
+  double sessionSecondsUnder(String nodeId) {
+    final run = state.activeRun;
+    if (run == null) return 0;
+    final now = run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
+    return secondsUnder(state.tree, _closedSegments(run, now), nodeId);
   }
 
   /// 스톱워치 구간 끊기: 측정 시작부터 지금까지를 '구간 N'으로.
@@ -765,51 +845,10 @@ class AppStateNotifier extends Notifier<AppState> {
               pauses: res.pauses,
               target: res.target,
               laps: laps,
+              sessionId: res.sessionId,
+              segments: res.segments,
             ),
     );
-    _persist();
-  }
-
-  bool addHierarchicalChildTimer(String childLaneId) {
-    final run = state.activeRun;
-    final parentTarget = state.trackerTarget;
-    if (run == null || parentTarget == null || parentTarget.laneId != null) {
-      return false;
-    }
-    final childLane = state.laneById(childLaneId);
-    if (childLane == null || childLane.area != parentTarget.area) {
-      return false;
-    }
-    if (parentTarget.mid != null &&
-        (childLane.parts.length < 2 || childLane.parts[1] != parentTarget.mid)) {
-      return false;
-    }
-    final updatedKids = [
-      ...run.children,
-      ChildTimerRun(
-        laneId: childLaneId,
-        startMs: state.nowEpochMs,
-        pauseAccAtStartMs: run.pauseAccMs,
-      ),
-    ];
-    state = state.copyWith(activeRun: run.copyWith(children: updatedKids));
-    _persist();
-    return true;
-  }
-
-  void stopChildTimerAt(int index) {
-    final run = state.activeRun;
-    if (run == null || index < 0 || index >= run.children.length) return;
-    final effectiveNow =
-        run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
-    final k = run.children[index];
-    final sec =
-        ((effectiveNow - k.startMs - (run.pauseAccMs - k.pauseAccAtStartMs)) /
-                1000.0)
-            .clamp(0.0, 864000.0);
-    final updated = [...run.children];
-    updated[index] = k.copyWith(ended: true, frozenSeconds: sec);
-    state = state.copyWith(activeRun: run.copyWith(children: updated));
     _persist();
   }
 
@@ -822,19 +861,21 @@ class AppStateNotifier extends Notifier<AppState> {
     final res = state.pendingStopResult;
     if (res == null) return;
     var logs = [...state.trackerLogs];
+    final stamp = DateTime.now().millisecondsSinceEpoch;
 
     if (res.isExam && res.examOutcomes != null) {
+      final sid = 'ex_$stamp';
       int k = 0;
       for (final row in res.examOutcomes!) {
         if (!row.skipped && row.usedSeconds != null && row.usedSeconds! > 0) {
           k++;
           logs.add(
             TrackerLogEntry(
-              id: 'ex_${DateTime.now().millisecondsSinceEpoch}_$k',
+              id: '${sid}_$k',
+              sessionId: sid,
               startMs: res.startMs,
               endMs: res.startMs + (row.usedSeconds! * 1000).round(),
-              laneId: row.laneId,
-              area: chosenTarget?.area ?? res.target?.area,
+              nodeId: row.laneId ?? chosenTarget?.nodeId ?? res.target?.nodeId,
               registered: registerToPlanner,
               kind: '시험',
               title: '${res.examName ?? '시험'} · ${row.subjectName}',
@@ -848,22 +889,48 @@ class AppStateNotifier extends Notifier<AppState> {
         }
       }
     } else {
-      final tg = chosenTarget ?? res.target;
+      final sid = res.sessionId ?? 'tl_$stamp';
       final title = todayPlanTitle ?? (linkedPlan?.title ?? '');
-      logs.add(
-        TrackerLogEntry(
-          id: 'tl_${DateTime.now().millisecondsSinceEpoch}',
-          startMs: res.startMs,
-          endMs: res.endMs,
-          laneId: tg?.laneId,
-          area: tg?.area,
-          barId: linkedPlan?.id ?? tg?.barId,
-          registered: registerToPlanner && (tg?.hasAny ?? false),
-          kind: '일반',
-          title: title,
-          laps: res.laps,
-        ),
-      );
+      var segs = [
+        for (final s in res.segments)
+          if (s.endMs > s.startMs) s,
+      ];
+      if (segs.isEmpty) {
+        segs = [
+          TimerSegment(
+            nodeId: res.target?.nodeId,
+            barId: res.target?.barId,
+            startMs: res.startMs,
+            endMs: res.endMs,
+          ),
+        ];
+      }
+      // 결과 창에서 고른 대상: 한 노드만 쟀으면 모든 구간을 그 노드로, 여러
+      // 노드를 쟀으면 노드 없이 잰 구간에만 넣는다.
+      final measured = {for (final s in segs) s.nodeId}..remove(null);
+      final retargetAll = measured.length <= 1;
+      for (final (i, seg) in segs.indexed) {
+        final retarget =
+            chosenTarget != null && (retargetAll || seg.nodeId == null);
+        final nodeId = retarget ? chosenTarget.nodeId : seg.nodeId;
+        final barId = linkedPlan != null && linkedPlan.laneId == nodeId
+            ? linkedPlan.id
+            : (retarget ? chosenTarget.barId : seg.barId);
+        logs.add(
+          TrackerLogEntry(
+            id: segs.length == 1 ? sid : '${sid}_$i',
+            sessionId: sid,
+            startMs: seg.startMs,
+            endMs: seg.endMs,
+            nodeId: nodeId,
+            barId: barId,
+            registered: registerToPlanner && nodeId != null,
+            kind: '일반',
+            title: title,
+            laps: i == 0 ? res.laps : const [],
+          ),
+        );
+      }
     }
 
     state = state.copyWith(
@@ -907,20 +974,35 @@ class AppStateNotifier extends Notifier<AppState> {
     final linkedBar = target.barId != null
         ? state.bars.where((b) => b.id == target.barId).firstOrNull
         : null;
+    // 한 번 측정(세션) 전체를 등록한다. 노드 없이 잰 구간에만 고른 노드를 넣는다.
+    final sid = state.trackerLogs.where((r) => r.id == logId).firstOrNull?.sessionId;
+    if (sid == null) return;
     state = state.copyWith(
-      trackerLogs: state.trackerLogs
-          .map(
-            (r) => r.id == logId
-                ? r.copyWith(
-                    laneId: target.laneId,
-                    area: target.area,
-                    barId: target.barId,
-                    registered: true,
-                    title: linkedBar?.title ?? (target.todayTitle ?? r.title),
-                  )
-                : r,
-          )
-          .toList(),
+      trackerLogs: [
+        for (final r in state.trackerLogs)
+          if (r.sessionId != sid)
+            r
+          else if (r.nodeId == null)
+            TrackerLogEntry(
+              id: r.id,
+              sessionId: r.sessionId,
+              startMs: r.startMs,
+              endMs: r.endMs,
+              nodeId: target.nodeId,
+              barId: target.barId,
+              registered: target.hasAny,
+              kind: r.kind,
+              title: linkedBar?.title ?? (target.todayTitle ?? r.title),
+              isExam: r.isExam,
+              crashed: r.crashed,
+              laps: r.laps,
+            )
+          else
+            r.copyWith(
+              registered: true,
+              title: linkedBar?.title ?? (target.todayTitle ?? r.title),
+            ),
+      ],
     );
     _persist();
   }
@@ -1047,7 +1129,7 @@ class AppStateNotifier extends Notifier<AppState> {
         startMs: ex.overallStartMs,
         endMs: state.nowEpochMs,
         totalSeconds: totalUsed,
-        target: TrackerTarget(area: tpl.area),
+        target: TrackerTarget(nodeId: state.tree.rootNamed(tpl.area)?.id),
         examOutcomes: outcomes,
         laps: ex.laps,
         examName: tpl.name,

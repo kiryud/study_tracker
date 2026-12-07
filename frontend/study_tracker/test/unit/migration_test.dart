@@ -181,7 +181,7 @@ void main() {
 
     test('카운트다운은 포모도로 칸의 카운트다운 보기, countdownMinutes는 버림', () {
       final j = migrateAppStateJson(v2('down'));
-      expect(j['schemaVersion'], 3);
+      expect(j['schemaVersion'], AppState.schemaVersion);
       expect(j['pomoView'], 'countdown');
       expect(j.containsKey('timerMethod'), isFalse);
       expect(j.containsKey('countdownMinutes'), isFalse);
@@ -228,7 +228,7 @@ void main() {
     final refs = {
       ...st.bars.map((b) => b.laneId),
       ...st.plannerRecords.map((r) => r.laneId),
-      ...st.trackerLogs.map((r) => r.laneId).whereType<String>(),
+      ...st.trackerLogs.map((r) => r.nodeId).whereType<String>(),
       ...st.schedules.map((s) => s.laneId).whereType<String>(),
     };
     expect(refs.difference(ids), isEmpty);

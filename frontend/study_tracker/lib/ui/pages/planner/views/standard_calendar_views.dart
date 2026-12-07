@@ -12,6 +12,7 @@ import '../../../../models/domain_models.dart';
 import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
 import '../../../widget/common/allow_wrap.dart';
+import '../../../widget/common/node_color.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -81,10 +82,10 @@ List<_TimedDisplayItem> _collectDayItems(AppState st, int day) {
         _TimedDisplayItem(
           id: log.id,
           kind: 'meas',
-          laneId: log.laneId,
+          laneId: log.nodeId,
           title: log.title.isNotEmpty
               ? log.title
-              : (st.laneById(log.laneId)?.shortLabel ?? '영역 없는 측정'),
+              : (log.nodeId != null ? st.nodeLabel(log.nodeId) : '영역 없는 측정'),
           startMin: sMin,
           endMin: eMin,
           isExam: log.isExam,
@@ -1132,10 +1133,10 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                   Builder(
                     builder: (_) {
                       final isPlan = item.kind == 'plan';
+                      // 측정 기록은 중간 노드일 수 있어 영역 색으로
                       final laneColor = item.laneId != null
-                          ? AppColors.parseHex(
-                              st.laneById(item.laneId)?.colorHex ?? '#3150D0',
-                            )
+                          ? (nodeDotColor(st, item.laneId) ??
+                                AppColors.parseHex('#3150D0'))
                           : c.amber;
                       final top = (item.startMin / 60.0) * hourHeight;
                       final height = math.max(
