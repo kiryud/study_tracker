@@ -2,6 +2,7 @@
 // - 포모도로 칸: 원판 | 카운트다운은 같은 측정·같은 시간 규격의 보기라 측정 중에도 바뀐다.
 // - 스톱워치 칸: 구간 기록은 측정 데이터로 남고, 무엇이었는지 적을 수 있다.
 // - 측정 중에는 다른 타이머 칸으로 못 간다(시험·기록은 간다).
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,36 +155,226 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('좌우 스와이프로 보기 옮기기(시계·캡슐), 끝에서 멈춤, 측정 중에도', (t) async {
-    final (n, st) = await _launch(t);
-    n.startOrTogglePauseTimer();
-    await _settle(t);
-    final clock = find.byType(PomodoroDiscWidget);
-    // 왼쪽으로 밀면 다음(카운트다운)
-    await t.fling(clock, const Offset(-200, 0), 1000);
-    await _settle(t);
-    expect(st().pomoView, PomoView.countdown);
-    expect(st().activeRun, isNotNull);
-    // 끝에서 더 밀어도 그대로
-    await t.fling(find.byType(DigitalClockDisplay), const Offset(-200, 0), 1000);
-    await _settle(t);
-    expect(st().pomoView, PomoView.countdown);
-    // 캡슐을 오른쪽으로 밀면 이전(원판)
-    final bar = find.byType(NavCapsuleBar).last;
-    await t.ensureVisible(bar);
-    await t.fling(bar, const Offset(200, 0), 1000);
-    await _settle(t);
-    expect(st().pomoView, PomoView.dial);
-    await _teardown(t);
+  group('보기 스와이프: 시계는 PageView, 캡슐과 양방향', () {
+    /// 시계 칸(PageView) 가운데
+    Offset pager(WidgetTester t) => t.getCenter(find.byType(PageView));
+    Rect play(WidgetTester t) => t.getRect(
+      find.byTooltip(find.byTooltip('일시정지').evaluate().isEmpty ? '시작' : '일시정지'),
+    );
+
+    testWidgets('느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리)',
+        (t) async {
+      final (n, st) = await _launch(t);
+      n.startOrTogglePauseTimer();
+      await _settle(t);
+      final before = play(t);
+      final discLeft = t.getRect(find.byType(PomodoroDiscWidget)).left;
+
+      // 반 쪽이 안 되게 끌고 멈췄다 놓으면 제자리로
+      final short = await t.startGesture(pager(t));
+      for (var i = 0; i < 6; i++) {
+        await short.moveBy(const Offset(-10, 0));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await t.pump(const Duration(milliseconds: 300));
+      await short.up();
+      await _settle(t);
+      await t.pump(const Duration(seconds: 1)); // 되돌아가는 애니메이션
+      expect(st().pomoView, PomoView.dial);
+      expect(t.getRect(find.byType(PomodoroDiscWidget)).left, closeTo(discLeft, 0.5));
+
+      final g = await t.startGesture(pager(t));
+      for (var i = 0; i < 20; i++) {
+        await g.moveBy(const Offset(-12, 0));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      // 끄는 중: 원판이 손가락만큼 왼쪽으로
+      expect(
+        t.getRect(find.byType(PomodoroDiscWidget)).left,
+        closeTo(discLeft - 240, 1),
+      );
+      expect(play(t), before, reason: '버튼은 넘겨도 제자리');
+      // 멈췄다 놓음: 속도 없이 끈 거리(반 쪽 넘음)만으로 넘어가야 함
+      await t.pump(const Duration(milliseconds: 300));
+      await g.up();
+      await _settle(t);
+      expect(st().pomoView, PomoView.countdown);
+      expect(find.byType(DigitalClockDisplay), findsOneWidget);
+      expect(st().activeRun, isNotNull);
+      expect(play(t), before);
+      // 보기 캡슐 선택도 따라 바뀜
+      final cd = find.descendant(
+        of: find.byType(NavCapsuleBar).last,
+        matching: find.byTooltip(PomoView.countdown.label),
+      );
+      expect(
+        t.widget<NavTabCell>(find.ancestor(of: cd, matching: find.byType(NavTabCell))).item.selected,
+        isTrue,
+      );
+      await _teardown(t);
+    });
+
+    testWidgets('빠른 플링: 짧게 튕겨도 넘어가고, 끝에서는 멈춤', (t) async {
+      final (_, st) = await _launch(t);
+      await t.flingFrom(pager(t), const Offset(-60, 0), 1500);
+      await _settle(t);
+      expect(st().pomoView, PomoView.countdown);
+      await t.flingFrom(pager(t), const Offset(-60, 0), 1500);
+      await _settle(t);
+      expect(st().pomoView, PomoView.countdown, reason: '마지막 쪽');
+      await t.flingFrom(pager(t), const Offset(60, 0), 1500);
+      await _settle(t);
+      expect(st().pomoView, PomoView.dial);
+      await _teardown(t);
+    });
+
+    testWidgets('트랙패드: 네이티브(PanZoom) 드래그', (t) async {
+      final (_, st) = await _launch(t);
+      final g = await t.createGesture(kind: PointerDeviceKind.trackpad);
+      await g.panZoomStart(pager(t));
+      for (var i = 1; i <= 20; i++) {
+        await g.panZoomUpdate(pager(t), pan: Offset(-12.0 * i, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await g.panZoomEnd();
+      await _settle(t);
+      expect(st().pomoView, PomoView.countdown);
+      await _teardown(t);
+    });
+
+    testWidgets('트랙패드: 웹 휠 신호(PointerScrollEvent), 관성은 한 쪽으로 끝', (t) async {
+      final (_, st) = await _launch(t);
+      Future<void> wheel(double dx, int ms, {double dy = 0}) async {
+        t.binding.handlePointerEvent(PointerScrollEvent(
+          position: pager(t),
+          kind: PointerDeviceKind.trackpad,
+          scrollDelta: Offset(dx, dy),
+          timeStamp: Duration(milliseconds: ms),
+        ));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+
+      // 세로 휠은 보기를 안 바꿈
+      await wheel(0, 0, dy: 80);
+      await wheel(5, 16, dy: 80);
+      expect(st().pomoView, PomoView.dial);
+
+      // 두 손가락 왼쪽: 쌓여서 40을 넘으면 다음 쪽
+      await wheel(25, 1000);
+      expect(st().pomoView, PomoView.dial, reason: '아직 40 안 됨');
+      await wheel(25, 1016);
+      await _settle(t);
+      expect(st().pomoView, PomoView.countdown);
+      // 같은 몸짓의 관성(250ms 안에 이어짐)은 버림: 반대로 와도 안 돌아감
+      for (var i = 1; i <= 10; i++) {
+        await wheel(-30, 1016 + i * 20);
+      }
+      expect(st().pomoView, PomoView.countdown);
+      // 끊긴 뒤 새 몸짓: 오른쪽으로 이전 쪽
+      await wheel(-50, 2000);
+      await _settle(t);
+      expect(st().pomoView, PomoView.dial);
+      expect(find.byType(PomodoroDiscWidget), findsOneWidget);
+      await _teardown(t);
+    });
+
+    testWidgets('보기 캡슐: 누르면 그 쪽으로 넘어가고, 천천히 끌어도 옮겨짐', (t) async {
+      final (_, st) = await _launch(t);
+      final bar = find.byType(NavCapsuleBar).last;
+      await t.ensureVisible(bar);
+      await t.tap(find.descendant(of: bar, matching: find.byTooltip(PomoView.countdown.label)));
+      await _settle(t);
+      expect(st().pomoView, PomoView.countdown);
+      expect(find.byType(DigitalClockDisplay), findsOneWidget, reason: '시계 쪽도 넘어감');
+      expect(find.byType(PomodoroDiscWidget), findsNothing);
+
+      // 캡슐을 오른쪽으로 천천히(속도 거의 0) 끌면 이전
+      final g = await t.startGesture(t.getCenter(bar));
+      for (var i = 0; i < 8; i++) {
+        await g.moveBy(const Offset(5, 0));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await g.up();
+      await _settle(t);
+      expect(st().pomoView, PomoView.dial);
+      expect(find.byType(PomodoroDiscWidget), findsOneWidget);
+      await _teardown(t);
+    });
   });
 
   testWidgets('스톱워치는 스와이프해도 보기 그대로', (t) async {
     final (n, st) = await _launch(t);
     n.setTrackerSubTab(.stopwatch);
     await _settle(t);
+    expect(find.byType(PageView), findsNothing);
     await t.fling(find.byType(DigitalClockDisplay), const Offset(-200, 0), 1000);
     await _settle(t);
     expect(st().pomoView, PomoView.dial);
+    await _teardown(t);
+  });
+
+  testWidgets('스톱워치 세로: 숫자 위, 구간 목록이 남는 높이, 버튼 아래 고정', (t) async {
+    final (n, _) = await _launch(t);
+    n.setTrackerSubTab(.stopwatch);
+    n.startOrTogglePauseTimer();
+    await _settle(t);
+    final digits = t.getRect(find.byType(DigitalClockDisplay));
+    final list = t.getRect(find.byKey(const ValueKey('sw_lap_list')));
+    final lapBtn = t.getRect(find.text('구간 기록'));
+    final stop = t.getRect(find.byTooltip('정지'));
+    expect(digits.bottom, lessThanOrEqualTo(list.top));
+    expect(list.bottom, lessThanOrEqualTo(lapBtn.top));
+    expect(list.height, greaterThan(200), reason: '구간이 없어도 영역은 남는 높이 전부');
+    // 버튼 묶음은 본문 아래(바닥 내비 바로 위 여백 16)
+    final nav = t.getRect(find.byType(NavTabBar));
+    expect(nav.top - stop.bottom, lessThan(40));
+    await _teardown(t);
+  });
+
+  testWidgets('스톱워치 구간 55개: 최신이 맨 위, 목록 안에서만 스크롤, 숫자·버튼 그대로',
+      (t) async {
+    final (n, st) = await _launch(t);
+    n.setTrackerSubTab(.stopwatch);
+    n.startOrTogglePauseTimer();
+    await _settle(t);
+    final listFinder = find.byKey(const ValueKey('sw_lap_list'));
+    Map<String, Rect> fixed() => {
+      '숫자': t.getRect(find.byType(DigitalClockDisplay)),
+      '구간 기록': t.getRect(find.text('구간 기록')),
+      '정지': t.getRect(find.byTooltip('정지')),
+      '일시정지': t.getRect(find.byTooltip('일시정지')),
+      '목록': t.getRect(listFinder),
+    };
+    final before = fixed();
+
+    for (var i = 0; i < 55; i++) {
+      n.recordStopwatchLap();
+    }
+    await _settle(t);
+    expect(st().activeRun!.laps.length, 55);
+    expect(fixed(), before);
+
+    // 맨 위 줄이 최신(구간 55)
+    final rows = find.descendant(of: listFinder, matching: find.byType(TextFormField));
+    expect(t.widget<TextFormField>(rows.first).initialValue, '구간 55');
+    expect(t.getRect(rows.first).top, closeTo(before['목록']!.top, 6));
+    expect(find.widgetWithText(TextFormField, '구간 1'), findsNothing, reason: '영역 밖은 안 그림');
+
+    // 목록 안에서 끝까지 내리면 구간 1, 숫자·버튼은 그대로
+    await t.scrollUntilVisible(
+      find.widgetWithText(TextFormField, '구간 1'),
+      300,
+      scrollable: find.descendant(of: listFinder, matching: find.byType(Scrollable)).first,
+    );
+    await _settle(t);
+    expect(find.widgetWithText(TextFormField, '구간 1'), findsOneWidget);
+    expect(fixed(), before);
+
+    // 위에 새로 들어와도 아래 줄의 이름 칸이 섞이지 않음
+    n.renameStopwatchLap(0, '첫 구간');
+    await _settle(t);
+    expect(st().activeRun!.laps.first.name, '첫 구간');
+    expect(st().activeRun!.laps.last.name, '구간 55');
     await _teardown(t);
   });
 

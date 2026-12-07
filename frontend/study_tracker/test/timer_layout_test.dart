@@ -1,5 +1,7 @@
 // 타이머 크기 반응형(2026-12-06 지시): 남는 공간을 시계가 채우고, 높이가 낮고
 // 폭이 넉넉하면(가로 폰) 시계 왼쪽·조작 오른쪽으로 좌우 배치.
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
+import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/timer_body_layout.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
@@ -35,6 +38,10 @@ Future<void> _launch(WidgetTester t, Size size) async {
   n.setPomoView(.dial);
   await _settle(t);
 }
+
+AppStateNotifier _notifier(WidgetTester t) => ProviderScope.containerOf(
+  t.element(find.byType(StudyTrackerApp)),
+).read(appStateProvider.notifier);
 
 Future<void> _teardown(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
@@ -86,6 +93,60 @@ void main() {
       await _teardown(t);
     });
   }
+
+  for (final size in const [Size(844, 390), Size(740, 360)]) {
+    final name = '${size.width.toInt()}x${size.height.toInt()}';
+    testWidgets('가로 폰 $name 포모도로: 시계 칸 60%·오른쪽 40%, 시계는 칸 높이에 맞춰 최대',
+        (t) async {
+      await _launch(t, size);
+      final body = _body(t);
+      final w = body.size.width;
+      final pager = t.getRect(find.byType(PageView));
+      expect(pager.width, closeTo((w - TimerBodyLayout.sideGap) * 0.6, 0.5));
+      expect(_disc(t), closeTo(math.min(pager.height, pager.width), 0.5));
+      // 오른쪽 칸은 시계 칸 + 간격 뒤에서 시작
+      expect(
+        t.getRect(find.byTooltip('시작')).left,
+        greaterThan(pager.right + TimerBodyLayout.sideGap - 0.5),
+      );
+      await _teardown(t);
+    });
+
+    testWidgets('가로 폰 $name 스톱워치: 왼쪽(대상·숫자·버튼) 40%, 오른쪽 구간 목록 60%',
+        (t) async {
+      await _launch(t, size);
+      _notifier(t)
+        ..setTrackerSubTab(.stopwatch)
+        ..startOrTogglePauseTimer();
+      await _settle(t);
+      // 숫자 칸은 왼쪽 칸 폭을 꽉 채운다
+      final left = t.getRect(
+        find.ancestor(of: find.byType(DigitalClockDisplay), matching: find.byType(FittedBox)),
+      );
+      final list = t.getRect(find.byKey(const ValueKey('sw_lap_list')));
+      expect(list.width / left.width, closeTo(60 / 40, 0.01));
+      expect(list.left - left.right, closeTo(TimerBodyLayout.sideGap, 0.5));
+      for (final tip in ['전체 화면', '정지', '일시정지']) {
+        final r = t.getRect(find.byTooltip(tip));
+        expect(r.right, lessThanOrEqualTo(left.right + 0.5), reason: '$tip은 왼쪽 칸');
+        expect(r.bottom, lessThanOrEqualTo(size.height), reason: '$tip이 화면 안');
+      }
+      expect(t.getRect(find.text('구간 기록')).right, lessThanOrEqualTo(left.right + 0.5));
+      // 구간 목록은 위아래로 몸통 높이를 채운다
+      expect(list.height, greaterThan(left.height));
+      await _teardown(t);
+    });
+  }
+
+  testWidgets('heightCompact는 높이 480 미만만', (t) async {
+    await _launch(t, const Size(1280, 700));
+    expect(t.element(find.byType(TimerBodyLayout)).isHeightCompact, isFalse);
+    expect(t.widget<TimerBodyLayout>(find.byType(TimerBodyLayout)).clockRatio, isNull);
+    await _teardown(t);
+    await _launch(t, const Size(844, 390));
+    expect(t.element(find.byType(TimerBodyLayout)).isHeightCompact, isTrue);
+    await _teardown(t);
+  });
 
   testWidgets('가로 폰 844x390: 오늘 측정 패널은 숨기지 않고 폭만 줄임', (t) async {
     await _launch(t, const Size(844, 390));
