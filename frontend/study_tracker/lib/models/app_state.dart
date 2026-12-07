@@ -194,6 +194,7 @@ class AppState {
   final PomoView pomoView;
   final NumberSkin numberSkin;
   final PomodoroMode pomoMode;
+
   /// 고른 포모도로 색 쌍 id (기본 프리셋 또는 직접 만든 쌍)
   final String pomoColorId;
 
@@ -479,8 +480,9 @@ class AppState {
       railCollapsedCompact: railCollapsedCompact ?? this.railCollapsedCompact,
       pinnedPlannerMain: pinnedPlannerMain ?? this.pinnedPlannerMain,
       examTemplateId: examTemplateId ?? this.examTemplateId,
-      settingsAnchor:
-          clearSettingsAnchor ? null : (settingsAnchor ?? this.settingsAnchor),
+      settingsAnchor: clearSettingsAnchor
+          ? null
+          : (settingsAnchor ?? this.settingsAnchor),
       pendingReasonCheckId: clearPendingReasonCheckId
           ? null
           : (pendingReasonCheckId ?? this.pendingReasonCheckId),
@@ -495,10 +497,12 @@ class AppState {
       calendarViewMode: calendarViewMode ?? this.calendarViewMode,
       plannerInputMode: plannerInputMode ?? this.plannerInputMode,
       calendarCursorDay: calendarCursorDay ?? this.calendarCursorDay,
-      selectedBarId:
-          clearSelectedBar ? null : (selectedBarId ?? this.selectedBarId),
-      selectedDayIndex:
-          clearSelectedDay ? null : (selectedDayIndex ?? this.selectedDayIndex),
+      selectedBarId: clearSelectedBar
+          ? null
+          : (selectedBarId ?? this.selectedBarId),
+      selectedDayIndex: clearSelectedDay
+          ? null
+          : (selectedDayIndex ?? this.selectedDayIndex),
       infiniteUnit: infiniteUnit ?? this.infiniteUnit,
       barPrecision: barPrecision ?? this.barPrecision,
       infiniteHeaderLines: infiniteHeaderLines ?? this.infiniteHeaderLines,
@@ -531,11 +535,13 @@ class AppState {
       keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
       defaultFocusMin: defaultFocusMin ?? this.defaultFocusMin,
       defaultBreakMin: defaultBreakMin ?? this.defaultBreakMin,
-      trackerTarget:
-          clearTrackerTarget ? null : (trackerTarget ?? this.trackerTarget),
+      trackerTarget: clearTrackerTarget
+          ? null
+          : (trackerTarget ?? this.trackerTarget),
       activeRun: clearActiveRun ? null : (activeRun ?? this.activeRun),
-      activeExamRun:
-          clearActiveExamRun ? null : (activeExamRun ?? this.activeExamRun),
+      activeExamRun: clearActiveExamRun
+          ? null
+          : (activeExamRun ?? this.activeExamRun),
       pendingStopResult: clearPendingStopResult
           ? null
           : (pendingStopResult ?? this.pendingStopResult),
@@ -634,16 +640,17 @@ class AppState {
       showMotivationBand:
           (j['showMotivationBand'] as bool?) ?? showMotivationBand,
       motivationQuote: (j['motivationQuote'] as String?) ?? motivationQuote,
-      dashboardWidgets: (j['dashboardWidgets'] as List<dynamic>?)
-              ?.cast<String>() ??
+      dashboardWidgets:
+          (j['dashboardWidgets'] as List<dynamic>?)?.cast<String>() ??
           dashboardWidgets,
-      dashboardPeriods: (j['dashboardPeriods'] as Map<String, dynamic>?)
-              ?.map((k, v) => MapEntry(k, v as String)) ??
+      dashboardPeriods:
+          (j['dashboardPeriods'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v as String),
+          ) ??
           dashboardPeriods,
       weekStartDay: (j['weekStartDay'] as String?) ?? weekStartDay,
       dayStartTime: (j['dayStartTime'] as String?) ?? dayStartTime,
-      pushReviewEnabled:
-          (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
+      pushReviewEnabled: (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
       pushRoutineEnabled:
           (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,
       infiniteUnit: InfiniteRowUnit.fromKey(j['infiniteUnit'] as String?),
@@ -652,67 +659,87 @@ class AppState {
           (j['infiniteHeaderLines'] as int?) ?? infiniteHeaderLines,
       infiniteCalExpanded:
           (j['infiniteCalExpanded'] as bool?) ?? infiniteCalExpanded,
-      collapsedColumns: (j['collapsedColumns'] as Map<String, dynamic>?)
-              ?.map((k, v) => MapEntry(k, v as bool)) ??
+      collapsedColumns:
+          (j['collapsedColumns'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v as bool),
+          ) ??
           collapsedColumns,
-      wideSevenLanes: (j['wideSevenLanes'] as Map<String, dynamic>?)
-              ?.map((k, v) => MapEntry(k, v as bool)) ??
+      wideSevenLanes:
+          (j['wideSevenLanes'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v as bool),
+          ) ??
           wideSevenLanes,
-      nodes: (j['nodes'] as List<dynamic>?)
+      nodes:
+          (j['nodes'] as List<dynamic>?)
               ?.map((e) => TreeNode.fromJson(e as Map<String, dynamic>))
               .toList() ??
           nodes,
-      lanes: (j['lanes'] as List<dynamic>?)
+      lanes:
+          (j['lanes'] as List<dynamic>?)
               ?.map((e) => LaneTarget.fromJson(e as Map<String, dynamic>))
               .toList() ??
           lanes,
-      areaTimers: (j['areaTimers'] as Map<String, dynamic>?)?.map(
+      areaTimers:
+          (j['areaTimers'] as Map<String, dynamic>?)?.map(
             (k, v) =>
                 MapEntry(k, AreaRootTimer.fromJson(v as Map<String, dynamic>)),
           ) ??
           areaTimers,
-      goalNodes: (j['goalNodes'] as Map<String, dynamic>?)?.map(
+      goalNodes:
+          (j['goalNodes'] as Map<String, dynamic>?)?.map(
             (k, v) => MapEntry(k, GoalNode.fromJson(v as Map<String, dynamic>)),
           ) ??
           goalNodes,
-      goalGates: (j['goalGates'] as Map<String, dynamic>?)?.map(
+      goalGates:
+          (j['goalGates'] as Map<String, dynamic>?)?.map(
             (k, v) =>
                 MapEntry(k, SequenceGate.fromJson(v as Map<String, dynamic>)),
           ) ??
           goalGates,
-      goalEdges: (j['goalEdges'] as List<dynamic>?)
+      goalEdges:
+          (j['goalEdges'] as List<dynamic>?)
               ?.map((e) => GoalEdge.fromJson(e as Map<String, dynamic>))
               .toList() ??
           goalEdges,
-      nodeLinks: (j['nodeLinks'] as List<dynamic>?)
+      nodeLinks:
+          (j['nodeLinks'] as List<dynamic>?)
               ?.map((e) => NodeLink.fromJson(e as Map<String, dynamic>))
               .toList() ??
           nodeLinks,
-      periodPriorities: (j['periodPriorities'] as List<dynamic>?)
-              ?.map((e) => PeriodPriorityRule.fromJson(e as Map<String, dynamic>))
+      periodPriorities:
+          (j['periodPriorities'] as List<dynamic>?)
+              ?.map(
+                (e) => PeriodPriorityRule.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           periodPriorities,
-      bars: (j['bars'] as List<dynamic>?)
+      bars:
+          (j['bars'] as List<dynamic>?)
               ?.map((e) => PlanBar.fromJson(e as Map<String, dynamic>))
               .toList() ??
           bars,
-      schedules: (j['schedules'] as List<dynamic>?)
+      schedules:
+          (j['schedules'] as List<dynamic>?)
               ?.map((e) => ScheduleBlock.fromJson(e as Map<String, dynamic>))
               .toList() ??
           schedules,
-      plannerRecords: (j['plannerRecords'] as List<dynamic>?)
+      plannerRecords:
+          (j['plannerRecords'] as List<dynamic>?)
               ?.map((e) => PlannerRecord.fromJson(e as Map<String, dynamic>))
               .toList() ??
           plannerRecords,
-      checks: (j['checks'] as List<dynamic>?)
+      checks:
+          (j['checks'] as List<dynamic>?)
               ?.map((e) => PlanCheckItem.fromJson(e as Map<String, dynamic>))
               .toList() ??
           checks,
-      reasons: (j['reasons'] as List<dynamic>?)
+      reasons:
+          (j['reasons'] as List<dynamic>?)
               ?.map((e) => ReasonPeriod.fromJson(e as Map<String, dynamic>))
               .toList() ??
           reasons,
-      templates: (j['templates'] as List<dynamic>?)
+      templates:
+          (j['templates'] as List<dynamic>?)
               ?.map((e) => PeriodTemplate.fromJson(e as Map<String, dynamic>))
               .toList() ??
           templates,
@@ -720,7 +747,8 @@ class AppState {
       numberSkin: NumberSkin.fromKey(j['numberSkin'] as String?),
       pomoMode: PomodoroMode.fromKey(j['pomoMode'] as String?),
       pomoColorId: (j['pomoColorKey'] as String?) ?? pomoColorId,
-      customPomoPairs: (j['pomoColorPairs'] as List<dynamic>?)
+      customPomoPairs:
+          (j['pomoColorPairs'] as List<dynamic>?)
               ?.map(
                 (e) => PomodoroColorPair.fromJson(e as Map<String, dynamic>),
               )
@@ -734,37 +762,45 @@ class AppState {
       trackerTarget: j['trackerTarget'] != null
           ? TrackerTarget.fromJson(j['trackerTarget'] as Map<String, dynamic>)
           : trackerTarget,
-      trackerLogs: (j['trackerLogs'] as List<dynamic>?)
+      trackerLogs:
+          (j['trackerLogs'] as List<dynamic>?)
               ?.map((e) => TrackerLogEntry.fromJson(e as Map<String, dynamic>))
               .toList() ??
           trackerLogs,
-      examTemplates: (j['examTemplates'] as List<dynamic>?)
+      examTemplates:
+          (j['examTemplates'] as List<dynamic>?)
               ?.map((e) => ExamTemplate.fromJson(e as Map<String, dynamic>))
               .toList() ??
           examTemplates,
-      reviewIntervals: (j['reviewIntervals'] as List<dynamic>?)?.cast<int>() ??
+      reviewIntervals:
+          (j['reviewIntervals'] as List<dynamic>?)?.cast<int>() ??
           reviewIntervals,
       maxPostponements: (j['maxPostponements'] as int?) ?? maxPostponements,
       missDelayDays: (j['missDelayDays'] as int?) ?? missDelayDays,
-      routines: (j['routines'] as List<dynamic>?)
+      routines:
+          (j['routines'] as List<dynamic>?)
               ?.map((e) => RoutineEntry.fromJson(e as Map<String, dynamic>))
               .toList() ??
           routines,
-      reviews: (j['reviews'] as List<dynamic>?)
+      reviews:
+          (j['reviews'] as List<dynamic>?)
               ?.map((e) => ReviewEntry.fromJson(e as Map<String, dynamic>))
               .toList() ??
           reviews,
-      todos: (j['todos'] as List<dynamic>?)
+      todos:
+          (j['todos'] as List<dynamic>?)
               ?.map((e) => TodoEntry.fromJson(e as Map<String, dynamic>))
               .toList() ??
           todos,
-      customAnalysisViews: (j['customAnalysisViews'] as List<dynamic>?)
+      customAnalysisViews:
+          (j['customAnalysisViews'] as List<dynamic>?)
               ?.map(
                 (e) => CustomAnalysisView.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           customAnalysisViews,
-      retros: (j['retros'] as List<dynamic>?)
+      retros:
+          (j['retros'] as List<dynamic>?)
               ?.map((e) => RetroDocument.fromJson(e as Map<String, dynamic>))
               .toList() ??
           retros,

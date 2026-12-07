@@ -7,8 +7,10 @@ enum ThemeSetting {
   final String key;
   final String label;
 
-  static ThemeSetting fromKey(String? key) =>
-      ThemeSetting.values.firstWhere((e) => e.key == key, orElse: () => .system);
+  static ThemeSetting fromKey(String? key) => ThemeSetting.values.firstWhere(
+    (e) => e.key == key,
+    orElse: () => .system,
+  );
 }
 
 enum MainNavTab {
@@ -98,8 +100,8 @@ enum InfiniteRowUnit {
   final String label;
   final int defaultCells;
 
-  static InfiniteRowUnit fromKey(String? key) =>
-      InfiniteRowUnit.values.firstWhere((e) => e.key == key, orElse: () => .week);
+  static InfiniteRowUnit fromKey(String? key) => InfiniteRowUnit.values
+      .firstWhere((e) => e.key == key, orElse: () => .week);
 }
 
 enum BarPrecision {
@@ -111,8 +113,10 @@ enum BarPrecision {
   final String key;
   final String label;
 
-  static BarPrecision fromKey(String? key) =>
-      BarPrecision.values.firstWhere((e) => e.key == key, orElse: () => .sixDiagonal);
+  static BarPrecision fromKey(String? key) => BarPrecision.values.firstWhere(
+    (e) => e.key == key,
+    orElse: () => .sixDiagonal,
+  );
 }
 
 enum PlanKind {
@@ -138,8 +142,8 @@ enum PlanCheckStatus {
   final String key;
   final String label;
 
-  static PlanCheckStatus fromKey(String? k) =>
-      PlanCheckStatus.values.firstWhere((e) => e.key == k, orElse: () => .pending);
+  static PlanCheckStatus fromKey(String? k) => PlanCheckStatus.values
+      .firstWhere((e) => e.key == k, orElse: () => .pending);
 }
 
 /// 포모도로 칸의 보기. 같은 측정·같은 시간 규격(사이클 | 무중단)을
@@ -218,6 +222,6 @@ enum ReviewItemStatus {
   final String key;
   final String label;
 
-  static ReviewItemStatus fromKey(String? k) =>
-      ReviewItemStatus.values.firstWhere((e) => e.key == k, orElse: () => .inProgress);
+  static ReviewItemStatus fromKey(String? k) => ReviewItemStatus.values
+      .firstWhere((e) => e.key == k, orElse: () => .inProgress);
 }

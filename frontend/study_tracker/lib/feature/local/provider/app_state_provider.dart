@@ -87,10 +87,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   Future<void> _persist() async {
     final db = ref.read(sqliteServiceProvider);
-    await db.openForUser(
-      isGuest: state.user.isGuest,
-      uuid: state.user.uuid,
-    );
+    await db.openForUser(isGuest: state.user.isGuest, uuid: state.user.uuid);
     await db.saveCollection('app_state_v1', state.toPersistJson());
   }
 
@@ -216,26 +213,23 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       hasCompletedOnboarding: true,
       themeSetting: theme ?? state.themeSetting,
-      weekStartDay:
-          (weekStart != null && weekStart.trim().isNotEmpty)
-              ? weekStart.trim()
-              : state.weekStartDay,
-      dayStartTime:
-          (dayStart != null && dayStart.trim().isNotEmpty)
-              ? dayStart.trim()
-              : state.dayStartTime,
+      weekStartDay: (weekStart != null && weekStart.trim().isNotEmpty)
+          ? weekStart.trim()
+          : state.weekStartDay,
+      dayStartTime: (dayStart != null && dayStart.trim().isNotEmpty)
+          ? dayStart.trim()
+          : state.dayStartTime,
       nodes: updatedNodes,
       lanes: updatedLanes,
       defaultFocusMin: focusMin ?? state.defaultFocusMin,
       defaultBreakMin: breakMin ?? state.defaultBreakMin,
-      reviewIntervals:
-          (reviewIntervals != null && reviewIntervals.isNotEmpty)
-              ? reviewIntervals
-              : state.reviewIntervals,
+      reviewIntervals: (reviewIntervals != null && reviewIntervals.isNotEmpty)
+          ? reviewIntervals
+          : state.reviewIntervals,
       motivationQuote:
           (motivationQuote != null && motivationQuote.trim().isNotEmpty)
-              ? limitLines(motivationQuote.trim())
-              : state.motivationQuote,
+          ? limitLines(motivationQuote.trim())
+          : state.motivationQuote,
       mainTab: .dash,
     );
     await _persist();
@@ -288,7 +282,8 @@ class AppStateNotifier extends Notifier<AppState> {
   }) {
     // 측정 중이면 다른 타이머 칸 대신 측정 중인 칸으로
     final run = state.activeRun;
-    final tracker = (trackerSub != null &&
+    final tracker =
+        (trackerSub != null &&
             trackerSub.isTimer &&
             run != null &&
             run.kind.tab != trackerSub)
@@ -770,7 +765,9 @@ class AppStateNotifier extends Notifier<AppState> {
   void stopActiveTimer() {
     final run = state.activeRun;
     if (run == null) return;
-    final endMs = run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
+    final endMs = run.paused
+        ? (run.pausedAtMs ?? state.nowEpochMs)
+        : state.nowEpochMs;
     final totalSec = run.elapsedSecondsAt(endMs);
     final segments = _closedSegments(run, endMs);
 
@@ -833,7 +830,9 @@ class AppStateNotifier extends Notifier<AppState> {
   double sessionSecondsUnder(String nodeId) {
     final run = state.activeRun;
     if (run == null) return 0;
-    final now = run.paused ? (run.pausedAtMs ?? state.nowEpochMs) : state.nowEpochMs;
+    final now = run.paused
+        ? (run.pausedAtMs ?? state.nowEpochMs)
+        : state.nowEpochMs;
     return secondsUnder(state.tree, _closedSegments(run, now), nodeId);
   }
 
@@ -977,10 +976,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   void dismissStopResultWithoutSaving() {
-    state = state.copyWith(
-      clearPendingStopResult: true,
-      clearActiveRun: true,
-    );
+    state = state.copyWith(clearPendingStopResult: true, clearActiveRun: true);
     _persist();
   }
 
@@ -1010,7 +1006,10 @@ class AppStateNotifier extends Notifier<AppState> {
         ? state.bars.where((b) => b.id == target.barId).firstOrNull
         : null;
     // 한 번 측정(세션) 전체를 등록한다. 노드 없이 잰 구간에만 고른 노드를 넣는다.
-    final sid = state.trackerLogs.where((r) => r.id == logId).firstOrNull?.sessionId;
+    final sid = state.trackerLogs
+        .where((r) => r.id == logId)
+        .firstOrNull
+        ?.sessionId;
     if (sid == null) return;
     state = state.copyWith(
       trackerLogs: [
@@ -1033,10 +1032,7 @@ class AppStateNotifier extends Notifier<AppState> {
               laps: r.laps,
             )
           else
-            r.copyWith(
-              registered: true,
-              title: linkedBar?.title ?? r.title,
-            ),
+            r.copyWith(registered: true, title: linkedBar?.title ?? r.title),
       ],
     );
     _persist();
@@ -1086,19 +1082,22 @@ class AppStateNotifier extends Notifier<AppState> {
   void recordExamLap() {
     final ex = state.activeExamRun;
     if (ex == null) return;
-    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    final tpl = state.examTemplates
+        .where((t) => t.id == ex.templateId)
+        .firstOrNull;
     if (tpl == null) return;
     final step = tpl.items[ex.stepIndex];
     if (!step.isTest) return;
-    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
+    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
+      0.0,
+      86400.0,
+    );
     final lap = LapRecord(
       name: '랩 ${ex.laps.length + 1}',
       subject: step.subjectName!,
       elapsedSeconds: elapsed,
     );
-    state = state.copyWith(
-      activeExamRun: ex.copyWith(laps: [...ex.laps, lap]),
-    );
+    state = state.copyWith(activeExamRun: ex.copyWith(laps: [...ex.laps, lap]));
   }
 
   void renameExamLap(int index, String name) {
@@ -1112,16 +1111,22 @@ class AppStateNotifier extends Notifier<AppState> {
   void advanceExamStep({required bool skipCurrentTest}) {
     final ex = state.activeExamRun;
     if (ex == null) return;
-    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    final tpl = state.examTemplates
+        .where((t) => t.id == ex.templateId)
+        .firstOrNull;
     if (tpl == null) return;
 
     final step = tpl.items[ex.stepIndex];
-    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
+    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
+      0.0,
+      86400.0,
+    );
     var updatedOutcomes = [...ex.outcomes];
 
     if (step.isTest) {
       final testIdx =
-          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length - 1;
+          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length -
+          1;
       if (testIdx >= 0 && testIdx < updatedOutcomes.length) {
         final maxSec = step.minutes * 60.0;
         updatedOutcomes[testIdx] = updatedOutcomes[testIdx].copyWith(
@@ -1148,15 +1153,21 @@ class AppStateNotifier extends Notifier<AppState> {
   void stopEntireExam() {
     final ex = state.activeExamRun;
     if (ex == null) return;
-    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    final tpl = state.examTemplates
+        .where((t) => t.id == ex.templateId)
+        .firstOrNull;
     if (tpl == null) return;
 
     final step = tpl.items[ex.stepIndex];
-    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, 86400.0);
+    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
+      0.0,
+      86400.0,
+    );
     var updatedOutcomes = [...ex.outcomes];
     if (step.isTest) {
       final testIdx =
-          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length - 1;
+          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length -
+          1;
       if (testIdx >= 0 && testIdx < updatedOutcomes.length) {
         updatedOutcomes[testIdx] = updatedOutcomes[testIdx].copyWith(
           usedSeconds: elapsed.clamp(1.0, step.minutes * 60.0),
@@ -1171,8 +1182,10 @@ class AppStateNotifier extends Notifier<AppState> {
     ActiveExamRun ex,
     List<ExamOutcomeRow> outcomes,
   ) {
-    final totalUsed =
-        outcomes.fold<double>(0.0, (a, o) => a + (o.usedSeconds ?? 0.0));
+    final totalUsed = outcomes.fold<double>(
+      0.0,
+      (a, o) => a + (o.usedSeconds ?? 0.0),
+    );
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
@@ -1192,10 +1205,13 @@ class AppStateNotifier extends Notifier<AppState> {
   void _checkExamAutoAdvance(int nowMs) {
     final ex = state.activeExamRun;
     if (ex == null) return;
-    final tpl = state.examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+    final tpl = state.examTemplates
+        .where((t) => t.id == ex.templateId)
+        .firstOrNull;
     if (tpl == null || ex.stepIndex >= tpl.items.length) return;
     final step = tpl.items[ex.stepIndex];
-    final totalSec = (step.isTest ? step.minutes : (step.breakMinutes ?? 10)) * 60.0;
+    final totalSec =
+        (step.isTest ? step.minutes : (step.breakMinutes ?? 10)) * 60.0;
     final elapsed = (nowMs - ex.stepStartMs) / 1000.0;
     if (elapsed >= totalSec) {
       final key = '${ex.templateId}:${ex.stepIndex}:${ex.stepStartMs}';
@@ -1322,8 +1338,10 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// ver.1.0.1 영역 색 점 클릭: 선택 없이 1칸(접힘) → 3칸 → 7칸 → 1칸 순환
   void cycleAreaColumnWidth(String areaName) {
-    final areaLaneIds =
-        state.lanes.where((l) => l.area == areaName).map((l) => l.id).toList();
+    final areaLaneIds = state.lanes
+        .where((l) => l.area == areaName)
+        .map((l) => l.id)
+        .toList();
     final key = 'A:$areaName';
     final cols = {...state.collapsedColumns};
     final wide = {...state.wideSevenLanes};
@@ -1478,8 +1496,9 @@ class AppStateNotifier extends Notifier<AppState> {
         ? state.bars.where((b) => b.id == barId).firstOrNull
         : null;
     final resolvedLane = bar?.laneId ?? laneId;
-    final resolvedTitle =
-        title.trim().isNotEmpty ? title.trim() : (bar?.title ?? '기록');
+    final resolvedTitle = title.trim().isNotEmpty
+        ? title.trim()
+        : (bar?.title ?? '기록');
 
     int sMin = 0;
     int eMin = 0;
@@ -1610,8 +1629,9 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       routines: state.routines.map((r) {
         if (r.id != routineId) return r;
-        final nextQty =
-            (r.hasQty && done && r.qtyVal == 0) ? (r.qtyGoal ?? 0) : r.qtyVal;
+        final nextQty = (r.hasQty && done && r.qtyVal == 0)
+            ? (r.qtyGoal ?? 0)
+            : r.qtyVal;
         return r.copyWith(done: done, qtyVal: nextQty);
       }).toList(),
     );
@@ -1772,7 +1792,9 @@ class AppStateNotifier extends Notifier<AppState> {
       done: false,
       dayRule: dayRule,
       qtyGoal: qtyGoal,
-      qtyUnit: (qtyUnit == null || qtyUnit.trim().isEmpty) ? '개' : qtyUnit.trim(),
+      qtyUnit: (qtyUnit == null || qtyUnit.trim().isEmpty)
+          ? '개'
+          : qtyUnit.trim(),
       history6Days: const [null, null, null, null, null, null],
     );
     state = state.copyWith(routines: [...state.routines, item]);

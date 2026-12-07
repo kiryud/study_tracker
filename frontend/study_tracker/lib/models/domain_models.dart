@@ -72,8 +72,12 @@ class LaneTarget {
       colorHex: colorHex ?? this.colorHex,
       isHidden: isHidden ?? this.isHidden,
       isTimerOverridden: isTimerOverridden ?? this.isTimerOverridden,
-      customFocusMin: clearCustomFocus ? null : (customFocusMin ?? this.customFocusMin),
-      customBreakMin: clearCustomBreak ? null : (customBreakMin ?? this.customBreakMin),
+      customFocusMin: clearCustomFocus
+          ? null
+          : (customFocusMin ?? this.customFocusMin),
+      customBreakMin: clearCustomBreak
+          ? null
+          : (customBreakMin ?? this.customBreakMin),
       tree: tree,
     );
   }
@@ -387,15 +391,18 @@ class PeriodPriorityRule {
     'innerLaneOrder': innerLaneOrder,
   };
 
-  factory PeriodPriorityRule.fromJson(Map<String, dynamic> j) => PeriodPriorityRule(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    startDay: j['startDay'] as int,
-    endDay: j['endDay'] as int,
-    areaOrder: (j['areaOrder'] as List<dynamic>).cast<String>(),
-    innerLaneOrder: (j['innerLaneOrder'] as Map<String, dynamic>? ?? const {})
-        .map((k, v) => MapEntry(k, (v as List<dynamic>).cast<String>())),
-  );
+  factory PeriodPriorityRule.fromJson(Map<String, dynamic> j) =>
+      PeriodPriorityRule(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        startDay: j['startDay'] as int,
+        endDay: j['endDay'] as int,
+        areaOrder: (j['areaOrder'] as List<dynamic>).cast<String>(),
+        innerLaneOrder:
+            (j['innerLaneOrder'] as Map<String, dynamic>? ?? const {}).map(
+              (k, v) => MapEntry(k, (v as List<dynamic>).cast<String>()),
+            ),
+      );
 }
 
 /// 3층 기간 막대 계획
@@ -545,7 +552,8 @@ class PlannerRecord {
   final String? amountText;
   final bool hasOverlapWarning;
 
-  int get durationMinutes => isUntimedDid ? 0 : (endMin - startMin).clamp(0, 1440);
+  int get durationMinutes =>
+      isUntimedDid ? 0 : (endMin - startMin).clamp(0, 1440);
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -700,10 +708,7 @@ class TrackerTarget {
 
   bool get hasAny => nodeId != null && nodeId!.isNotEmpty;
 
-  Map<String, dynamic> toJson() => {
-    'nodeId': nodeId,
-    'barId': barId,
-  };
+  Map<String, dynamic> toJson() => {'nodeId': nodeId, 'barId': barId};
 
   factory TrackerTarget.fromJson(Map<String, dynamic> j) => TrackerTarget(
     nodeId: j['nodeId'] as String?,
@@ -1102,13 +1107,14 @@ class ExamOutcomeRow {
   final double? usedSeconds;
   final bool skipped;
 
-  ExamOutcomeRow copyWith({double? usedSeconds, bool? skipped}) => ExamOutcomeRow(
-    subjectName: subjectName,
-    plannedMinutes: plannedMinutes,
-    laneId: laneId,
-    usedSeconds: usedSeconds ?? this.usedSeconds,
-    skipped: skipped ?? this.skipped,
-  );
+  ExamOutcomeRow copyWith({double? usedSeconds, bool? skipped}) =>
+      ExamOutcomeRow(
+        subjectName: subjectName,
+        plannedMinutes: plannedMinutes,
+        laneId: laneId,
+        usedSeconds: usedSeconds ?? this.usedSeconds,
+        skipped: skipped ?? this.skipped,
+      );
 }
 
 class ActiveExamRun {
@@ -1392,13 +1398,14 @@ class CustomAnalysisView {
     'lanes': lanes,
   };
 
-  factory CustomAnalysisView.fromJson(Map<String, dynamic> j) => CustomAnalysisView(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    startDay: j['startDay'] as int,
-    endDay: j['endDay'] as int,
-    lanes: (j['lanes'] as List<dynamic>?)?.cast<String>(),
-  );
+  factory CustomAnalysisView.fromJson(Map<String, dynamic> j) =>
+      CustomAnalysisView(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        startDay: j['startDay'] as int,
+        endDay: j['endDay'] as int,
+        lanes: (j['lanes'] as List<dynamic>?)?.cast<String>(),
+      );
 }
 
 /// 분석: 회고 문서의 "근거 + 생각" 단위
@@ -1455,12 +1462,10 @@ class RetroUnit {
     plannedCount: j['plannedCount'] as int?,
     doneCount: j['doneCount'] as int?,
     totalMinutes: j['totalMinutes'] as int?,
-    topLanes: (j['topLanes'] as List<dynamic>? ?? const [])
-        .map((e) {
-          final pair = e as List<dynamic>;
-          return MapEntry(pair[0] as String, (pair[1] as num).toInt());
-        })
-        .toList(),
+    topLanes: (j['topLanes'] as List<dynamic>? ?? const []).map((e) {
+      final pair = e as List<dynamic>;
+      return MapEntry(pair[0] as String, (pair[1] as num).toInt());
+    }).toList(),
     question: j['question'] as String?,
     thought: (j['thought'] as String?) ?? '',
     recalculatedNow: (j['recalculatedNow'] as bool?) ?? false,
@@ -1481,11 +1486,7 @@ class RetroDocument {
   final String title;
   final List<RetroUnit> units;
 
-  RetroDocument copyWith({
-    int? date,
-    String? title,
-    List<RetroUnit>? units,
-  }) {
+  RetroDocument copyWith({int? date, String? title, List<RetroUnit>? units}) {
     return RetroDocument(
       id: id,
       date: date ?? this.date,

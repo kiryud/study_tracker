@@ -133,10 +133,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   Future<void> _openQuickRegisterSheet(TrackerLogEntry log) async {
-    final picked = await showNodePickerSheet(
-      context,
-      title: '영역이나 계획 붙이기',
-    );
+    final picked = await showNodePickerSheet(context, title: '영역이나 계획 붙이기');
     if (!mounted || picked == null) return;
     ref
         .read(appStateProvider.notifier)
@@ -160,8 +157,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           // 본문 폭(레일·서랍 제외)으로 열 수를 정한다.
-          final cols =
-              WindowSize.ofWidth(constraints.maxWidth).atLeastMedium ? 4 : 2;
+          final cols = WindowSize.ofWidth(constraints.maxWidth).atLeastMedium
+              ? 4
+              : 2;
           final availW = (constraints.maxWidth - 28).clamp(240.0, 2000.0);
           const gap = 10.0;
           final cellSize = (availW - gap * (cols - 1)) / cols;
@@ -219,7 +217,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         for (int i = 0; i < rows[r].length; i++) ...[
                           if (i > 0) const SizedBox(width: gap),
                           SizedBox(
-                            width: rows[r][i].span * cellSize +
+                            width:
+                                rows[r][i].span * cellSize +
                                 (rows[r][i].span - 1) * gap,
                             height: cellSize,
                             child: rows[r][i].widgetId == null
@@ -239,7 +238,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 const SizedBox(height: 14),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () => context.push(AppPage.dashboardSettings.path),
+                    onPressed: () =>
+                        context.push(AppPage.dashboardSettings.path),
                     icon: const Icon(LucideIcons.settings, size: 18),
                     label: const Text('위젯 편집'),
                   ),
@@ -348,25 +348,25 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-            RichText(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              text: TextSpan(
-                style: TextStyle(fontSize: 28, color: c.ink),
-                children: [
-                  TextSpan(text: '${mins ~/ 60}'),
-                  TextSpan(
-                    text: '시간 ',
-                    style: TextStyle(fontSize: 13, color: c.mute),
+                  RichText(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      style: TextStyle(fontSize: 28, color: c.ink),
+                      children: [
+                        TextSpan(text: '${mins ~/ 60}'),
+                        TextSpan(
+                          text: '시간 ',
+                          style: TextStyle(fontSize: 13, color: c.mute),
+                        ),
+                        TextSpan(text: '${mins % 60}'),
+                        TextSpan(
+                          text: '분',
+                          style: TextStyle(fontSize: 13, color: c.mute),
+                        ),
+                      ],
+                    ),
                   ),
-                  TextSpan(text: '${mins % 60}'),
-                  TextSpan(
-                    text: '분',
-                    style: TextStyle(fontSize: 13, color: c.mute),
-                  ),
-                ],
-              ),
-            ),
                 ],
               ),
             ),
@@ -398,10 +398,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ],
         );
       case 'move':
-        onTap = () => notifier.navigateTo(
-          mainTab: .tracker,
-          trackerSub: .log,
-        );
+        onTap = () => notifier.navigateTo(mainTab: .tracker, trackerSub: .log);
         // 미등록 측정은 세션 하나에 한 줄(첫 구간 시각, 구간 합)
         final unregBySession = <String, List<TrackerLogEntry>>{};
         for (final r in st.trackerLogs.where(
@@ -422,57 +419,59 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-            for (final (:log, :seconds) in unreg.take(2))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () {
-                    if (_selectedUnregisteredLogId == log.id) {
-                      _openQuickRegisterSheet(log);
-                    } else {
-                      setState(() => _selectedUnregisteredLogId = log.id);
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _selectedUnregisteredLogId == log.id
-                          ? c.priC
-                          : c.bg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: _selectedUnregisteredLogId == log.id
-                            ? c.pri
-                            : c.line,
+                  for (final (:log, :seconds) in unreg.take(2))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () {
+                          if (_selectedUnregisteredLogId == log.id) {
+                            _openQuickRegisterSheet(log);
+                          } else {
+                            setState(() => _selectedUnregisteredLogId = log.id);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _selectedUnregisteredLogId == log.id
+                                ? c.priC
+                                : c.bg,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: _selectedUnregisteredLogId == log.id
+                                  ? c.pri
+                                  : c.line,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  StudyDateUtils.formatHmFromEpochMs(
+                                    log.startMs,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 12, color: c.ink),
+                                ),
+                              ),
+                              Text(
+                                StudyDateUtils.formatDurationSeconds(seconds),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: c.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            StudyDateUtils.formatHmFromEpochMs(log.startMs),
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: c.ink),
-                          ),
-                        ),
-                        Text(
-                          StudyDateUtils.formatDurationSeconds(seconds),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: c.ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
                 ],
               ),
             ),
@@ -491,82 +490,81 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       case 'today':
         final todayBars = st.bars
             .where(
-              (b) =>
-                  b.startDay <= st.todayIndex &&
-                  b.endDay >= st.todayIndex,
+              (b) => b.startDay <= st.todayIndex && b.endDay >= st.todayIndex,
             )
             .take(2)
             .toList();
         final habit = habitSuggestion(st);
-        final habitName = habit == null
-            ? ''
-            : st.nodeLabel(habit.bar.laneId);
+        final habitName = habit == null ? '' : st.nodeLabel(habit.bar.laneId);
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: ClippedColumn(
                 children: [
-            for (final b in todayBars)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: AppColors.parseHex(
-                          st.laneById(b.laneId)?.colorHex ?? '#3150D0',
-                        ),
-                        shape: BoxShape.circle,
+                  for (final b in todayBars)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: AppColors.parseHex(
+                                st.laneById(b.laneId)?.colorHex ?? '#3150D0',
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              b.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12, color: c.ink),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        b.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: c.ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
                 ],
               ),
             ),
             if (habit != null)
-            InkWell(
-              key: const ValueKey('dash_habit_suggest'),
-              borderRadius: BorderRadius.circular(10),
-              onTap: () {
-                notifier.startSuggestedHabitTimer(
-                  laneId: habit.bar.laneId,
-                  barId: habit.bar.id,
-                );
-                context.showAppSnackBar("'$habitName' 측정을 시작했어요.");
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: c.pri,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '이번 주 ${habit.weekCount}회 했어요. 오늘 $habitName 하실래요?',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.25,
-                    color: c.onPri,
+              InkWell(
+                key: const ValueKey('dash_habit_suggest'),
+                borderRadius: BorderRadius.circular(10),
+                onTap: () {
+                  notifier.startSuggestedHabitTimer(
+                    laneId: habit.bar.laneId,
+                    barId: habit.bar.id,
+                  );
+                  context.showAppSnackBar("'$habitName' 측정을 시작했어요.");
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.pri,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '이번 주 ${habit.weekCount}회 했어요. 오늘 $habitName 하실래요?',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.25,
+                      color: c.onPri,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         );
       case 'week':
@@ -708,20 +706,20 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-            RichText(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              text: TextSpan(
-                style: TextStyle(fontSize: 26, color: c.ink),
-                children: [
-                  TextSpan(text: '${openChecks.length}'),
-                  TextSpan(
-                    text: '개',
-                    style: TextStyle(fontSize: 13, color: c.mute),
+                  RichText(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      style: TextStyle(fontSize: 26, color: c.ink),
+                      children: [
+                        TextSpan(text: '${openChecks.length}'),
+                        TextSpan(
+                          text: '개',
+                          style: TextStyle(fontSize: 13, color: c.mute),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
                 ],
               ),
             ),
@@ -755,10 +753,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-            Text(
-              '다음 주 취미 영역에 계획이 없어요.',
-              style: TextStyle(fontSize: 13.5, color: c.ink, height: 1.35),
-            ),
+                  Text(
+                    '다음 주 취미 영역에 계획이 없어요.',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: c.ink,
+                      height: 1.35,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -771,10 +773,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       case 'rev':
       case 'miss':
         final isMiss = id == 'miss';
-        onTap = () => notifier.navigateTo(
-          mainTab: .reminder,
-          reminderBranch: .review,
-        );
+        onTap = () =>
+            notifier.navigateTo(mainTab: .reminder, reminderBranch: .review);
         final list = st.reviews
             .where(
               (v) =>
@@ -790,43 +790,43 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-            if (list.isEmpty)
-              Text(
-                isMiss ? '놓친 복습이 없어요' : '오늘 복습이 없어요',
-                style: TextStyle(fontSize: 12.5, color: c.mute),
-              )
-            else
-              for (final r in list.take(3))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: AppColors.parseHex(
-                            st.laneById(r.laneId)?.colorHex ?? '#9BA2B0',
-                          ),
-                          shape: BoxShape.circle,
+                  if (list.isEmpty)
+                    Text(
+                      isMiss ? '놓친 복습이 없어요' : '오늘 복습이 없어요',
+                      style: TextStyle(fontSize: 12.5, color: c.mute),
+                    )
+                  else
+                    for (final r in list.take(3))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: AppColors.parseHex(
+                                  st.laneById(r.laneId)?.colorHex ?? '#9BA2B0',
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                r.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, color: c.ink),
+                              ),
+                            ),
+                            Text(
+                              '${r.stage + 1}회',
+                              style: TextStyle(fontSize: 11, color: c.mute),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          r.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: c.ink),
-                        ),
-                      ),
-                      Text(
-                        '${r.stage + 1}회',
-                        style: TextStyle(fontSize: 11, color: c.mute),
-                      ),
-                    ],
-                  ),
-                ),
                 ],
               ),
             ),
@@ -840,10 +840,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ],
         );
       case 'routine':
-        onTap = () => notifier.navigateTo(
-          mainTab: .reminder,
-          reminderBranch: .routine,
-        );
+        onTap = () =>
+            notifier.navigateTo(mainTab: .reminder, reminderBranch: .routine);
         final activeRoutines = st.routines
             .where((r) => r.isActiveOnDay(st.todayIndex))
             .take(3)
@@ -875,8 +873,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                           style: TextStyle(
                             fontSize: 12.5,
                             color: r.done ? c.mute : c.ink,
-                            decoration:
-                                r.done ? TextDecoration.lineThrough : null,
+                            decoration: r.done
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                         ),
                       ),
@@ -905,24 +904,24 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-            Text(
-              '${per == 'month' ? '지난달' : '지난주'} ${StudyDateUtils.formatDurationMinutes(spanMins)}',
-              key: const ValueKey('dash_stat_time'),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: c.ink,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              '계획 대비 ${percentOf(spanChecks.done, spanChecks.planned)}%',
-              key: const ValueKey('dash_stat_plan'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: c.mute),
-            ),
+                  Text(
+                    '${per == 'month' ? '지난달' : '지난주'} ${StudyDateUtils.formatDurationMinutes(spanMins)}',
+                    key: const ValueKey('dash_stat_time'),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    '계획 대비 ${percentOf(spanChecks.done, spanChecks.planned)}%',
+                    key: const ValueKey('dash_stat_plan'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: c.mute),
+                  ),
                 ],
               ),
             ),

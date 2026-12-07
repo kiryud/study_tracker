@@ -44,7 +44,8 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
   final raw = j['nodes'];
   final tree = NodeTree([
     if (raw is List)
-      for (final e in raw) TreeNode.fromJson(Map<String, dynamic>.from(e as Map)),
+      for (final e in raw)
+        TreeNode.fromJson(Map<String, dynamic>.from(e as Map)),
   ]);
 
   String? nodeFor(Map m) {
@@ -73,10 +74,7 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
       targetNode = nodeFor(rawTarget);
     }
     targetBar = rawTarget['barId'] as String?;
-    j['trackerTarget'] = {
-      'nodeId': targetNode,
-      'barId': targetBar,
-    };
+    j['trackerTarget'] = {'nodeId': targetNode, 'barId': targetBar};
   }
 
   final logs = j['trackerLogs'];
@@ -89,7 +87,8 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
           else
             {
               for (final kv in e.entries)
-                if (kv.key != 'laneId' && kv.key != 'area') kv.key as String: kv.value,
+                if (kv.key != 'laneId' && kv.key != 'area')
+                  kv.key as String: kv.value,
               'sessionId': e['id'],
               'nodeId': nodeFor(e),
             },
@@ -105,7 +104,12 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
     if (r['paused'] == true && pausedAt != null) {
       r['segments'] = [
         if (pausedAt > startMs)
-          {'nodeId': targetNode, 'barId': targetBar, 'startMs': startMs, 'endMs': pausedAt},
+          {
+            'nodeId': targetNode,
+            'barId': targetBar,
+            'startMs': startMs,
+            'endMs': pausedAt,
+          },
       ];
     } else {
       r['segments'] = <Map<String, dynamic>>[];
@@ -160,12 +164,18 @@ Map<String, dynamic> _v1ToV2(Map<String, dynamic> j) {
       final path = (lane['path'] as String?)?.trim();
       final parts = (lane['parts'] as List?)?.cast<String>() ?? const [];
       var names = (path != null && path.isNotEmpty)
-          ? path.split('›').map((x) => x.trim()).where((x) => x.isNotEmpty).toList()
+          ? path
+                .split('›')
+                .map((x) => x.trim())
+                .where((x) => x.isNotEmpty)
+                .toList()
           : [...parts];
       final areaName = (area != null && area.isNotEmpty)
           ? area
           : (names.isNotEmpty ? names.first : '영역 없음');
-      if (names.isEmpty || names.first != areaName) names = [areaName, ...names];
+      if (names.isEmpty || names.first != areaName) {
+        names = [areaName, ...names];
+      }
       if (names.length == 1) {
         names = [areaName, (lane['shortLabel'] as String?) ?? id];
       }
@@ -178,7 +188,8 @@ Map<String, dynamic> _v1ToV2(Map<String, dynamic> j) {
         tree = NodeTree(nodes);
         if (lane['isHidden'] == true) {
           tree = NodeTree([
-            for (final n in tree.nodes) n.id == id ? n.copyWith(hidden: true) : n,
+            for (final n in tree.nodes)
+              n.id == id ? n.copyWith(hidden: true) : n,
           ]);
         }
       }
