@@ -95,6 +95,42 @@ class AppStateNotifier extends Notifier<AppState> {
     }
   }
 
+  /// 프로필 DB에서 읽은 앱 상태를 [user]의 상태로. 저장본이 없으면 처음 상태
+  /// (기기에서 한 번 마친 온보딩은 그대로).
+  AppState _profileState(Object? saved, UserAccount user) {
+    final base = AppState.initial().copyWith(
+      initialized: true,
+      hasCompletedOnboarding: state.hasCompletedOnboarding,
+    );
+    final loaded = saved is Map<String, dynamic>
+        ? base.mergePersisted(saved)
+        : base;
+    return loaded.copyWith(user: user);
+  }
+
+  /// 프로필 바꾸기(로그인·로그아웃): 지금 프로필 DB에 저장 → 대상 DB 열기
+  /// (게스트에서 들어갈 때 대상이 비어 있으면 게스트 데이터를 옮김) → 대상
+  /// 상태로 통째로 교체 → 마지막 사용자 기록. 다른 프로필의 데이터가 섞이지 않는다.
+  Future<void> _switchProfile(UserAccount target) async {
+    final from = state.user;
+    if (!from.isGuest && from.uuid == target.uuid) {
+      state = state.copyWith(user: target);
+      await _persist();
+      await ref.read(sessionStoreProvider).save(target);
+      return;
+    }
+    await _persist();
+    final db = ref.read(sqliteServiceProvider);
+    if (from.isGuest && !target.isGuest) {
+      await db.mergeGuestIntoUser(target.uuid);
+    } else {
+      await db.openForUser(isGuest: target.isGuest, uuid: target.uuid);
+    }
+    state = _profileState(await db.loadCollection('app_state_v1'), target);
+    await _persist();
+    await ref.read(sessionStoreProvider).save(target);
+  }
+
   Future<void> _persist() async {
     final db = ref.read(sqliteServiceProvider);
     await db.openForUser(isGuest: state.user.isGuest, uuid: state.user.uuid);
@@ -121,18 +157,10 @@ class AppStateNotifier extends Notifier<AppState> {
     required String id,
     required String password,
   }) async {
-    final api = ref.read(authApiServiceProvider);
-    final res = await api.login(id: id, password: password);
-    if (res is Success<UserAccount>) {
-      final db = ref.read(sqliteServiceProvider);
-      if (state.user.isGuest) {
-        await db.mergeGuestIntoUser(res.data.uuid);
-      } else {
-        await db.openForUser(isGuest: false, uuid: res.data.uuid);
-      }
-      state = state.copyWith(user: res.data);
-      await _persist();
-    }
+    final res = await ref
+        .read(authApiServiceProvider)
+        .login(id: id, password: password);
+    if (res is Success<UserAccount>) await _switchProfile(res.data);
     return res;
   }
 
@@ -142,52 +170,25 @@ class AppStateNotifier extends Notifier<AppState> {
     required String password,
     String email = '',
   }) async {
-    final api = ref.read(authApiServiceProvider);
-    final res = await api.signup(
-      id: id,
-      nickname: nickname,
-      password: password,
-      email: email,
-    );
-    if (res is Success<UserAccount>) {
-      final db = ref.read(sqliteServiceProvider);
-      if (state.user.isGuest) {
-        await db.mergeGuestIntoUser(res.data.uuid);
-      } else {
-        await db.openForUser(isGuest: false, uuid: res.data.uuid);
-      }
-      state = state.copyWith(user: res.data);
-      await _persist();
-    }
+    final res = await ref
+        .read(authApiServiceProvider)
+        .signup(id: id, nickname: nickname, password: password, email: email);
+    if (res is Success<UserAccount>) await _switchProfile(res.data);
     return res;
   }
 
   Future<UserAccount> socialLogin(String providerName) async {
-    final api = ref.read(authApiServiceProvider);
-    final res = await api.socialLogin(providerName);
+    final res = await ref
+        .read(authApiServiceProvider)
+        .socialLogin(providerName);
     final user = (res as Success<UserAccount>).data;
-    final db = ref.read(sqliteServiceProvider);
-    if (state.user.isGuest) {
-      await db.mergeGuestIntoUser(user.uuid);
-    }
-    state = state.copyWith(user: user);
-    await _persist();
+    await _switchProfile(user);
     return user;
   }
 
-  Future<void> continueAsGuest() async {
-    final db = ref.read(sqliteServiceProvider);
-    await db.openForUser(isGuest: true, uuid: 'guest');
-    state = state.copyWith(user: UserAccount.guest);
-    await _persist();
-  }
+  Future<void> continueAsGuest() => _switchProfile(UserAccount.guest);
 
-  Future<void> logout() async {
-    final db = ref.read(sqliteServiceProvider);
-    await db.openForUser(isGuest: true, uuid: 'guest');
-    state = state.copyWith(user: UserAccount.guest);
-    await _persist();
-  }
+  Future<void> logout() => _switchProfile(UserAccount.guest);
 
   Future<void> applyOnboardingSettings({
     ThemeSetting? theme,

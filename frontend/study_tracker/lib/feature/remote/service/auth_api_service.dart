@@ -11,6 +11,11 @@ class AuthApiService {
   final http.Client _client;
   static const _uuid = Uuid();
 
+  /// 서버 없이 만든 계정의 UUID: 같은 아이디면 늘 같은 값(UUIDv5)이라 같은
+  /// 프로필 DB를 연다. 서버가 UUID를 주면 그 값을 쓴다.
+  static String offlineUuid(String kind, String id) =>
+      _uuid.v5(Namespace.url.value, 'studytracker:$kind:${id.trim()}');
+
   Future<Result<UserAccount>> signup({
     required String id,
     required String nickname,
@@ -38,7 +43,7 @@ class AuthApiService {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
         return Success(
           UserAccount(
-            uuid: (body['uuid'] as String?) ?? _uuid.v7(),
+            uuid: (body['uuid'] as String?) ?? offlineUuid('id', id),
             userId: id.trim(),
             nickname:
                 (body['nick'] as String?) ??
@@ -55,12 +60,12 @@ class AuthApiService {
         return const Failure('이미 가입된 계정이에요.', statusCode: 409);
       }
     } catch (_) {
-      // 오프라인 우선(Offline-first) 환경 지원: 로컬 UUIDv7 발급으로 즉시 동작 보장
+      // 오프라인 우선(Offline-first) 환경 지원: 아이디로 만든 UUID로 즉시 동작 보장
     }
 
     return Success(
       UserAccount(
-        uuid: _uuid.v7(),
+        uuid: offlineUuid('id', id),
         userId: id.trim(),
         nickname: nickname.trim().isEmpty ? id.trim() : nickname.trim(),
         email: email.trim().isEmpty ? '${id.trim()}@example.com' : email.trim(),
@@ -91,7 +96,7 @@ class AuthApiService {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
         return Success(
           UserAccount(
-            uuid: (body['uuid'] as String?) ?? _uuid.v7(),
+            uuid: (body['uuid'] as String?) ?? offlineUuid('id', id),
             userId: id.trim(),
             nickname: (body['nick'] as String?) ?? id.trim(),
             email: '${id.trim()}@example.com',
@@ -109,7 +114,7 @@ class AuthApiService {
 
     return Success(
       UserAccount(
-        uuid: _uuid.v7(),
+        uuid: offlineUuid('id', id),
         userId: id.trim(),
         nickname: id.trim(),
         email: '${id.trim()}@example.com',
@@ -123,7 +128,7 @@ class AuthApiService {
     final slug = providerLabel.toLowerCase();
     return Success(
       UserAccount(
-        uuid: _uuid.v7(),
+        uuid: offlineUuid('social', slug),
         userId: '${slug}_user',
         nickname: '$providerLabel 사용자',
         email: '$slug@example.com',

@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/utils/app_clock.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
+import 'package:study_tracker/feature/remote/provider/auth_provider.dart';
+import 'package:study_tracker/feature/remote/service/auth_api_service.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/app_state.dart';
 
@@ -17,6 +22,13 @@ class AppHarness {
 
   final WidgetTester t;
   final ProviderContainer container;
+
+  /// 서버가 없는 환경(모든 요청 503): 오프라인 로그인으로 동작
+  static List<Override> get offlineServer => [
+    authApiServiceProvider.overrideWithValue(
+      AuthApiService(client: MockClient((_) async => http.Response('', 503))),
+    ),
+  ];
   static int _now = fixedTestNowMs;
 
   AppStateNotifier get n => container.read(appStateProvider.notifier);
@@ -35,7 +47,9 @@ class AppHarness {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     appRouter.go(AppPage.home.path);
-    await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
+    await t.pumpWidget(
+      ProviderScope(overrides: offlineServer, child: const StudyTrackerApp()),
+    );
     await settle(t);
     final c = ProviderScope.containerOf(
       t.element(find.byType(StudyTrackerApp)),
@@ -70,7 +84,9 @@ class AppHarness {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));
     appRouter.go(AppPage.home.path);
-    await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
+    await t.pumpWidget(
+      ProviderScope(overrides: offlineServer, child: const StudyTrackerApp()),
+    );
     await settle(t);
     final c = ProviderScope.containerOf(
       t.element(find.byType(StudyTrackerApp)),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../service/session_store.dart';
 import '../service/sqlite_service.dart';
 
 final sqliteServiceProvider = Provider<SqliteService>((ref) {
@@ -9,6 +10,8 @@ final sqliteServiceProvider = Provider<SqliteService>((ref) {
   ref.onDispose(svc.close);
   return svc;
 });
+
+final sessionStoreProvider = Provider<SessionStore>((ref) => SessionStore());
 
 /// 예시 데이터 파일. 출시할 때는 이 파일 내용을 `{}`로 비운다.
 const appSeedAsset = 'assets/seed/app_state_seed.json';
