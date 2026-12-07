@@ -14,6 +14,14 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 6) j = _v5ToV6(j);
   if (version < 7) j = _v6ToV7(j);
   if (version < 8) j = _v7ToV8(j);
+  if (version < 9) j = _v8ToV9(j);
+  return j;
+}
+
+/// 8 → 9: 처리하지 않은 결과 창(pendingStopResult)을 저장한다. 예전 저장본에는
+/// 결과 창이 없으므로(저장하지 않았음) 버전만 올린다.
+Map<String, dynamic> _v8ToV9(Map<String, dynamic> j) {
+  j['schemaVersion'] = 9;
   return j;
 }
 

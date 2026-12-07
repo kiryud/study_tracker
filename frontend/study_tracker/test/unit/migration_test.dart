@@ -293,4 +293,11 @@ void main() {
     expect(st.activeExamRun!.outcomes.single.startMs, isNull);
     expect(migrateAppStateJson(Map.of(j)), j);
   });
+
+  test('v8 → v9: 버전만 올림(예전 저장본에는 결과 창이 없음), 두 번 불러도 같음', () {
+    final j = migrateAppStateJson({'schemaVersion': 8});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(AppState.initial().mergePersisted(j).pendingStopResult, isNull);
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
 }

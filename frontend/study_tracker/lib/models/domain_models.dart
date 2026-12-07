@@ -1271,6 +1271,46 @@ class StopResultPayload {
   final String? examName;
 
   bool get isExam => examOutcomes != null;
+
+  Map<String, dynamic> toJson() => {
+    'startMs': startMs,
+    'endMs': endMs,
+    'totalSeconds': totalSeconds,
+    'pauses': pauses,
+    'target': target?.toJson(),
+    'sessionId': sessionId,
+    'segments': [for (final s in segments) s.toJson()],
+    'examOutcomes': examOutcomes?.map((e) => e.toJson()).toList(),
+    'laps': [for (final l in laps) l.toJson()],
+    'examName': examName,
+  };
+
+  factory StopResultPayload.fromJson(Map<String, dynamic> j) =>
+      StopResultPayload(
+        startMs: j['startMs'] as int,
+        endMs: j['endMs'] as int,
+        totalSeconds: (j['totalSeconds'] as num).toDouble(),
+        pauses: (j['pauses'] as int?) ?? 0,
+        target: j['target'] is Map
+            ? TrackerTarget.fromJson(Map<String, dynamic>.from(j['target']))
+            : null,
+        sessionId: j['sessionId'] as String?,
+        segments: [
+          for (final e in (j['segments'] as List?) ?? const [])
+            TimerSegment.fromJson(Map<String, dynamic>.from(e as Map)),
+        ],
+        examOutcomes: (j['examOutcomes'] as List?)
+            ?.map(
+              (e) =>
+                  ExamOutcomeRow.fromJson(Map<String, dynamic>.from(e as Map)),
+            )
+            .toList(),
+        laps: [
+          for (final e in (j['laps'] as List?) ?? const [])
+            LapRecord.fromJson(Map<String, dynamic>.from(e as Map)),
+        ],
+        examName: j['examName'] as String?,
+      );
 }
 
 /// 리마인더: 루틴

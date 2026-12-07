@@ -65,6 +65,19 @@ class AppHarness {
 
   int get wallNow => _now;
 
+  /// 앱을 끄고(저장소는 그대로) 다시 연다. 시계는 이어서 흐른다.
+  Future<AppHarness> relaunch() async {
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+    appRouter.go(AppPage.home.path);
+    await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
+    await settle(t);
+    final c = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    );
+    return AppHarness._(t, c);
+  }
+
   Future<void> dispose() async {
     appRouter.go(AppPage.home.path);
     await t.pumpWidget(const SizedBox());

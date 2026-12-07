@@ -106,6 +106,13 @@ class AppState {
 
   bool get isMeasuring => measuringTab != null;
 
+  /// 처리하지 않은 결과 창이 속한 칸(시험이면 시험, 아니면 멈춘 측정의 칸)
+  TrackerSubTab? get pendingResultTab {
+    final res = pendingStopResult;
+    if (res == null) return null;
+    return res.isExam ? .exam : activeRun?.kind.tab;
+  }
+
   /// 진행 중인 시험의 템플릿(템플릿이 지워졌으면 null)
   ExamTemplate? get activeExamTemplate {
     final ex = activeExamRun;
@@ -138,7 +145,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 8;
+  static const schemaVersion = 9;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -648,6 +655,7 @@ class AppState {
     'trackerTarget': trackerTarget?.toJson(),
     'activeRun': activeRun?.toJson(),
     'activeExamRun': activeExamRun?.toJson(),
+    'pendingStopResult': pendingStopResult?.toJson(),
     'trackerLogs': trackerLogs.map((e) => e.toJson()).toList(),
     'examTemplates': examTemplates.map((e) => e.toJson()).toList(),
     'reviewIntervals': reviewIntervals,
@@ -664,8 +672,11 @@ class AppState {
   /// 저장본을 합친다. 측정이 남아 있으면 그 칸을 연다(칸 자체는 저장하지 않음).
   AppState mergePersisted(Map<String, dynamic> raw) {
     final merged = _mergePersisted(raw);
+    // 처리하지 않은 결과 창이 있으면 그 칸을 연 트래커로(결과 창이 다시 뜸)
+    final resultTab = merged.pendingResultTab;
     return merged.copyWith(
-      trackerSubTab: merged.measuringTab ?? merged.trackerSubTab,
+      mainTab: resultTab != null ? MainNavTab.tracker : null,
+      trackerSubTab: merged.measuringTab ?? resultTab ?? merged.trackerSubTab,
     );
   }
 
@@ -821,6 +832,12 @@ class AppState {
             )
           : null,
       clearActiveExamRun: j['activeExamRun'] is! Map,
+      pendingStopResult: j['pendingStopResult'] is Map
+          ? StopResultPayload.fromJson(
+              Map<String, dynamic>.from(j['pendingStopResult'] as Map),
+            )
+          : null,
+      clearPendingStopResult: j['pendingStopResult'] is! Map,
       trackerLogs:
           (j['trackerLogs'] as List<dynamic>?)
               ?.map((e) => TrackerLogEntry.fromJson(e as Map<String, dynamic>))
