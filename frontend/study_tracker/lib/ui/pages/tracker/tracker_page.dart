@@ -2084,10 +2084,6 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () {
-                        final baseKst = DateTime.fromMillisecondsSinceEpoch(
-                          log.startMs + const Duration(hours: 9).inMilliseconds,
-                          isUtc: true,
-                        );
                         final sMin = StudyDateUtils.parseMinutesOfDay(
                           sCtrl.text,
                         );
@@ -2098,26 +2094,15 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                           ctx.showAppSnackBar('끝 시각이 시작 시각보다 뒤여야 해요.');
                           return;
                         }
-                        final newStart =
-                            DateTime.utc(
-                                  baseKst.year,
-                                  baseKst.month,
-                                  baseKst.day,
-                                  sMin ~/ 60,
-                                  sMin % 60,
-                                )
-                                .subtract(const Duration(hours: 9))
-                                .millisecondsSinceEpoch;
-                        final newEnd =
-                            DateTime.utc(
-                                  baseKst.year,
-                                  baseKst.month,
-                                  baseKst.day,
-                                  eMin ~/ 60,
-                                  eMin % 60,
-                                )
-                                .subtract(const Duration(hours: 9))
-                                .millisecondsSinceEpoch;
+                        // 기록이 시작한 달력 날짜(기기 시간대)의 시:분
+                        final baseDay = StudyDateUtils.dayIndexFromEpochMs(
+                          log.startMs,
+                        );
+                        final newStart = StudyDateUtils.epochMsAt(
+                          baseDay,
+                          sMin,
+                        );
+                        final newEnd = StudyDateUtils.epochMsAt(baseDay, eMin);
 
                         ref
                             .read(appStateProvider.notifier)

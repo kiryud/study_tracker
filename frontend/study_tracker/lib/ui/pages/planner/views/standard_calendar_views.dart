@@ -68,17 +68,11 @@ List<_TimedDisplayItem> _collectDayItems(AppState st, int day) {
               dayStart: st.dayStartTime,
             ) ==
             day) {
-      const kstShift = Duration(hours: 9);
-      final sDt = DateTime.fromMillisecondsSinceEpoch(
-        log.startMs + kstShift.inMilliseconds,
-        isUtc: true,
+      final sMin = StudyDateUtils.minuteOfDayFromEpochMs(log.startMs);
+      final eMin = math.max(
+        sMin + 15,
+        StudyDateUtils.minuteOfDayFromEpochMs(log.endMs!),
       );
-      final eDt = DateTime.fromMillisecondsSinceEpoch(
-        log.endMs! + kstShift.inMilliseconds,
-        isUtc: true,
-      );
-      final sMin = sDt.hour * 60 + sDt.minute;
-      final eMin = math.max(sMin + 15, eDt.hour * 60 + eDt.minute);
       out.add(
         _TimedDisplayItem(
           id: log.id,

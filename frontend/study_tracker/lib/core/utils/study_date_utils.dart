@@ -1,3 +1,5 @@
+import 'app_clock.dart';
+
 class StudyDateUtils {
   const StudyDateUtils._();
 
@@ -50,35 +52,47 @@ class StudyDateUtils {
     return '${d.year}-$m-$day';
   }
 
-  /// 하루 시작 시각(예: '04:00')을 반영하여 epoch(ms) 타임스탬프를 날짜 인덱스로 변환
-  static int dayIndexFromEpochMs(int epochMs, {String dayStart = '00:00'}) {
-    final kstMs = epochMs + const Duration(hours: 9).inMilliseconds;
-    final parts = dayStart.split(':');
-    final shiftHours = int.tryParse(parts.firstOrNull ?? '0') ?? 0;
-    final shiftMinutes = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
-    final shiftedMs =
-        kstMs -
-        Duration(hours: shiftHours, minutes: shiftMinutes).inMilliseconds;
-    return ((shiftedMs - epochMondayUtc.millisecondsSinceEpoch) /
-            Duration.millisecondsPerDay)
-        .floor();
+  /// [epochMs] 순간의 기기 시간대 날짜·시각(필드만 담은 UTC 값)
+  static DateTime localFieldsOf(int epochMs) =>
+      DateTime.fromMillisecondsSinceEpoch(
+        epochMs + AppClock.utcOffsetAt(epochMs).inMilliseconds,
+        isUtc: true,
+      );
+
+  /// 기기 시간대의 날짜·시각 [local](필드만 담은 UTC 값)이 가리키는 순간.
+  /// 시간대 차이는 그 순간 기준이라 두 번 맞춘다(일광 절약 시간 경계).
+  static int epochMsOfLocal(DateTime local) {
+    final wall = local.millisecondsSinceEpoch;
+    final guess = wall - AppClock.utcOffsetAt(wall).inMilliseconds;
+    return wall - AppClock.utcOffsetAt(guess).inMilliseconds;
   }
 
-  static String formatHmFromEpochMs(int epochMs) {
-    final d = DateTime.fromMillisecondsSinceEpoch(
-      epochMs + const Duration(hours: 9).inMilliseconds,
-      isUtc: true,
-    );
-    final h = d.hour.toString().padLeft(2, '0');
-    final m = d.minute.toString().padLeft(2, '0');
-    return '$h:$m';
+  /// 날짜 [dayIndex]의 0시부터 [minutes]분 뒤 순간(24시간을 넘으면 다음 날로)
+  static int epochMsAt(int dayIndex, int minutes) => epochMsOfLocal(
+    dateFromDayIndex(dayIndex).add(Duration(minutes: minutes)),
+  );
+
+  /// [epochMs] 순간의 기기 시간대 0시부터 지난 분
+  static int minuteOfDayFromEpochMs(int epochMs) {
+    final d = localFieldsOf(epochMs);
+    return d.hour * 60 + d.minute;
   }
+
+  /// 하루 시작 시각(예: '04:00')을 반영해 epoch(ms) 순간을 날짜 인덱스로.
+  /// 기기 시간대의 시각에서 하루 시작만큼 앞당긴 날짜다.
+  static int dayIndexFromEpochMs(int epochMs, {String dayStart = '00:00'}) {
+    final local = localFieldsOf(epochMs);
+    final shifted = local.subtract(
+      Duration(minutes: parseMinutesOfDay(dayStart)),
+    );
+    return dayIndexFromDate(shifted);
+  }
+
+  static String formatHmFromEpochMs(int epochMs) =>
+      formatMinutesOfDay(minuteOfDayFromEpochMs(epochMs));
 
   static String formatYmdWeekFromEpochMs(int epochMs) {
-    final d = DateTime.fromMillisecondsSinceEpoch(
-      epochMs + const Duration(hours: 9).inMilliseconds,
-      isUtc: true,
-    );
+    final d = localFieldsOf(epochMs);
     const sunFirst = ['일', '월', '화', '수', '목', '금', '토'];
     final wd = sunFirst[d.weekday % 7];
     return '${d.month}월 ${d.day}일($wd)';
