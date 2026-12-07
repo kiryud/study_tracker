@@ -7,6 +7,7 @@ import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_stats.dart';
 import 'package:study_tracker/models/occupancy.dart';
+import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
 
 import 'helpers/app_harness.dart';
 import 'helpers/test_data.dart';
@@ -184,6 +185,25 @@ void main() {
     );
     expect((text.maxLines, text.overflow), (1, TextOverflow.ellipsis));
     await t.pump(const Duration(seconds: 5));
+    await h.dispose();
+  });
+
+  testWidgets('전체화면 타이머를 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤(세로 폰을 눕힘)', (t) async {
+    // 세로 폰 390×844: 돌리면 칸이 844×390(가로)라 높이 390에 맞아야 함
+    final h = await AppHarness.launch(t, size: const Size(390, 844));
+    h.n.selectMainTab(.tracker);
+    h.n.setTrackerSubTab(.pomo);
+    h.n.setPomoView(.dial);
+    h.n.setTimerFullscreen(true);
+    await AppHarness.settle(t);
+    double disc() =>
+        t.widget<PomodoroDiscWidget>(find.byType(PomodoroDiscWidget).last).size;
+    final upright = disc();
+    h.n.toggleFullscreenRotation();
+    await AppHarness.settle(t);
+    final turned = disc();
+    expect(turned, lessThan(upright), reason: '돌린 칸의 높이(390)가 짧은 변');
+    expect(turned, lessThanOrEqualTo(390 - 2 * 24));
     await h.dispose();
   });
 }

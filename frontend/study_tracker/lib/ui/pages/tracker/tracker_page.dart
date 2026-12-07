@@ -3020,139 +3020,144 @@ class _FullscreenTimerOverlayState
       child: Container(
         color: const Color(0xFF0B0D12),
         child: SafeArea(
-          child: Stack(
-            children: [
-              // 중앙 타이머 비주얼
-              Center(
-                child: isExam
-                    ? _buildExamFullscreenCenter(st)
-                    : _buildNormalFullscreenCenter(st, timerSvc),
-              ),
+          child: LayoutBuilder(
+            builder: (context, cons) {
+              final box = cons.biggest;
+              return Stack(
+                children: [
+                  // 중앙 타이머 비주얼: 크기는 (돌렸으면 돌린 뒤의) 이 칸에 맞춘다
+                  Center(
+                    child: isExam
+                        ? _buildExamFullscreenCenter(st)
+                        : _buildNormalFullscreenCenter(st, timerSvc, box),
+                  ),
 
-              // 상단 바 (대상 경로 / 화면 켜짐 유지 / 회전 / 나가기)
-              AnimatedOpacity(
-                opacity: _controlsVisible ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 250),
-                child: IgnorePointer(
-                  ignoring: !_controlsVisible,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 10, 10, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            isExam
-                                ? st.activeExamRun!.template.name
-                                : st.formatTargetPath(st.trackerTarget),
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF9AA1AD),
-                            ),
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                  // 상단 바 (대상 경로 / 화면 켜짐 유지 / 회전 / 나가기)
+                  AnimatedOpacity(
+                    opacity: _controlsVisible ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 250),
+                    child: IgnorePointer(
+                      ignoring: !_controlsVisible,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 10, 10, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (st.keepScreenAwake)
-                              const Padding(
-                                padding: EdgeInsets.only(right: 8),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      LucideIcons.sun,
-                                      size: 15,
-                                      color: Color(0xFF9AA1AD),
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      '화면 켜짐 유지',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF9AA1AD),
-                                      ),
-                                    ),
-                                  ],
+                            Flexible(
+                              child: Text(
+                                isExam
+                                    ? st.activeExamRun!.template.name
+                                    : st.formatTargetPath(st.trackerTarget),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF9AA1AD),
                                 ),
                               ),
-                            IconButton(
-                              tooltip: '화면 회전',
-                              onPressed: notifier.toggleFullscreenRotation,
-                              icon: const Icon(
-                                LucideIcons.rotateCw,
-                                color: Color(0xFFEEF0F5),
-                              ),
                             ),
-                            IconButton(
-                              tooltip: '전체 화면 나가기',
-                              onPressed: () =>
-                                  notifier.setTimerFullscreen(false),
-                              icon: const Icon(
-                                LucideIcons.minimize2,
-                                color: Color(0xFFEEF0F5),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // 하단 조작 버튼
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 36,
-                child: AnimatedOpacity(
-                  opacity: _controlsVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  child: IgnorePointer(
-                    ignoring: !_controlsVisible,
-                    child: Center(
-                      child: isExam
-                          ? FilledButton(
-                              onPressed: () => notifier.advanceExamStep(
-                                skipCurrentTest: false,
-                              ),
-                              child: const Text('이 단계 마치고 다음으로'),
-                            )
-                          : Row(
+                            Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                _CircleActionBtn(
-                                  size: 56,
-                                  backgroundColor: const Color(0xFF1D212B),
-                                  foregroundColor: Colors.white,
-                                  enabled: st.activeRun != null,
-                                  icon: LucideIcons.square,
-                                  tooltip: '정지',
-                                  onTap: notifier.stopActiveTimer,
+                                if (st.keepScreenAwake)
+                                  const Padding(
+                                    padding: EdgeInsets.only(right: 8),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          LucideIcons.sun,
+                                          size: 15,
+                                          color: Color(0xFF9AA1AD),
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          '화면 켜짐 유지',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF9AA1AD),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                IconButton(
+                                  tooltip: '화면 회전',
+                                  onPressed: notifier.toggleFullscreenRotation,
+                                  icon: const Icon(
+                                    LucideIcons.rotateCw,
+                                    color: Color(0xFFEEF0F5),
+                                  ),
                                 ),
-                                const SizedBox(width: 24),
-                                _CircleActionBtn(
-                                  size: 80,
-                                  backgroundColor: AppColors.primaryColor,
-                                  foregroundColor: Colors.white,
-                                  enabled: true,
-                                  icon:
-                                      (st.activeRun == null ||
-                                          st.activeRun!.paused)
-                                      ? LucideIcons.play
-                                      : LucideIcons.pause,
-                                  iconSize: 32,
-                                  tooltip: '시작/일시정지',
-                                  onTap: notifier.startOrTogglePauseTimer,
+                                IconButton(
+                                  tooltip: '전체 화면 나가기',
+                                  onPressed: () =>
+                                      notifier.setTimerFullscreen(false),
+                                  icon: const Icon(
+                                    LucideIcons.minimize2,
+                                    color: Color(0xFFEEF0F5),
+                                  ),
                                 ),
                               ],
                             ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
+
+                  // 하단 조작 버튼
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 36,
+                    child: AnimatedOpacity(
+                      opacity: _controlsVisible ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 250),
+                      child: IgnorePointer(
+                        ignoring: !_controlsVisible,
+                        child: Center(
+                          child: isExam
+                              ? FilledButton(
+                                  onPressed: () => notifier.advanceExamStep(
+                                    skipCurrentTest: false,
+                                  ),
+                                  child: const Text('이 단계 마치고 다음으로'),
+                                )
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _CircleActionBtn(
+                                      size: 56,
+                                      backgroundColor: const Color(0xFF1D212B),
+                                      foregroundColor: Colors.white,
+                                      enabled: st.activeRun != null,
+                                      icon: LucideIcons.square,
+                                      tooltip: '정지',
+                                      onTap: notifier.stopActiveTimer,
+                                    ),
+                                    const SizedBox(width: 24),
+                                    _CircleActionBtn(
+                                      size: 80,
+                                      backgroundColor: AppColors.primaryColor,
+                                      foregroundColor: Colors.white,
+                                      enabled: true,
+                                      icon:
+                                          (st.activeRun == null ||
+                                              st.activeRun!.paused)
+                                          ? LucideIcons.play
+                                          : LucideIcons.pause,
+                                      iconSize: 32,
+                                      tooltip: '시작/일시정지',
+                                      onTap: notifier.startOrTogglePauseTimer,
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -3164,7 +3169,8 @@ class _FullscreenTimerOverlayState
     return Scaffold(backgroundColor: const Color(0xFF0B0D12), body: content);
   }
 
-  Widget _buildNormalFullscreenCenter(AppState st, dynamic timerSvc) {
+  /// [box]는 타이머가 놓일 칸(돌렸으면 돌린 뒤의 가로·세로)
+  Widget _buildNormalFullscreenCenter(AppState st, dynamic timerSvc, Size box) {
     final (rf, rb, _) = timerSvc.resolveFocusBreak(
       nodeId: st.trackerTarget?.nodeId,
       tree: st.tree,
@@ -3182,11 +3188,11 @@ class _FullscreenTimerOverlayState
       effectiveFocusMin: fMin,
       effectiveBreakMin: bMin,
     );
-    // 전체 화면 덮개는 창 전체가 본문이다. 창의 짧은 변에 맞추고 300~440 사이(좁으면 더 작게).
-    final scr = context.screenSize;
-    final base = context.windowSize.isCompact ? 300.0 : 440.0;
+    // 칸의 짧은 변에 맞추고 300~440 사이(좁으면 더 작게). 화면을 돌리면
+    // 창 크기(MediaQuery)와 칸의 가로·세로가 뒤바뀌므로 칸 제약으로 판정한다.
+    final base = WindowSize.ofWidth(box.width).isCompact ? 300.0 : 440.0;
     final sz = math
-        .min(base, math.min(scr.width - 48, scr.height - 260))
+        .min(base, math.min(box.width - 48, box.height - 260))
         .clamp(160.0, base);
     if (!isStopwatch && st.pomoView == .dial) {
       return PomodoroDiscWidget(
