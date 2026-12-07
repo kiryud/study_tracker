@@ -63,6 +63,11 @@ const landscapeScenarios = [
 const sheetSizes = [Size(780, 360), Size(844, 390), Size(320, 640)];
 const sheetScenarios = ['트래커/숫자 표시 시트', '트래커/포모도로 색 시트', '리마인더/투두 기한 시트'];
 
+/// 이 폭들에서도 본다(구간 경계 근처에서 직접 분기하던 화면)
+const extraWidths = {
+  '페이지/설정': [360.0, 375.0, 395.0],
+};
+
 /// 아직 못 고친 조합. 키: '<시나리오> w=<폭> s=<배율>'. 값: 남은 오류 요약.
 const Map<String, String> knownFailures = {};
 
@@ -609,6 +614,79 @@ final scenarios = <Scenario>[
   Scenario('대시보드/긴 3줄 동기부여 문구', (t, n) async {
     n.updateMotivationBand(visible: true, quote: longQuote);
   }),
+  // ── 감사 6단계: 테스트가 열지 않던 시트·창·탭 ──
+  Scenario('분석/카드 상세 시트', (t, n) async {
+    n.selectMainTab(.analysis);
+    n.setAnalysisSubTab(.views);
+    await _settle(t);
+    await _tapVisible(t, find.text('공부 시간').first);
+  }),
+  Scenario('플래너/구조 편집', (t, n) async {
+    n.selectMainTab(.planner);
+    n.setPlannerSubTab(.areas);
+    await _settle(t);
+    await _tapVisible(t, find.text('구조 편집').first);
+  }),
+  Scenario('플래너/확인 처리 창', (t, n) async {
+    appRouter.push(AppPage.specialList.path);
+    await _settle(t);
+    await _tapVisible(t, find.text('미적분 인강 31~33강').first);
+  }),
+  Scenario('플래너/∞ 접기 초기화 창', (t, n) async {
+    n.selectMainTab(.planner);
+    n.setPlannerSubTab(.calendar);
+    n.setCalendarViewMode(.infinite);
+    await _settle(t);
+    await _tapVisible(t, find.byTooltip('가로 접힘 초기화'));
+  }),
+  Scenario('시트/대상 고르기 계획 단계', (t, n) async {
+    n.selectMainTab(.tracker);
+    await t.pump();
+    showNodePickerSheet(_homeContext(t), start: 'math');
+    await _settle(t);
+    await _tapVisible(t, find.text('이 노드로 재기'));
+  }),
+  Scenario(
+    '트래커/측정 결과 대상 없음',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.stopwatch);
+      n.setTrackerTarget(const TrackerTarget());
+      n.startOrTogglePauseTimer();
+      n.advance(5);
+      n.stopActiveTimer();
+    }),
+  ),
+  Scenario(
+    '분석/회고 근거',
+    _tab(.analysis, (n) {
+      n.setAnalysisSubTab(.retro);
+      n.startRetroDraft(
+        const RetroDocument(
+          id: 'retro_units',
+          date: 701,
+          title: '',
+          units: [
+            RetroUnit(
+              kind: 'plan',
+              conditionLabel: '이번 주 · 수능 › 28학년도 수능 › 수학 › 개념 학습',
+              condition: RetroCondition(fromDay: 695, toDay: 701),
+              plannedCount: 12,
+              doneCount: 9,
+              totalMinutes: 1234,
+              recalculatedNow: true,
+            ),
+            RetroUnit(
+              kind: 'time',
+              conditionLabel: '이번 주 · 전체',
+              condition: RetroCondition(fromDay: 695, toDay: 701),
+              totalMinutes: 999,
+              topLanes: [MapEntry('math', 300), MapEntry('kor', 120)],
+            ),
+          ],
+        ),
+      );
+    }),
+  ),
   Scenario('페이지/대시보드 설정', _route(.dashboardSettings)),
   Scenario('페이지/프로필', _route(.profile)),
   Scenario('페이지/동기화', _route(.syncPage)),
@@ -859,6 +937,15 @@ void main() {
             final errors = await _run(t, sc, w, s);
             expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
           }, skip: known != null);
+        }
+      }
+      for (final w in extraWidths[sc.name] ?? const <double>[]) {
+        for (final s in textScales) {
+          final key = '${sc.name} w=${w.toInt()} s=$s';
+          testWidgets('w=${w.toInt()} s=$s', (t) async {
+            final errors = await _run(t, sc, w, s);
+            expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+          });
         }
       }
       if (sheetScenarios.contains(sc.name)) {

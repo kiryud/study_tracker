@@ -9,6 +9,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
+import 'allow_wrap.dart';
 
 /// 확인 필요 처리 창. 못 했음은 [onNotDone](사유 입력 열기), 했음은 바로 확인 처리.
 Future<void> showCheckResolveDialog(
@@ -21,9 +22,11 @@ Future<void> showCheckResolveDialog(
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(ck.title),
-      content: Text(
-        '${StudyDateUtils.formatMonthDayWeek(ck.day)} · ${st.laneById(ck.laneId)?.path ?? ''} · ${ck.kindLabel}\n시간이 지났는데 기록이 없어요. 했나요?',
+      title: Text(ck.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      content: AllowWrap(
+        child: Text(
+          '${StudyDateUtils.formatMonthDayWeek(ck.day)} · ${st.laneById(ck.laneId)?.path ?? ''} · ${ck.kindLabel}\n시간이 지났는데 기록이 없어요. 했나요?',
+        ),
       ),
       actions: [
         TextButton(

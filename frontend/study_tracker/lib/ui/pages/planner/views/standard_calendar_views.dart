@@ -1569,6 +1569,8 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                         ),
                         child: Text(
                           '영역 · 대상',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11, color: c.mute),
                         ),
                       ),
@@ -1585,6 +1587,8 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                         ),
                         child: Text(
                           '특이사항',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11, color: c.mute),
                         ),
                       ),
@@ -1617,12 +1621,16 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                                   color: c.mute,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  area,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: c.ink,
+                                Expanded(
+                                  child: Text(
+                                    area,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: c.ink,
+                                    ),
                                   ),
                                 ),
                               ],

@@ -372,12 +372,14 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
             Expanded(
               child: Text(
                 lane.path,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
               ),
             ),
             TextButton(
               onPressed: () => setState(() => _chosenLaneId = null),
-              child: const Text('다시 고르기'),
+              child: const Text('다시 고르기', maxLines: 1),
             ),
           ],
         ),

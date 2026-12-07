@@ -9,7 +9,8 @@ class ChipRow extends StatelessWidget {
     this.spacing = 6,
     this.center = false,
     this.startAtEnd = false,
-  });
+    this.spread = false,
+  }) : assert(!(center && spread), '가운데 정렬과 펼치기는 함께 못 씀');
 
   final List<Widget> children;
   final double spacing;
@@ -20,10 +21,15 @@ class ChipRow extends StatelessWidget {
   /// true면 넘칠 때 처음에 끝(오른쪽)이 보이게. 경로처럼 마지막이 중요한 줄.
   final bool startAtEnd;
 
+  /// true면 남는 폭이 있을 때 첫 칩은 왼쪽 끝, 마지막 칩은 오른쪽 끝(고르게 펼침)
+  final bool spread;
+
   @override
   Widget build(BuildContext context) {
     final row = Row(
-      mainAxisAlignment: center
+      mainAxisAlignment: spread
+          ? MainAxisAlignment.spaceBetween
+          : center
           ? MainAxisAlignment.center
           : MainAxisAlignment.start,
       children: [

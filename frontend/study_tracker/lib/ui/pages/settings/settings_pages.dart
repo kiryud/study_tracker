@@ -121,10 +121,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: Column(
             children: [
-              // 상단 고정 구역 이동 칩: 폭 360 이상이면 폭 전체에 고르게
-              // 펼치고(spaceBetween), 더 좁을 때만 한 줄 가로 스크롤.
-              LayoutBuilder(
-                builder: (context, cons) {
+              // 상단 고정 구역 이동 칩: 남으면 폭 전체에 고르게, 모자라면 가로 스크롤
+              Builder(
+                builder: (context) {
                   final chips = [
                     for (final entry in const [
                       ('app', '앱 전체'),
@@ -149,23 +148,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       color: c.bg,
                       border: Border(bottom: BorderSide(color: c.line)),
                     ),
-                    child: cons.maxWidth >= 360
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: chips,
-                          )
-                        : SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (final chip in chips)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 4),
-                                    child: chip,
-                                  ),
-                              ],
-                            ),
-                          ),
+                    child: ChipRow(spacing: 4, spread: true, children: chips),
                   );
                 },
               ),
@@ -1088,7 +1071,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('어느 쪽을 쓸까요?'),
-        content: const Text('이 기기와 서버에 서로 다른 변경이 있어요.'),
+        content: const AllowWrap(child: Text('이 기기와 서버에 서로 다른 변경이 있어요.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),

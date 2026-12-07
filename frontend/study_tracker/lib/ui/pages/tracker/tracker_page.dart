@@ -2885,6 +2885,8 @@ class _StopResultSheetOverlayState
                               hasAnyTarget
                                   ? '눌러서 바꾸기'
                                   : '영역이나 계획을 고르면 플래너에 "한 일"로 등록돼요',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 12, color: c.mute),
                             ),
                           ],

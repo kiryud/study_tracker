@@ -16,6 +16,7 @@ import '../../widget/common/chip_row.dart';
 import '../../widget/common/node_color.dart';
 import '../../../models/plan_progress.dart';
 import '../../../core/utils/new_id.dart';
+import '../../widget/common/action_sheet.dart';
 
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key});
@@ -115,6 +116,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     fontWeight: FontWeight.w600,
                     color: ctx.colors.ink,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -131,7 +134,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   children: [
                     for (final l in st.lanes)
                       FilterChip(
-                        label: Text(l.shortLabel),
+                        label: Text(
+                          l.shortLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         selected: selectedLanes.contains(l.id),
                         onSelected: (on) => setLocal(() {
                           if (on) {
@@ -149,7 +156,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('취소'),
+                      child: const Text(
+                        '취소',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
@@ -172,7 +183,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                         Navigator.of(ctx).pop();
                         context.showAppSnackBar('보기를 만들었어요.');
                       },
-                      child: const Text('저장'),
+                      child: const Text(
+                        '저장',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -198,106 +213,81 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     final st = ref.read(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
 
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.colors.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    showActionSheet<void>(
+      context,
       builder: (ctx) {
         final c = ctx.colors;
         final sortedLanes = byLane.entries.toList()
           ..sort((a, b) => b.value.compareTo(a.value));
-
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$title · $periodLabel',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: c.ink,
-                  ),
+        Widget line(String label, String value) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: c.ink),
                 ),
-                Text(condText, style: TextStyle(fontSize: 12.5, color: c.mute)),
-                const SizedBox(height: 12),
-                if (kind == 'time')
-                  for (final e in sortedLanes.take(6))
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(e.key == 'none' ? '영역 없음' : st.nodePath(e.key)),
-                          Text(
-                            StudyDateUtils.formatDurationMinutes(e.value),
-                            style: TextStyle(color: c.mute),
-                          ),
-                        ],
-                      ),
-                    )
-                else
-                  Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [const Text('세운 계획'), Text('$planCount건')],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [const Text('했음'), Text('$doneCount건')],
+              ),
+              const SizedBox(width: 12),
+              Text(value, maxLines: 1, style: TextStyle(color: c.mute)),
+            ],
+          ),
+        );
+
+        return ActionSheet(
+          title: '$title · $periodLabel',
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('나가기', maxLines: 1),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                notifier.startRetroDraft(
+                  RetroDocument(
+                    id: newId('retro'),
+                    date: st.todayIndex,
+                    title: '',
+                    units: [
+                      RetroUnit(
+                        kind: kind == 'time' ? 'time' : 'plan',
+                        conditionLabel: condText,
+                        condition: condition,
+                        plannedCount: planCount,
+                        doneCount: doneCount,
+                        totalMinutes: totalMinutes,
+                        topLanes: sortedLanes
+                            .take(4)
+                            .map((e) => MapEntry(e.key, e.value.round()))
+                            .toList(),
                       ),
                     ],
                   ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('나가기'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        notifier.startRetroDraft(
-                          RetroDocument(
-                            id: newId('retro'),
-                            date: st.todayIndex,
-                            title: '',
-                            units: [
-                              RetroUnit(
-                                kind: kind == 'time' ? 'time' : 'plan',
-                                conditionLabel: condText,
-                                condition: condition,
-                                plannedCount: planCount,
-                                doneCount: doneCount,
-                                totalMinutes: totalMinutes,
-                                topLanes: sortedLanes
-                                    .take(4)
-                                    .map(
-                                      (e) => MapEntry(e.key, e.value.round()),
-                                    )
-                                    .toList(),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      child: const Text('회고하기'),
-                    ),
-                  ],
-                ),
-              ],
+                );
+              },
+              child: const Text('회고하기', maxLines: 1),
             ),
-          ),
+          ],
+          children: [
+            Text(
+              condText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12.5, color: c.mute),
+            ),
+            const SizedBox(height: 12),
+            if (kind == 'time')
+              for (final e in sortedLanes.take(6))
+                line(
+                  e.key == 'none' ? '영역 없음' : st.nodePath(e.key),
+                  StudyDateUtils.formatDurationMinutes(e.value),
+                )
+            else ...[line('세운 계획', '$planCount건'), line('했음', '$doneCount건')],
+          ],
         );
       },
     );
@@ -373,7 +363,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   ('month', '월별'),
                 ])
                   ChoiceChip(
-                    label: Text(p.$2),
+                    label: Text(
+                      p.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     selected: _preset == p.$1,
                     onSelected: (_) => setState(() {
                       _preset = p.$1;
@@ -382,13 +376,22 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   ),
                 for (final cv in st.customAnalysisViews)
                   ChoiceChip(
-                    label: Text(cv.name),
+                    label: Text(
+                      cv.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     selected: _preset == cv.id,
                     onSelected: (_) => setState(() => _preset = cv.id),
                   ),
                 ActionChip(
                   avatar: Icon(LucideIcons.plus, size: 15, color: c.priText),
-                  label: Text('보기 만들기', style: TextStyle(color: c.priText)),
+                  label: Text(
+                    '보기 만들기',
+                    style: TextStyle(color: c.priText),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   onPressed: () => _openCreateCustomViewSheet(st),
                 ),
               ],
@@ -409,6 +412,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     fontWeight: FontWeight.w700,
                     color: c.ink,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 if (_preset == 'month')
                   IconButton(
@@ -420,7 +425,12 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   ),
               ],
             ),
-            Text(condText, style: TextStyle(fontSize: 12, color: c.mute)),
+            Text(
+              condText,
+              style: TextStyle(fontSize: 12, color: c.mute),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             const SizedBox(height: 12),
 
             // 요약 카드 4종
@@ -502,6 +512,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   fontWeight: FontWeight.w700,
                   color: c.ink,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
               SizedBox(
@@ -599,6 +611,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     fontWeight: FontWeight.w700,
                     color: c.ink,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(width: 8),
                 if (curPriority != null)
@@ -631,6 +645,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                       child: Text(
                         '${idx + 1}',
                         style: TextStyle(fontSize: 11, color: c.ink),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -665,6 +681,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                         ),
                         textAlign: TextAlign.right,
                         style: TextStyle(fontSize: 12, color: c.mute),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -680,6 +698,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                 fontWeight: FontWeight.w700,
                 color: c.ink,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 6),
             // 플래너 기록과 측정 기록(등록 여부와 상관없이 한 번씩)을 날짜 역순으로
@@ -964,18 +984,28 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
           spacing: 8,
           children: [
             ChoiceChip(
-              label: const Text('완성도'),
+              label: const Text(
+                '완성도',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               selected: _mode == 'done',
               onSelected: (_) => setState(() => _mode = 'done'),
             ),
             ChoiceChip(
-              label: const Text('최근 30일 활동'),
+              label: const Text(
+                '최근 30일 활동',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               selected: _mode == 'act',
               onSelected: (_) => setState(() => _mode = 'act'),
             ),
             Text(
               '실선: 계층 · 파란선: 동일 · 점선: 연관',
               style: TextStyle(fontSize: 12, color: c.mute),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -1062,11 +1092,15 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                     fontWeight: FontWeight.w700,
                     color: c.ink,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '완성도: ${(selectedNode.completion * 100).round()}% · 여기서는 보기만 하고 구조 편집은 영역 관리에서 해요.',
                   style: TextStyle(fontSize: 12.5, color: c.mute),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -1074,7 +1108,11 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                   children: [
                     TextButton(
                       onPressed: () => setState(() => _selectedId = null),
-                      child: const Text('닫기'),
+                      child: const Text(
+                        '닫기',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
@@ -1087,7 +1125,11 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                           '영역 관리로 왔어요. 노드 상세에서 고칠 수 있어요.',
                         );
                       },
-                      child: const Text('플래너로 가기'),
+                      child: const Text(
+                        '플래너로 가기',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -1212,6 +1254,8 @@ class _RetroListScreen extends ConsumerWidget {
                           fontWeight: FontWeight.w700,
                           color: c.ink,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         '날짜별 회고 문서 (근거 + 생각 중첩)',
@@ -1233,7 +1277,11 @@ class _RetroListScreen extends ConsumerWidget {
                     ),
                   ),
                   icon: const Icon(LucideIcons.plus, size: 16),
-                  label: const Text('새 회고'),
+                  label: const Text(
+                    '새 회고',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -1257,6 +1305,8 @@ class _RetroListScreen extends ConsumerWidget {
                         Text(
                           StudyDateUtils.formatMonthDayWeek(doc.date),
                           style: TextStyle(fontSize: 12, color: c.mute),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -1266,6 +1316,8 @@ class _RetroListScreen extends ConsumerWidget {
                             fontWeight: FontWeight.w700,
                             color: c.ink,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -1357,7 +1409,11 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                   }
                 },
                 icon: const Icon(LucideIcons.calendar, size: 16),
-                label: Text(StudyDateUtils.formatMonthDayWeek(draft.date)),
+                label: Text(
+                  StudyDateUtils.formatMonthDayWeek(draft.date),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1409,11 +1465,15 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                             fontWeight: FontWeight.w700,
                             color: c.ink,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (u.conditionLabel != null)
                           Text(
                             u.conditionLabel!,
                             style: TextStyle(fontSize: 11.5, color: c.mute),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         if (u.kind == 'plan')
                           Padding(
@@ -1421,6 +1481,8 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                             child: Text(
                               '세운 계획 ${u.plannedCount ?? 0} / 했음 ${u.doneCount ?? 0} · 공부 ${StudyDateUtils.formatDurationMinutes(u.totalMinutes ?? 0)}',
                               style: TextStyle(fontSize: 12.5, color: c.ink),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         if (u.kind == 'plan' || u.kind == 'time') ...[
@@ -1450,7 +1512,11 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                                   draft.copyWith(units: nextUnits),
                                 );
                               },
-                              child: const Text('지금 기준으로 다시 보기'),
+                              child: const Text(
+                                '지금 기준으로 다시 보기',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                         ],
                       ],
@@ -1482,7 +1548,11 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                           draft.copyWith(units: nextUnits),
                         );
                       },
-                      child: const Text('이 단위 빼기'),
+                      child: const Text(
+                        '이 단위 빼기',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ],
@@ -1491,7 +1561,11 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
           OutlinedButton.icon(
             onPressed: () => setState(() => _addingUnit = !_addingUnit),
             icon: const Icon(LucideIcons.plus, size: 16),
-            label: const Text('근거 + 생각 더하기'),
+            label: const Text(
+              '근거 + 생각 더하기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           if (_addingUnit) ...[
             const SizedBox(height: 8),
@@ -1506,7 +1580,11 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                   ('memo', '자유 메모'),
                 ])
                   ActionChip(
-                    label: Text(opt.$2),
+                    label: Text(
+                      opt.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     onPressed: () {
                       // 회고 날짜가 속한 주(주 시작~회고 날짜) · 전체 노드
                       final ws = st.weekStartOf(draft.date);

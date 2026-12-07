@@ -326,9 +326,10 @@ void main() {
     });
   });
 
-  testWidgets('설정 상단 칩: 폭 360 이상이면 폭 전체에 펼침, 359면 가로 스크롤', (t) async {
-    for (final w in [360.0, 600.0, 359.0, 320.0]) {
+  testWidgets('설정 상단 칩: 들어가면 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤', (t) async {
+    for (final w in [600.0, 395.0, 320.0]) {
       await _launch(t, AppPage.settings);
+      t.platformDispatcher.textScaleFactorTestValue = w == 395 ? 1.3 : 1.0;
       t.view.physicalSize = Size(w, 800);
       await _settle(t);
       final first = find.widgetWithText(ActionChip, '앱 전체');
@@ -339,8 +340,9 @@ void main() {
           (wd) => wd is Scrollable && wd.axisDirection == AxisDirection.right,
         ),
       );
-      if (w >= 360) {
-        expect(scroll, findsNothing, reason: 'w=$w');
+      final extent = t.state<ScrollableState>(scroll).position.maxScrollExtent;
+      expect(t.getTopLeft(first).dy, t.getTopLeft(last).dy, reason: '한 줄');
+      if (extent == 0) {
         final bodyW = math.min(w, 640.0);
         final left = (w - bodyW) / 2;
         expect(t.getTopLeft(first).dx, closeTo(left + 12, 0.5), reason: 'w=$w');
@@ -349,13 +351,10 @@ void main() {
           closeTo(left + bodyW - 12, 0.5),
           reason: 'w=$w',
         );
-      } else {
-        expect(scroll, findsOneWidget, reason: 'w=$w');
-        if (w <= 320) {
-          final pos = t.state<ScrollableState>(scroll).position;
-          expect(pos.maxScrollExtent > 0, isTrue, reason: 'w=$w');
-        }
       }
+      if (w == 600) expect(extent, 0, reason: '넓으면 펼침');
+      if (w == 320) expect(extent, greaterThan(0), reason: '좁으면 스크롤');
+      t.platformDispatcher.clearAllTestValues();
       await _teardown(t);
     }
   });

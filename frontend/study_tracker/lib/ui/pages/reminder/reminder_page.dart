@@ -171,6 +171,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                 children: [
                                   Text(
                                     r.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: r.doneOn(st.todayIndex)

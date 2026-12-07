@@ -237,6 +237,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                       fontWeight: FontWeight.w700,
                                       color: c.ink,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
                                     '${g.label} · $cnt/${g.requiredCount}',
@@ -328,6 +330,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                             fontSize: 10.5,
                                             color: c.mute,
                                           ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
                                           locked
@@ -337,6 +341,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                             fontSize: 10.5,
                                             color: c.mute,
                                           ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),
@@ -418,13 +424,19 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                 allowPlanLink: false,
               ),
               icon: const Icon(LucideIcons.plus, size: 16),
-              label: const Text('새 노드'),
+              label: const Text(
+                '새 노드',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
-        Text(
-          '영역은 드래그한 순서가 곧 우선순위예요. 각 노드마다 포모도로 집중·휴식 시간을 상속하거나 직접 지정할 수 있어요.',
-          style: TextStyle(fontSize: 12.5, color: c.mute),
+        AllowWrap(
+          child: Text(
+            '영역은 드래그한 순서가 곧 우선순위예요. 각 노드마다 포모도로 집중·휴식 시간을 상속하거나 직접 지정할 수 있어요.',
+            style: TextStyle(fontSize: 12.5, color: c.mute),
+          ),
         ),
         const SizedBox(height: 10),
         ReorderableListView.builder(
@@ -617,14 +629,23 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(title, style: const TextStyle(fontSize: 17)),
+          title: Text(
+            title,
+            style: const TextStyle(fontSize: 17),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('집중 시간'),
+                  const Text(
+                    '집중 시간',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Row(
                     children: [
                       IconButton(
@@ -632,7 +653,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                             setLocal(() => f = (f - 5).clamp(5, 180)),
                         icon: const Icon(LucideIcons.minus, size: 16),
                       ),
-                      Text('$f분'),
+                      Text('$f분', maxLines: 1, overflow: TextOverflow.ellipsis),
                       IconButton(
                         onPressed: () =>
                             setLocal(() => f = (f + 5).clamp(5, 180)),
@@ -645,7 +666,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('휴식 시간'),
+                  const Text(
+                    '휴식 시간',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Row(
                     children: [
                       IconButton(
@@ -653,7 +678,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                             setLocal(() => b = (b - 1).clamp(1, 60)),
                         icon: const Icon(LucideIcons.minus, size: 16),
                       ),
-                      Text('$b분'),
+                      Text('$b분', maxLines: 1, overflow: TextOverflow.ellipsis),
                       IconButton(
                         onPressed: () =>
                             setLocal(() => b = (b + 1).clamp(1, 60)),
@@ -664,9 +689,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                 ],
               ),
               const SizedBox(height: 6),
-              Text(
-                '무중단 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
-                style: TextStyle(fontSize: 12, color: ctx.colors.mute),
+              AllowWrap(
+                child: Text(
+                  '무중단 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
+                  style: TextStyle(fontSize: 12, color: ctx.colors.mute),
+                ),
               ),
             ],
           ),
@@ -677,18 +704,30 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                   onReset();
                   Navigator.of(ctx).pop();
                 },
-                child: Text(resetLabel),
+                child: Text(
+                  resetLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('취소'),
+              child: const Text(
+                '취소',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             FilledButton(
               onPressed: () {
                 onSave(f, b);
                 Navigator.of(ctx).pop();
               },
-              child: const Text('저장'),
+              child: const Text(
+                '저장',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -741,10 +780,19 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             child: TextButton.icon(
               onPressed: () => setState(() => _selectedNodeOrGateId = null),
               icon: const Icon(LucideIcons.chevronLeft, size: 16),
-              label: const Text('그래프로 돌아가기'),
+              label: const Text(
+                '그래프로 돌아가기',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-        Text('선행 조건', style: TextStyle(fontSize: 12, color: c.mute)),
+        Text(
+          '선행 조건',
+          style: TextStyle(fontSize: 12, color: c.mute),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         Text(
           g.label,
           style: TextStyle(
@@ -752,6 +800,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             fontWeight: FontWeight.w700,
             color: c.ink,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 10),
         Container(
@@ -761,9 +811,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: c.line),
           ),
-          child: Text(
-            '${g.sources.length}개 중 ${g.requiredCount}개가 끝나야 다음으로 갈 수 있어요. 지금 $cnt개 충족.',
-            style: TextStyle(fontSize: 13.5, color: c.ink),
+          child: AllowWrap(
+            child: Text(
+              '${g.sources.length}개 중 ${g.requiredCount}개가 끝나야 다음으로 갈 수 있어요. 지금 $cnt개 충족.',
+              style: TextStyle(fontSize: 13.5, color: c.ink),
+            ),
           ),
         ),
       ],
@@ -787,12 +839,18 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             child: TextButton.icon(
               onPressed: () => setState(() => _selectedNodeOrGateId = null),
               icon: const Icon(LucideIcons.chevronLeft, size: 16),
-              label: const Text('그래프로 돌아가기'),
+              label: const Text(
+                '그래프로 돌아가기',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         Text(
           '${node.layer}층 · ${node.path}',
           style: TextStyle(fontSize: 12, color: c.mute),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
         Text(
@@ -802,6 +860,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             fontWeight: FontWeight.w700,
             color: c.ink,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         // 1층 칸이면 대응 트리 노드의 기간 (목업 x.L===1 → PeriodBox)
         if (node.nodeIdInTree case final treeId?
@@ -817,6 +877,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             fontWeight: FontWeight.w700,
             color: c.ink,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 6),
         Container(
@@ -891,6 +953,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             title: const Text(
               '완료로 표시',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
               full
@@ -910,10 +974,17 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             fontWeight: FontWeight.w700,
             color: c.ink,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 6),
         if (node.goals.isEmpty)
-          Text('아직 목표가 없어요.', style: TextStyle(fontSize: 13, color: c.mute))
+          Text(
+            '아직 목표가 없어요.',
+            style: TextStyle(fontSize: 13, color: c.mute),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          )
         else
           for (final g in node.goals)
             Padding(
@@ -934,6 +1005,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             fontWeight: FontWeight.w700,
             color: c.ink,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 6),
         for (final note in node.notes)
@@ -967,7 +1040,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                 notifier.addGoalNodeExplain(node.id, _explainCtrl.text);
                 _explainCtrl.clear();
               },
-              child: const Text('추가'),
+              child: const Text(
+                '추가',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -978,7 +1055,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               _zoomedNodeId = node.id;
               _selectedNodeOrGateId = null;
             }),
-            child: const Text('2층 해야 할 일 보기'),
+            child: const Text(
+              '2층 해야 할 일 보기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ],
@@ -1083,6 +1164,8 @@ class PeriodTemplatesView extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                         color: c.ink,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -1114,6 +1197,8 @@ class PeriodTemplatesView extends ConsumerWidget {
                                       fontWeight: FontWeight.w600,
                                       color: c.ink,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   if (k < t.days.length && t.days[k].isNotEmpty)
                                     Container(
@@ -1174,7 +1259,11 @@ class PeriodTemplatesView extends ConsumerWidget {
             backgroundColor: c.priC,
             foregroundColor: c.priText,
             icon: const Icon(LucideIcons.plus, size: 18),
-            label: const Text('템플릿 추가'),
+            label: const Text(
+              '템플릿 추가',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ],
@@ -1203,7 +1292,7 @@ class SpecialListPage extends ConsumerWidget {
           icon: const Icon(LucideIcons.chevronLeft),
           onPressed: () => context.pop(),
         ),
-        title: const Text('특이사항'),
+        title: const Text('특이사항', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: Align(
         alignment: Alignment.topCenter,
@@ -1219,6 +1308,8 @@ class SpecialListPage extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                   color: c.priText,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 6),
               if (openChecks.isEmpty)
@@ -1227,6 +1318,8 @@ class SpecialListPage extends ConsumerWidget {
                   child: Text(
                     '처리할 것이 없어요.',
                     style: TextStyle(fontSize: 13.5, color: c.mute),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 )
               else
@@ -1266,12 +1359,16 @@ class SpecialListPage extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                   color: c.priText,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 6),
               if (sortedReasons.isEmpty)
                 Text(
                   '남긴 특이사항이 없어요.',
                   style: TextStyle(fontSize: 13.5, color: c.mute),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 )
               else
                 for (final r in sortedReasons)
@@ -1284,6 +1381,8 @@ class SpecialListPage extends ConsumerWidget {
                     ),
                     subtitle: Text(
                       '${StudyDateUtils.formatMonthDayWeek(r.startDay)}${r.endDay > r.startDay ? ' ~ ${StudyDateUtils.formatMonthDayWeek(r.endDay)}' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     trailing: const Icon(LucideIcons.chevronRight, size: 18),
                     onTap: () {

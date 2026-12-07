@@ -149,7 +149,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('가로 접힘 초기화'),
-        content: const Text('접어 둔 영역, 분류, 대상을 모두 펼쳐요. 분류 줄 수와 달력 접기는 그대로예요.'),
+        content: const AllowWrap(
+          child: Text('접어 둔 영역, 분류, 대상을 모두 펼쳐요. 분류 줄 수와 달력 접기는 그대로예요.'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),

@@ -146,7 +146,12 @@ extension BuildContextExtensions on BuildContext {
         width: isTablet ? 400 : null,
         margin: isTablet ? null : const EdgeInsets.fromLTRB(12, 0, 12, 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        content: Text(message, style: TextStyle(color: c.bg, fontSize: 14)),
+        content: Text(
+          message,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: c.bg, fontSize: 14),
+        ),
         action: (actionLabel != null && onAction != null)
             ? SnackBarAction(
                 label: actionLabel,

@@ -1,6 +1,7 @@
 // 감사(spec/audit_gemini_1207.md) 6단계: CLAUDE.md 규칙 위반(하드코딩 등) 재현 테스트
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/app_state.dart';
@@ -168,6 +169,21 @@ void main() {
     );
     final some = h.st.bars.firstWhere((b) => b.title == '분량 있음');
     expect((some.total, some.unit), (6, '단원'));
+    await h.dispose();
+  });
+
+  testWidgets('스낵바 글자는 한 줄 말줄임', (t) async {
+    final h = await AppHarness.launch(t, size: const Size(320, 640));
+    final ctx = t.element(find.byType(Scaffold).first);
+    ctx.showAppSnackBar('아주 긴 안내 문장이 이어집니다. ' * 6);
+    await t.pump(const Duration(milliseconds: 300));
+    final text = t.widget<Text>(
+      find
+          .descendant(of: find.byType(SnackBar), matching: find.byType(Text))
+          .first,
+    );
+    expect((text.maxLines, text.overflow), (1, TextOverflow.ellipsis));
+    await t.pump(const Duration(seconds: 5));
     await h.dispose();
   });
 }
