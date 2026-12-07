@@ -295,26 +295,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     .analysis => LucideIcons.chartColumn,
   };
 
-  int _dayMinutes(AppState st, int day) {
-    double mins = 0;
-    for (final log in st.trackerLogs) {
-      if (log.endMs != null &&
-          !log.isExam &&
-          StudyDateUtils.dayIndexFromEpochMs(
-                log.startMs,
-                dayStart: st.dayStartTime,
-              ) ==
-              day) {
-        mins += (log.endMs! - log.startMs) / 60000.0;
-      }
-    }
-    for (final r in st.plannerRecords) {
-      if (r.day == day && !r.isUntimedDid) {
-        mins += r.durationMinutes;
-      }
-    }
-    return mins.round();
-  }
+  /// 그날 공부 시간(분): 통계와 같은 계산(studyEntries)
+  int _dayMinutes(AppState st, int day) => totalMinutes(st, day, day).round();
 
   Widget _buildWidgetCard(BuildContext context, String id, AppState st) {
     final c = context.colors;

@@ -183,7 +183,7 @@ void main() {
       expect(habitSuggestion(st), isNull);
     });
 
-    test('기간 시간: 플래너 기록 + 등록 안 한 측정(시험 제외)', () {
+    test('기간 시간: 플래너 기록 + 측정(등록 여부 상관없이 한 번, 시험 제외)', () {
       final st = _base().copyWith(
         plannerRecords: [
           PlannerRecord(
@@ -224,7 +224,8 @@ void main() {
           ),
         ],
       );
-      expect(totalMinutes(st, today - 6, today), 90);
+      // 플래너 60 + 등록 안 한 측정 30 + 등록한 측정 30(등록해도 복제하지 않음)
+      expect(totalMinutes(st, today - 6, today), 120);
     });
 
     test('계획 대비: 기간 안 확인 항목 중 했음', () {

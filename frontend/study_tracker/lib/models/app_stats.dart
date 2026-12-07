@@ -5,8 +5,57 @@ import 'domain_models.dart';
 
 /// 저장된 기록에서 계산하는 통계. 저장하지 않고 매번 계산한다.
 
-/// 날짜별·노드별 공부 시간(분). 플래너 기록(시간 있는 것)과 플래너에 아직
-/// 등록하지 않은 측정 기록(시험 제외)을 더한다. [filterNodes]가 있으면 그 노드만.
+/// 기록 하나(플래너 기록 또는 측정 구간)를 통계·둘러보기에서 보는 모양.
+/// [minutes]가 null이면 시간 없이 남긴 "한 일".
+typedef StudyEntry = ({
+  String id,
+  int day,
+  String? nodeId,
+  String title,
+  double? minutes,
+  bool fromTracker,
+});
+
+/// 측정 구간의 이름: 연결한 계획 이름, 없으면 노드, 그것도 없으면 '영역 없는 측정'
+String trackerLogTitle(AppState st, TrackerLogEntry log) => log.title.isNotEmpty
+    ? log.title
+    : (log.nodeId != null ? st.nodeLabel(log.nodeId) : '영역 없는 측정');
+
+/// 기간 안의 기록: 플래너 기록과 끝난 측정 구간(시험 제외).
+/// 측정 기록은 플래너에 등록해도 복제하지 않고 그 기록을 플래너와 함께
+/// 쓴다(1:1 공유). 그래서 등록 여부와 상관없이 여기서 한 번만 나온다.
+Iterable<StudyEntry> studyEntries(AppState st, int startDay, int endDay) sync* {
+  for (final r in st.plannerRecords) {
+    if (r.day < startDay || r.day > endDay) continue;
+    yield (
+      id: r.id,
+      day: r.day,
+      nodeId: r.laneId,
+      title: r.title,
+      minutes: r.isUntimedDid ? null : r.durationMinutes.toDouble(),
+      fromTracker: false,
+    );
+  }
+  for (final log in st.trackerLogs) {
+    if (log.endMs == null || log.isExam) continue;
+    final d = StudyDateUtils.dayIndexFromEpochMs(
+      log.startMs,
+      dayStart: st.dayStartTime,
+    );
+    if (d < startDay || d > endDay) continue;
+    yield (
+      id: log.id,
+      day: d,
+      nodeId: log.nodeId,
+      title: trackerLogTitle(st, log),
+      minutes: log.durationSeconds / 60.0,
+      fromTracker: true,
+    );
+  }
+}
+
+/// 날짜별·노드별 공부 시간(분). [studyEntries]의 시간 있는 기록을 더한다.
+/// [filterNodes]가 있으면 그 노드만.
 Map<int, Map<String, double>> minutesByDayAndNode(
   AppState st,
   int startDay,
@@ -14,32 +63,17 @@ Map<int, Map<String, double>> minutesByDayAndNode(
   List<String>? filterNodes,
 ]) {
   final out = <int, Map<String, double>>{};
-  void add(int d, String? nodeId, double mins) {
+  for (final e in studyEntries(st, startDay, endDay)) {
+    final mins = e.minutes;
+    if (mins == null) continue;
     if (filterNodes != null &&
         filterNodes.isNotEmpty &&
-        (nodeId == null || !filterNodes.contains(nodeId))) {
-      return;
+        (e.nodeId == null || !filterNodes.contains(e.nodeId))) {
+      continue;
     }
-    final dayMap = out.putIfAbsent(d, () => {});
-    final key = nodeId ?? 'none';
+    final dayMap = out.putIfAbsent(e.day, () => {});
+    final key = e.nodeId ?? 'none';
     dayMap[key] = (dayMap[key] ?? 0) + mins;
-  }
-
-  for (final r in st.plannerRecords) {
-    if (r.day >= startDay && r.day <= endDay && !r.isUntimedDid) {
-      add(r.day, r.laneId, r.durationMinutes.toDouble());
-    }
-  }
-  for (final log in st.trackerLogs) {
-    if (!log.registered && log.endMs != null && !log.isExam) {
-      final d = StudyDateUtils.dayIndexFromEpochMs(
-        log.startMs,
-        dayStart: st.dayStartTime,
-      );
-      if (d >= startDay && d <= endDay) {
-        add(d, log.nodeId, (log.endMs! - log.startMs) / 60000.0);
-      }
-    }
   }
   return out;
 }

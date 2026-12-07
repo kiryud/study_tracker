@@ -663,13 +663,14 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            for (final rec
-                in st.plannerRecords
-                    .where((r) => r.day >= s && r.day <= e)
-                    .toList()
-                    .reversed
-                    .take(25))
+            // 플래너 기록과 측정 기록(등록 여부와 상관없이 한 번씩)을 날짜 역순으로
+            for (final rec in (studyEntries(
+              st,
+              s,
+              e,
+            ).toList()..sort((a, b) => b.day.compareTo(a.day))).take(25))
               InkWell(
+                key: ValueKey('browse_${rec.id}'),
                 onTap: () {
                   notifier.navigateTo(
                     mainTab: .planner,
@@ -691,9 +692,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                         width: 4,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: AppColors.parseHex(
-                            st.laneById(rec.laneId)?.colorHex ?? '#3150D0',
-                          ),
+                          color: nodeDotColor(st, rec.nodeId) ?? c.line,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -713,21 +712,27 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                           children: [
                             Text(
                               rec.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 13.5, color: c.ink),
                             ),
                             Text(
-                              st.laneById(rec.laneId)?.path ?? '',
+                              st.nodePath(rec.nodeId),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 11.5, color: c.mute),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
-                        rec.isUntimedDid
+                        rec.minutes == null
                             ? '한 일'
                             : StudyDateUtils.formatDurationMinutes(
-                                rec.durationMinutes,
+                                rec.minutes!.round(),
                               ),
+                        maxLines: 1,
                         style: TextStyle(fontSize: 12, color: c.mute),
                       ),
                     ],

@@ -8,6 +8,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
+import '../../../../models/app_stats.dart';
 import '../../../../models/domain_models.dart';
 import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
@@ -83,9 +84,7 @@ List<_TimedDisplayItem> _collectDayItems(AppState st, int day) {
           id: log.id,
           kind: 'meas',
           laneId: log.nodeId,
-          title: log.title.isNotEmpty
-              ? log.title
-              : (log.nodeId != null ? st.nodeLabel(log.nodeId) : '영역 없는 측정'),
+          title: trackerLogTitle(st, log),
           startMin: sMin,
           endMin: eMin,
           isExam: log.isExam,
