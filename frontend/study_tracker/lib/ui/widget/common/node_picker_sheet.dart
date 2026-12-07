@@ -66,16 +66,14 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
   /// 지금 고른 노드(null = 전체)
   late String? _cur = widget.start ?? widget.floor;
   String? _chosenLaneId;
-  bool _creatingNew = false;
-  final _areaCtrl = TextEditingController();
-  final _midCtrl = TextEditingController();
-  final _targetCtrl = TextEditingController();
+
+  /// + 를 눌러 지금 노드 아래(없으면 영역)에 만들 이름을 쓰는 중
+  bool _adding = false;
+  final _nameCtrl = TextEditingController();
 
   @override
   void dispose() {
-    _areaCtrl.dispose();
-    _midCtrl.dispose();
-    _targetCtrl.dispose();
+    _nameCtrl.dispose();
     super.dispose();
   }
 
@@ -122,11 +120,9 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
               const SizedBox(height: 12),
               Flexible(
                 child: SingleChildScrollView(
-                  child: _creatingNew
-                      ? _buildNewNodeForm(c)
-                      : (_chosenLaneId == null
-                            ? _buildTreeStep(c, st)
-                            : _buildPlanStep(c, st)),
+                  child: _chosenLaneId == null
+                      ? _buildTreeStep(c, st)
+                      : _buildPlanStep(c, st),
                 ),
               ),
               const SizedBox(height: 10),
@@ -296,20 +292,18 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                   : tree.kidsOf(n.id).length,
               onTap: () => setState(() => _cur = n.id),
             ),
-          Tooltip(
-            message: cur == null ? '영역 만들기' : '하위 노드 만들기',
-            child: _chip(
-              c,
-              label: '+',
-              onTap: () => setState(() {
-                final names = [for (final n in trail) n.name];
-                _areaCtrl.text = names.isNotEmpty ? names.first : '';
-                // 지금 양식은 영역 › 가운데 분류 › 대상 세 칸이라 2층까지만 채운다
-                _midCtrl.text = names.length == 2 ? names[1] : '';
-                _creatingNew = true;
-              }),
+          if (_adding)
+            _newNodeField(c, parentId: cur)
+          else
+            Tooltip(
+              message: cur == null ? '영역 만들기' : '하위 노드 만들기',
+              child: _chip(
+                c,
+                key: const ValueKey('picker_add'),
+                label: '+',
+                onTap: () => setState(() => _adding = true),
+              ),
             ),
-          ),
         ]),
         if (kids.isEmpty && cur != null) ...[
           const SizedBox(height: 8),
@@ -464,72 +458,54 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
     );
   }
 
-  Widget _buildNewNodeForm(AppColors c) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  /// 줄 안의 새 노드 이름 칸과 만들기(목업: 지금 노드 바로 아래에 만들고 그
+  /// 노드로 들어감)
+  Widget _newNodeField(AppColors c, {required String? parentId}) {
+    void add() {
+      final name = _nameCtrl.text.trim();
+      if (name.isEmpty) return;
+      final id = ref
+          .read(appStateProvider.notifier)
+          .addNode(parentId: parentId, name: name);
+      setState(() {
+        _nameCtrl.clear();
+        _adding = false;
+        _cur = id;
+      });
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        TextField(
-          controller: _areaCtrl,
-          decoration: const InputDecoration(
-            labelText: '영역 (1층 루트, 예: 수능)',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _midCtrl,
-          decoration: const InputDecoration(
-            labelText: '가운데 분류 (선택, 예: 수학)',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _targetCtrl,
-          decoration: const InputDecoration(
-            labelText: '학습 대상 이름 (예: 기출 오답 분석)',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '고르기 트리에서는 새 노드 만들기만 되고, 기존 구조 변경은 플래너 > 영역 관리에서 해요.',
-          style: TextStyle(fontSize: 12, color: c.mute),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => setState(() => _creatingNew = false),
-              child: const Text('취소'),
+        SizedBox(
+          width: 150,
+          height: 34,
+          child: TextField(
+            key: const ValueKey('picker_new_name'),
+            controller: _nameCtrl,
+            autofocus: true,
+            maxLines: 1,
+            onSubmitted: (_) => add(),
+            decoration: InputDecoration(
+              hintText: parentId == null ? '새 영역' : '새 하위 노드',
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(17)),
+              ),
             ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: () {
-                if (_areaCtrl.text.trim().isEmpty ||
-                    _targetCtrl.text.trim().isEmpty) {
-                  return;
-                }
-                ref
-                    .read(appStateProvider.notifier)
-                    .addNewLaneTarget(
-                      areaName: _areaCtrl.text,
-                      middleGroup: _midCtrl.text,
-                      targetName: _targetCtrl.text,
-                    );
-                setState(() {
-                  _cur = ref
-                      .read(appStateProvider)
-                      .tree
-                      .rootNamed(_areaCtrl.text.trim())
-                      ?.id;
-                  _creatingNew = false;
-                });
-              },
-              child: const Text('만들기'),
-            ),
-          ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          height: 34,
+          child: FilledButton(
+            onPressed: add,
+            child: const Text('만들기', maxLines: 1),
+          ),
         ),
       ],
     );

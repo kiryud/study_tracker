@@ -18,7 +18,8 @@ void main() {
   group('#9 구조 편집은 트리 루트를 그린다', () {
     testWidgets('예시 데이터에 새 영역을 더하면 구조 편집에 나옴', (t) async {
       final h = await AppHarness.launch(t);
-      h.n.addNewLaneTarget(areaName: '새 영역', targetName: '첫 대상');
+      final area = h.n.addNode(name: '새 영역');
+      h.n.addNode(parentId: area, name: '첫 대상');
       final root = h.st.tree.rootNamed('새 영역')!;
       await _openStructure(h);
       await t.scrollUntilVisible(
@@ -40,7 +41,8 @@ void main() {
     testWidgets('데이터 초기화 뒤 영역을 만들면 구조 편집에 나옴', (t) async {
       final h = await AppHarness.launch(t);
       await t.runAsync(() => h.n.resetAppData());
-      h.n.addNewLaneTarget(areaName: '운동', targetName: '달리기');
+      final area = h.n.addNode(name: '운동');
+      h.n.addNode(parentId: area, name: '달리기');
       final root = h.st.tree.rootNamed('운동')!;
       await _openStructure(h);
       expect(_areaRow(root), findsOneWidget);

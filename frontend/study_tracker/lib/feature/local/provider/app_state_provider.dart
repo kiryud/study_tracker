@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/models/result.dart';
 import '../../../core/utils/app_clock.dart';
@@ -21,6 +22,7 @@ final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
 );
 
 class AppStateNotifier extends Notifier<AppState> {
+  static const _uuid = Uuid();
   Timer? _clockTimer;
 
   /// 측정이 없을 때 '지금'을 다시 그리는 간격. '지금' 값은 늘 실제 시계에서
@@ -601,27 +603,50 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void addNewLaneTarget({
-    required String areaName,
-    String? middleGroup,
-    required String targetName,
-    String colorHex = '#3150D0',
-  }) {
-    final a = areaName.trim();
-    final t = targetName.trim();
-    if (a.isEmpty || t.isEmpty) return;
-    final mid = middleGroup?.trim();
-    final parts = (mid != null && mid.isNotEmpty) ? [a, mid, t] : [a, t];
-    final id = 'ln_${DateTime.now().millisecondsSinceEpoch}';
-    final (nodes, _) = state.tree.ensurePath(parts, leafId: id);
-    final newLane = LaneTarget(
+  /// [parentId] 바로 아래에 [name] 노드를 만들고 id를 돌려준다(깊이 상관없음).
+  /// [parentId]가 null이면 영역(루트). 같은 부모 아래 같은 이름이 있으면 그
+  /// 노드를 돌려준다. 루트가 아니면 플래너 줄도 만든다(색은 가장 가까운 위
+  /// 줄의 색, 없으면 영역 색).
+  String addNode({String? parentId, required String name}) {
+    final n = name.trim();
+    assert(n.isNotEmpty, '노드 이름이 비어 있음');
+    final tree = state.tree;
+    assert(parentId == null || tree.contains(parentId), '없는 부모: $parentId');
+    final same = tree.allKidsOf(parentId).where((k) => k.name == n).firstOrNull;
+    if (same != null) return same.id;
+    final id = parentId == null ? TreeNode.rootIdOf(n) : 'n_${_uuid.v4()}';
+    final order = tree
+        .allKidsOf(parentId)
+        .fold(-1, (m, k) => math.max(m, k.order));
+    final node = TreeNode(
       id: id,
-      shortLabel: t,
-      parts: parts,
-      colorHex: colorHex,
+      parentId: parentId,
+      name: n,
+      order: order + 1,
     );
-    state = state.copyWith(nodes: nodes, lanes: [...state.lanes, newLane]);
+    var lanes = state.lanes;
+    if (parentId != null) {
+      final up = tree.ancestors(parentId);
+      final laneById = {for (final l in state.lanes) l.id: l};
+      final color =
+          [
+            for (final a in up.reversed) laneById[a.id]?.colorHex,
+          ].nonNulls.firstOrNull ??
+          up.first.colorHex ??
+          LaneTarget.fallbackColorHex;
+      lanes = [
+        ...lanes,
+        LaneTarget(
+          id: id,
+          shortLabel: n,
+          parts: [up.first.name, if (up.length > 1) up.last.name, n],
+          colorHex: color,
+        ),
+      ];
+    }
+    state = state.copyWith(nodes: [...state.nodes, node], lanes: lanes);
     _persist();
+    return id;
   }
 
   // ── 1층 노드 기간 (목업 PeriodBox) ──

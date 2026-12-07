@@ -15,6 +15,9 @@ class LaneTarget {
     this.tree,
   });
 
+  /// 색을 정할 데가 없을 때(위 줄·영역 색이 없음)의 줄 색
+  static const fallbackColorHex = '#3150D0';
+
   /// 같은 id의 1층 트리 노드를 가리킨다.
   final String id;
   final String shortLabel;
