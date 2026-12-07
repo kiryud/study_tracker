@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -370,9 +372,15 @@ class _HomePageState extends ConsumerState<HomePage> {
     AppStateNotifier notifier,
   ) {
     final collapsed = st.railCollapsed;
-    final width = collapsed ? 60.0 : 236.0;
+    // 가로 폰(heightCompact): 펼친 서랍은 가장 긴 줄 + 스페이스 한 칸만큼만
+    final fit = !collapsed && context.isHeightCompact
+        ? _fitDrawer(context)
+        : null;
+    final width = collapsed ? 60.0 : (fit?.width ?? 236.0);
+    final subRightPad = fit?.subRightPad ?? _subRowRightPad;
 
     return Container(
+      key: const ValueKey('side_nav'),
       width: width,
       decoration: BoxDecoration(
         color: c.bg,
@@ -405,8 +413,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     selected: st.mainTab == tab,
                     icon: icon,
                     label: tab.label,
-                    hasSubToggle:
-                        tab == .tracker || tab == .planner || tab == .analysis,
+                    hasSubToggle: _hasSubMenu(tab),
                     isExpanded: _expandedDrawerSections.contains(tab),
                     onTap: () => notifier.selectMainTab(tab),
                     onToggleExpand: () {
@@ -424,6 +431,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       for (final sub in TrackerSubTab.values)
                         _buildSubRow(
                           c: c,
+                          rightPad: subRightPad,
                           label: sub.label,
                           selected:
                               st.mainTab == .tracker && st.trackerSubTab == sub,
@@ -433,6 +441,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       for (final sub in PlannerSubTab.values)
                         _buildSubRow(
                           c: c,
+                          rightPad: subRightPad,
                           label: sub.label,
                           selected:
                               st.mainTab == .planner && st.plannerSubTab == sub,
@@ -445,6 +454,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       for (final sub in AnalysisSubTab.values)
                         _buildSubRow(
                           c: c,
+                          rightPad: subRightPad,
                           label: sub.label,
                           selected:
                               st.mainTab == .analysis &&
@@ -476,6 +486,87 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     );
   }
+
+  // 서랍 줄 치수(가로 폰 폭 계산과 같이 쓴다)
+  static const _rowOuterPad = 8.0; // 선택 배경과 서랍 가장자리 사이
+  static const _rowIconW = 44.0;
+  static const _rowIconGap = 4.0;
+  static const _rowChevronW = 40.0;
+  static const _rowLabelSize = 15.0;
+  static const _subRowIndent = 48.0;
+  static const _subRowRightPad = 14.0;
+  static const _subRowLabelSize = 14.0;
+
+  /// 가로 폰 서랍 폭: 메뉴·하위 메뉴 모든 줄의 이름 폭(선택 시 굵기, 실제 글자
+  /// 배율)에 스페이스 한 칸을 더해 가장 긴 줄에 맞춘다. 하위 메뉴는 펼치고
+  /// 접어도 폭이 안 바뀌게 보이든 말든 다 잰다. 하위 줄 오른쪽 안쪽 여백은
+  /// 스페이스 한 칸으로 바꾼다.
+  static ({double width, double subRightPad}) _fitDrawer(BuildContext context) {
+    // 셸 context는 Scaffold 위라 DefaultTextStyle이 아직 기본값이다. 서랍 글자는
+    // Material이 까는 bodyMedium 위에 그려지므로 그것으로 잰다.
+    final base =
+        Theme.of(context).textTheme.bodyMedium ?? DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    final dir = Directionality.of(context);
+    double measure(String text, double size) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: base.merge(
+            TextStyle(fontSize: size, fontWeight: FontWeight.w600),
+          ),
+        ),
+        textDirection: dir,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = tp.width;
+      tp.dispose();
+      return w;
+    }
+
+    final mainSpace = measure(' ', _rowLabelSize);
+    final subSpace = measure(' ', _subRowLabelSize);
+    var width = 0.0;
+    for (final (tab, _) in _navItems) {
+      final chevron = _hasSubMenu(tab) ? _rowChevronW : 0.0;
+      width = math.max(
+        width,
+        _rowOuterPad * 2 +
+            _rowIconW +
+            _rowIconGap +
+            measure(tab.label, _rowLabelSize) +
+            mainSpace +
+            chevron,
+      );
+    }
+    width = math.max(
+      width,
+      _rowOuterPad * 2 +
+          _rowIconW +
+          _rowIconGap +
+          measure('설정', _rowLabelSize) +
+          mainSpace,
+    );
+    for (final label in [
+      for (final v in TrackerSubTab.values) v.label,
+      for (final v in PlannerSubTab.values) v.label,
+      for (final v in AnalysisSubTab.values) v.label,
+    ]) {
+      width = math.max(
+        width,
+        _rowOuterPad * 2 +
+            _subRowIndent +
+            measure(label, _subRowLabelSize) +
+            subSpace,
+      );
+    }
+    // 서랍 오른쪽 테두리 1
+    return (width: (width + 1).ceilToDouble(), subRightPad: subSpace);
+  }
+
+  static bool _hasSubMenu(MainNavTab tab) =>
+      tab == .tracker || tab == .planner || tab == .analysis;
 
   Widget _buildDrawerRow({
     required AppColors c,
@@ -519,7 +610,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: _rowOuterPad),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
@@ -532,7 +623,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           child: Row(
             children: [
               SizedBox(
-                width: 44,
+                width: _rowIconW,
                 child: Center(
                   child: Icon(
                     icon,
@@ -541,28 +632,32 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: _rowIconGap),
               Expanded(
                 child: Text(
                   label,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: _rowLabelSize,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     color: selected ? c.onPri : c.ink,
                   ),
                 ),
               ),
               if (hasSubToggle)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onToggleExpand,
-                  icon: Icon(
-                    isExpanded
-                        ? LucideIcons.chevronDown
-                        : LucideIcons.chevronRight,
-                    size: 18,
-                    color: selected ? c.onPri : c.mute,
+                SizedBox(
+                  width: _rowChevronW,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onToggleExpand,
+                    icon: Icon(
+                      isExpanded
+                          ? LucideIcons.chevronDown
+                          : LucideIcons.chevronRight,
+                      size: 18,
+                      color: selected ? c.onPri : c.mute,
+                    ),
                   ),
                 ),
             ],
@@ -577,15 +672,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     required String label,
     required bool selected,
     required VoidCallback onTap,
+    double rightPad = _subRowRightPad,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: _rowOuterPad),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
           height: 38,
-          padding: const EdgeInsets.only(left: 48, right: 14),
+          padding: EdgeInsets.only(left: _subRowIndent, right: rightPad),
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(
             color: selected ? c.pri : Colors.transparent,
@@ -593,9 +689,10 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           child: Text(
             label,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: _subRowLabelSize,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               color: selected ? c.onPri : c.mute,
             ),
