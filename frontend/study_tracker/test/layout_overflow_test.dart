@@ -262,7 +262,8 @@ final scenarios = <Scenario>[
   Scenario(
     '트래커/기록 세션 묶음',
     _tab(.tracker, (n) {
-      n.setTrackerSubTab(.pomo);
+      // 스톱워치: 포모도로 사이클이면 휴식이 구간을 더 나눔
+      n.setTrackerSubTab(.stopwatch);
       n.measureTwoNodes();
       n.stopActiveTimer();
       n.finalizeStopResult(registerToPlanner: false);

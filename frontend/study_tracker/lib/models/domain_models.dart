@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import '../core/enum/app_enums.dart';
 import 'node_tree.dart';
 
@@ -752,6 +753,16 @@ class TimerSegment {
 ///
 /// 한 번에 노드 하나만 잰다. 재는 노드는 [AppState.trackerTarget]이고, 그
 /// 노드를 재기 시작한 때가 [segStartMs]다. 노드를 바꾸거나 일시정지하면 열린
+/// 포모도로 사이클 한 바퀴: 집중 [focusMs] 뒤 휴식, 합 [totalMs]
+class PomodoroCycle {
+  const PomodoroCycle({required this.focusMs, required this.breakMs})
+    : assert(focusMs > 0 && breakMs >= 0);
+
+  final int focusMs;
+  final int breakMs;
+  int get totalMs => focusMs + breakMs;
+}
+
 /// 구간을 닫아 [segments]에 넣는다.
 class ActiveTimerRun {
   const ActiveTimerRun({
@@ -803,18 +814,31 @@ class ActiveTimerRun {
     return ms < 0 ? 0 : ms / 1000.0;
   }
 
-  /// 열린 구간을 [atMs]에 닫은 구간 목록(열린 구간이 없으면 그대로)
+  /// 열린 구간을 [atMs]에 닫은 구간 목록(열린 구간이 없으면 그대로).
+  /// [cycle]이 있으면(포모도로 사이클) 휴식에 걸친 부분은 빼고 집중 부분만
+  /// 구간으로 남긴다. 휴식은 기록하지 않고 빈 구간으로 드러난다.
   List<TimerSegment> segmentsClosedAt(
     int atMs, {
     required String? nodeId,
     String? barId,
+    PomodoroCycle? cycle,
   }) {
     final s = openSegStart;
     if (s == null || atMs <= s) return segments;
-    return [
-      ...segments,
-      TimerSegment(nodeId: nodeId, barId: barId, startMs: s, endMs: atMs),
-    ];
+    TimerSegment seg(int a, int b) =>
+        TimerSegment(nodeId: nodeId, barId: barId, startMs: a, endMs: b);
+    if (cycle == null) return [...segments, seg(s, atMs)];
+    // 열린 구간 안에는 일시정지가 없으므로 측정 경과(일시정지 뺀 시간)와
+    // 벽시계가 같은 속도로 흐른다: 경과 축에서 집중 칸을 잘라 벽시계로 옮긴다.
+    final e0 = s - startMs - pauseAccMs;
+    final e1 = atMs - startMs - pauseAccMs;
+    final out = [...segments];
+    for (var k = e0 ~/ cycle.totalMs; k * cycle.totalMs < e1; k++) {
+      final a = math.max(e0, k * cycle.totalMs);
+      final b = math.min(e1, k * cycle.totalMs + cycle.focusMs);
+      if (b > a) out.add(seg(s + (a - e0), s + (b - e0)));
+    }
+    return out;
   }
 
   ActiveTimerRun copyWith({

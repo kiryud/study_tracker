@@ -779,21 +779,30 @@ class AppStateNotifier extends Notifier<AppState> {
     );
   }
 
-  /// 지금 재던 노드의 열린 구간을 [atMs]에 닫은 구간 목록
-  List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) =>
-      run.segmentsClosedAt(
-        atMs,
-        nodeId: state.trackerTarget?.nodeId,
-        barId: state.trackerTarget?.barId,
-      );
+  /// 지금 재던 노드의 열린 구간을 [atMs]에 닫은 구간 목록.
+  /// 포모도로 사이클이면 휴식 부분은 구간에서 뺀다(측정 중엔 모드를 못 바꿈).
+  List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) {
+    final f = run.focusMin, b = run.breakMin;
+    final cycle =
+        run.kind == .pomo && state.pomoMode == .cycle && f != null && b != null
+        ? PomodoroCycle(focusMs: f * 60000, breakMs: b * 60000)
+        : null;
+    return run.segmentsClosedAt(
+      atMs,
+      nodeId: state.trackerTarget?.nodeId,
+      barId: state.trackerTarget?.barId,
+      cycle: cycle,
+    );
+  }
 
   void stopActiveTimer() {
     final now = _actionNow();
     final run = state.activeRun;
     if (run == null) return;
     final endMs = run.paused ? (run.pausedAtMs ?? now) : now;
-    final totalSec = run.elapsedSecondsAt(endMs);
     final segments = _closedSegments(run, endMs);
+    // 공부한 시간 = 구간의 합(일시정지·포모도로 휴식은 빠짐)
+    final totalSec = segments.fold<double>(0, (a, s) => a + s.seconds);
 
     state = state.copyWith(
       isTimerFullscreen: false,
