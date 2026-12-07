@@ -683,9 +683,7 @@ class _NormalTimerView extends ConsumerWidget {
                                 0.0,
                                 box.maxHeight - TimerBodyLayout.verticalPadding,
                               ),
-                              clockRatio: context.isHeightCompact
-                                  ? TimerBodyLayout.phoneLandscapeClockRatio
-                                  : null,
+                              clockFirst: context.isHeightCompact,
                               top: topRow,
                               clock: clockArea,
                               controls: controls,

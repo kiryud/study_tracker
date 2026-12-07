@@ -1,7 +1,5 @@
 // 타이머 크기 반응형(2026-12-06 지시): 남는 공간을 시계가 채우고, 높이가 낮고
 // 폭이 넉넉하면(가로 폰) 시계 왼쪽·조작 오른쪽으로 좌우 배치.
-import 'dart:math' as math;
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
+import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/main.dart';
@@ -55,6 +54,11 @@ double _disc(WidgetTester t) => t.getSize(find.byType(PomodoroDiscWidget)).width
 
 Offset _play(WidgetTester t) => t.getCenter(find.byTooltip('시작'));
 
+Matcher _near(Offset o) => predicate<Offset>(
+  (p) => (p - o).distance < 0.5,
+  'within 0.5 of $o',
+);
+
 void main() {
   testWidgets('세로 폰: 위아래 배치, 시계가 남는 폭을 채움', (t) async {
     await _launch(t, const Size(400, 860));
@@ -96,18 +100,29 @@ void main() {
 
   for (final size in const [Size(844, 390), Size(740, 360)]) {
     final name = '${size.width.toInt()}x${size.height.toInt()}';
-    testWidgets('가로 폰 $name 포모도로: 시계 칸 60%·오른쪽 40%, 시계는 칸 높이에 맞춰 최대',
+    testWidgets('가로 폰 $name 포모도로: 시계 칸을 높이만큼 먼저, 오른쪽 칸은 나머지',
         (t) async {
       await _launch(t, size);
       final body = _body(t);
-      final w = body.size.width;
       final pager = t.getRect(find.byType(PageView));
-      expect(pager.width, closeTo((w - TimerBodyLayout.sideGap) * 0.6, 0.5));
-      expect(_disc(t), closeTo(math.min(pager.height, pager.width), 0.5));
-      // 오른쪽 칸은 시계 칸 + 간격 뒤에서 시작
+      // 시계 칸 = 몸통 높이만 한 정사각형(오른쪽 칸 최소 폭만은 남김),
+      // 시계는 칸을 꽉 채움
+      final h = body.size.height;
+      final want = h < body.size.width - TimerBodyLayout.sideGap - TimerBodyLayout.sideMinVisible
+          ? h
+          : body.size.width - TimerBodyLayout.sideGap - TimerBodyLayout.sideMinVisible;
+      expect(pager.height, closeTo(h, 0.5));
+      expect(pager.width, closeTo(want, 0.5));
+      expect(_disc(t), closeTo(want, 0.5));
+      expect(want, greaterThan(h * 0.95), reason: '시계가 높이에 거의 맞음');
+      // 오른쪽 칸은 시계 칸 + 간격 뒤에서 몸통 끝까지
+      final bodyRect = t.getRect(find.byType(TimerBodyLayout));
+      final play = t.getRect(find.byTooltip('시작'));
+      expect(play.left, greaterThan(pager.right + TimerBodyLayout.sideGap - 0.5));
+      expect(play.right, lessThanOrEqualTo(bodyRect.right + 0.5));
       expect(
-        t.getRect(find.byTooltip('시작')).left,
-        greaterThan(pager.right + TimerBodyLayout.sideGap - 0.5),
+        bodyRect.right - pager.right - TimerBodyLayout.sideGap,
+        greaterThanOrEqualTo(TimerBodyLayout.sideMinVisible - 0.5),
       );
       await _teardown(t);
     });
@@ -141,10 +156,11 @@ void main() {
   testWidgets('heightCompact는 높이 480 미만만', (t) async {
     await _launch(t, const Size(1280, 700));
     expect(t.element(find.byType(TimerBodyLayout)).isHeightCompact, isFalse);
-    expect(t.widget<TimerBodyLayout>(find.byType(TimerBodyLayout)).clockRatio, isNull);
+    expect(t.widget<TimerBodyLayout>(find.byType(TimerBodyLayout)).clockFirst, isFalse);
     await _teardown(t);
     await _launch(t, const Size(844, 390));
     expect(t.element(find.byType(TimerBodyLayout)).isHeightCompact, isTrue);
+    expect(t.widget<TimerBodyLayout>(find.byType(TimerBodyLayout)).clockFirst, isTrue);
     await _teardown(t);
   });
 
@@ -180,6 +196,27 @@ void main() {
     expect(digital.width, closeTo(disc, 0.5));
     await _teardown(t);
   });
+
+  for (final size in const [Size(400, 860), Size(844, 390), Size(740, 360), Size(1280, 800)]) {
+    final name = '${size.width.toInt()}x${size.height.toInt()}';
+    testWidgets('$name: 원판·숫자(세 표시 모두)가 같은 시계 칸의 정중앙', (t) async {
+      await _launch(t, size);
+      final cell = t.getRect(find.byType(PageView));
+      expect(t.getCenter(find.byType(PomodoroDiscWidget)), _near(cell.center));
+      for (final skin in NumberSkin.values) {
+        _notifier(t)
+          ..updateTimerSettings(skin: skin)
+          ..setPomoView(.countdown);
+        await _settle(t);
+        expect(t.getRect(find.byType(PageView)), cell, reason: '$skin: 칸이 그대로');
+        expect(t.getCenter(find.byType(DigitalClockDisplay)), _near(cell.center),
+            reason: '$skin');
+        _notifier(t).setPomoView(.dial);
+        await _settle(t);
+      }
+      await _teardown(t);
+    });
+  }
 
   testWidgets('마우스로 끌어도 스크롤(웹·DevicePreview)', (t) async {
     await _launch(t, const Size(400, 860));
