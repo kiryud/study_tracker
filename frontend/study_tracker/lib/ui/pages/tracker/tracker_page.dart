@@ -2595,6 +2595,8 @@ class _StopResultSheetOverlay extends ConsumerStatefulWidget {
 
 class _StopResultSheetOverlayState
     extends ConsumerState<_StopResultSheetOverlay> {
+  static const _resultButtonsHeight = 48.0;
+
   TrackerTarget? _target;
 
   @override
@@ -2615,284 +2617,322 @@ class _StopResultSheetOverlayState
         : levelTimes(st.tree, res.segments);
     final hasAnyTarget = _target != null && _target!.hasAny;
 
+    // 가운데 팝업: 폭 최대 560, 높이 화면의 90%까지. 내용만 스크롤하고
+    // 버튼은 오른쪽 아래에 떠 있게 고정(마지막 줄이 가리지 않게 아래 여백).
+    final maxH = MediaQuery.sizeOf(context).height * 0.9;
     return Container(
       color: Colors.black.withValues(alpha: 0.42),
-      alignment: Alignment.bottomCenter,
-      child: Container(
-        width: double.infinity,
-        constraints: const BoxConstraints(maxWidth: 560),
-        padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
-        decoration: BoxDecoration(
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(12),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 560, maxHeight: maxH),
+        child: Material(
+          key: const ValueKey('stop_result_dialog'),
           color: c.bg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          borderRadius: BorderRadius.circular(24),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 14),
-                  decoration: BoxDecoration(
-                    color: c.line,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+              SingleChildScrollView(
+                key: const ValueKey('stop_result_scroll'),
+                padding: const EdgeInsets.fromLTRB(
+                  22,
+                  20,
+                  22,
+                  _resultButtonsHeight + 28,
                 ),
-              ),
-              Text(
-                res.isExam ? '시험 결과' : '측정 결과',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: c.ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                StudyDateUtils.formatDurationSeconds(res.totalSeconds),
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w300,
-                  color: c.ink,
-                ),
-              ),
-              Text(
-                '${StudyDateUtils.formatHmFromEpochMs(res.startMs)} ~ ${StudyDateUtils.formatHmFromEpochMs(res.endMs)}${res.pauses > 0 ? ' · 일시정지 ${res.pauses}번' : ''}',
-                style: TextStyle(fontSize: 13, color: c.mute),
-              ),
-              if (res.isExam && res.examOutcomes != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.line),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final row in res.examOutcomes!)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 3),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                row.subjectName,
-                                style: TextStyle(
-                                  color: row.skipped ? c.mute : c.ink,
-                                  decoration: row.skipped
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
-                              ),
-                              Text(
-                                row.skipped
-                                    ? '건너뜀'
-                                    : (row.usedSeconds != null
-                                          ? '${StudyDateUtils.formatClockSeconds(row.usedSeconds!)} / ${row.plannedMinutes}:00'
-                                          : '—'),
-                                style: TextStyle(fontSize: 13, color: c.mute),
-                              ),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '시험 시간은 같은 노드에 기록되지만 공부 시간으로 세지 않아요.',
-                        style: TextStyle(fontSize: 12, color: c.mute),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      res.isExam ? '시험 결과' : '측정 결과',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: c.ink,
                       ),
-                    ],
-                  ),
-                ),
-              ],
-              // 계층별 시간: 이번 세션에 거친 노드와 조상, 노드마다 자기와
-              // 자손에서 잰 시간
-              if (levels.length > 1) ...[
-                const SizedBox(height: 14),
-                Text(
-                  '계층별 시간',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: c.mute,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  key: const ValueKey('result_levels'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.line),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      for (final lv in levels)
-                        Padding(
-                          key: ValueKey('result_level_${lv.node.id}'),
-                          padding: EdgeInsets.only(
-                            left: lv.depth * 14.0,
-                            top: 5,
-                            bottom: 5,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  lv.node.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 13, color: c.ink),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      StudyDateUtils.formatDurationSeconds(res.totalSeconds),
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w300,
+                        color: c.ink,
+                      ),
+                    ),
+                    Text(
+                      '${StudyDateUtils.formatHmFromEpochMs(res.startMs)} ~ ${StudyDateUtils.formatHmFromEpochMs(res.endMs)}${res.pauses > 0 ? ' · 일시정지 ${res.pauses}번' : ''}',
+                      style: TextStyle(fontSize: 13, color: c.mute),
+                    ),
+                    if (res.isExam && res.examOutcomes != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.line),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final row in res.examOutcomes!)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                StudyDateUtils.formatDurationSeconds(
-                                  lv.seconds,
-                                ),
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: c.ink,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      row.subjectName,
+                                      style: TextStyle(
+                                        color: row.skipped ? c.mute : c.ink,
+                                        decoration: row.skipped
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
+                                    ),
+                                    Text(
+                                      row.skipped
+                                          ? '건너뜀'
+                                          : (row.usedSeconds != null
+                                                ? '${StudyDateUtils.formatClockSeconds(row.usedSeconds!)} / ${row.plannedMinutes}:00'
+                                                : '—'),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: c.mute,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '시험 시간은 같은 노드에 기록되지만 공부 시간으로 세지 않아요.',
+                              style: TextStyle(fontSize: 12, color: c.mute),
+                            ),
+                          ],
                         ),
+                      ),
                     ],
-                  ),
-                ),
-              ],
-              // 스톱워치 구간: 저장 전에 무엇이었는지 적거나 고친다
-              if (!res.isExam && res.laps.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Text(
-                  '구간 ${res.laps.length}개',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: c.mute,
-                  ),
-                ),
-                for (final (idx, lap) in res.laps.indexed)
-                  _StopwatchLapRow(
-                    key: ValueKey('result_lap_${res.startMs}_$idx'),
-                    index: idx,
-                    lap: lap,
-                    splitSeconds:
-                        lap.elapsedSeconds -
-                        (idx == 0 ? 0.0 : res.laps[idx - 1].elapsedSeconds),
-                    onRename: (v) => notifier.renameStopwatchLap(idx, v),
-                  ),
-              ],
-              const SizedBox(height: 14),
-              Text(
-                '대상',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: c.mute,
-                ),
-              ),
-              const SizedBox(height: 6),
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () async {
-                  final picked = await showNodePickerSheet(
-                    context,
-                    title: '대상 바꾸기',
-                    start: _target?.nodeId,
-                  );
-                  if (picked != null) {
-                    setState(() => _target = picked);
-                  }
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.line),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    // 계층별 시간: 이번 세션에 거친 노드와 조상, 노드마다 자기와
+                    // 자손에서 잰 시간
+                    if (levels.length > 1) ...[
+                      const SizedBox(height: 14),
                       Text(
-                        hasAnyTarget ? st.formatTargetPath(_target) : '영역 없음',
+                        '계층별 시간',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: c.ink,
+                          color: c.mute,
                         ),
                       ),
-                      Text(
-                        hasAnyTarget
-                            ? '눌러서 바꾸기'
-                            : '영역이나 계획을 고르면 플래너에 "한 일"로 등록돼요',
-                        style: TextStyle(fontSize: 12, color: c.mute),
+                      const SizedBox(height: 6),
+                      Container(
+                        key: const ValueKey('result_levels'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.line),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            for (final lv in levels)
+                              Padding(
+                                key: ValueKey('result_level_${lv.node.id}'),
+                                padding: EdgeInsets.only(
+                                  left: lv.depth * 14.0,
+                                  top: 5,
+                                  bottom: 5,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        lv.node.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: c.ink,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      StudyDateUtils.formatDurationSeconds(
+                                        lv.seconds,
+                                      ),
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: c.ink,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ],
-                  ),
+                    // 스톱워치 구간: 저장 전에 무엇이었는지 적거나 고친다
+                    if (!res.isExam && res.laps.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        '구간 ${res.laps.length}개',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: c.mute,
+                        ),
+                      ),
+                      for (final (idx, lap) in res.laps.indexed)
+                        _StopwatchLapRow(
+                          key: ValueKey('result_lap_${res.startMs}_$idx'),
+                          index: idx,
+                          lap: lap,
+                          splitSeconds:
+                              lap.elapsedSeconds -
+                              (idx == 0
+                                  ? 0.0
+                                  : res.laps[idx - 1].elapsedSeconds),
+                          onRename: (v) => notifier.renameStopwatchLap(idx, v),
+                        ),
+                    ],
+                    const SizedBox(height: 14),
+                    Text(
+                      '대상',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: c.mute,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () async {
+                        final picked = await showNodePickerSheet(
+                          context,
+                          title: '대상 바꾸기',
+                          start: _target?.nodeId,
+                        );
+                        if (picked != null) {
+                          setState(() => _target = picked);
+                        }
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.line),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              hasAnyTarget
+                                  ? st.formatTargetPath(_target)
+                                  : '영역 없음',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: c.ink,
+                              ),
+                            ),
+                            Text(
+                              hasAnyTarget
+                                  ? '눌러서 바꾸기'
+                                  : '영역이나 계획을 고르면 플래너에 "한 일"로 등록돼요',
+                              style: TextStyle(fontSize: 12, color: c.mute),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              // 버튼은 한 줄. 좁으면 버튼 글자가 말줄임.
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: TextButton(
-                      onPressed: () {
-                        notifier.finalizeStopResult(
-                          registerToPlanner: false,
-                          chosenTarget: _target,
-                        );
-                        context.showAppSnackBar(
-                          '트래커 기록에만 남겼어요. 나중에 영역을 붙여 등록할 수 있어요.',
-                        );
-                      },
-                      child: const Text(
-                        '등록 없이 넘기기',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 14,
+                height: _resultButtonsHeight,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: DecoratedBox(
+                    key: const ValueKey('stop_result_buttons'),
+                    decoration: BoxDecoration(
+                      color: c.bg,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    // 버튼은 한 줄. 좁으면 버튼 글자가 말줄임.
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Flexible(
+                            child: TextButton(
+                              onPressed: () {
+                                notifier.finalizeStopResult(
+                                  registerToPlanner: false,
+                                  chosenTarget: _target,
+                                );
+                                context.showAppSnackBar(
+                                  '트래커 기록에만 남겼어요. 나중에 영역을 붙여 등록할 수 있어요.',
+                                );
+                              },
+                              child: const Text(
+                                '등록 없이 넘기기',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: FilledButton(
+                              onPressed: !hasAnyTarget
+                                  ? null
+                                  : () {
+                                      notifier.finalizeStopResult(
+                                        registerToPlanner: true,
+                                        chosenTarget: _target,
+                                      );
+                                      context.showAppSnackBar(
+                                        '플래너에 "한 일"로 등록했어요.',
+                                      );
+                                    },
+                              child: const Text(
+                                '플래너에 등록',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: FilledButton(
-                      onPressed: !hasAnyTarget
-                          ? null
-                          : () {
-                              notifier.finalizeStopResult(
-                                registerToPlanner: true,
-                                chosenTarget: _target,
-                              );
-                              context.showAppSnackBar('플래너에 "한 일"로 등록했어요.');
-                            },
-                      child: const Text(
-                        '플래너에 등록',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
