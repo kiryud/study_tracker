@@ -222,30 +222,42 @@ class SqliteService {
   }
 
   Future<Map<String, dynamic>> exportFullSnapshot() async {
-    final result = <String, dynamic>{
+    return {
       'dbFile': _currentDbFileName,
       'exportedAt': DateTime.now().toIso8601String(),
-      'collections': <String, dynamic>{},
+      'collections': await _readAllCollections(),
     };
-    final collections = result['collections'] as Map<String, dynamic>;
+  }
 
+  /// 지금 프로필 DB의 모든 칸. [loadCollection]과 같은 저장소 순서로 읽는다:
+  /// SQLite가 열려 있으면 SQLite, 아니면 SharedPreferences(웹·테스트),
+  /// 둘 다 못 쓰면 메모리.
+  Future<Map<String, dynamic>> _readAllCollections() async {
+    final out = <String, dynamic>{};
     if (_db != null) {
       try {
-        final rows = await _db!.query('app_store');
-        for (final r in rows) {
-          final key = r['collection'] as String;
-          final payload = r['payload'] as String;
-          collections[key] = jsonDecode(payload);
+        for (final r in await _db!.query('app_store')) {
+          out[r['collection'] as String] = jsonDecode(r['payload'] as String);
         }
-        return result;
+        return out;
       } catch (_) {}
     }
-
-    final memBucket = _memoryStore[_currentDbFileName] ?? const {};
-    for (final entry in memBucket.entries) {
-      collections[entry.key] = jsonDecode(entry.value);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final prefix = 'db:$_currentDbFileName:';
+      for (final k in prefs.getKeys()) {
+        if (!k.startsWith(prefix)) continue;
+        final raw = prefs.getString(k);
+        if (raw != null && raw.isNotEmpty) {
+          out[k.substring(prefix.length)] = jsonDecode(raw);
+        }
+      }
+      return out;
+    } catch (_) {}
+    for (final e in (_memoryStore[_currentDbFileName] ?? const {}).entries) {
+      out[e.key] = jsonDecode(e.value);
     }
-    return result;
+    return out;
   }
 
   Future<void> importFullSnapshot(Map<String, dynamic> snapshot) async {
