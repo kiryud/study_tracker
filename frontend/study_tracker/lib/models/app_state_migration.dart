@@ -177,6 +177,8 @@ Map<String, dynamic> _v4ToV5(Map<String, dynamic> j) {
 ///   기록 id 그대로(일시정지 시간이 들어 있는 채로 남는다).
 /// - 측정 중이던 것: 동시에 재던 하위 대상(children)은 버리고, 지금까지를 재던
 ///   노드의 구간 하나로 둔다(일시정지 중이면 닫힌 구간, 아니면 열린 구간).
+///   언제 쉬었는지는 모르므로 쉰 시간(pauseAccMs)만큼 구간 시작을 늦춰 구간
+///   길이가 잰 시간과 같게 한다.
 Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
   final raw = j['nodes'];
   final tree = NodeTree([
@@ -238,19 +240,20 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
     final startMs = r['startMs'] as int;
     final pausedAt = r['pausedAtMs'] as int?;
     r['sessionId'] ??= 's_$startMs';
+    final measuredFrom = startMs + ((r['pauseAccMs'] as int?) ?? 0);
     if (r['paused'] == true && pausedAt != null) {
       r['segments'] = [
-        if (pausedAt > startMs)
+        if (pausedAt > measuredFrom)
           {
             'nodeId': targetNode,
             'barId': targetBar,
-            'startMs': startMs,
+            'startMs': measuredFrom,
             'endMs': pausedAt,
           },
       ];
     } else {
       r['segments'] = <Map<String, dynamic>>[];
-      r['segStartMs'] = startMs;
+      r['segStartMs'] = measuredFrom;
     }
     j['activeRun'] = r;
   }

@@ -434,4 +434,36 @@ void main() {
     expect(gone.containsKey('activeExamRun'), isFalse);
     expect(AppState.initial().mergePersisted(gone).isMeasuring, isFalse);
   });
+
+  group('v3 → v4: 측정 중이던 것의 일시정지 시간은 구간에 넣지 않음', () {
+    Map<String, dynamic> v3Run({required bool paused}) => {
+      'schemaVersion': 3,
+      'trackerTarget': {'nodeId': 'n'},
+      'activeRun': {
+        'startMs': 0,
+        'pauseAccMs': 40000,
+        'paused': paused,
+        if (paused) 'pausedAtMs': 100000,
+      },
+    };
+
+    test('일시정지 중: 닫힌 구간 길이 = 잰 시간(60초)', () {
+      final st = AppState.initial().mergePersisted(
+        migrateAppStateJson(v3Run(paused: true)),
+      );
+      final seg = st.activeRun!.segments.single;
+      expect(seg.endMs - seg.startMs, 60000);
+      expect(st.activeRun!.elapsedSecondsAt(100000), 60);
+    });
+
+    test('재던 중: 열린 구간이 잰 시간만큼(지금 − 일시정지 합)', () {
+      final st = AppState.initial().mergePersisted(
+        migrateAppStateJson(v3Run(paused: false)),
+      );
+      final run = st.activeRun!;
+      final segs = run.segmentsClosedAt(100000, nodeId: 'n');
+      expect(segs.single.endMs - segs.single.startMs, 60000);
+      expect(run.elapsedSecondsAt(100000), 60);
+    });
+  });
 }
