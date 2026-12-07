@@ -122,13 +122,6 @@ class NavCapsuleBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: c.surf,
                 borderRadius: BorderRadius.circular(capsuleHeight / 2),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x1F000000),
-                    blurRadius: 10,
-                    offset: Offset(0, 2),
-                  ),
-                ],
               ),
               // 선택 칸이 캡슐 높이를 꽉 채우게(바깥과 안쪽 사이 빈틈 없음)
               child: Row(

@@ -693,28 +693,7 @@ class _NormalTimerView extends ConsumerWidget {
                             skin: st.numberSkin,
                             large: true,
                           ),
-                          // 계층별 시간은 구간 목록 칸 위쪽, 칸 높이의 절반까지만
-                          // (넘치면 그 안에서 스크롤). 숫자·버튼은 제자리.
-                          laps: showLevels
-                              ? LayoutBuilder(
-                                  builder: (context, box) => Column(
-                                    children: [
-                                      ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          maxHeight: box.maxHeight / 2,
-                                        ),
-                                        // 넘치면 지금 노드(맨 아래)가 먼저 보이게
-                                        child: const SingleChildScrollView(
-                                          reverse: true,
-                                          child: _LevelTimes(),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Expanded(child: lapList),
-                                    ],
-                                  ),
-                                )
-                              : lapList,
+                          laps: lapList,
                           controls: controls,
                           landscape: context.isHeightCompact,
                         )

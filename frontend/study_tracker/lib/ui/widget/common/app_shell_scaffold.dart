@@ -290,7 +290,11 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _openTrackerSub(TrackerSubTab sub) {
     final n = ref.read(appStateProvider.notifier);
     if (!n.canOpenTrackerSub(sub)) {
-      context.showAppSnackBar('측정 중에는 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.');
+      context.showAppSnackBar(
+        ref.read(appStateProvider).pendingStopResult != null
+            ? '측정 결과를 먼저 저장하거나 버려 주세요.'
+            : '측정 중에는 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
+      );
       return;
     }
     n.navigateTo(mainTab: .tracker, trackerSub: sub);

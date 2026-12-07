@@ -312,7 +312,10 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 측정 중에 다른 타이머 칸(포모도로 ↔ 스톱워치)으로는 못 간다.
   /// 시험·기록은 언제든. 막히면 false.
+  /// 트래커 칸을 열 수 있는지. 측정 결과 창이 떠 있으면(저장할지 고르는 중)
+  /// 지금 칸 말고는 모두 막고, 측정 중이면 다른 측정 칸만 막는다(시험·기록은 열림).
   bool canOpenTrackerSub(TrackerSubTab sub) {
+    if (state.pendingStopResult != null) return sub == state.trackerSubTab;
     final run = state.activeRun;
     return !(sub.isTimer && run != null && run.kind.tab != sub);
   }
