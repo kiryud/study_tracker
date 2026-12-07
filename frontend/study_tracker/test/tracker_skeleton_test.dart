@@ -310,7 +310,7 @@ void main() {
       expect(combined.top, lessThan(divider.top));
       expect(divider.bottom, lessThanOrEqualTo(single.top));
       // 과목별 템플릿을 고르면 대상 칸이 바뀜
-      final pick = st().examTemplates.firstWhere((x) => x.kind != '복합');
+      final pick = st().examTemplates.firstWhere((x) => x.kind == ExamKind.single);
       await t.tap(find.byKey(ValueKey('exam_tpl_${pick.id}')));
       await _settle(t);
       expect(st().selectedExamTemplate!.id, pick.id);

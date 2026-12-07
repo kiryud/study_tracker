@@ -1449,11 +1449,11 @@ class _ExamTimerView extends ConsumerWidget {
           final selected = st.selectedExamTemplate?.id;
           final combined = [
             for (final t in st.examTemplates)
-              if (t.kind == '복합') t,
+              if (t.kind == .combined) t,
           ];
           final single = [
             for (final t in st.examTemplates)
-              if (t.kind != '복합') t,
+              if (t.kind == .single) t,
           ];
           Widget title(String text) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -1504,7 +1504,7 @@ class _ExamTimerView extends ConsumerWidget {
                     Text(
                       [
                         tpl.area,
-                        if (tpl.kind == '복합') '${tpl.testOnlyItems.length}과목',
+                        if (tpl.kind == .combined) '${tpl.testOnlyItems.length}과목',
                         '${tpl.totalTestMinutes}분',
                       ].join(' · '),
                       maxLines: 1,

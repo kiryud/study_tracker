@@ -1231,7 +1231,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final tpl = ExamTemplate(
       id: 'ex_tpl_${DateTime.now().millisecondsSinceEpoch}',
       name: name.trim(),
-      kind: '단일',
+      kind: ExamKind.single,
       area: area,
       items: [
         ExamStepItem(

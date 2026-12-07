@@ -1010,14 +1010,14 @@ class ExamTemplate {
   const ExamTemplate({
     required this.id,
     required this.name,
-    required this.kind, // '단일' | '복합'
+    required this.kind,
     required this.area,
     required this.items,
   });
 
   final String id;
   final String name;
-  final String kind;
+  final ExamKind kind;
   final String area;
   final List<ExamStepItem> items;
 
@@ -1027,7 +1027,7 @@ class ExamTemplate {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
-    'kind': kind,
+    'kind': kind.key,
     'area': area,
     'items': items.map((e) => e.toJson()).toList(),
   };
@@ -1035,7 +1035,7 @@ class ExamTemplate {
   factory ExamTemplate.fromJson(Map<String, dynamic> j) => ExamTemplate(
     id: j['id'] as String,
     name: j['name'] as String,
-    kind: j['kind'] as String,
+    kind: ExamKind.fromKey(j['kind'] as String?),
     area: j['area'] as String,
     items: (j['items'] as List<dynamic>)
         .map((e) => ExamStepItem.fromJson(e as Map<String, dynamic>))

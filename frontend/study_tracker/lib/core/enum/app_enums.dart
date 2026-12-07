@@ -177,6 +177,19 @@ enum TimerKind {
       TimerKind.values.firstWhere((e) => e.key == k, orElse: () => .pomo);
 }
 
+/// 시험 템플릿 종류. 단일은 과목 하나, 복합(종합)은 여러 과목과 쉬는 시간.
+/// 저장 값([key])은 예전 문자열 그대로라 저장 형식은 바뀌지 않는다.
+enum ExamKind {
+  single('단일'),
+  combined('복합');
+
+  const ExamKind(this.key);
+  final String key;
+
+  static ExamKind fromKey(String? k) =>
+      ExamKind.values.firstWhere((e) => e.key == k, orElse: () => .single);
+}
+
 enum NumberSkin {
   plain('num', '숫자'),
   led('led', 'LED'),
