@@ -126,12 +126,47 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                 ),
               ),
               const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('닫기'),
-                ),
+              // 버튼 줄은 고정(내용만 스크롤)
+              Builder(
+                builder: (context) {
+                  final cur = _curOf(st);
+                  final treeStep = _chosenLaneId == null;
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: treeStep
+                            ? Text(
+                                cur == null ? '영역을 골라요' : st.tree.pathOf(cur),
+                                key: const ValueKey('picker_path'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, color: c.mute),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      const SizedBox(width: 10),
+                      OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('닫기', maxLines: 1),
+                      ),
+                      if (treeStep) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: FilledButton(
+                            onPressed: cur == null
+                                ? null
+                                : () => _pick(st, cur),
+                            child: Text(
+                              widget.verb ?? '이 노드로 재기',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -243,10 +278,15 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
     );
   }
 
+  /// 지금 열린 노드(없거나 지워졌으면 floor, 그것도 없으면 null=영역 목록)
+  String? _curOf(AppState st) => st.tree.contains(_cur)
+      ? _cur
+      : (st.tree.contains(widget.floor) ? widget.floor : null);
+
   Widget _buildTreeStep(AppColors c, AppState st) {
     final tree = st.tree;
     final lim = widget.floor;
-    final cur = tree.contains(_cur) ? _cur : (tree.contains(lim) ? lim : null);
+    final cur = _curOf(st);
     final trail = tree.ancestors(cur);
     // floor가 있으면 그 노드부터만 경로에 보인다
     final base = lim == null
@@ -314,31 +354,6 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
             style: TextStyle(fontSize: 13, color: c.mute),
           ),
         ],
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                cur == null ? '영역을 골라요' : tree.pathOf(cur),
-                key: const ValueKey('picker_path'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, color: c.mute),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: FilledButton(
-                onPressed: cur == null ? null : () => _pick(st, cur),
-                child: Text(
-                  widget.verb ?? '이 노드로 재기',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

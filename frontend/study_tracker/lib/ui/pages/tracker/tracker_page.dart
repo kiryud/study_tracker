@@ -27,6 +27,7 @@ import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/clipped_column.dart';
 import '../../widget/common/tracker_block_message.dart';
+import '../../widget/common/action_sheet.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -2011,118 +2012,73 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     final sCtrl = TextEditingController(text: startStr);
     final eCtrl = TextEditingController(text: endStr);
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.colors.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    await showActionSheet<void>(
+      context,
       builder: (ctx) {
-        final c = ctx.colors;
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              22,
-              14,
-              22,
-              22 + MediaQuery.viewInsetsOf(ctx).bottom,
+        return ActionSheet(
+          title: '기록 고치기',
+          description:
+              '${StudyDateUtils.formatYmdWeekFromEpochMs(log.startMs)}${log.registered ? ' · 플래너와 공유된 기록이라 고치면 양쪽에 반영돼요' : ''}',
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('취소', maxLines: 1),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '기록 고치기',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: c.ink,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                AllowWrap(
-                  child: Text(
-                    '${StudyDateUtils.formatYmdWeekFromEpochMs(log.startMs)}${log.registered ? ' · 플래너와 공유된 기록이라 고치면 양쪽에 반영돼요' : ''}',
-                    style: TextStyle(fontSize: 13, color: c.mute),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: sCtrl,
-                        decoration: const InputDecoration(
-                          labelText: '시작 (HH:MM)',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: eCtrl,
-                        decoration: const InputDecoration(
-                          labelText: '끝 (HH:MM)',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('취소'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () {
-                        final sMin = StudyDateUtils.parseMinutesOfDay(
-                          sCtrl.text,
-                        );
-                        final eMin = StudyDateUtils.parseMinutesOfDay(
-                          eCtrl.text,
-                        );
-                        if (eMin == sMin) {
-                          ctx.showAppSnackBar('끝 시각이 시작 시각보다 뒤여야 해요.');
-                          return;
-                        }
-                        // 기록이 시작한 달력 날짜(기기 시간대)의 시:분. 끝이
-                        // 시작보다 이르면 자정을 넘긴 것(다음 날)
-                        final baseDay = StudyDateUtils.dayIndexFromEpochMs(
-                          log.startMs,
-                        );
-                        final newStart = StudyDateUtils.epochMsAt(
-                          baseDay,
-                          sMin,
-                        );
-                        final newEnd = StudyDateUtils.epochMsAt(
-                          baseDay,
-                          eMin > sMin ? eMin : eMin + 24 * 60,
-                        );
+            FilledButton(
+              onPressed: () {
+                final sMin = StudyDateUtils.parseMinutesOfDay(sCtrl.text);
+                final eMin = StudyDateUtils.parseMinutesOfDay(eCtrl.text);
+                if (eMin == sMin) {
+                  ctx.showAppSnackBar('끝 시각이 시작 시각보다 뒤여야 해요.');
+                  return;
+                }
+                // 기록이 시작한 달력 날짜(기기 시간대)의 시:분. 끝이
+                // 시작보다 이르면 자정을 넘긴 것(다음 날)
+                final baseDay = StudyDateUtils.dayIndexFromEpochMs(log.startMs);
+                final newStart = StudyDateUtils.epochMsAt(baseDay, sMin);
+                final newEnd = StudyDateUtils.epochMsAt(
+                  baseDay,
+                  eMin > sMin ? eMin : eMin + 24 * 60,
+                );
 
-                        ref
-                            .read(appStateProvider.notifier)
-                            .editTrackerLog(
-                              logId: log.id,
-                              startMs: newStart,
-                              endMs: newEnd,
-                            );
-                        Navigator.of(ctx).pop();
-                        context.showAppSnackBar('기록을 고쳤어요.');
-                      },
-                      child: const Text('저장'),
+                ref
+                    .read(appStateProvider.notifier)
+                    .editTrackerLog(
+                      logId: log.id,
+                      startMs: newStart,
+                      endMs: newEnd,
+                    );
+                Navigator.of(ctx).pop();
+                context.showAppSnackBar('기록을 고쳤어요.');
+              },
+              child: const Text('저장', maxLines: 1),
+            ),
+          ],
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: sCtrl,
+                    decoration: const InputDecoration(
+                      labelText: '시작 (HH:MM)',
+                      border: OutlineInputBorder(),
                     ),
-                  ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: eCtrl,
+                    decoration: const InputDecoration(
+                      labelText: '끝 (HH:MM)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         );
       },
     );

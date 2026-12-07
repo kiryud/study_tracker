@@ -12,11 +12,11 @@ import '../../../../models/app_stats.dart';
 import '../../../../models/domain_models.dart';
 import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
-import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
 import '../../../../models/occupancy.dart';
 import '../../../../models/plan_progress.dart';
 import '../../../../core/utils/new_id.dart';
+import '../../../widget/common/action_sheet.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -504,83 +504,52 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
     _TimedDisplayItem item,
   ) {
     final notifier = ref.read(appStateProvider.notifier);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.colors.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        final c = ctx.colors;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: c.ink,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                AllowWrap(
-                  child: Text(
-                    '${StudyDateUtils.formatMonthDayWeek(day)} · ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
-                    style: TextStyle(fontSize: 13, color: c.mute),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('나가기'),
-                    ),
-                    if (item.kind == 'meas')
-                      OutlinedButton(
-                        onPressed: () {
-                          Navigator.of(ctx).pop();
-                          notifier.navigateTo(
-                            mainTab: .tracker,
-                            trackerSub: .log,
-                          );
-                        },
-                        child: const Text('트래커 기록에서 보기'),
-                      ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        notifier.startRetroDraft(
-                          RetroDocument(
-                            id: newId('retro'),
-                            date: st.todayIndex,
-                            title: '',
-                            units: [
-                              RetroUnit(
-                                kind: 'memo',
-                                thought:
-                                    '${StudyDateUtils.formatMonthDayWeek(day)} ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} ${item.title}: ',
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      child: const Text('회고하기'),
+    showActionSheet<void>(
+      context,
+      builder: (ctx) => ActionSheet(
+        title: item.title,
+        description:
+            '${StudyDateUtils.formatMonthDayWeek(day)} · ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('나가기', maxLines: 1),
+          ),
+          if (item.kind == 'meas')
+            OutlinedButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                notifier.navigateTo(mainTab: .tracker, trackerSub: .log);
+              },
+              child: const Text(
+                '트래커 기록에서 보기',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              notifier.startRetroDraft(
+                RetroDocument(
+                  id: newId('retro'),
+                  date: st.todayIndex,
+                  title: '',
+                  units: [
+                    RetroUnit(
+                      kind: 'memo',
+                      thought:
+                          '${StudyDateUtils.formatMonthDayWeek(day)} ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} ${item.title}: ',
                     ),
                   ],
                 ),
-              ],
-            ),
+              );
+            },
+            child: const Text('회고하기', maxLines: 1),
           ),
-        );
-      },
+        ],
+        children: const [],
+      ),
     );
   }
 

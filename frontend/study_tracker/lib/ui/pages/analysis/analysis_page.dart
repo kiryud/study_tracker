@@ -89,111 +89,125 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     int eDay = st.todayIndex;
     final selectedLanes = <String>{};
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.colors.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    Future<int?> pickDay(BuildContext ctx, int initial) async {
+      final d = await showDatePicker(
+        context: ctx,
+        initialDate: StudyDateUtils.dateFromDayIndex(initial),
+        firstDate: StudyDateUtils.dateFromDayIndex(0),
+        lastDate: StudyDateUtils.dateFromDayIndex(
+          StudyDateUtils.totalWeeks * 7 - 1,
+        ),
+      );
+      return d == null ? null : StudyDateUtils.dayIndexFromDate(d);
+    }
+
+    await showActionSheet<void>(
+      context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              22,
-              14,
-              22,
-              22 + MediaQuery.viewInsetsOf(ctx).bottom,
+        builder: (ctx, setLocal) => ActionSheet(
+          title: '보기 만들기',
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('취소', maxLines: 1),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            FilledButton(
+              key: const ValueKey('view_save'),
+              onPressed: () {
+                final cv = CustomAnalysisView(
+                  id: newId('cv'),
+                  name: nameCtrl.text.trim().isEmpty
+                      ? '내 보기'
+                      : nameCtrl.text.trim(),
+                  startDay: sDay,
+                  endDay: eDay,
+                  lanes: selectedLanes.isEmpty ? null : selectedLanes.toList(),
+                );
+                ref.read(appStateProvider.notifier).addCustomAnalysisView(cv);
+                setState(() => _preset = cv.id);
+                Navigator.of(ctx).pop();
+                context.showAppSnackBar('보기를 만들었어요.');
+              },
+              child: const Text('저장', maxLines: 1),
+            ),
+          ],
+          children: [
+            TextField(
+              controller: nameCtrl,
+              maxLines: 1,
+              decoration: const InputDecoration(
+                labelText: '이름',
+                hintText: '예: 수능 수학 · 최근 30일',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
               children: [
-                Text(
-                  '보기 만들기',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: ctx.colors.ink,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: '이름',
-                    hintText: '예: 수능 수학 · 최근 30일',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ChipRow(
-                  spacing: 6,
-                  children: [
-                    for (final l in st.lanes)
-                      FilterChip(
-                        label: Text(
-                          l.shortLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        selected: selectedLanes.contains(l.id),
-                        onSelected: (on) => setLocal(() {
-                          if (on) {
-                            selectedLanes.add(l.id);
-                          } else {
-                            selectedLanes.remove(l.id);
-                          }
-                        }),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text(
-                        '취소',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                Expanded(
+                  child: OutlinedButton(
+                    key: const ValueKey('view_start'),
+                    onPressed: () async {
+                      final d = await pickDay(ctx, sDay);
+                      if (d != null) {
+                        setLocal(() {
+                          sDay = d;
+                          if (eDay < d) eDay = d;
+                        });
+                      }
+                    },
+                    child: Text(
+                      '시작: ${StudyDateUtils.formatMonthDayWeek(sDay)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () {
-                        final cv = CustomAnalysisView(
-                          id: newId('cv'),
-                          name: nameCtrl.text.trim().isEmpty
-                              ? '내 보기'
-                              : nameCtrl.text.trim(),
-                          startDay: sDay,
-                          endDay: eDay,
-                          lanes: selectedLanes.isEmpty
-                              ? null
-                              : selectedLanes.toList(),
-                        );
-                        ref
-                            .read(appStateProvider.notifier)
-                            .addCustomAnalysisView(cv);
-                        setState(() => _preset = cv.id);
-                        Navigator.of(ctx).pop();
-                        context.showAppSnackBar('보기를 만들었어요.');
-                      },
-                      child: const Text(
-                        '저장',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    key: const ValueKey('view_end'),
+                    onPressed: () async {
+                      final d = await pickDay(ctx, eDay);
+                      if (d != null) {
+                        setLocal(() {
+                          eDay = d;
+                          if (sDay > d) sDay = d;
+                        });
+                      }
+                    },
+                    child: Text(
+                      '끝: ${StudyDateUtils.formatMonthDayWeek(eDay)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 12),
+            ChipRow(
+              spacing: 6,
+              children: [
+                for (final l in st.lanes)
+                  FilterChip(
+                    label: Text(
+                      l.shortLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    selected: selectedLanes.contains(l.id),
+                    onSelected: (on) => setLocal(() {
+                      if (on) {
+                        selectedLanes.add(l.id);
+                      } else {
+                        selectedLanes.remove(l.id);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
