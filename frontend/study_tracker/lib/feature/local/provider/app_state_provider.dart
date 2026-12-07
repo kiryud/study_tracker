@@ -1612,7 +1612,10 @@ class AppStateNotifier extends Notifier<AppState> {
     String startHhMm = '09:00',
     String endHhMm = '10:30',
     bool connectReviewCycle = false,
+    int total = 0,
+    String unit = '',
   }) {
+    assert(total >= 0);
     final lane = state.laneById(laneId);
     final finalTitle = title.trim().isNotEmpty
         ? title.trim()
@@ -1643,8 +1646,8 @@ class AppStateNotifier extends Notifier<AppState> {
         kind: kind,
         startDay: startDay,
         endDay: safeEnd,
-        total: kind == '해야 하는 것' ? 5 : 0,
-        unit: kind == '해야 하는 것' ? '단계' : '',
+        total: total,
+        unit: unit.trim(),
         isNew: true,
         connectReviewCycle: connectReviewCycle,
       );

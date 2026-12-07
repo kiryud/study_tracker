@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/enum/app_enums.dart';
@@ -531,6 +532,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   late final TextEditingController _startHhMmCtrl;
   late final TextEditingController _endHhMmCtrl;
   late final TextEditingController _amountCtrl;
+
+  /// '해야 하는 것' 계획의 분량(총량)과 단위. 총량은 사용자가 넣는다.
+  late final TextEditingController _totalCtrl;
+  late final TextEditingController _unitCtrl;
   late final TextEditingController _reasonCtrl;
   late final TextEditingController _tplNameCtrl;
 
@@ -554,6 +559,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _startHhMmCtrl = TextEditingController(text: widget.spec.startHhMm);
     _endHhMmCtrl = TextEditingController(text: widget.spec.endHhMm);
     _amountCtrl = TextEditingController();
+    _totalCtrl = TextEditingController();
+    _unitCtrl = TextEditingController();
     _reasonCtrl = TextEditingController();
     _tplNameCtrl = TextEditingController();
     _tplDayCtrls = [for (var k = 0; k < 7; k++) TextEditingController()];
@@ -566,6 +573,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _startHhMmCtrl.dispose();
     _endHhMmCtrl.dispose();
     _amountCtrl.dispose();
+    _totalCtrl.dispose();
+    _unitCtrl.dispose();
     _reasonCtrl.dispose();
     _tplNameCtrl.dispose();
     for (final d in _tplDayCtrls) {
@@ -597,6 +606,10 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           startHhMm: _startHhMmCtrl.text,
           endHhMm: _endHhMmCtrl.text,
           connectReviewCycle: _connectReviewCycle,
+          total: _kind == '해야 하는 것'
+              ? (int.tryParse(_totalCtrl.text.trim()) ?? 0)
+              : 0,
+          unit: _kind == '해야 하는 것' ? _unitCtrl.text : '',
         );
         context.showAppSnackBar(
           _kind == '일정식' ? '일정식 계획을 시간 위에 놓았어요.' : '계획을 캘린더에 놓았어요.',
@@ -857,6 +870,38 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
               ),
             ],
             if (_kind == '해야 하는 것') ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('plan_total'),
+                      controller: _totalCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLines: 1,
+                      decoration: const InputDecoration(
+                        labelText: '분량',
+                        hintText: '예: 6',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('plan_unit'),
+                      controller: _unitCtrl,
+                      maxLines: 1,
+                      decoration: const InputDecoration(
+                        labelText: '단위',
+                        hintText: '예: 단원',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 10),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
