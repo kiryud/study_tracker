@@ -329,6 +329,18 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 확인 항목의 사유 입력을 플래너에서 열어 달라고 요청한다(플래너 캘린더로 이동).
+  void requestCheckReason(String checkId) {
+    navigateTo(mainTab: .planner, plannerSub: .calendar);
+    state = state.copyWith(pendingReasonCheckId: checkId);
+  }
+
+  /// 플래너가 사유 입력 요청을 받았으면 비운다.
+  void clearCheckReasonRequest() {
+    if (state.pendingReasonCheckId == null) return;
+    state = state.copyWith(clearPendingReasonCheckId: true);
+  }
+
   void setSettingsAnchor(String? anchor) {
     if (anchor == null) {
       state = state.copyWith(clearSettingsAnchor: true);

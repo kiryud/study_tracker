@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../ui/pages/auth/auth_pages.dart';
 import '../../ui/pages/dashboard/dashboard_page.dart';
+import '../../ui/pages/notifications/notification_inbox_page.dart';
 import '../../ui/pages/planner/area_and_templates_views.dart';
 import '../../ui/pages/settings/settings_pages.dart';
 import '../../ui/widget/common/app_shell_scaffold.dart';
@@ -16,6 +17,7 @@ enum AppPage {
   profile,
   syncPage,
   specialList,
+  notifications,
 }
 
 extension AppPageExtension on AppPage {
@@ -32,5 +34,6 @@ extension AppPageExtension on AppPage {
     .profile => const ProfilePage(),
     .syncPage => const SyncPage(),
     .specialList => const SpecialListPage(),
+    .notifications => const NotificationInboxPage(),
   };
 }

@@ -11,6 +11,7 @@ import '../../../core/extensions/context_extensions.dart';
 import 'nav_tab_bar.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
+import '../../../models/inbox.dart';
 import '../../pages/analysis/analysis_page.dart';
 import '../../pages/dashboard/dashboard_page.dart';
 import '../../pages/planner/planner_page.dart';
@@ -143,36 +144,34 @@ class _HomePageState extends ConsumerState<HomePage> {
                         )
                       else
                         const SizedBox(width: 12),
+                      // 제목과 (플래너 캘린더) 기간을 한 줄로: 제목이 먼저, 모자라면 뒤가 잘림
                       Expanded(
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _appBarTitle(st),
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600,
-                                  color: c.ink,
-                                ),
-                              ),
+                        child: Text.rich(
+                          TextSpan(
+                            text: _appBarTitle(st),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: c.ink,
                             ),
-                            if (st.mainTab == .planner &&
-                                st.plannerSubTab == .calendar) ...[
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  '2025 ~ 2029',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 13, color: c.mute),
+                            children: [
+                              if (st.mainTab == .planner &&
+                                  st.plannerSubTab == .calendar)
+                                TextSpan(
+                                  text: '  2025 ~ 2029',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                    color: c.mute,
+                                  ),
                                 ),
-                              ),
                             ],
-                          ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      // 오른쪽: 도움말 · 프로필 · 전체 메뉴
+                      // 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴
                       IconButton(
                         tooltip: '도움말',
                         onPressed: () =>
@@ -193,6 +192,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                               color: c.mute,
                             ),
                           ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: '알림',
+                        onPressed: () =>
+                            context.push(AppPage.notifications.path),
+                        icon: Badge(
+                          isLabelVisible: st.inboxCount > 0,
+                          label: Text(badgeText(st.inboxCount)),
+                          child: const Icon(LucideIcons.bell),
                         ),
                       ),
                       IconButton(

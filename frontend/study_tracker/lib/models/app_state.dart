@@ -23,6 +23,7 @@ class AppState {
     required this.trackerPanelCollapsed,
     required this.pinnedPlannerMain,
     required this.settingsAnchor,
+    this.pendingReasonCheckId,
     // 대시보드 설정
     required this.showMotivationBand,
     required this.motivationQuote,
@@ -119,6 +120,10 @@ class AppState {
   final bool trackerPanelCollapsed;
   final String pinnedPlannerMain; // 'calendar' | 'areas'
   final String? settingsAnchor;
+
+  /// 플래너에 사유 입력을 열어 달라는 일회성 요청(알림함·특이사항 목록에서).
+  /// 저장하지 않고, 플래너가 받으면 바로 비운다.
+  final String? pendingReasonCheckId;
 
   final bool showMotivationBand;
   final String motivationQuote;
@@ -345,6 +350,8 @@ class AppState {
     String? pinnedPlannerMain,
     String? settingsAnchor,
     bool clearSettingsAnchor = false,
+    String? pendingReasonCheckId,
+    bool clearPendingReasonCheckId = false,
     bool? showMotivationBand,
     String? motivationQuote,
     List<String>? dashboardWidgets,
@@ -430,6 +437,9 @@ class AppState {
       pinnedPlannerMain: pinnedPlannerMain ?? this.pinnedPlannerMain,
       settingsAnchor:
           clearSettingsAnchor ? null : (settingsAnchor ?? this.settingsAnchor),
+      pendingReasonCheckId: clearPendingReasonCheckId
+          ? null
+          : (pendingReasonCheckId ?? this.pendingReasonCheckId),
       showMotivationBand: showMotivationBand ?? this.showMotivationBand,
       motivationQuote: motivationQuote ?? this.motivationQuote,
       dashboardWidgets: dashboardWidgets ?? this.dashboardWidgets,

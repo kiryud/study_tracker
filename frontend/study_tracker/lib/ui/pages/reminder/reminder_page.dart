@@ -14,6 +14,7 @@ import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/nav_tab_bar.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/routine_quantity_sheet.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -26,94 +27,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
   String? _inputBranchType; // 'routine' | 'review' | 'todo'
   bool _showCompletedTodos = false;
 
-  Future<void> _openRoutineQuantitySheet(RoutineEntry routine) async {
-    int val = routine.qtyVal;
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.colors.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) {
-          final c = ctx.colors;
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${routine.title} 수량',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: c.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  AllowWrap(child: Text(
-                    '목표 ${routine.qtyGoal}${routine.qtyUnit}. 목표에 닿으면 했음으로 체크돼요.',
-                    style: TextStyle(fontSize: 13, color: c.mute),
-                  )),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        onPressed: () =>
-                            setLocal(() => val = (val - 5).clamp(0, 9999)),
-                        icon: const Icon(LucideIcons.minus),
-                      ),
-                      SizedBox(
-                        width: 96,
-                        child: Center(
-                          child: Text(
-                            '$val${routine.qtyUnit}',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: c.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () =>
-                            setLocal(() => val = (val + 5).clamp(0, 9999)),
-                        icon: const Icon(LucideIcons.plus),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text('취소'),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: () {
-                          ref
-                              .read(appStateProvider.notifier)
-                              .updateRoutineQuantity(routine.id, val);
-                          Navigator.of(ctx).pop();
-                        },
-                        child: const Text('저장'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Future<void> _openRoutineQuantitySheet(RoutineEntry routine) =>
+      showRoutineQuantitySheet(context, ref, routine);
 
   Future<void> _openTodoDueSheet(AppState st, TodoEntry todo) async {
     int chosenDay = todo.dueDay ?? (st.todayIndex + 3);

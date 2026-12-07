@@ -13,6 +13,7 @@ import 'views/infinite_calendar_view.dart';
 import 'views/standard_calendar_views.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
+import '../../widget/common/check_resolve_dialog.dart';
 
 class _ActivePlannerInput {
   const _ActivePlannerInput({
@@ -164,43 +165,17 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
       return;
     }
 
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ck.title),
-        content: Text(
-          '${StudyDateUtils.formatMonthDayWeek(ck.day)} · ${st.laneById(ck.laneId)?.path ?? ''} · ${ck.kindLabel}\n시간이 지났는데 기록이 없어요. 했나요?',
+    showCheckResolveDialog(
+      context,
+      ref,
+      st,
+      ck,
+      onNotDone: () => setState(
+        () => _activeInput = _ActivePlannerInput(
+          type: 'reason',
+          day: ck.day,
+          linkedCheck: ck,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('나중에'),
-          ),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: context.colors.amber,
-            ),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              setState(
-                () => _activeInput = _ActivePlannerInput(
-                  type: 'reason',
-                  day: ck.day,
-                  linkedCheck: ck,
-                ),
-              );
-            },
-            child: const Text('못 했음'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              ref.read(appStateProvider.notifier).markCheckDone(ck.id);
-              context.showAppSnackBar('했음으로 확인했어요.');
-            },
-            child: const Text('했음'),
-          ),
-        ],
       ),
     );
   }
@@ -233,11 +208,31 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     );
   }
 
+  /// 알림함·특이사항 목록에서 온 사유 입력 요청을 받아 연다.
+  void _takeReasonRequest() {
+    final st = ref.read(appStateProvider);
+    final id = st.pendingReasonCheckId;
+    if (id == null || !mounted) return;
+    ref.read(appStateProvider.notifier).clearCheckReasonRequest();
+    final ck = st.checks.where((x) => x.id == id && x.isOpen).firstOrNull;
+    if (ck == null) return;
+    setState(
+      () => _activeInput = _ActivePlannerInput(
+        type: 'reason',
+        day: ck.day,
+        linkedCheck: ck,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
+    if (st.pendingReasonCheckId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeReasonRequest());
+    }
 
     if (_activeInput != null) {
       return _PlannerInputScreen(
