@@ -568,9 +568,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             (k) => st.todayIndex - 6 + k + _weekWidgetOffset * 7,
           );
         } else {
-          final mon =
-              st.todayIndex - (st.todayIndex % 7) + _weekWidgetOffset * 7;
-          days = List.generate(7, (k) => mon + k);
+          final first = st.weekStartOf(st.todayIndex) + _weekWidgetOffset * 7;
+          days = List.generate(7, (k) => first + k);
         }
         final vals = days
             .map((d) => d > st.todayIndex ? null : _dayMinutes(st, d))
@@ -880,7 +879,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         if (per == 'month') {
           span = monthOf(monthOf(st.todayIndex).s - 1);
         } else {
-          final mon = mondayOf(st.todayIndex) - 7;
+          final mon = st.weekStartOf(st.todayIndex) - 7;
           span = (s: mon, e: mon + 6);
         }
         final spanMins = totalMinutes(st, span.s, span.e);

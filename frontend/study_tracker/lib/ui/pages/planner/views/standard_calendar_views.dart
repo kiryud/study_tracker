@@ -145,7 +145,7 @@ class YearCalendarView extends ConsumerWidget {
           DateTime.utc(year, month, 1),
         );
         final daysInMonth = DateTime.utc(year, month + 1, 0).day;
-        final leadingBlanks = ((firstDayIdx % 7) + 7) % 7;
+        final leadingBlanks = firstDayIdx - st.weekStartOf(firstDayIdx);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +167,7 @@ class YearCalendarView extends ConsumerWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                for (final wd in StudyDateUtils.weekdaysKo)
+                for (final wd in StudyDateUtils.weekdaysFrom(st.weekStartDay))
                   Expanded(
                     child: Center(
                       child: Text(
@@ -254,9 +254,9 @@ class MonthCalendarView extends ConsumerWidget {
     final first = StudyDateUtils.dayIndexFromDate(
       DateTime.utc(dObj.year, dObj.month, 1),
     );
-    final start = first - (((first % 7) + 7) % 7);
+    final start = st.weekStartOf(first);
     final daysInMonth = DateTime.utc(dObj.year, dObj.month + 1, 0).day;
-    final weeks = ((((first % 7) + 7) % 7 + daysInMonth) / 7).ceil();
+    final weeks = ((first - start + daysInMonth) / 7).ceil();
     final openChecks = st.checks.where((x) => x.isOpen).toList();
 
     return Column(
@@ -268,7 +268,7 @@ class MonthCalendarView extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              for (final wd in StudyDateUtils.weekdaysKo)
+              for (final wd in StudyDateUtils.weekdaysFrom(st.weekStartDay))
                 Expanded(
                   child: Center(
                     child: Text(
@@ -602,7 +602,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
         : (context.bodyWindowSize.isCompact ? 40.0 : 44.0);
     final startDay = isSingleDay
         ? widget.cursorDay
-        : widget.cursorDay - (((widget.cursorDay % 7) + 7) % 7);
+        : st.weekStartOf(widget.cursorDay);
     final days = List.generate(widget.daysCount, (k) => startDay + k);
     final openChecks = st.checks.where((x) => x.isOpen).toList();
     const leftAxisW = 44.0;

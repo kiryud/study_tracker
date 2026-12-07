@@ -128,7 +128,6 @@ int percentOf(int part, int whole) =>
 }
 
 /// 월요일 시작 주: [day]가 속한 주의 월요일
-int mondayOf(int day) => day - (((day % 7) + 7) % 7);
 
 /// [day]가 속한 달의 첫날과 끝날
 ({int s, int e}) monthOf(int day) {
@@ -159,11 +158,11 @@ int sessionCountOf(AppState st, String nodeId, int startDay, int endDay) {
 /// 재지 않은 첫 계획과 이번 주 잰 횟수. 없으면 null.
 ({PlanBar bar, int weekCount})? habitSuggestion(AppState st) {
   final today = st.todayIndex;
-  final mon = mondayOf(today);
+  final weekStart = st.weekStartOf(today);
   for (final b in st.bars) {
     if (b.unit != '회' || b.startDay > today || b.endDay < today) continue;
     if (sessionCountOf(st, b.laneId, today, today) > 0) continue;
-    return (bar: b, weekCount: sessionCountOf(st, b.laneId, mon, today));
+    return (bar: b, weekCount: sessionCountOf(st, b.laneId, weekStart, today));
   }
   return null;
 }

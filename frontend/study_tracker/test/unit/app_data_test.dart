@@ -172,7 +172,7 @@ void main() {
 
   group('통계는 기록에서 계산', () {
     final today = _base().todayIndex;
-    final mon = mondayOf(today);
+    final mon = _base().weekStartOf(today);
 
     test('데이터가 없으면 0', () {
       final st = _base();

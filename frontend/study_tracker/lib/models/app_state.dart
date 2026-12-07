@@ -95,7 +95,8 @@ class AppState {
     required this.customAnalysisViews,
     required this.retros,
     this.editingRetroDraft,
-  }) : assert(
+  }) : assert(weekStartDay >= 0 && weekStartDay < 7, '주 시작 요일은 0(월)~6(일)'),
+       assert(
          activeRun == null || activeExamRun == null,
          '측정은 한 번에 하나: 일반 타이머와 시험이 동시에 진행될 수 없다',
        ),
@@ -147,7 +148,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 11;
+  static const schemaVersion = 12;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -192,8 +193,15 @@ class AppState {
   final List<String> dashboardWidgets;
   final Map<String, String> dashboardPeriods;
 
-  final String weekStartDay;
+  /// 주 시작 요일(0=월 … 6=일)
+  final int weekStartDay;
   final String dayStartTime;
+
+  /// 하루 시작 시각으로 고를 수 있는 값(설정·나에게 맞추기가 같이 씀)
+  static const dayStartChoices = ['00:00', '03:00', '04:00', '05:00', '06:00'];
+
+  /// [day]가 속한 주의 첫날(주 시작 요일 기준)
+  int weekStartOf(int day) => StudyDateUtils.weekStartOf(day, weekStartDay);
   final bool pushReviewEnabled;
   final bool pushRoutineEnabled;
   final CalendarViewMode calendarViewMode;
@@ -323,7 +331,7 @@ class AppState {
         'stat',
       ],
       dashboardPeriods: const {'week': 'week', 'stat': 'week'},
-      weekStartDay: '월',
+      weekStartDay: 0,
       dayStartTime: dayStart,
       pushReviewEnabled: true,
       pushRoutineEnabled: false,
@@ -477,7 +485,7 @@ class AppState {
     String? motivationQuote,
     List<String>? dashboardWidgets,
     Map<String, String>? dashboardPeriods,
-    String? weekStartDay,
+    int? weekStartDay,
     String? dayStartTime,
     bool? pushReviewEnabled,
     bool? pushRoutineEnabled,
@@ -752,7 +760,7 @@ class AppState {
             (k, v) => MapEntry(k, v as String),
           ) ??
           dashboardPeriods,
-      weekStartDay: (j['weekStartDay'] as String?) ?? weekStartDay,
+      weekStartDay: (j['weekStartDay'] as int?) ?? weekStartDay,
       dayStartTime: (j['dayStartTime'] as String?) ?? dayStartTime,
       pushReviewEnabled: (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
       pushRoutineEnabled:

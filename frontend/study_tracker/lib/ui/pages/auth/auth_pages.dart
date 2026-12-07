@@ -6,7 +6,9 @@ import '../../../app/router/app_page.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/models/result.dart';
+import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/allow_wrap.dart';
@@ -464,8 +466,9 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   int _step = 0;
 
   ThemeSetting _theme = .system;
-  final _weekStartCtrl = TextEditingController();
-  final _dayStartCtrl = TextEditingController();
+  // 주 시작 요일·하루 시작 시각은 설정과 같은 선택지에서 고른다
+  late int _weekStart = ref.read(appStateProvider).weekStartDay;
+  late String _dayStart = ref.read(appStateProvider).dayStartTime;
   final _areaCtrl = TextEditingController();
   final _focusCtrl = TextEditingController();
   final _breakCtrl = TextEditingController();
@@ -513,8 +516,6 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
 
   @override
   void dispose() {
-    _weekStartCtrl.dispose();
-    _dayStartCtrl.dispose();
     _areaCtrl.dispose();
     _focusCtrl.dispose();
     _breakCtrl.dispose();
@@ -540,8 +541,8 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
         .read(appStateProvider.notifier)
         .applyOnboardingSettings(
           theme: _theme,
-          weekStart: _weekStartCtrl.text,
-          dayStart: _dayStartCtrl.text,
+          weekStart: _weekStart,
+          dayStart: _dayStart,
           firstAreaName: _areaCtrl.text,
           focusMin: int.tryParse(_focusCtrl.text.trim()),
           breakMin: int.tryParse(_breakCtrl.text.trim()),
@@ -677,24 +678,34 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
         return Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _weekStartCtrl,
+              child: DropdownButtonFormField<int>(
+                initialValue: _weekStart,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: '주 시작 요일',
-                  hintText: '월',
                   border: OutlineInputBorder(),
                 ),
+                items: [
+                  for (final (i, w) in StudyDateUtils.weekdaysKo.indexed)
+                    DropdownMenuItem(value: i, child: Text('$w요일')),
+                ],
+                onChanged: (v) => setState(() => _weekStart = v ?? _weekStart),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                controller: _dayStartCtrl,
+              child: DropdownButtonFormField<String>(
+                initialValue: _dayStart,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: '하루 시작 시각',
-                  hintText: '04:00',
                   border: OutlineInputBorder(),
                 ),
+                items: [
+                  for (final t in AppState.dayStartChoices)
+                    DropdownMenuItem(value: t, child: Text(t)),
+                ],
+                onChanged: (v) => setState(() => _dayStart = v ?? _dayStart),
               ),
             ),
           ],

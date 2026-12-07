@@ -1,3 +1,5 @@
+import '../core/utils/study_date_utils.dart';
+import 'app_state.dart';
 import 'node_tree.dart';
 
 /// 저장된 앱 상태 JSON을 지금 형식([AppState.schemaVersion])으로 옮긴다.
@@ -17,6 +19,33 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 9) j = _v8ToV9(j);
   if (version < 10) j = _v9ToV10(j);
   if (version < 11) j = _v10ToV11(j);
+  if (version < 12) j = _v11ToV12(j);
+  return j;
+}
+
+/// 11 → 12: 주 시작 요일을 글자('월', '월요일' 등)에서 요일 번호(0=월 …
+/// 6=일)로(알 수 없는 글자는 월요일). 하루 시작 시각은 고를 수 있는 값
+/// ([AppState.dayStartChoices]) 중 가장 가까운 것으로(예전 나에게 맞추기는
+/// 자유 입력이었다).
+Map<String, dynamic> _v11ToV12(Map<String, dynamic> j) {
+  final w = j['weekStartDay'];
+  if (w is String) {
+    const days = ['월', '화', '수', '목', '금', '토', '일'];
+    final i = days.indexOf(w.trim().replaceAll('요일', ''));
+    j['weekStartDay'] = i < 0 ? 0 : i;
+  }
+  final d = j['dayStartTime'];
+  if (d is String && !AppState.dayStartChoices.contains(d)) {
+    final m = StudyDateUtils.parseMinutesOfDay(d);
+    j['dayStartTime'] = AppState.dayStartChoices.reduce(
+      (a, b) =>
+          (StudyDateUtils.parseMinutesOfDay(a) - m).abs() <=
+              (StudyDateUtils.parseMinutesOfDay(b) - m).abs()
+          ? a
+          : b,
+    );
+  }
+  j['schemaVersion'] = 12;
   return j;
 }
 

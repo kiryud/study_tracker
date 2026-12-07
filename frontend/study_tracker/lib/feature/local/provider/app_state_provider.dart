@@ -299,7 +299,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   Future<void> applyOnboardingSettings({
     ThemeSetting? theme,
-    String? weekStart,
+    int? weekStart,
     String? dayStart,
     String? firstAreaName,
     int? focusMin,
@@ -307,6 +307,10 @@ class AppStateNotifier extends Notifier<AppState> {
     List<int>? reviewIntervals,
     String? motivationQuote,
   }) async {
+    assert(
+      dayStart == null || AppState.dayStartChoices.contains(dayStart),
+      '하루 시작 시각은 고를 수 있는 값 중 하나: $dayStart',
+    );
     var updatedLanes = state.lanes;
     var updatedNodes = state.nodes;
     if (firstAreaName != null && firstAreaName.trim().isNotEmpty) {
@@ -331,12 +335,8 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       hasCompletedOnboarding: true,
       themeSetting: theme ?? state.themeSetting,
-      weekStartDay: (weekStart != null && weekStart.trim().isNotEmpty)
-          ? weekStart.trim()
-          : state.weekStartDay,
-      dayStartTime: (dayStart != null && dayStart.trim().isNotEmpty)
-          ? dayStart.trim()
-          : state.dayStartTime,
+      weekStartDay: weekStart,
+      dayStartTime: dayStart,
       nodes: updatedNodes,
       lanes: updatedLanes,
       defaultFocusMin: focusMin ?? state.defaultFocusMin,
@@ -488,11 +488,15 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   void updateGeneralPlannerSettings({
-    String? weekStartDay,
+    int? weekStartDay,
     String? dayStartTime,
     bool? pushReview,
     bool? pushRoutine,
   }) {
+    assert(
+      dayStartTime == null || AppState.dayStartChoices.contains(dayStartTime),
+      '하루 시작 시각은 고를 수 있는 값 중 하나: $dayStartTime',
+    );
     state = state.copyWith(
       weekStartDay: weekStartDay,
       dayStartTime: dayStartTime,

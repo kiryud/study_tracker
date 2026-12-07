@@ -8,6 +8,7 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/app_state.dart';
 import '../../../models/pomodoro_color_pair.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
@@ -337,12 +338,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Text('주 시작 요일'),
-                              DropdownButton<String>(
+                              DropdownButton<int>(
                                 value: st.weekStartDay,
                                 items: [
-                                  for (final w in StudyDateUtils.weekdaysKo)
+                                  for (final (i, w)
+                                      in StudyDateUtils.weekdaysKo.indexed)
                                     DropdownMenuItem(
-                                      value: w,
+                                      value: i,
                                       child: Text('$w요일'),
                                     ),
                                 ],
@@ -379,13 +381,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               DropdownButton<String>(
                                 value: st.dayStartTime,
                                 items: [
-                                  for (final t in const [
-                                    '00:00',
-                                    '03:00',
-                                    '04:00',
-                                    '05:00',
-                                    '06:00',
-                                  ])
+                                  for (final t in AppState.dayStartChoices)
                                     DropdownMenuItem(value: t, child: Text(t)),
                                 ],
                                 onChanged: (v) {

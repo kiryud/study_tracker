@@ -363,4 +363,21 @@ void main() {
     expect(st.crashFixLogId, isNull);
     expect(st.activeRun!.startMs, 1000);
   });
+
+  test('v11 → v12: 주 시작 요일 글자 → 번호, 하루 시작 시각은 고를 수 있는 값으로', () {
+    Map<String, dynamic> m(Object w, String d) => migrateAppStateJson({
+      'schemaVersion': 11,
+      'weekStartDay': w,
+      'dayStartTime': d,
+    });
+    expect(m('월', '04:00')['weekStartDay'], 0);
+    expect(m('일요일', '04:00')['weekStartDay'], 6);
+    expect(m('아무거나', '04:00')['weekStartDay'], 0);
+    expect(m('화', '02:00')['dayStartTime'], '03:00');
+    expect(m('화', '04:00')['dayStartTime'], '04:00');
+    expect(m('화', '23:00')['dayStartTime'], '06:00');
+    final st = AppState.initial().mergePersisted(m('토', '1:30'));
+    expect(st.weekStartDay, 5);
+    expect(AppState.dayStartChoices, contains(st.dayStartTime));
+  });
 }

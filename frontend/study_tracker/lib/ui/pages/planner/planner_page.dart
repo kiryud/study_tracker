@@ -66,9 +66,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     if (v == .year) return '${d.year}년';
     if (v == .month) return '${d.year}년 ${d.month}월';
     if (v == .week) {
-      final mon = cur - (((cur % 7) + 7) % 7);
-      final a = StudyDateUtils.dateFromDayIndex(mon);
-      final b = StudyDateUtils.dateFromDayIndex(mon + 6);
+      final first = ref.read(appStateProvider).weekStartOf(cur);
+      final a = StudyDateUtils.dateFromDayIndex(first);
+      final b = StudyDateUtils.dateFromDayIndex(first + 6);
       return '${a.month}월 ${a.day}일 ~ ${b.month == a.month ? '' : '${b.month}월 '}${b.day}일';
     }
     return StudyDateUtils.formatMonthDayWeek(cur);

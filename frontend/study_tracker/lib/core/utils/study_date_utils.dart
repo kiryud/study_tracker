@@ -30,6 +30,15 @@ class StudyDateUtils {
     return epochMondayUtc.add(Duration(days: dayIndex));
   }
 
+  /// [dayIndex]가 속한 주의 첫날. [weekStart]는 주 시작 요일(0=월 … 6=일).
+  static int weekStartOf(int dayIndex, int weekStart) =>
+      dayIndex - (((dayIndex - weekStart) % 7) + 7) % 7;
+
+  /// [weekStart](0=월 … 6=일)부터 시작하는 요일 글자 7개
+  static List<String> weekdaysFrom(int weekStart) => [
+    for (var k = 0; k < 7; k++) weekdaysKo[(weekStart + k) % 7],
+  ];
+
   static String weekdayOf(int dayIndex) {
     final mod = ((dayIndex % 7) + 7) % 7;
     return weekdaysKo[mod];

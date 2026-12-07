@@ -77,8 +77,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
       return (s, e, '${targetFirst.year}년 ${targetFirst.month}월', null);
     }
     // week
-    final mon = st.todayIndex - (((st.todayIndex % 7) + 7) % 7);
-    return (mon, st.todayIndex, '이번 주', null);
+    return (st.weekStartOf(st.todayIndex), st.todayIndex, '이번 주', null);
   }
 
   Future<void> _openCreateCustomViewSheet(AppState st) async {
@@ -1481,8 +1480,8 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                   ActionChip(
                     label: Text(opt.$2),
                     onPressed: () {
-                      // 회고 날짜가 속한 주(월요일~회고 날짜) · 전체 노드
-                      final ws = mondayOf(draft.date);
+                      // 회고 날짜가 속한 주(주 시작~회고 날짜) · 전체 노드
+                      final ws = st.weekStartOf(draft.date);
                       final counts = planCheckCounts(st, ws, draft.date);
                       final unit = opt.$1 == 'plan' || opt.$1 == 'time'
                           ? RetroUnit(
