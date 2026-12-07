@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../core/utils/new_id.dart' as ids;
 
 /// 1층 노드 트리 (ver.1.0.1 목업 2026-12-03 `TREE`).
 ///
@@ -399,10 +400,8 @@ class NodeTree {
     assert(names.isNotEmpty);
     final out = [...nodes];
     final byId = {for (final n in out) n.id: n};
-    var seq = 0;
     String makeId(String? pid, String name) =>
-        newId?.call(pid, name) ??
-        'nd_${DateTime.now().microsecondsSinceEpoch}_${seq++}';
+        newId?.call(pid, name) ?? ids.newId('nd');
     int nextOrder(String? pid) =>
         out
             .where((n) => n.parentId == pid)

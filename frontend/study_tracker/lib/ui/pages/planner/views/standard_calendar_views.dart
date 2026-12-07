@@ -15,6 +15,7 @@ import '../../../widget/common/chip_row.dart';
 import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
 import '../../../../models/plan_progress.dart';
+import '../../../../core/utils/new_id.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -568,7 +569,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                         Navigator.of(ctx).pop();
                         notifier.startRetroDraft(
                           RetroDocument(
-                            id: 'retro_${DateTime.now().millisecondsSinceEpoch}',
+                            id: newId('retro'),
                             date: st.todayIndex,
                             title: '',
                             units: [

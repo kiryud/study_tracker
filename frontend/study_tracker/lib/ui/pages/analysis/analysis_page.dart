@@ -15,6 +15,7 @@ import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/node_color.dart';
 import '../../../models/plan_progress.dart';
+import '../../../core/utils/new_id.dart';
 
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key});
@@ -154,7 +155,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     FilledButton(
                       onPressed: () {
                         final cv = CustomAnalysisView(
-                          id: 'cv_${DateTime.now().millisecondsSinceEpoch}',
+                          id: newId('cv'),
                           name: nameCtrl.text.trim().isEmpty
                               ? '내 보기'
                               : nameCtrl.text.trim(),
@@ -267,7 +268,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                         Navigator.of(ctx).pop();
                         notifier.startRetroDraft(
                           RetroDocument(
-                            id: 'retro_${DateTime.now().millisecondsSinceEpoch}',
+                            id: newId('retro'),
                             date: st.todayIndex,
                             title: '',
                             units: [
@@ -1213,7 +1214,7 @@ class _RetroListScreen extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: () => notifier.startRetroDraft(
                     RetroDocument(
-                      id: 'retro_${DateTime.now().millisecondsSinceEpoch}',
+                      id: newId('retro'),
                       date: st.todayIndex,
                       title: '',
                       units: const [],

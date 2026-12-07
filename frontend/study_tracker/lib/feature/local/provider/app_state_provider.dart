@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/models/result.dart';
 import '../../../core/utils/app_clock.dart';
@@ -17,13 +16,13 @@ import '../../../models/pomodoro_color_pair.dart';
 import '../../remote/provider/auth_provider.dart';
 import 'local_db_provider.dart';
 import '../../../ui/widget/common/max_lines_formatter.dart';
+import '../../../core/utils/new_id.dart';
 
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
   AppStateNotifier.new,
 );
 
 class AppStateNotifier extends Notifier<AppState> {
-  static const _uuid = Uuid();
   Timer? _clockTimer;
 
   /// 측정이 없을 때 '지금'을 다시 그리는 간격. '지금' 값은 늘 실제 시계에서
@@ -320,7 +319,7 @@ class AppStateNotifier extends Notifier<AppState> {
       final area = firstAreaName.trim();
       final exists = updatedLanes.any((l) => l.area == area);
       if (!exists) {
-        final id = 'lane_${DateTime.now().millisecondsSinceEpoch}';
+        final id = newId('lane');
         final (nodes, _) = state.tree.ensurePath([area, '기본 학습'], leafId: id);
         updatedNodes = nodes;
         updatedLanes = [
@@ -615,7 +614,7 @@ class AppStateNotifier extends Notifier<AppState> {
     assert(parentId == null || tree.contains(parentId), '없는 부모: $parentId');
     final same = tree.allKidsOf(parentId).where((k) => k.name == n).firstOrNull;
     if (same != null) return same.id;
-    final id = parentId == null ? TreeNode.rootIdOf(n) : 'n_${_uuid.v4()}';
+    final id = parentId == null ? TreeNode.rootIdOf(n) : newId('n');
     final order = tree
         .allKidsOf(parentId)
         .fold(-1, (m, k) => math.max(m, k.order));
@@ -782,7 +781,7 @@ class AppStateNotifier extends Notifier<AppState> {
     required Color sub,
   }) {
     final pair = PomodoroColorPair(
-      id: 'pc_${DateTime.now().microsecondsSinceEpoch}',
+      id: newId('pc'),
       name: name.trim(),
       main: main,
       sub: sub,
@@ -1048,10 +1047,9 @@ class AppStateNotifier extends Notifier<AppState> {
     final res = state.pendingStopResult;
     if (res == null) return;
     var logs = [...state.trackerLogs];
-    final stamp = DateTime.now().millisecondsSinceEpoch;
 
     if (res.isExam && res.examOutcomes != null) {
-      final sid = 'ex_$stamp';
+      final sid = newId('ex');
       int k = 0;
       for (final row in res.examOutcomes!) {
         if (!row.skipped && row.usedSeconds != null && row.usedSeconds! > 0) {
@@ -1078,7 +1076,7 @@ class AppStateNotifier extends Notifier<AppState> {
         }
       }
     } else {
-      final sid = res.sessionId ?? 'tl_$stamp';
+      final sid = res.sessionId ?? newId('tl');
       var segs = [
         for (final s in res.segments)
           if (s.endMs > s.startMs) s,
@@ -1407,7 +1405,7 @@ class AppStateNotifier extends Notifier<AppState> {
     required int minutes,
   }) {
     final tpl = ExamTemplate(
-      id: 'ex_tpl_${DateTime.now().millisecondsSinceEpoch}',
+      id: newId('ex_tpl'),
       name: name.trim(),
       kind: ExamKind.single,
       area: area,
@@ -1610,7 +1608,7 @@ class AppStateNotifier extends Notifier<AppState> {
       final sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
       final eMin = StudyDateUtils.parseMinutesOfDay(endHhMm);
       final block = ScheduleBlock(
-        id: 'sc_${DateTime.now().millisecondsSinceEpoch}',
+        id: newId('sc'),
         day: startDay,
         startMin: sMin,
         endMin: eMin > sMin ? eMin : (sMin + 30).clamp(0, 1440),
@@ -1625,7 +1623,7 @@ class AppStateNotifier extends Notifier<AppState> {
     } else {
       final safeEnd = endDay < startDay ? startDay : endDay;
       final bar = PlanBar(
-        id: 'bar_${DateTime.now().millisecondsSinceEpoch}',
+        id: newId('bar'),
         laneId: laneId,
         title: finalTitle,
         kind: kind,
@@ -1641,7 +1639,7 @@ class AppStateNotifier extends Notifier<AppState> {
         updatedReviews = [
           ...updatedReviews,
           ReviewEntry(
-            id: 'rv_${DateTime.now().millisecondsSinceEpoch}',
+            id: newId('rv'),
             title: finalTitle,
             laneId: laneId,
             stage: 0,
@@ -1699,7 +1697,7 @@ class AppStateNotifier extends Notifier<AppState> {
     }
 
     final rec = PlannerRecord(
-      id: 'rec_${DateTime.now().millisecondsSinceEpoch}',
+      id: newId('rec'),
       day: day,
       laneId: resolvedLane,
       barId: barId,
@@ -1748,7 +1746,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final s = startDay <= endDay ? startDay : endDay;
     final e = startDay <= endDay ? endDay : startDay;
     final reason = ReasonPeriod(
-      id: 'rs_${DateTime.now().millisecondsSinceEpoch}',
+      id: newId('rs'),
       startDay: s,
       endDay: e,
       text: reasonText.trim().isEmpty ? '사유 (내용 없이 저장)' : reasonText.trim(),
@@ -1775,7 +1773,7 @@ class AppStateNotifier extends Notifier<AppState> {
     List<String>? weekdayLabels,
   }) {
     final tpl = PeriodTemplate(
-      id: 'tpl_${DateTime.now().millisecondsSinceEpoch}',
+      id: newId('tpl'),
       name: name.trim().isEmpty ? '새 템플릿' : name.trim(),
       periodLabel: '$startIso ~ $endIso',
       colorHex: '#7A4FD0',
@@ -1940,7 +1938,7 @@ class AppStateNotifier extends Notifier<AppState> {
     if (todo == null) return;
     final old = state.todoPlanOf(todoId);
     final plan = PlanBar(
-      id: old?.id ?? 'bar_${_uuid.v4()}',
+      id: old?.id ?? newId('bar'),
       laneId: laneId,
       title: name,
       kind: '투두',
@@ -1982,7 +1980,7 @@ class AppStateNotifier extends Notifier<AppState> {
     String? qtyUnit,
   }) {
     final item = RoutineEntry(
-      id: 'rt_${DateTime.now().millisecondsSinceEpoch}',
+      id: newId('rt'),
       title: title.trim(),
       dayRule: dayRule,
       startDay: state.todayIndex,
@@ -2002,7 +2000,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }) {
     final safeIv = intervals.isEmpty ? state.reviewIntervals : intervals;
     final item = ReviewEntry(
-      id: 'rv_${DateTime.now().millisecondsSinceEpoch}',
+      id: newId('rv'),
       title: title.trim(),
       laneId: laneId,
       stage: 0,
@@ -2015,10 +2013,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   void addTodoEntry(String title) {
-    final item = TodoEntry(
-      id: 'td_${DateTime.now().millisecondsSinceEpoch}',
-      title: title.trim(),
-    );
+    final item = TodoEntry(id: newId('td'), title: title.trim());
     state = state.copyWith(todos: [...state.todos, item]);
     _persist();
   }
