@@ -2090,11 +2090,12 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                         final eMin = StudyDateUtils.parseMinutesOfDay(
                           eCtrl.text,
                         );
-                        if (eMin <= sMin) {
+                        if (eMin == sMin) {
                           ctx.showAppSnackBar('끝 시각이 시작 시각보다 뒤여야 해요.');
                           return;
                         }
-                        // 기록이 시작한 달력 날짜(기기 시간대)의 시:분
+                        // 기록이 시작한 달력 날짜(기기 시간대)의 시:분. 끝이
+                        // 시작보다 이르면 자정을 넘긴 것(다음 날)
                         final baseDay = StudyDateUtils.dayIndexFromEpochMs(
                           log.startMs,
                         );
@@ -2102,7 +2103,10 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                           baseDay,
                           sMin,
                         );
-                        final newEnd = StudyDateUtils.epochMsAt(baseDay, eMin);
+                        final newEnd = StudyDateUtils.epochMsAt(
+                          baseDay,
+                          eMin > sMin ? eMin : eMin + 24 * 60,
+                        );
 
                         ref
                             .read(appStateProvider.notifier)
@@ -2329,6 +2333,7 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
               Padding(
                 padding: EdgeInsets.only(left: ses.length > 1 ? 16 : 0),
                 child: InkWell(
+                  key: ValueKey('log_${r.id}'),
                   onTap: () => _openEditSheet(r),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 58),

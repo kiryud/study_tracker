@@ -1,6 +1,8 @@
 // 감사(spec/audit_gemini_1207.md) 4단계: 시간·날짜 P1 재현 테스트
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/core/utils/study_date_utils.dart';
 
 import 'helpers/app_harness.dart';
 
@@ -115,6 +117,54 @@ void main() {
       expect(log.isExam, isTrue);
       expect(log.startMs, start);
       expect(log.lastAliveMs! - start, closeTo(3 * _min, 31 * _sec));
+      await h.dispose();
+    });
+  });
+
+  group('자정을 넘긴 기록', () {
+    /// 오늘 23:00에 시작해 2시간 잰 기록(다음 날 01:00에 끝)
+    Future<(AppHarness, String)> overMidnight(WidgetTester t) async {
+      final h = await AppHarness.launch(t);
+      final today = h.st.todayIndex;
+      h.jumpWallClock(StudyDateUtils.epochMsAt(today, 23 * 60) - h.wallNow);
+      h.n.selectMainTab(.tracker);
+      h.n.setTrackerSubTab(TrackerSubTab.stopwatch);
+      h.n.startOrTogglePauseTimer();
+      h.jumpWallClock(2 * 60 * _min);
+      h.n.stopActiveTimer();
+      h.n.finalizeStopResult(registerToPlanner: false);
+      return (h, h.st.trackerLogs.last.id);
+    }
+
+    testWidgets('일 보기: 23:00–24:00과 다음 날 00:00–01:00으로 나뉨(15분으로 줄지 않음)', (
+      t,
+    ) async {
+      final (h, _) = await overMidnight(t);
+      final day = StudyDateUtils.dayIndexFromEpochMs(
+        h.st.trackerLogs.last.startMs,
+      );
+      h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
+      h.n.setCalendarViewMode(CalendarViewMode.day);
+      h.n.selectCalendarDay(day);
+      await AppHarness.settle(t);
+      expect(find.textContaining('23:00–24:00'), findsWidgets);
+      await h.dispose();
+    });
+
+    testWidgets('기록 고치기: 23:30–00:30은 다음 날 00:30까지 1시간으로 저장', (t) async {
+      final (h, id) = await overMidnight(t);
+      h.n.setTrackerSubTab(TrackerSubTab.log);
+      await AppHarness.settle(t);
+      final log = h.st.trackerLogs.firstWhere((l) => l.id == id);
+      await t.tap(find.byKey(ValueKey('log_${log.id}')));
+      await AppHarness.settle(t);
+      await t.enterText(find.widgetWithText(TextField, '시작 (HH:MM)'), '23:30');
+      await t.enterText(find.widgetWithText(TextField, '끝 (HH:MM)'), '00:30');
+      await t.tap(find.text('저장'));
+      await AppHarness.settle(t);
+      final fixed = h.st.trackerLogs.firstWhere((l) => l.id == id);
+      expect(fixed.endMs! - fixed.startMs, 60 * _min);
+      expect(StudyDateUtils.formatHmFromEpochMs(fixed.startMs), '23:30');
       await h.dispose();
     });
   });

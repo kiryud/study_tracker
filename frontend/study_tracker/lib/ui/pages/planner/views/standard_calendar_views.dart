@@ -61,18 +61,22 @@ List<_TimedDisplayItem> _collectDayItems(AppState st, int day) {
     }
   }
 
+  // 측정 기록은 달력 날짜 [day]의 0–24시에 걸친 부분만(자정을 넘긴 기록은
+  // 두 날에 나뉘어 보임)
+  final dayFrom = StudyDateUtils.epochMsAt(day, 0);
+  final dayTo = StudyDateUtils.epochMsAt(day, 24 * 60);
   for (final log in st.trackerLogs) {
-    if (log.endMs != null &&
-        StudyDateUtils.dayIndexFromEpochMs(
-              log.startMs,
-              dayStart: st.dayStartTime,
-            ) ==
-            day) {
-      final sMin = StudyDateUtils.minuteOfDayFromEpochMs(log.startMs);
-      final eMin = math.max(
-        sMin + 15,
-        StudyDateUtils.minuteOfDayFromEpochMs(log.endMs!),
-      );
+    final end = log.endMs;
+    if (end != null &&
+        end > log.startMs &&
+        end > dayFrom &&
+        log.startMs < dayTo) {
+      final sMin = log.startMs <= dayFrom
+          ? 0
+          : StudyDateUtils.minuteOfDayFromEpochMs(log.startMs);
+      final eMin = end >= dayTo
+          ? 24 * 60
+          : StudyDateUtils.minuteOfDayFromEpochMs(end);
       out.add(
         _TimedDisplayItem(
           id: log.id,
