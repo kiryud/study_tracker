@@ -928,8 +928,10 @@ class AppStateNotifier extends Notifier<AppState> {
             TrackerLogEntry(
               id: '${sid}_$k',
               sessionId: sid,
-              startMs: res.startMs,
-              endMs: res.startMs + (row.usedSeconds! * 1000).round(),
+              startMs: row.startMs ?? res.startMs,
+              endMs:
+                  (row.startMs ?? res.startMs) +
+                  (row.usedSeconds! * 1000).round(),
               nodeId: row.laneId ?? chosenTarget?.nodeId ?? res.target?.nodeId,
               registered: registerToPlanner,
               kind: '시험',
@@ -1230,6 +1232,7 @@ class AppStateNotifier extends Notifier<AppState> {
             ? o.copyWith(
                 usedSeconds: skip ? null : math.max(1.0, used),
                 skipped: skip,
+                startMs: ex.stepStartMs,
               )
             : o,
     ];

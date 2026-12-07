@@ -13,6 +13,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 5) j = _v4ToV5(j);
   if (version < 6) j = _v5ToV6(j);
   if (version < 7) j = _v6ToV7(j);
+  if (version < 8) j = _v7ToV8(j);
+  return j;
+}
+
+/// 7 → 8: 시험 과목 결과(ExamOutcomeRow)에 그 과목을 시작한 시각(startMs)이
+/// 생겼다. 진행 중이던 시험의 이미 끝난 과목은 시작 시각을 알 수 없어(일찍
+/// 끝냈을 수 있음) 비워 두고, 기록할 때 시험 시작 시각을 쓴다.
+Map<String, dynamic> _v7ToV8(Map<String, dynamic> j) {
+  j['schemaVersion'] = 8;
   return j;
 }
 

@@ -68,7 +68,8 @@ void main() {
   group('v1 → v2', () {
     final out = migrateAppStateJson(_v1());
     final tree = NodeTree([
-      for (final e in out['nodes'] as List) TreeNode.fromJson(e as Map<String, dynamic>),
+      for (final e in out['nodes'] as List)
+        TreeNode.fromJson(e as Map<String, dynamic>),
     ]);
 
     test('최신 버전, 줄에서 area·path를 지우고 parts 등은 그대로', () {
@@ -113,7 +114,9 @@ void main() {
     });
 
     test('다시 돌려도 같음', () {
-      final again = migrateAppStateJson(jsonDecode(jsonEncode(out)) as Map<String, dynamic>);
+      final again = migrateAppStateJson(
+        jsonDecode(jsonEncode(out)) as Map<String, dynamic>,
+      );
       expect(jsonEncode(again), jsonEncode(out));
     });
 
@@ -194,17 +197,26 @@ void main() {
 
     test('저장된 측정에 종류: 카운트업이면 스톱워치, 아니면 포모도로', () {
       final up = migrateAppStateJson(v2('up', withRun: true));
-      expect(ActiveTimerRun.fromJson(up['activeRun'] as Map<String, dynamic>).kind,
-          TimerKind.stopwatch);
+      expect(
+        ActiveTimerRun.fromJson(up['activeRun'] as Map<String, dynamic>).kind,
+        TimerKind.stopwatch,
+      );
       final down = migrateAppStateJson(v2('down', withRun: true));
-      expect(ActiveTimerRun.fromJson(down['activeRun'] as Map<String, dynamic>).kind,
-          TimerKind.pomo);
+      expect(
+        ActiveTimerRun.fromJson(down['activeRun'] as Map<String, dynamic>).kind,
+        TimerKind.pomo,
+      );
     });
 
     test('불러오면 보기가 들어오고 다시 돌려도 같음', () {
-      expect(AppState.initial().mergePersisted(v2('down')).pomoView, PomoView.countdown);
+      expect(
+        AppState.initial().mergePersisted(v2('down')).pomoView,
+        PomoView.countdown,
+      );
       final once = migrateAppStateJson(v2('up', withRun: true));
-      final twice = migrateAppStateJson(jsonDecode(jsonEncode(once)) as Map<String, dynamic>);
+      final twice = migrateAppStateJson(
+        jsonDecode(jsonEncode(once)) as Map<String, dynamic>,
+      );
       expect(jsonEncode(twice), jsonEncode(once));
     });
 
@@ -262,6 +274,23 @@ void main() {
     expect(j['schemaVersion'], AppState.schemaVersion);
     expect(j.containsKey('activeExamRun'), isFalse);
     expect(j['railCollapsed'], isTrue);
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
+
+  test('v7 → v8: 버전만 올림(진행 중 시험의 끝난 과목 시작 시각은 비워 둠), 두 번 불러도 같음', () {
+    final run = {
+      'templateId': 'x',
+      'stepIndex': 1,
+      'stepStartMs': 2000,
+      'overallStartMs': 1000,
+      'outcomes': [
+        {'subjectName': '국어', 'plannedMinutes': 80, 'usedSeconds': 60.0},
+      ],
+    };
+    final j = migrateAppStateJson({'schemaVersion': 7, 'activeExamRun': run});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.activeExamRun!.outcomes.single.startMs, isNull);
     expect(migrateAppStateJson(Map.of(j)), j);
   });
 }

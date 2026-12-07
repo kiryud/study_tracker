@@ -2241,7 +2241,9 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
 
   /// 구간이 여럿인 세션의 머리 줄: 시작~끝 · 구간 수 · 합
   Widget _sessionHeader(AppColors c, List<TrackerLogEntry> ses) {
-    final end = ses.last.endMs;
+    // 세션 범위: 가장 이른 시작 ~ 가장 늦은 끝(구간 순서와 상관없이)
+    final ends = [for (final r in ses) ?r.endMs];
+    final end = ends.isEmpty ? null : ends.reduce(math.max);
     final total = ses.fold<double>(0, (a, r) => a + r.durationSeconds);
     return Container(
       key: ValueKey('log_session_${ses.first.sessionId}'),

@@ -1135,6 +1135,7 @@ class ExamOutcomeRow {
     this.laneId,
     this.usedSeconds,
     this.skipped = false,
+    this.startMs,
   });
 
   final String subjectName;
@@ -1143,12 +1144,16 @@ class ExamOutcomeRow {
   final double? usedSeconds;
   final bool skipped;
 
+  /// 이 과목을 시작한 시각(단계 시작). 치르지 않았으면 null.
+  final int? startMs;
+
   Map<String, dynamic> toJson() => {
     'subjectName': subjectName,
     'plannedMinutes': plannedMinutes,
     'laneId': laneId,
     'usedSeconds': usedSeconds,
     'skipped': skipped,
+    'startMs': startMs,
   };
 
   factory ExamOutcomeRow.fromJson(Map<String, dynamic> j) => ExamOutcomeRow(
@@ -1157,15 +1162,17 @@ class ExamOutcomeRow {
     laneId: j['laneId'] as String?,
     usedSeconds: (j['usedSeconds'] as num?)?.toDouble(),
     skipped: (j['skipped'] as bool?) ?? false,
+    startMs: j['startMs'] as int?,
   );
 
-  ExamOutcomeRow copyWith({double? usedSeconds, bool? skipped}) =>
+  ExamOutcomeRow copyWith({double? usedSeconds, bool? skipped, int? startMs}) =>
       ExamOutcomeRow(
         subjectName: subjectName,
         plannedMinutes: plannedMinutes,
         laneId: laneId,
         usedSeconds: usedSeconds ?? this.usedSeconds,
         skipped: skipped ?? this.skipped,
+        startMs: startMs ?? this.startMs,
       );
 }
 
