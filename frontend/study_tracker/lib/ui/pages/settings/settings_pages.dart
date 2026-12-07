@@ -15,6 +15,9 @@ import '../../widget/common/pomodoro_pair_editor.dart';
 import '../tracker/widgets/tracker_visuals.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
+import '../../../models/sync_outcome.dart';
+import '../../../feature/local/service/backup_file_service.dart';
+import '../../../feature/local/provider/local_db_provider.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
 /// 상단 칩(앱 전체, 대시보드, 플래너, 타이머, 리마인더)과 진입 앵커 자동 스크롤·강조 지원
@@ -1052,48 +1055,104 @@ class _SyncPageState extends ConsumerState<SyncPage> {
   bool _uploading = false;
   bool _downloading = false;
 
+  bool get _busy => _uploading || _downloading;
+
   Future<void> _handleUpload() async {
     setState(() => _uploading = true);
-    final msg = await ref.read(appStateProvider.notifier).uploadDbToServer();
+    final out = await ref.read(appStateProvider.notifier).uploadToServer();
     if (!mounted) return;
     setState(() => _uploading = false);
-    context.showAppSnackBar(msg);
+    await _show(out);
   }
 
   Future<void> _handleDownload() async {
     setState(() => _downloading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final out = await ref.read(appStateProvider.notifier).downloadFromServer();
     if (!mounted) return;
     setState(() => _downloading = false);
+    await _show(out);
+  }
 
-    // 충돌 시 사용자 선택 다이얼로그 (ver.1.0.1 규칙)
-    showDialog<void>(
+  /// 결과를 알린다. 충돌이면(마지막 동기화 뒤에 양쪽이 다 바뀜) 어느 쪽을 쓸지 묻는다.
+  Future<void> _show(SyncOutcome out) async {
+    switch (out) {
+      case SyncDone(:final message) || SyncFailed(:final message):
+        context.showAppSnackBar(message);
+      case SyncConflict():
+        final keepDevice = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('어느 쪽을 쓸까요?'),
+            content: const AllowWrap(
+              child: Text(
+                '마지막 동기화 뒤에 이 기기와 서버가 둘 다 바뀌었어요. 고르지 않은 쪽의 변경은 사라져요.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('취소'),
+              ),
+              OutlinedButton(
+                key: const ValueKey('sync_use_server'),
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('서버 것 쓰기'),
+              ),
+              FilledButton(
+                key: const ValueKey('sync_use_device'),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('이 기기 것 쓰기'),
+              ),
+            ],
+          ),
+        );
+        if (keepDevice == null || !mounted) return;
+        final n = ref.read(appStateProvider.notifier);
+        setState(() => keepDevice ? _uploading = true : _downloading = true);
+        final resolved = keepDevice
+            ? await n.uploadToServer(force: true)
+            : await n.downloadFromServer(force: true);
+        if (!mounted) return;
+        setState(() => _uploading = _downloading = false);
+        await _show(resolved);
+    }
+  }
+
+  Future<void> _handleImport() async {
+    final String? text;
+    try {
+      text = await ref.read(backupFileServiceProvider).pickText();
+    } catch (_) {
+      if (mounted) context.showAppSnackBar('파일을 열지 못했어요.');
+      return;
+    }
+    if (text == null || !mounted) return;
+    final db = ref.read(sqliteServiceProvider).currentDbFileName;
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('어느 쪽을 쓸까요?'),
-        content: const AllowWrap(child: Text('이 기기와 서버에 서로 다른 변경이 있어요.')),
+        title: const Text('백업 파일로 바꿀까요?'),
+        content: AllowWrap(
+          child: Text(
+            '지금 프로필($db)의 앱 데이터(노드·계획·기록·루틴·설정)를 고른 파일 내용으로 바꿔요. 지금 데이터는 남지 않아요. 계정 정보는 그대로예요.',
+          ),
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('취소'),
           ),
-          OutlinedButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              context.showAppSnackBar('서버 저장본으로 바꿨어요.');
-            },
-            child: const Text('서버 것 쓰기'),
-          ),
           FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              context.showAppSnackBar('이 기기 것을 남기고 서버에 올렸어요.');
-            },
-            child: const Text('이 기기 것 쓰기'),
+            key: const ValueKey('import_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('바꾸기'),
           ),
         ],
       ),
     );
+    if (ok != true || !mounted) return;
+    final msg = await ref.read(appStateProvider.notifier).importBackup(text);
+    if (mounted) context.showAppSnackBar(msg);
   }
 
   @override
@@ -1143,9 +1202,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     Expanded(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
-                        onTap: (_uploading || _downloading)
-                            ? null
-                            : _handleUpload,
+                        onTap: _busy ? null : _handleUpload,
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -1178,9 +1235,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     Expanded(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
-                        onTap: (_uploading || _downloading)
-                            ? null
-                            : _handleDownload,
+                        onTap: _busy ? null : _handleDownload,
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -1225,7 +1280,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('내보내기'),
                 subtitle: Text(
-                  '내 SQLite DB 파일(${isGuest ? 'guest.db' : 'user_${st.user.uuid}.db'})로 저장',
+                  '내 SQLite DB(${isGuest ? 'guest.db' : 'user_${st.user.uuid}.db'})의 내용을 파일로 저장',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1233,7 +1288,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 onTap: () async {
                   final msg = await ref
                       .read(appStateProvider.notifier)
-                      .exportLocalDbFile();
+                      .exportBackup();
                   if (context.mounted) context.showAppSnackBar(msg);
                 },
               ),
@@ -1242,8 +1297,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 title: const Text('가져오기'),
                 subtitle: const Text('내보낸 DB 파일로 되돌리기'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () =>
-                    context.showAppSnackBar('가져올 SQLite 백업 스냅샷을 확인했어요.'),
+                onTap: _busy ? null : _handleImport,
               ),
             ],
           ),

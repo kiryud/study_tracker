@@ -39,6 +39,7 @@ class AppHarness {
     WidgetTester t, {
     Size size = const Size(390, 844),
     Map<String, Object> prefs = const {},
+    List<Override>? overrides,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     _now = fixedTestNowMs;
@@ -51,7 +52,10 @@ class AppHarness {
     addTearDown(t.view.reset);
     appRouter.go(AppPage.home.path);
     await t.pumpWidget(
-      ProviderScope(overrides: offlineServer, child: const StudyTrackerApp()),
+      ProviderScope(
+        overrides: overrides ?? offlineServer,
+        child: const StudyTrackerApp(),
+      ),
     );
     await settle(t);
     final c = ProviderScope.containerOf(

@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../app/config/api_host_url.dart';
 import '../../../core/models/result.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/sync_outcome.dart';
 
 class AuthApiService {
   AuthApiService({http.Client? client}) : _client = client ?? http.Client();
@@ -128,8 +129,15 @@ class AuthApiService {
     );
   }
 
-  Future<Result<String>> uploadDbSnapshot({
+  /// 서버 동기화 약속(1.0: DB 통째로 올리고 내려받기)
+  /// - 올리기: POST sync/upload {uuid, baseRevision, force, snapshot}
+  ///   → 200·201 {revision}. 서버 판이 baseRevision과 다르면(force가 아니면) 409.
+  /// - 내려받기: GET sync/download?uuid= → 200 {revision, snapshot}, 없으면 404.
+  /// 연결이 안 되거나 다른 응답이면 [Failure](지어낸 성공 없음).
+  Future<Result<UploadReply>> uploadSnapshot({
     required String uuid,
+    required int? baseRevision,
+    required bool force,
     required Map<String, dynamic> snapshot,
   }) async {
     try {
@@ -137,14 +145,70 @@ class AuthApiService {
           .post(
             Uri.parse(ApiHostUrl.syncUploadUrl),
             headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({'uuid': uuid, 'snapshot': snapshot}),
+            body: jsonEncode({
+              'uuid': uuid,
+              'baseRevision': baseRevision,
+              'force': force,
+              'snapshot': snapshot,
+            }),
           )
-          .timeout(const Duration(seconds: 2));
+          .timeout(_syncTimeout);
+      if (res.statusCode == 409) return const Success(ServerAhead());
       if (res.statusCode == 200 || res.statusCode == 201) {
-        return const Success('이 기기의 DB를 서버에 올렸어요.');
+        final rev = _revisionOf(res.body);
+        if (rev != null) return Success(Uploaded(rev));
+        return const Failure('서버 응답을 읽지 못했어요.');
       }
-    } catch (_) {}
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    return const Success('이 기기의 DB를 서버에 올렸어요.');
+      return Failure(
+        '서버가 올리기를 받지 않았어요(${res.statusCode}).',
+        statusCode: res.statusCode,
+      );
+    } catch (_) {
+      return const Failure(_offlineMessage);
+    }
+  }
+
+  /// 서버 저장본. 서버에 아직 없으면 Success(null)
+  Future<Result<ServerSnapshot?>> downloadSnapshot({
+    required String uuid,
+  }) async {
+    try {
+      final res = await _client
+          .get(
+            Uri.parse(
+              ApiHostUrl.syncDownloadUrl,
+            ).replace(queryParameters: {'uuid': uuid}),
+          )
+          .timeout(_syncTimeout);
+      if (res.statusCode == 404) return const Success(null);
+      if (res.statusCode == 200) {
+        final body = jsonDecode(utf8.decode(res.bodyBytes));
+        final rev = body is Map ? body['revision'] : null;
+        final snap = body is Map ? body['snapshot'] : null;
+        if (rev is int && snap is Map<String, dynamic>) {
+          return Success((revision: rev, snapshot: snap));
+        }
+        return const Failure('서버 응답을 읽지 못했어요.');
+      }
+      return Failure(
+        '서버가 내려받기에 답하지 않았어요(${res.statusCode}).',
+        statusCode: res.statusCode,
+      );
+    } catch (_) {
+      return const Failure(_offlineMessage);
+    }
+  }
+
+  static const _syncTimeout = Duration(seconds: 10);
+  static const _offlineMessage = '서버에 연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요.';
+
+  static int? _revisionOf(String body) {
+    try {
+      final j = jsonDecode(body);
+      final rev = j is Map ? j['revision'] : null;
+      return rev is int ? rev : null;
+    } catch (_) {
+      return null;
+    }
   }
 }

@@ -1822,6 +1822,8 @@ class UserAccount {
     this.email = '',
     this.isGuest = true,
     this.lastSyncMs,
+    this.syncRevision,
+    this.syncedFingerprint,
   });
 
   final String uuid;
@@ -1830,8 +1832,15 @@ class UserAccount {
   final String email;
   final bool isGuest;
 
-  /// 마지막으로 서버에 올린 때. 없으면 동기화한 적 없음.
+  /// 마지막으로 서버와 맞춘(올리거나 내려받은) 때. 없으면 동기화한 적 없음.
   final int? lastSyncMs;
+
+  /// 마지막으로 맞춘 서버 판 번호. 없으면 서버 판과 맞춘 적 없음.
+  final int? syncRevision;
+
+  /// 마지막으로 맞췄을 때 이 기기 앱 데이터의 지문. 지금 지문과 다르면 그 뒤
+  /// 이 기기에서 바뀐 것이 있다.
+  final String? syncedFingerprint;
 
   static const guest = UserAccount(
     uuid: 'guest',
@@ -1855,6 +1864,8 @@ class UserAccount {
     String? email,
     bool? isGuest,
     int? lastSyncMs,
+    int? syncRevision,
+    String? syncedFingerprint,
   }) {
     return UserAccount(
       uuid: uuid ?? this.uuid,
@@ -1863,6 +1874,8 @@ class UserAccount {
       email: email ?? this.email,
       isGuest: isGuest ?? this.isGuest,
       lastSyncMs: lastSyncMs ?? this.lastSyncMs,
+      syncRevision: syncRevision ?? this.syncRevision,
+      syncedFingerprint: syncedFingerprint ?? this.syncedFingerprint,
     );
   }
 
@@ -1873,6 +1886,8 @@ class UserAccount {
     'email': email,
     'isGuest': isGuest,
     if (lastSyncMs != null) 'lastSyncMs': lastSyncMs,
+    if (syncRevision != null) 'syncRevision': syncRevision,
+    if (syncedFingerprint != null) 'syncedFingerprint': syncedFingerprint,
   };
 
   factory UserAccount.fromJson(Map<String, dynamic> j) => UserAccount(
@@ -1882,5 +1897,7 @@ class UserAccount {
     email: (j['email'] as String?) ?? '',
     isGuest: (j['isGuest'] as bool?) ?? true,
     lastSyncMs: j['lastSyncMs'] as int?,
+    syncRevision: j['syncRevision'] as int?,
+    syncedFingerprint: j['syncedFingerprint'] as String?,
   );
 }

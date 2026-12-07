@@ -18,6 +18,10 @@ import '../../remote/provider/auth_provider.dart';
 import 'local_db_provider.dart';
 import '../../../ui/widget/common/max_lines_formatter.dart';
 import '../../../core/utils/new_id.dart';
+import 'dart:convert';
+import '../../../core/utils/fingerprint.dart';
+import '../../../models/sync_outcome.dart';
+import '../service/backup_file_service.dart';
 
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
   AppStateNotifier.new,
@@ -367,29 +371,123 @@ class AppStateNotifier extends Notifier<AppState> {
     await _persist();
   }
 
-  Future<String> uploadDbToServer() async {
-    final db = ref.read(sqliteServiceProvider);
-    final snap = await db.exportFullSnapshot();
-    final api = ref.read(authApiServiceProvider);
-    final res = await api.uploadDbSnapshot(
-      uuid: state.user.uuid,
-      snapshot: snap,
+  /// 이 기기 앱 데이터의 지문(계정 줄은 빼고: 동기화하면 계정 줄이 바뀐다)
+  String get _dataFingerprint =>
+      fingerprintOf(jsonEncode(state.toPersistJson()..remove('user')));
+
+  /// 마지막으로 서버와 맞춘 뒤 이 기기에서 바뀐 것이 있음
+  bool get changedSinceSync => _dataFingerprint != state.user.syncedFingerprint;
+
+  /// 서버와 맞췄음: 판 번호·지문·때를 남긴다
+  Future<void> _markSynced(int revision) async {
+    state = state.copyWith(
+      user: state.user.copyWith(
+        lastSyncMs: AppClock.nowMs(),
+        syncRevision: revision,
+        syncedFingerprint: _dataFingerprint,
+      ),
     );
-    if (res case Success(:final data)) {
-      state = state.copyWith(
-        user: state.user.copyWith(lastSyncMs: state.nowEpochMs),
-      );
-      await _persist();
-      return data;
-    }
-    return (res as Failure<String>).message;
+    await _persist();
   }
 
-  Future<String> exportLocalDbFile() async {
-    final db = ref.read(sqliteServiceProvider);
+  /// 올리기(이 기기 → 서버). 마지막으로 맞춘 뒤 서버도 바뀌었으면, 이 기기도
+  /// 바뀌었을 때만 충돌([SyncConflict]). [force]면 서버 것을 덮어쓴다.
+  Future<SyncOutcome> uploadToServer({bool force = false}) async {
+    assert(!state.user.isGuest, '게스트는 서버와 동기화하지 않는다');
     await _persist();
-    await db.exportFullSnapshot();
-    return '${db.currentDbFileName} 백업 스냅샷을 내보냈어요.';
+    final snap = await ref.read(sqliteServiceProvider).exportFullSnapshot();
+    final res = await ref
+        .read(authApiServiceProvider)
+        .uploadSnapshot(
+          uuid: state.user.uuid,
+          baseRevision: state.user.syncRevision,
+          force: force,
+          snapshot: snap,
+        );
+    switch (res) {
+      case Failure(:final message):
+        return SyncFailed(message);
+      case Success(data: Uploaded(:final revision)):
+        await _markSynced(revision);
+        return const SyncDone('이 기기의 데이터를 서버에 올렸어요.');
+      case Success(data: ServerAhead()):
+        return changedSinceSync
+            ? const SyncConflict()
+            : const SyncFailed('서버에 더 새 저장본이 있어요. 내려받기로 받아 주세요.');
+    }
+  }
+
+  /// 내려받기(서버 → 이 기기). 서버가 마지막으로 맞춘 판에서 바뀌었고 이
+  /// 기기도 바뀌었으면 충돌([SyncConflict]). [force]면 이 기기 것을 서버 것으로 바꾼다.
+  Future<SyncOutcome> downloadFromServer({bool force = false}) async {
+    assert(!state.user.isGuest, '게스트는 서버와 동기화하지 않는다');
+    final res = await ref
+        .read(authApiServiceProvider)
+        .downloadSnapshot(uuid: state.user.uuid);
+    switch (res) {
+      case Failure(:final message):
+        return SyncFailed(message);
+      case Success(data: null):
+        return const SyncFailed('서버에 저장본이 없어요. 먼저 올려 주세요.');
+      case Success(data: final ServerSnapshot server):
+        if (!force && server.revision == state.user.syncRevision) {
+          return const SyncDone('서버에 새로 바뀐 것이 없어요.');
+        }
+        if (!force && changedSinceSync) return const SyncConflict();
+        final applied = await _replaceData(server.snapshot);
+        if (!applied) return const SyncFailed('서버 저장본을 읽지 못했어요.');
+        await _markSynced(server.revision);
+        return const SyncDone('서버 저장본으로 바꿨어요.');
+    }
+  }
+
+  /// 지금 프로필의 앱 데이터를 [snapshot]으로 통째로 바꾼다(계정은 그대로).
+  /// 앱 데이터가 없는 스냅샷이면 아무것도 바꾸지 않고 false.
+  Future<bool> _replaceData(Map<String, dynamic> snapshot) async {
+    final cols = snapshot['collections'];
+    if (cols is! Map<String, dynamic> ||
+        cols['app_state_v1'] is! Map<String, dynamic>) {
+      return false;
+    }
+    final db = ref.read(sqliteServiceProvider);
+    await db.openForUser(isGuest: state.user.isGuest, uuid: state.user.uuid);
+    await db.clearAppData();
+    await db.importFullSnapshot(snapshot);
+    state = _profileState(await db.loadCollection('app_state_v1'), state.user);
+    await _persist();
+    return true;
+  }
+
+  /// 내보내기: 지금 프로필 DB의 모든 칸을 파일 하나(JSON)로 저장
+  Future<String> exportBackup() async {
+    await _persist();
+    final db = ref.read(sqliteServiceProvider);
+    final snap = await db.exportFullSnapshot();
+    final stem = db.currentDbFileName.replaceAll(RegExp(r'\.db$'), '');
+    final fileName =
+        '${stem}_${StudyDateUtils.isoFromDayIndex(state.todayIndex)}.json';
+    try {
+      final saved = await ref
+          .read(backupFileServiceProvider)
+          .save(fileName, jsonEncode(snap));
+      return saved ? '$fileName 으로 내보냈어요.' : '내보내기를 취소했어요.';
+    } catch (_) {
+      return '파일을 저장하지 못했어요.';
+    }
+  }
+
+  /// 가져오기: 내보낸 파일의 글자로 지금 프로필의 앱 데이터를 바꾼다.
+  Future<String> importBackup(String text) async {
+    Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } catch (_) {
+      decoded = null;
+    }
+    if (decoded is! Map<String, dynamic> || !await _replaceData(decoded)) {
+      return '스터디 트래커 백업 파일이 아니에요.';
+    }
+    return '백업 파일로 바꿨어요.';
   }
 
   // ──────────────────── 내비게이션 · 레이아웃 · 설정 ────────────────────

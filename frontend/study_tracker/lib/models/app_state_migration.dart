@@ -27,6 +27,22 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 16) j = _v15ToV16(j);
   if (version < 17) j = _v16ToV17(j);
   if (version < 18) j = _v17ToV18(j);
+  if (version < 19) j = _v18ToV19(j);
+  return j;
+}
+
+/// 18 → 19: 계정에 서버 판 번호(syncRevision)와 맞춘 때의 데이터 지문
+/// (syncedFingerprint)이 생겼다. 예전 저장본은 서버 판과 맞춘 기록이 없으므로
+/// 둘 다 비워 둔다(다음 내려받기에서 이 기기에 데이터가 있으면 어느 쪽을 쓸지
+/// 묻는다). 예전 lastSyncMs(올린 때)는 '마지막 동기화'로 그대로 쓴다.
+Map<String, dynamic> _v18ToV19(Map<String, dynamic> j) {
+  final user = j['user'];
+  if (user is Map) {
+    j['user'] = Map<String, dynamic>.from(user)
+      ..remove('syncRevision')
+      ..remove('syncedFingerprint');
+  }
+  j['schemaVersion'] = 19;
   return j;
 }
 
