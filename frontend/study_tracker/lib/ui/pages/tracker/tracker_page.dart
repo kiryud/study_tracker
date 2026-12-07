@@ -2159,7 +2159,11 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                   ButtonSegment(value: 'node', label: Text('노드별 합계')),
                 ],
                 selected: {_view},
-                onSelectionChanged: (s) => setState(() => _view = s.first),
+                onSelectionChanged: (s) => setState(() {
+                  _view = s.first;
+                  // 노드별 합계에는 '긴 순'이 없어 많은 순으로
+                  if (_view == 'node' && _sort == 'len') _sort = 'new';
+                }),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -2710,9 +2714,11 @@ class _StopResultSheetOverlayState
                                 ),
                               ),
                             const SizedBox(height: 6),
-                            Text(
-                              '시험 시간은 같은 노드에 기록되지만 공부 시간으로 세지 않아요.',
-                              style: TextStyle(fontSize: 12, color: c.mute),
+                            AllowWrap(
+                              child: Text(
+                                '시험 시간은 같은 노드에 기록되지만 공부 시간으로 세지 않아요.',
+                                style: TextStyle(fontSize: 12, color: c.mute),
+                              ),
                             ),
                           ],
                         ),
