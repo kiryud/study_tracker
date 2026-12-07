@@ -466,4 +466,13 @@ void main() {
       expect(run.elapsedSecondsAt(100000), 60);
     });
   });
+
+  test('저장본의 재는 대상이 비어 있으면 합친 뒤에도 비어 있음', () {
+    final withTarget = AppState.initial().copyWith(
+      trackerTarget: const TrackerTarget(nodeId: 'n'),
+    );
+    final saved = AppState.initial().toPersistJson();
+    expect(saved['trackerTarget'], isNull);
+    expect(withTarget.mergePersisted(saved).trackerTarget, isNull);
+  });
 }

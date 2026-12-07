@@ -895,9 +895,13 @@ class AppState {
       keepScreenAwake: (j['keepScreenAwake'] as bool?) ?? keepScreenAwake,
       defaultFocusMin: (j['defaultFocusMin'] as int?) ?? defaultFocusMin,
       defaultBreakMin: (j['defaultBreakMin'] as int?) ?? defaultBreakMin,
-      trackerTarget: j['trackerTarget'] != null
-          ? TrackerTarget.fromJson(j['trackerTarget'] as Map<String, dynamic>)
-          : trackerTarget,
+      // 재는 대상: 저장본에 없으면 비운다(지금 상태의 대상이 남지 않게)
+      trackerTarget: j['trackerTarget'] is Map
+          ? TrackerTarget.fromJson(
+              Map<String, dynamic>.from(j['trackerTarget'] as Map),
+            )
+          : null,
+      clearTrackerTarget: j['trackerTarget'] is! Map,
       // 진행 중이던 측정: 저장본에 없으면 비운다(프로필을 바꿔 다시 합칠 때 남지 않게)
       activeRun: j['activeRun'] is Map
           ? ActiveTimerRun.fromJson(
