@@ -104,6 +104,12 @@ void main() {
       testWidgets('가로 폰 $name: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸',
           (t) async {
         await _launch(t, size, scale);
+        // 가로 폰은 아이콘 레일로 시작, 펼치면 맞춘 폭
+        expect(t.getSize(_nav).width, 60, reason: '처음엔 접힌 레일');
+        await t.tap(find.byTooltip('메뉴 펼치기'));
+        for (var i = 0; i < 3; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
         final navW = t.getSize(_nav).width;
         expect(navW, lessThan(236), reason: '태블릿 폭보다 좁아짐');
 

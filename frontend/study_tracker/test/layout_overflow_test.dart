@@ -39,7 +39,7 @@ const viewHeight = 800.0;
 
 /// 가로로 눕힌 폰(폭×높이). 타이머처럼 높이에 맞춰 배치를 바꾸는 화면과,
 /// 왼쪽 서랍이 좁아지는(heightCompact) 페이지마다 하나씩 돈다.
-const landscapeSizes = [Size(844, 390), Size(740, 360)];
+const landscapeSizes = [Size(844, 390), Size(780, 360), Size(740, 360)];
 const landscapeScenarios = [
   '트래커/포모도로',
   '트래커/카운트다운',
@@ -51,6 +51,10 @@ const landscapeScenarios = [
   '리마인더/전체',
   '분석/기본 보기',
 ];
+
+/// 시트: 가로 폰 두 크기와 좁은 세로 폰에서도 본다
+const sheetSizes = [Size(780, 360), Size(844, 390), Size(320, 640)];
+const sheetScenarios = ['트래커/숫자 표시 시트', '트래커/포모도로 색 시트'];
 
 /// 아직 못 고친 조합. 키: '<시나리오> w=<폭> s=<배율>'. 값: 남은 오류 요약.
 const Map<String, String> knownFailures = {};
@@ -257,7 +261,7 @@ final scenarios = <Scenario>[
   ),
   Scenario('트래커/계층 멈춤 창', (t, n) async {
     n.selectMainTab(.tracker);
-    n.setTrackerSubTab(.stopwatch);
+    n.setTrackerSubTab(.pomo);
     n.measureTwoNodes();
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
@@ -823,6 +827,20 @@ void main() {
             final errors = await _run(t, sc, w, s);
             expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
           }, skip: known != null);
+        }
+      }
+      if (sheetScenarios.contains(sc.name)) {
+        for (final size in sheetSizes) {
+          for (final s in textScales) {
+            final key =
+                '${sc.name} 크기 ${size.width.toInt()}x${size.height.toInt()} s=$s';
+            testWidgets('크기 ${size.width.toInt()}x${size.height.toInt()} s=$s', (
+              t,
+            ) async {
+              final errors = await _run(t, sc, size.width, s, h: size.height);
+              expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+            });
+          }
         }
       }
       if (landscapeScenarios.contains(sc.name)) {

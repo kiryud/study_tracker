@@ -1,5 +1,7 @@
 // 타이머 크기 반응형(2026-12-06 지시): 남는 공간을 시계가 채우고, 높이가 낮고
 // 폭이 넉넉하면(가로 폰) 시계 왼쪽·조작 오른쪽으로 좌우 배치.
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +82,7 @@ void main() {
     await _teardown(t);
   });
 
-  for (final size in const [Size(844, 390), Size(740, 360)]) {
+  for (final size in const [Size(844, 390), Size(780, 360), Size(740, 360)]) {
     final name = '${size.width.toInt()}x${size.height.toInt()}';
     testWidgets('가로 폰 $name: 시계 왼쪽·조작 오른쪽(줄여서), 스크롤 없이 다 보임',
         (t) async {
@@ -98,32 +100,67 @@ void main() {
     });
   }
 
-  for (final size in const [Size(844, 390), Size(740, 360)]) {
+  for (final size in const [Size(844, 390), Size(780, 360), Size(740, 360)]) {
     final name = '${size.width.toInt()}x${size.height.toInt()}';
-    testWidgets('가로 폰 $name 포모도로: 시계 칸을 높이만큼 먼저, 오른쪽 칸은 나머지',
+    testWidgets('가로 폰 $name 포모도로: 시계 칸 = 본문 폭 60% × 높이 전체, 눈금이 높이에 맞음, LED 같은 중심',
         (t) async {
       await _launch(t, size);
-      final body = _body(t);
-      final pager = t.getRect(find.byType(PageView));
-      // 시계 칸 = 몸통 높이만 한 정사각형(오른쪽 칸 최소 폭만은 남김),
-      // 시계는 칸을 꽉 채움
-      final h = body.size.height;
-      final want = h < body.size.width - TimerBodyLayout.sideGap - TimerBodyLayout.sideMinVisible
-          ? h
-          : body.size.width - TimerBodyLayout.sideGap - TimerBodyLayout.sideMinVisible;
-      expect(pager.height, closeTo(h, 0.5));
-      expect(pager.width, closeTo(want, 0.5));
-      expect(_disc(t), closeTo(want, 0.5));
-      expect(want, greaterThan(h * 0.95), reason: '시계가 높이에 거의 맞음');
-      // 오른쪽 칸은 시계 칸 + 간격 뒤에서 몸통 끝까지
       final bodyRect = t.getRect(find.byType(TimerBodyLayout));
+      // 본문 = 트래커 몸통 스크롤 영역(위아래 여백 포함)
+      final area = t.getRect(
+        find
+            .ancestor(
+              of: find.byType(TimerBodyLayout),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final pager = t.getRect(find.byType(PageView));
+      expect(pager.width, closeTo(bodyRect.width * 0.6, 1));
+      expect(pager.height, closeTo(bodyRect.height, 0.5));
+      expect(pager.top - area.top, lessThanOrEqualTo(8.5), reason: '위 여백 8 이하');
+      expect(area.bottom - pager.bottom, lessThanOrEqualTo(8.5), reason: '아래 여백 8 이하');
+      // 원판은 칸에 맞추고(높이, 칸 폭이 더 좁으면 폭) 칸 가운데.
+      // 눈금 바깥 지름 ≥ min(칸 폭, 본문 높이 − 16). 오른쪽 '오늘 측정' 패널이
+      // 펼쳐져 있으면 칸 폭(본문 60%)이 높이보다 좁다.
+      final disc = t.getRect(find.byType(PomodoroDiscWidget));
+      expect(disc.height, closeTo(math.min(pager.width, pager.height), 0.5));
+      expect(disc.center.dx, closeTo(pager.center.dx, 0.5));
+      expect(disc.center.dy, closeTo(pager.center.dy, 0.5));
+      expect(
+        PomodoroDiscWidget.tickDiameter(disc.height, fitTicks: true),
+        greaterThanOrEqualTo(math.min(pager.width, area.height - 16) - 0.5),
+      );
+      // 오른쪽 칸은 시계 칸 + 간격 뒤에서 몸통 끝까지
       final play = t.getRect(find.byTooltip('시작'));
       expect(play.left, greaterThan(pager.right + TimerBodyLayout.sideGap - 0.5));
       expect(play.right, lessThanOrEqualTo(bodyRect.right + 0.5));
-      expect(
-        bodyRect.right - pager.right - TimerBodyLayout.sideGap,
-        greaterThanOrEqualTo(TimerBodyLayout.sideMinVisible - 0.5),
+
+      // LED 보기: 같은 칸, 같은 중심
+      _notifier(t).setPomoView(.countdown);
+      await _settle(t);
+      final led = t.getRect(
+        find
+            .ancestor(
+              of: find.byType(DigitalClockDisplay),
+              matching: find.byType(SizedBox),
+            )
+            .last,
       );
+      expect(t.getRect(find.byType(PageView)), pager);
+      expect(led.center.dx, closeTo(disc.center.dx, 0.5));
+      expect(led.center.dy, closeTo(disc.center.dy, 0.5));
+      await _teardown(t);
+    });
+
+    testWidgets('가로 폰 $name: 아우라를 꺼도 켜도 원판 크기 같음', (t) async {
+      await _launch(t, size);
+      _notifier(t).updateTimerSettings(auraEnabled: true);
+      await _settle(t);
+      final on = t.getRect(find.byType(PomodoroDiscWidget));
+      _notifier(t).updateTimerSettings(auraEnabled: false);
+      await _settle(t);
+      expect(t.getRect(find.byType(PomodoroDiscWidget)), on);
       await _teardown(t);
     });
 
