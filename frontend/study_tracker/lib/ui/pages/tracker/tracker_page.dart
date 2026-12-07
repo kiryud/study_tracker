@@ -635,22 +635,25 @@ class _NormalTimerView extends ConsumerWidget {
     );
 
     // 스톱워치 칸: 끊은 구간. 무엇이었는지 바로 적거나 나중에 고친다.
-    // 정해진 영역 안에서만 스크롤하고 영역 밖으로 커지지 않는다.
-    final lapList = ListView(
+    // 정해진 영역 안에서만 스크롤하고 영역 밖으로 커지지 않는다. 최신 구간이 맨 위.
+    final laps = run?.laps ?? const <LapRecord>[];
+    final lapList = ListView.builder(
       key: const ValueKey('sw_lap_list'),
       padding: EdgeInsets.zero,
-      children: [
-        if (run != null)
-          for (final (idx, lap) in run.laps.indexed)
-            _StopwatchLapRow(
-              key: ValueKey('sw_lap_${run.startMs}_$idx'),
-              index: idx,
-              lap: lap,
-              splitSeconds: lap.elapsedSeconds -
-                  (idx == 0 ? 0.0 : run.laps[idx - 1].elapsedSeconds),
-              onRename: (v) => notifier.renameStopwatchLap(idx, v),
-            ),
-      ],
+      itemCount: laps.length,
+      itemBuilder: (context, i) {
+        final idx = laps.length - 1 - i;
+        final lap = laps[idx];
+        return _StopwatchLapRow(
+          // 구간 번호로 묶어 새 구간이 위에 들어와도 입력칸 상태가 섞이지 않게
+          key: ValueKey('sw_lap_${run!.startMs}_$idx'),
+          index: idx,
+          lap: lap,
+          splitSeconds: lap.elapsedSeconds -
+              (idx == 0 ? 0.0 : laps[idx - 1].elapsedSeconds),
+          onRename: (v) => notifier.renameStopwatchLap(idx, v),
+        );
+      },
     );
 
     return Column(
