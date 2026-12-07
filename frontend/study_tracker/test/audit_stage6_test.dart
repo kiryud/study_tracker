@@ -1,4 +1,5 @@
 // 감사(spec/audit_gemini_1207.md) 6단계: CLAUDE.md 규칙 위반(하드코딩 등) 재현 테스트
+import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
@@ -340,6 +341,35 @@ void main() {
       find.byKey(const ValueKey('stop_result_buttons')),
     );
     expect(buttons.bottom, lessThanOrEqualTo(420 - 40));
+    await h.dispose();
+  });
+
+  testWidgets('전체 메뉴의 하위 항목: 지금 화면은 프라임 배경 + 흰 글자', (t) async {
+    final h = await AppHarness.launch(t, size: const Size(1280, 800));
+    h.n.navigateTo(mainTab: .planner, plannerSub: PlannerSubTab.values.last);
+    await AppHarness.settle(t);
+    await t.tap(find.byTooltip('전체 메뉴'));
+    await AppHarness.settle(t);
+    final c = t.element(find.byType(Scaffold).first).colors;
+    final sel = PlannerSubTab.values.last.label;
+    final other = PlannerSubTab.values.first.label;
+    Text textOf(String l) => t.widget<Text>(find.text(l).last);
+    BoxDecoration? boxOf(String l) =>
+        (t
+                .widget<Container>(
+                  find
+                      .ancestor(
+                        of: find.text(l).last,
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration
+            as BoxDecoration?);
+    expect(textOf(sel).style?.color, c.onPri);
+    expect(boxOf(sel)?.color, c.pri);
+    expect(textOf(other).style?.color, isNot(c.onPri));
+    expect(boxOf(other)?.color, isNot(c.pri));
     await h.dispose();
   });
 }

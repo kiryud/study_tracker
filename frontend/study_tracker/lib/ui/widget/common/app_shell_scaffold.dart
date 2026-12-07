@@ -909,41 +909,69 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ),
                           if (tab == .tracker)
                             for (final sub in TrackerSubTab.values)
-                              _buildEndDrawerSubItem(c, sub.label, () {
-                                setState(() => _endDrawerOpen = false);
-                                _openTrackerSub(sub);
-                              }),
+                              _buildEndDrawerSubItem(
+                                c,
+                                sub.label,
+                                selected:
+                                    st.mainTab == .tracker &&
+                                    st.trackerSubTab == sub,
+                                () {
+                                  setState(() => _endDrawerOpen = false);
+                                  _openTrackerSub(sub);
+                                },
+                              ),
                           if (tab == .planner)
                             for (final sub in PlannerSubTab.values)
-                              _buildEndDrawerSubItem(c, sub.label, () {
-                                setState(() => _endDrawerOpen = false);
-                                notifier.navigateTo(
-                                  mainTab: .planner,
-                                  plannerSub: sub,
-                                );
-                              }),
+                              _buildEndDrawerSubItem(
+                                c,
+                                sub.label,
+                                selected:
+                                    st.mainTab == .planner &&
+                                    st.plannerSubTab == sub,
+                                () {
+                                  setState(() => _endDrawerOpen = false);
+                                  notifier.navigateTo(
+                                    mainTab: .planner,
+                                    plannerSub: sub,
+                                  );
+                                },
+                              ),
                           if (tab == .reminder)
                             for (final sub in const [
                               ReminderBranch.routine,
                               ReminderBranch.review,
                               ReminderBranch.todo,
                             ])
-                              _buildEndDrawerSubItem(c, sub.label, () {
-                                setState(() => _endDrawerOpen = false);
-                                notifier.navigateTo(
-                                  mainTab: .reminder,
-                                  reminderBranch: sub,
-                                );
-                              }),
+                              _buildEndDrawerSubItem(
+                                c,
+                                sub.label,
+                                selected:
+                                    st.mainTab == .reminder &&
+                                    st.reminderBranch == sub,
+                                () {
+                                  setState(() => _endDrawerOpen = false);
+                                  notifier.navigateTo(
+                                    mainTab: .reminder,
+                                    reminderBranch: sub,
+                                  );
+                                },
+                              ),
                           if (tab == .analysis)
                             for (final sub in AnalysisSubTab.values)
-                              _buildEndDrawerSubItem(c, sub.label, () {
-                                setState(() => _endDrawerOpen = false);
-                                notifier.navigateTo(
-                                  mainTab: .analysis,
-                                  analysisSub: sub,
-                                );
-                              }),
+                              _buildEndDrawerSubItem(
+                                c,
+                                sub.label,
+                                selected:
+                                    st.mainTab == .analysis &&
+                                    st.analysisSubTab == sub,
+                                () {
+                                  setState(() => _endDrawerOpen = false);
+                                  notifier.navigateTo(
+                                    mainTab: .analysis,
+                                    analysisSub: sub,
+                                  );
+                                },
+                              ),
                         ],
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -1015,15 +1043,34 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildEndDrawerSubItem(AppColors c, String label, VoidCallback onTap) {
+  /// 하위 항목: 지금 화면이면 다른 내비 선택 표시와 같이 프라임 배경 + 흰 글자
+  Widget _buildEndDrawerSubItem(
+    AppColors c,
+    String label,
+    VoidCallback onTap, {
+    required bool selected,
+  }) {
     return InkWell(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(10),
       onTap: onTap,
       child: Container(
         height: 36,
         padding: const EdgeInsets.only(left: 50, right: 14),
         alignment: Alignment.centerLeft,
-        child: Text(label, style: TextStyle(fontSize: 14, color: c.mute)),
+        decoration: BoxDecoration(
+          color: selected ? c.pri : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            color: selected ? c.onPri : c.mute,
+          ),
+        ),
       ),
     );
   }
