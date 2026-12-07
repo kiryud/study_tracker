@@ -10,6 +10,9 @@ import 'package:flutter/widgets.dart';
 /// - 좌우: 남는 높이가 [minClock]보다 모자라고 폭이 넉넉하면(가로로 눕힌 폰,
 ///   납작한 창) 왼쪽에 시계, 오른쪽에 위 줄·조작을 둔다. 창 크기 구간이 아니라
 ///   이 영역이 실제로 받은 크기로 판정한다.
+/// - [clockRatio]를 주면(heightCompact 창) 높이와 상관없이 좌우로 두고, 간격을
+///   뺀 폭을 시계 칸 [clockRatio] : 오른쪽 칸 나머지로 나눈다. 시계는 시계 칸
+///   높이에 맞춰 최대(칸 폭을 넘지 않음).
 /// - 둘 다 안 되면 위아래로 두되 시계는 [minClock]을 지키고, 넘치는 만큼은
 ///   바깥 스크롤에 맡긴다.
 ///
@@ -19,12 +22,19 @@ class TimerBodyLayout extends MultiChildRenderObjectWidget {
   TimerBodyLayout({
     super.key,
     required this.viewportHeight,
+    this.clockRatio,
     required Widget top,
     required Widget clock,
     required Widget controls,
   }) : super(children: [top, clock, controls]);
 
   final double viewportHeight;
+
+  /// 좌우 배치 고정 비율(시계 칸 몫). null이면 남는 높이로 판정.
+  final double? clockRatio;
+
+  /// 가로 폰(heightCompact) 포모도로: 시계 칸 60%, 오른쪽 칸 40%
+  static const phoneLandscapeClockRatio = 0.6;
 
   /// 시계 칸 최소 크기
   static const minClock = 160.0;
@@ -63,14 +73,16 @@ class TimerBodyLayout extends MultiChildRenderObjectWidget {
 
   @override
   RenderTimerBodyLayout createRenderObject(BuildContext context) =>
-      RenderTimerBodyLayout(viewportHeight);
+      RenderTimerBodyLayout(viewportHeight, clockRatio);
 
   @override
   void updateRenderObject(
     BuildContext context,
     RenderTimerBodyLayout renderObject,
   ) {
-    renderObject.viewportHeight = viewportHeight;
+    renderObject
+      ..viewportHeight = viewportHeight
+      ..clockRatio = clockRatio;
   }
 }
 
@@ -80,7 +92,14 @@ class RenderTimerBodyLayout extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TimerBodyParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TimerBodyParentData> {
-  RenderTimerBodyLayout(this._viewportHeight);
+  RenderTimerBodyLayout(this._viewportHeight, this._clockRatio);
+
+  double? _clockRatio;
+  set clockRatio(double? v) {
+    if (v == _clockRatio) return;
+    _clockRatio = v;
+    markNeedsLayout();
+  }
 
   double _viewportHeight;
   set viewportHeight(double v) {
@@ -131,7 +150,10 @@ class RenderTimerBodyLayout extends RenderBox
     // 좌우로 두면: 시계는 높이만큼(오른쪽 칸 기본 폭을 남기고), 오른쪽 칸은
     // 나머지. 오른쪽이 모자라면 줄여서(축소) 넣는다.
     final sideAvail = w - TimerBodyLayout.sideGap;
-    _side = rest < t && h >= t && sideAvail - t >= TimerBodyLayout.sideMinVisible;
+    final ratio = _clockRatio;
+    _side =
+        ratio != null ||
+        (rest < t && h >= t && sideAvail - t >= TimerBodyLayout.sideMinVisible);
     _rightScale = 1;
     if (!_side) {
       final clockH = math.max(rest, t);
@@ -157,13 +179,16 @@ class RenderTimerBodyLayout extends RenderBox
       return;
     }
 
-    final clockW = sideAvail - TimerBodyLayout.sideMinWidth >= t
+    // 고정 비율이면 시계 칸 폭을 그대로 주고(시계는 칸 안에서 높이에 맞춰
+    // 최대), 오른쪽 칸은 나머지 전부.
+    final clockW = ratio != null
+        ? sideAvail * ratio
+        : sideAvail - TimerBodyLayout.sideMinWidth >= t
         ? math.min(h, sideAvail - TimerBodyLayout.sideMinWidth)
         : math.min(h, math.max(t, sideAvail / 2));
-    final rightW = math.min(
-      sideAvail - clockW,
-      TimerBodyLayout.sideMaxWidth,
-    );
+    final rightW = ratio != null
+        ? sideAvail - clockW
+        : math.min(sideAvail - clockW, TimerBodyLayout.sideMaxWidth);
 
     // 오른쪽 칸: 기본 폭(sideMinWidth) 이상으로 배치한 뒤, 받은 폭·높이에
     // 맞게 비율을 줄인다.

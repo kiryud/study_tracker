@@ -31,6 +31,20 @@ enum WindowSize {
   bool get atLeastMedium => this != compact;
 }
 
+/// 창 높이 구간. 가로로 눕힌 폰처럼 낮은 창은 heightCompact.
+enum WindowHeight {
+  compact,
+  regular;
+
+  /// 이 높이보다 낮으면 heightCompact (Material 3 기준)
+  static const double compactMax = 480;
+
+  static WindowHeight ofHeight(double height) =>
+      height < compactMax ? compact : regular;
+
+  bool get isCompact => this == compact;
+}
+
 /// 앱 셸이 LayoutBuilder로 잰 페이지 본문 폭(레일·서랍 제외)을 아래로 내려 준다.
 /// 페이지 안 배치는 [BuildContextExtensions.bodyWindowSize]로 이 값을 쓴다.
 class BodyWidthScope extends InheritedWidget {
@@ -101,6 +115,10 @@ extension BuildContextExtensions on BuildContext {
 
   /// 페이지 본문 폭 기준 구간.
   WindowSize get bodyWindowSize => WindowSize.ofWidth(bodyWidth);
+
+  /// 창 높이 기준 구간. 가로 폰(heightCompact)이면 타이머를 좌우 비율로 나눈다.
+  WindowHeight get windowHeight => WindowHeight.ofHeight(screenHeight);
+  bool get isHeightCompact => windowHeight.isCompact;
 
   /// ver.1.0.1 스낵바 규칙:
   /// - 토스트를 쓰지 않고 화면 아래 4초 스낵바로 통일

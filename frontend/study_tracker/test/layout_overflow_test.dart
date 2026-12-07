@@ -38,7 +38,12 @@ const viewHeight = 800.0;
 
 /// 가로로 눕힌 폰(폭×높이). 타이머처럼 높이에 맞춰 배치를 바꾸는 화면만 돈다.
 const landscapeSizes = [Size(844, 390), Size(740, 360)];
-const landscapeScenarios = ['트래커/포모도로', '트래커/카운트다운', '트래커/카운트업'];
+const landscapeScenarios = [
+  '트래커/포모도로',
+  '트래커/카운트다운',
+  '트래커/스톱워치',
+  '트래커/스톱워치 구간',
+];
 
 /// 아직 못 고친 조합. 키: '<시나리오> w=<폭> s=<배율>'. 값: 남은 오류 요약.
 const Map<String, String> knownFailures = {};

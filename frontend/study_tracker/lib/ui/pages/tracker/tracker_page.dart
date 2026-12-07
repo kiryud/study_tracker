@@ -642,10 +642,16 @@ class _NormalTimerView extends ConsumerWidget {
             ),
           ),
         ],
+      ],
+    );
 
-        // 스톱워치 칸: 끊은 구간. 무엇이었는지 바로 적거나 나중에 고친다.
-        if (isStopwatch && run != null && run.laps.isNotEmpty) ...[
-          const SizedBox(height: 14),
+    // 스톱워치 칸: 끊은 구간. 무엇이었는지 바로 적거나 나중에 고친다.
+    // 정해진 영역 안에서만 스크롤하고 영역 밖으로 커지지 않는다.
+    final lapList = ListView(
+      key: const ValueKey('sw_lap_list'),
+      padding: EdgeInsets.zero,
+      children: [
+        if (run != null)
           for (final (idx, lap) in run.laps.indexed)
             _StopwatchLapRow(
               key: ValueKey('sw_lap_${run.startMs}_$idx'),
@@ -655,7 +661,6 @@ class _NormalTimerView extends ConsumerWidget {
                   (idx == 0 ? 0.0 : run.laps[idx - 1].elapsedSeconds),
               onRename: (v) => notifier.renameStopwatchLap(idx, v),
             ),
-        ],
       ],
     );
 
@@ -666,20 +671,35 @@ class _NormalTimerView extends ConsumerWidget {
             builder: (context, area) => Row(
               children: [
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) => SingleChildScrollView(
-                      padding: TimerBodyLayout.padding,
-                      child: TimerBodyLayout(
-                        viewportHeight: math.max(
-                          0.0,
-                          box.maxHeight - TimerBodyLayout.verticalPadding,
+                  child: isStopwatch
+                      ? _StopwatchBody(
+                          top: topRow,
+                          digits: DigitalClockDisplay(
+                            text: computed.displayClock,
+                            skin: st.numberSkin,
+                            large: true,
+                          ),
+                          laps: lapList,
+                          controls: controls,
+                          landscape: context.isHeightCompact,
+                        )
+                      : LayoutBuilder(
+                          builder: (context, box) => SingleChildScrollView(
+                            padding: TimerBodyLayout.padding,
+                            child: TimerBodyLayout(
+                              viewportHeight: math.max(
+                                0.0,
+                                box.maxHeight - TimerBodyLayout.verticalPadding,
+                              ),
+                              clockRatio: context.isHeightCompact
+                                  ? TimerBodyLayout.phoneLandscapeClockRatio
+                                  : null,
+                              top: topRow,
+                              clock: clockArea,
+                              controls: controls,
+                            ),
+                          ),
                         ),
-                        top: topRow,
-                        clock: clockArea,
-                        controls: controls,
-                      ),
-                    ),
-                  ),
                 ),
 
                 // 태블릿 오른쪽 '오늘 측정' 패널 (사이드바 아이콘으로 접기·펼치기 상태 저장)
@@ -1016,6 +1036,106 @@ class _NormalTimerView extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 스톱워치 칸 몸통. 바깥 스크롤 없이 받은 높이 안에서만 배치한다.
+/// - 세로: 대상 줄, 숫자(높이의 30%), 구간 목록(남는 높이 전부), 버튼 묶음(아래 고정)
+/// - 가로 폰(heightCompact): 왼쪽 40%에 대상 줄·숫자·버튼 묶음, 오른쪽 60%에 구간 목록
+class _StopwatchBody extends StatelessWidget {
+  const _StopwatchBody({
+    required this.top,
+    required this.digits,
+    required this.laps,
+    required this.controls,
+    required this.landscape,
+  });
+
+  final Widget top;
+  final Widget digits;
+  final Widget laps;
+  final Widget controls;
+  final bool landscape;
+
+  /// 가로 폰: 왼쪽 칸 몫
+  static const landscapeLeftRatio = 0.4;
+
+  /// 세로: 숫자 칸이 차지하는 높이 몫
+  static const digitsHeightRatio = 0.3;
+
+  static const padding = EdgeInsets.fromLTRB(16, 14, 16, 16);
+
+  /// 칸이 좁으면 대상 줄·버튼 묶음을 기본 폭으로 배치한 뒤 줄여 넣는다
+  /// (포모도로 좌우 배치의 오른쪽 칸과 같은 방식).
+  static Widget _fitWidth(Widget child) => LayoutBuilder(
+    builder: (context, cons) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: math.max(cons.maxWidth, TimerBodyLayout.sideMinWidth),
+        child: child,
+      ),
+    ),
+  );
+
+  Widget get _digitsBox => SizedBox.expand(
+    child: FittedBox(fit: BoxFit.contain, child: digits),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (landscape) {
+            final leftW =
+                (box.maxWidth - TimerBodyLayout.sideGap) * landscapeLeftRatio;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: leftW,
+                  child: Column(
+                    children: [
+                      _fitWidth(top),
+                      const SizedBox(height: 8),
+                      Expanded(child: _digitsBox),
+                      const SizedBox(height: 8),
+                      _fitWidth(controls),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: TimerBodyLayout.sideGap),
+                Expanded(child: laps),
+              ],
+            );
+          }
+          Widget bar(Widget child) => Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: TimerBodyLayout.barMaxWidth,
+              ),
+              child: child,
+            ),
+          );
+          return Column(
+            children: [
+              bar(top),
+              const SizedBox(height: TimerBodyLayout.gapTop),
+              SizedBox(
+                height: box.maxHeight * digitsHeightRatio,
+                child: _digitsBox,
+              ),
+              const SizedBox(height: 8),
+              Expanded(child: bar(laps)),
+              const SizedBox(height: 8),
+              bar(controls),
+            ],
+          );
+        },
       ),
     );
   }
