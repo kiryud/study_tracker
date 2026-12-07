@@ -119,9 +119,25 @@ class _HomePageState extends ConsumerState<HomePage> {
               ? st.user.nickname.characters.first.toUpperCase()
               : 'U');
 
+    // 안전 영역: 위만 SafeArea로 비우고, 좌우·아래는 화면 끝까지 그린다.
+    // 인셋은 누르는 요소(앱 바 버튼, 레일·서랍, 하단 내비)만 피한다.
+    final inset = MediaQuery.paddingOf(context);
+    final showSideNav = !isPhone;
+    // 본문에는 아직 피하지 않은 인셋만 넘긴다(목록 마지막 여백, 떠 있는 버튼용).
+    final bodyMq = MediaQuery.of(context).copyWith(
+      padding: EdgeInsets.only(
+        left: showSideNav ? 0 : inset.left,
+        right: inset.right,
+        bottom: isPhone ? 0 : inset.bottom,
+      ),
+    );
+
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
+        left: false,
+        right: false,
+        bottom: false,
         child: Stack(
           children: [
             Column(
@@ -129,7 +145,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                 // 1) 상단 공통 AppBar
                 Container(
                   height: 56,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  padding: EdgeInsets.only(
+                    left: 6 + inset.left,
+                    right: 6 + inset.right,
+                  ),
                   decoration: BoxDecoration(
                     color: c.bg,
                     border: Border(bottom: BorderSide(color: c.line)),
@@ -249,13 +268,24 @@ class _HomePageState extends ConsumerState<HomePage> {
                 Expanded(
                   child: Row(
                     children: [
-                      if (!isPhone) _buildTabletSideNav(context, c, st, notifier),
+                      if (showSideNav)
+                        // 레일·서랍은 왼쪽 인셋을 피하고, 그 자리 배경만 채운다
+                        ColoredBox(
+                          color: c.bg,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: inset.left),
+                            child: _buildTabletSideNav(context, c, st, notifier),
+                          ),
+                        ),
                       Expanded(
                         child: Stack(
                           children: [
                             Positioned.fill(
-                              child: BodyWidthProvider(
-                                child: _buildMainBody(st),
+                              child: MediaQuery(
+                                data: bodyMq,
+                                child: BodyWidthProvider(
+                                  child: _buildMainBody(st),
+                                ),
                               ),
                             ),
                           ],
@@ -266,7 +296,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
 
                 // 4) 폰 세로 하단 내비게이션
-                if (isPhone) _buildPhoneBottomNav(c, st, notifier),
+                if (isPhone)
+                  ColoredBox(
+                    color: c.surf,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: inset.left,
+                        right: inset.right,
+                        bottom: inset.bottom,
+                      ),
+                      child: _buildPhoneBottomNav(c, st, notifier),
+                    ),
+                  ),
               ],
             ),
 
@@ -417,7 +458,10 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.zero,
+              // 아래 인셋(제스처 바)에 마지막 줄이 걸리지 않게
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 for (final (tab, icon) in _navItems) ...[
                   _buildDrawerRow(
@@ -789,6 +833,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     offset: const Offset(-8, 0),
                   ),
                 ],
+              ),
+              // 오른쪽·아래 인셋은 서랍 안 누르는 요소만 피한다
+              padding: EdgeInsets.only(
+                right: MediaQuery.paddingOf(context).right,
+                bottom: MediaQuery.paddingOf(context).bottom,
               ),
               child: Column(
                 children: [
