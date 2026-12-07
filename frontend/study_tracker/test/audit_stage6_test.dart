@@ -7,6 +7,9 @@ import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_stats.dart';
 import 'package:study_tracker/models/occupancy.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:study_tracker/ui/pages/auth/auth_pages.dart';
+import 'package:study_tracker/ui/pages/planner/planner_page.dart';
 import 'package:study_tracker/ui/widget/common/help_sheet.dart';
 import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
@@ -271,5 +274,72 @@ void main() {
       await expectOnScreen(t, '저장');
       await h.dispose();
     });
+  });
+
+  group('안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함', () {
+    Future<void> withNotch(WidgetTester t, Widget page) async {
+      t.view.physicalSize = const Size(844, 390);
+      t.view.devicePixelRatio = 1;
+      t.view.padding = const FakeViewPadding(left: 44, right: 44, bottom: 21);
+      t.view.viewPadding = const FakeViewPadding(
+        left: 44,
+        right: 44,
+        bottom: 21,
+      );
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: AppHarness.offlineServer,
+          child: MaterialApp(home: page),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    void expectEdgeToEdge(WidgetTester t) {
+      final scroll = find.byType(Scrollable).first;
+      final r = t.getRect(scroll);
+      expect(
+        (r.left, r.right, r.bottom),
+        (0.0, 844.0, 390.0),
+        reason: '스크롤 본문은 좌우·아래 화면 끝까지(인셋은 안쪽 여백으로)',
+      );
+      for (final f in find.byType(TextField).evaluate()) {
+        final fr = t.getRect(find.byWidget(f.widget));
+        expect(fr.left, greaterThanOrEqualTo(44), reason: '입력칸은 왼쪽 인셋 밖');
+        expect(fr.right, lessThanOrEqualTo(800), reason: '입력칸은 오른쪽 인셋 밖');
+      }
+    }
+
+    testWidgets('입력 화면(계획 입력)', (t) async {
+      await withNotch(t, Scaffold(body: debugPlannerInputScreen('plan')));
+      expectEdgeToEdge(t);
+      final save = t.getRect(find.text('저장'));
+      expect(save.right, lessThanOrEqualTo(800), reason: '저장 버튼은 오른쪽 인셋 밖');
+    });
+
+    testWidgets('로그인 화면', (t) async {
+      await withNotch(t, const LoginPage());
+      expectEdgeToEdge(t);
+    });
+  });
+
+  testWidgets('측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖', (t) async {
+    t.view.padding = const FakeViewPadding(bottom: 40);
+    t.view.viewPadding = const FakeViewPadding(bottom: 40);
+    addTearDown(t.view.reset);
+    final h = await AppHarness.launch(t, size: const Size(1024, 420));
+    h.n.selectMainTab(.tracker);
+    h.n.setTrackerSubTab(.stopwatch);
+    h.n.startOrTogglePauseTimer();
+    h.jumpWallClock(30 * 60 * 1000);
+    h.n.refreshClock();
+    h.n.stopActiveTimer();
+    await AppHarness.settle(t);
+    final buttons = t.getRect(
+      find.byKey(const ValueKey('stop_result_buttons')),
+    );
+    expect(buttons.bottom, lessThanOrEqualTo(420 - 40));
+    await h.dispose();
   });
 }

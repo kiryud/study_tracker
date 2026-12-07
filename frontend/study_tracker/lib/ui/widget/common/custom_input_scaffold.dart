@@ -25,14 +25,23 @@ class CustomInputScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // 안전 영역: 위만 비우고, 본문 스크롤은 좌우·아래 화면 끝까지 그린다.
+    // 인셋은 누르는 요소(위 바의 버튼)와 내용의 안쪽 여백으로만 피한다.
+    final inset = MediaQuery.paddingOf(context);
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
+        left: false,
+        right: false,
+        bottom: false,
         child: Column(
           children: [
             Container(
               height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.only(
+                left: 12 + inset.left,
+                right: 12 + inset.right,
+              ),
               decoration: BoxDecoration(
                 color: c.bg,
                 border: Border(bottom: BorderSide(color: c.line)),
@@ -57,12 +66,17 @@ class CustomInputScaffold extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 40),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  22 + inset.left,
+                  20,
+                  22 + inset.right,
+                  40 + inset.bottom,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 596),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

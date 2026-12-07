@@ -2591,11 +2591,12 @@ class _StopResultSheetOverlayState
 
     // 가운데 팝업: 폭 최대 560, 높이 화면의 90%까지. 내용만 스크롤하고
     // 버튼은 오른쪽 아래에 떠 있게 고정(마지막 줄이 가리지 않게 아래 여백).
+    // 덮개는 본문 끝까지 그리고, 창은 본문에 남은 안전 영역 인셋 안에 둔다.
     final maxH = MediaQuery.sizeOf(context).height * 0.9;
     return Container(
       color: Colors.black.withValues(alpha: 0.42),
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12).add(MediaQuery.paddingOf(context)),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 560, maxHeight: maxH),
         child: Material(

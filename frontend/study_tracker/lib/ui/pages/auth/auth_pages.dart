@@ -66,10 +66,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final c = context.colors;
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      // 안전 영역: 스크롤 본문은 화면 끝까지, 인셋은 안쪽 여백으로 피한다
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 32,
+          ).add(MediaQuery.paddingOf(context)),
+          child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
@@ -285,10 +289,14 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     final c = context.colors;
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      // 안전 영역: 스크롤 본문은 화면 끝까지, 인셋은 안쪽 여백으로 피한다
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ).add(MediaQuery.paddingOf(context)),
+          child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
@@ -391,10 +399,14 @@ class _FindAccountPageState extends State<FindAccountPage> {
     final c = context.colors;
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      // 안전 영역: 스크롤 본문은 화면 끝까지, 인셋은 안쪽 여백으로 피한다
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ).add(MediaQuery.paddingOf(context)),
+          child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
@@ -561,10 +573,14 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
 
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      // 안전 영역: 스크롤 본문은 화면 끝까지, 인셋은 안쪽 여백으로 피한다
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 32,
+          ).add(MediaQuery.paddingOf(context)),
+          child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
