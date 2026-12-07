@@ -2686,27 +2686,34 @@ class _StopResultSheetOverlayState
                                   vertical: 3,
                                 ),
                                 child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      row.subjectName,
-                                      style: TextStyle(
-                                        color: row.skipped ? c.mute : c.ink,
-                                        decoration: row.skipped
-                                            ? TextDecoration.lineThrough
-                                            : null,
+                                    Expanded(
+                                      child: Text(
+                                        row.subjectName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: row.skipped ? c.mute : c.ink,
+                                          decoration: row.skipped
+                                              ? TextDecoration.lineThrough
+                                              : null,
+                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      row.skipped
-                                          ? '건너뜀'
-                                          : (row.usedSeconds != null
-                                                ? '${StudyDateUtils.formatClockSeconds(row.usedSeconds!)} / ${row.plannedMinutes}:00'
-                                                : '—'),
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: c.mute,
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        row.skipped
+                                            ? '건너뜀'
+                                            : (row.usedSeconds != null
+                                                  ? '${StudyDateUtils.formatClockSeconds(row.usedSeconds!)} / ${row.plannedMinutes}:00'
+                                                  : '—'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: c.mute,
+                                        ),
                                       ),
                                     ),
                                   ],

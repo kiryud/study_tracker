@@ -719,6 +719,8 @@ class AppStateNotifier extends Notifier<AppState> {
   /// 지금 칸에서 측정 시작, 측정 중이면 일시정지·다시 시작.
   /// 새로 시작할 수 없으면([AppState.startBlock]) 상태를 두고 이유를 돌려준다.
   TrackerBlock? startOrTogglePauseTimer() {
+    // 결과 창 처리 중에는 멈춘 측정(activeRun이 아직 남아 있음)도 건드리지 않는다
+    if (state.pendingStopResult != null) return .pendingResult;
     final now = state.nowEpochMs;
     final run = state.activeRun;
     if (run == null) {
