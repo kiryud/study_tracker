@@ -671,66 +671,29 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  /// 영역 루트 타이머 기본값 설정(직접 고치지 않은 자손은 이 값을 따름)
-  void setAreaTimerOverride({
-    required String rootId,
+  /// 노드 [nodeId]의 타이머 시간을 직접 정함(직접 고치지 않은 자손은 이 값을 따름)
+  void setNodeTimer({
+    required String nodeId,
     required int focusMin,
     required int breakMin,
   }) {
+    final timer = NodeTimer(focusMin: focusMin, breakMin: breakMin);
     state = state.copyWith(
-      areaTimers: {
-        ...state.areaTimers,
-        rootId: AreaRootTimer(
-          rootId: rootId,
-          isOverridden: true,
-          focusMin: focusMin,
-          breakMin: breakMin,
-        ),
-      },
+      nodes: [
+        for (final n in state.nodes)
+          n.id == nodeId ? n.copyWith(timer: timer) : n,
+      ],
     );
     _persist();
   }
 
-  void resetAreaTimerToDefault(String rootId) {
-    state = state.copyWith(areaTimers: {...state.areaTimers}..remove(rootId));
-    _persist();
-  }
-
-  /// ver.1.0.1: 대상 노드 직접 고침 플래그 설정 및 '부모 값 따르기' 되돌리기
-  void setLaneTimerOverride({
-    required String laneId,
-    required int focusMin,
-    required int breakMin,
-  }) {
+  /// 노드 [nodeId]가 다시 부모 값(없으면 설정 기본값)을 따르게
+  void resetNodeTimer(String nodeId) {
     state = state.copyWith(
-      lanes: state.lanes
-          .map(
-            (l) => l.id == laneId
-                ? l.copyWith(
-                    isTimerOverridden: true,
-                    customFocusMin: focusMin,
-                    customBreakMin: breakMin,
-                  )
-                : l,
-          )
-          .toList(),
-    );
-    _persist();
-  }
-
-  void resetLaneTimerToParent(String laneId) {
-    state = state.copyWith(
-      lanes: state.lanes
-          .map(
-            (l) => l.id == laneId
-                ? l.copyWith(
-                    isTimerOverridden: false,
-                    clearCustomFocus: true,
-                    clearCustomBreak: true,
-                  )
-                : l,
-          )
-          .toList(),
+      nodes: [
+        for (final n in state.nodes)
+          n.id == nodeId ? n.copyWith(clearTimer: true) : n,
+      ],
     );
     _persist();
   }
@@ -900,8 +863,6 @@ class AppStateNotifier extends Notifier<AppState> {
     final (f, b, _) = const TimerService().resolveFocusBreak(
       nodeId: nodeId,
       tree: state.tree,
-      lanes: state.lanes,
-      areaTimers: state.areaTimers,
       defaultFocusMin: state.defaultFocusMin,
       defaultBreakMin: state.defaultBreakMin,
     );

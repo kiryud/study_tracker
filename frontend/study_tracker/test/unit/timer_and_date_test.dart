@@ -40,64 +40,44 @@ void main() {
   group('TimerService (ver.1.0.1 노드 상속 및 포모도로 규칙)', () {
     const svc = TimerService();
 
-    test('노드 -> 부모 영역 -> 설정 기본값 순서로 집중·휴식 시간을 상속한다', () {
-      final lanes = TestData.sampleLanes();
+    /// 예시 트리에서 [timers]의 노드에 직접 정한 시간을 넣은 트리
+    NodeTree treeWith(Map<String, NodeTimer> timers) => NodeTree([
+      for (final n in TestData.seedNodes())
+        timers[n.id] == null ? n : n.copyWith(timer: timers[n.id]),
+    ]);
+
+    (int, int) resolve(NodeTree t, String id) {
+      final (f, b, _) = svc.resolveFocusBreak(
+        nodeId: id,
+        tree: t,
+        defaultFocusMin: 25,
+        defaultBreakMin: 5,
+      );
+      return (f, b);
+    }
+
+    test('노드 -> 가장 가까운 부모(중간 노드 포함) -> 설정 기본값 순서로 상속한다', () {
       final rootId = NodeTree(TestData.seedNodes()).rootNamed('수능')!.id;
-      final areaTimers = {
-        rootId: AreaRootTimer(
-          rootId: rootId,
-          isOverridden: true,
-          focusMin: 50,
-          breakMin: 10,
-        ),
-      };
-
-      // 1) 미수정 자손 노드는 부모(수능) 값을 상속
-      final (f1, b1, _) = svc.resolveFocusBreak(
-        nodeId: 'math',
-        tree: NodeTree(TestData.seedNodes()),
-        lanes: lanes,
-        areaTimers: areaTimers,
-        defaultFocusMin: 25,
-        defaultBreakMin: 5,
-      );
-      expect(f1, 50);
-      expect(b1, 10);
-
-      // 2) 직접 고친 자손 노드는 자신의 값을 우선 사용
-      final overriddenLanes = lanes
-          .map(
-            (l) => l.id == 'math'
-                ? l.copyWith(
-                    isTimerOverridden: true,
-                    customFocusMin: 40,
-                    customBreakMin: 8,
-                  )
-                : l,
-          )
-          .toList();
-      final (f2, b2, _) = svc.resolveFocusBreak(
-        nodeId: 'math',
-        tree: NodeTree(TestData.seedNodes()),
-        lanes: overriddenLanes,
-        areaTimers: areaTimers,
-        defaultFocusMin: 25,
-        defaultBreakMin: 5,
-      );
-      expect(f2, 40);
-      expect(b2, 8);
-
-      // 3) 영역 오버라이드도 없으면 전체 설정 기본값 사용
-      final (f3, b3, _) = svc.resolveFocusBreak(
-        nodeId: 'gym',
-        tree: NodeTree(TestData.seedNodes()),
-        lanes: lanes,
-        areaTimers: areaTimers,
-        defaultFocusMin: 25,
-        defaultBreakMin: 5,
-      );
-      expect(f3, 25);
-      expect(b3, 5);
+      final area = treeWith({
+        rootId: const NodeTimer(focusMin: 50, breakMin: 10),
+      });
+      // 1) 직접 고치지 않은 자손은 영역 값
+      expect(resolve(area, 'math'), (50, 10));
+      // 2) 중간 노드(수학)에 정하면 그 아래는 중간 노드 값
+      final mid = treeWith({
+        rootId: const NodeTimer(focusMin: 50, breakMin: 10),
+        'n_math': const NodeTimer(focusMin: 45, breakMin: 9),
+      });
+      expect(resolve(mid, 'math'), (45, 9));
+      expect(resolve(mid, 'kor'), (50, 10));
+      // 3) 직접 고친 노드는 자기 값
+      final own = treeWith({
+        'n_math': const NodeTimer(focusMin: 45, breakMin: 9),
+        'math': const NodeTimer(focusMin: 40, breakMin: 8),
+      });
+      expect(resolve(own, 'math'), (40, 8));
+      // 4) 어디에도 없으면 설정 기본값
+      expect(resolve(mid, 'gym'), (25, 5));
     });
 
     test('무중단 모드의 한 바퀴는 집중+휴식의 합(30분)이며 십자별은 최대 24개까지 증가한다', () {

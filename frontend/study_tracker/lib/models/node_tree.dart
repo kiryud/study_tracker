@@ -14,6 +14,30 @@ typedef NodePeriod = ({int s, int e});
 /// 물려받은 기간: 어느 노드([by])의 기간인지까지
 typedef InheritedPeriod = ({int s, int e, String by});
 
+/// 노드에 직접 정한 포모도로 집중·휴식 시간(분). 노드에 없으면 가장 가까운
+/// 부모의 값, 그래도 없으면 설정 기본값을 쓴다(TimerService.resolveFocusBreak).
+class NodeTimer {
+  const NodeTimer({required this.focusMin, required this.breakMin})
+    : assert(focusMin > 0 && breakMin > 0, '집중·휴식 시간은 1분 이상');
+
+  final int focusMin;
+  final int breakMin;
+
+  Map<String, dynamic> toJson() => {'focusMin': focusMin, 'breakMin': breakMin};
+
+  factory NodeTimer.fromJson(Map<String, dynamic> j) =>
+      NodeTimer(focusMin: j['focusMin'] as int, breakMin: j['breakMin'] as int);
+
+  @override
+  bool operator ==(Object other) =>
+      other is NodeTimer &&
+      other.focusMin == focusMin &&
+      other.breakMin == breakMin;
+
+  @override
+  int get hashCode => Object.hash(focusMin, breakMin);
+}
+
 class TreeNode {
   const TreeNode({
     required this.id,
@@ -24,6 +48,7 @@ class TreeNode {
     this.order = 0,
     this.hidden = false,
     this.colorHex,
+    this.timer,
   }) : assert(
          (startDay == null) == (endDay == null),
          '기간은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
@@ -45,6 +70,9 @@ class TreeNode {
   /// 색(#RRGGBB). 영역 루트에 둔다. 없으면 기본 색.
   final String? colorHex;
 
+  /// 직접 고친 타이머 시간. null이면 부모 값을 따른다.
+  final NodeTimer? timer;
+
   bool get isRoot => parentId == null;
 
   /// 자기 기간 (없으면 null)
@@ -58,6 +86,8 @@ class TreeNode {
     String? name,
     int? order,
     bool? hidden,
+    NodeTimer? timer,
+    bool clearTimer = false,
   }) => TreeNode(
     id: id,
     parentId: parentId ?? this.parentId,
@@ -67,6 +97,7 @@ class TreeNode {
     order: order ?? this.order,
     hidden: hidden ?? this.hidden,
     colorHex: colorHex,
+    timer: clearTimer ? null : (timer ?? this.timer),
   );
 
   /// 자기 기간 바꾸기. null이면 지움(상위를 따르거나 무기한).
@@ -79,6 +110,7 @@ class TreeNode {
     order: order,
     hidden: hidden,
     colorHex: colorHex,
+    timer: timer,
   );
 
   Map<String, dynamic> toJson() => {
@@ -90,6 +122,7 @@ class TreeNode {
     'order': order,
     if (hidden) 'hidden': true,
     if (colorHex != null) 'colorHex': colorHex,
+    if (timer != null) 'timer': timer!.toJson(),
   };
 
   factory TreeNode.fromJson(Map<String, dynamic> j) => TreeNode(
@@ -101,6 +134,9 @@ class TreeNode {
     order: (j['order'] as int?) ?? 0,
     hidden: (j['hidden'] as bool?) ?? false,
     colorHex: j['colorHex'] as String?,
+    timer: j['timer'] is Map
+        ? NodeTimer.fromJson(Map<String, dynamic>.from(j['timer'] as Map))
+        : null,
   );
 
   @override
@@ -113,7 +149,8 @@ class TreeNode {
       other.endDay == endDay &&
       other.order == order &&
       other.hidden == hidden &&
-      other.colorHex == colorHex;
+      other.colorHex == colorHex &&
+      other.timer == timer;
 
   @override
   int get hashCode => Object.hash(
@@ -125,6 +162,7 @@ class TreeNode {
     order,
     hidden,
     colorHex,
+    timer,
   );
 
   @override

@@ -53,7 +53,6 @@ class AppState {
     // 노드 & 플래너 데이터
     required this.nodes,
     required List<LaneTarget> lanes,
-    required this.areaTimers,
     required this.goalNodes,
     this.goalGates = const {},
     this.goalEdges = const [],
@@ -145,7 +144,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 14;
+  static const schemaVersion = 15;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -242,7 +241,6 @@ class AppState {
   NodeTree get tree => treeOf(nodes);
 
   final List<LaneTarget> lanes;
-  final Map<String, AreaRootTimer> areaTimers;
   final Map<String, GoalNode> goalNodes;
 
   /// 목표 그래프의 'n개 중 k개' 관문
@@ -366,7 +364,6 @@ class AppState {
       selectedHeaderKey: null,
       nodes: const [],
       lanes: const [],
-      areaTimers: const {},
       goalNodes: const {},
       goalGates: const {},
       goalEdges: const [],
@@ -524,7 +521,6 @@ class AppState {
     bool clearSelectedHeader = false,
     List<TreeNode>? nodes,
     List<LaneTarget>? lanes,
-    Map<String, AreaRootTimer>? areaTimers,
     Map<String, GoalNode>? goalNodes,
     Map<String, SequenceGate>? goalGates,
     List<GoalEdge>? goalEdges,
@@ -624,7 +620,6 @@ class AppState {
           : (selectedHeaderKey ?? this.selectedHeaderKey),
       nodes: nodes ?? this.nodes,
       lanes: lanes ?? this.lanes,
-      areaTimers: areaTimers ?? this.areaTimers,
       goalNodes: goalNodes ?? this.goalNodes,
       goalGates: goalGates ?? this.goalGates,
       goalEdges: goalEdges ?? this.goalEdges,
@@ -704,7 +699,6 @@ class AppState {
     'schemaVersion': schemaVersion,
     'nodes': nodes.map((e) => e.toJson()).toList(),
     'lanes': lanes.map((e) => e.toJson()).toList(),
-    'areaTimers': areaTimers.map((k, v) => MapEntry(k, v.toJson())),
     'goalNodes': goalNodes.map((k, v) => MapEntry(k, v.toJson())),
     'goalGates': goalGates.map((k, v) => MapEntry(k, v.toJson())),
     'goalEdges': goalEdges.map((e) => e.toJson()).toList(),
@@ -815,12 +809,6 @@ class AppState {
               ?.map((e) => LaneTarget.fromJson(e as Map<String, dynamic>))
               .toList() ??
           lanes,
-      areaTimers:
-          (j['areaTimers'] as Map<String, dynamic>?)?.map(
-            (k, v) =>
-                MapEntry(k, AreaRootTimer.fromJson(v as Map<String, dynamic>)),
-          ) ??
-          areaTimers,
       goalNodes:
           (j['goalNodes'] as Map<String, dynamic>?)?.map(
             (k, v) => MapEntry(k, GoalNode.fromJson(v as Map<String, dynamic>)),

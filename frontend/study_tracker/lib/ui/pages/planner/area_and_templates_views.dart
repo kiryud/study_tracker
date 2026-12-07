@@ -11,6 +11,7 @@ import '../../../feature/timer/provider/timer_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/goal_graph.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/node_tree.dart';
 import '../../../models/inbox.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
@@ -434,10 +435,17 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           itemBuilder: (ctx, idx) {
             final root = roots[idx];
             final areaName = root.name;
-            final areaTimer = st.areaTimers[root.id];
-            final areaLanes = st.lanes
-                .where((l) => st.tree.rootOf(l.id)?.id == root.id)
-                .toList();
+            final areaTimer = root.timer;
+            // 영역 아래 모든 노드(중간 노드 포함, 트리 순서)
+            final below = <TreeNode>[];
+            void walk(String pid) {
+              for (final k in st.tree.kidsOf(pid)) {
+                below.add(k);
+                walk(k.id);
+              }
+            }
+
+            walk(root.id);
 
             return Container(
               key: ValueKey('area_${root.id}'),
@@ -500,19 +508,18 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                   areaTimer?.focusMin ?? st.defaultFocusMin,
                               initialBreak:
                                   areaTimer?.breakMin ?? st.defaultBreakMin,
-                              isOverridden: areaTimer?.isOverridden == true,
+                              isOverridden: areaTimer != null,
                               resetLabel: '전체 설정 기본값 따르기',
-                              onSave: (f, b) => notifier.setAreaTimerOverride(
-                                rootId: root.id,
+                              onSave: (f, b) => notifier.setNodeTimer(
+                                nodeId: root.id,
                                 focusMin: f,
                                 breakMin: b,
                               ),
-                              onReset: () =>
-                                  notifier.resetAreaTimerToDefault(root.id),
+                              onReset: () => notifier.resetNodeTimer(root.id),
                             ),
                             child: Text(
-                              areaTimer?.isOverridden == true
-                                  ? '${areaTimer!.focusMin}/${areaTimer.breakMin}분 (직접)'
+                              areaTimer != null
+                                  ? '${areaTimer.focusMin}/${areaTimer.breakMin}분 (직접)'
                                   : '타이머 기본값 상속',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -523,18 +530,18 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                       ],
                     ),
                   ),
-                  for (final lane in areaLanes)
+                  for (final node in below)
                     Builder(
                       builder: (_) {
                         final (effF, effB, src) = timerSvc.resolveFocusBreak(
-                          nodeId: lane.id,
+                          nodeId: node.id,
                           tree: st.tree,
-                          lanes: st.lanes,
-                          areaTimers: st.areaTimers,
                           defaultFocusMin: st.defaultFocusMin,
                           defaultBreakMin: st.defaultBreakMin,
                         );
+                        final own = node.timer != null;
                         return Container(
+                          key: ValueKey('timer_row_${node.id}'),
                           padding: const EdgeInsets.fromLTRB(34, 6, 12, 6),
                           decoration: BoxDecoration(
                             border: Border(top: BorderSide(color: c.line)),
@@ -543,37 +550,40 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  lane.parts.skip(1).join(' › '),
+                                  st.tree.pathOf(node.id, from: root.id),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     color: c.ink,
                                   ),
                                 ),
                               ),
-                              TextButton(
-                                onPressed: () => _openTimerOverrideDialog(
-                                  context,
-                                  title: '${lane.path} 타이머 시간',
-                                  initialFocus: effF,
-                                  initialBreak: effB,
-                                  isOverridden: lane.isTimerOverridden,
-                                  resetLabel: '부모 값 따르기',
-                                  onSave: (f, b) =>
-                                      notifier.setLaneTimerOverride(
-                                        laneId: lane.id,
-                                        focusMin: f,
-                                        breakMin: b,
-                                      ),
-                                  onReset: () =>
-                                      notifier.resetLaneTimerToParent(lane.id),
-                                ),
-                                child: Text(
-                                  '$effF/$effB분 · ${lane.isTimerOverridden ? '직접 고침' : src}',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: lane.isTimerOverridden
-                                        ? c.priText
-                                        : c.mute,
+                              Flexible(
+                                child: TextButton(
+                                  onPressed: () => _openTimerOverrideDialog(
+                                    context,
+                                    title: '${st.tree.pathOf(node.id)} 타이머 시간',
+                                    initialFocus: effF,
+                                    initialBreak: effB,
+                                    isOverridden: own,
+                                    resetLabel: '부모 값 따르기',
+                                    onSave: (f, b) => notifier.setNodeTimer(
+                                      nodeId: node.id,
+                                      focusMin: f,
+                                      breakMin: b,
+                                    ),
+                                    onReset: () =>
+                                        notifier.resetNodeTimer(node.id),
+                                  ),
+                                  child: Text(
+                                    '$effF/$effB분 · ${own ? '직접 고침' : src}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: own ? c.priText : c.mute,
+                                    ),
                                   ),
                                 ),
                               ),

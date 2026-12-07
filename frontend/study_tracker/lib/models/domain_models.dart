@@ -3,10 +3,8 @@ import '../core/enum/app_enums.dart';
 import '../core/utils/app_clock.dart';
 import 'node_tree.dart';
 
-/// 1층 학습 대상 (영역 하위의 최말단 측정·계획 레인 포함)
-/// ver.1.0.1 노드별 집중·휴식 시간 상속 규칙 지원:
-/// - isTimerOverridden == true 이면 customFocusMin / customBreakMin 사용
-/// - false 이면 부모(영역) 값, 영역도 없으면 설정 기본값 사용
+/// 1층 학습 대상(줄): 플래너에 계획을 그리는 끝 노드. 타이머 시간은 노드
+/// (TreeNode.timer)에 둔다.
 class LaneTarget {
   const LaneTarget({
     required this.id,
@@ -14,9 +12,6 @@ class LaneTarget {
     required this.parts,
     required this.colorHex,
     this.isHidden = false,
-    this.isTimerOverridden = false,
-    this.customFocusMin,
-    this.customBreakMin,
     this.tree,
   });
 
@@ -29,9 +24,6 @@ class LaneTarget {
   final List<String> parts;
   final String colorHex;
   final bool isHidden;
-  final bool isTimerOverridden;
-  final int? customFocusMin;
-  final int? customBreakMin;
 
   /// 영역·경로를 계산할 트리. 저장하지 않고 AppState가 붙여 준다.
   final NodeTree? tree;
@@ -50,9 +42,6 @@ class LaneTarget {
           parts: parts,
           colorHex: colorHex,
           isHidden: isHidden,
-          isTimerOverridden: isTimerOverridden,
-          customFocusMin: customFocusMin,
-          customBreakMin: customBreakMin,
           tree: t,
         );
 
@@ -61,11 +50,6 @@ class LaneTarget {
     List<String>? parts,
     String? colorHex,
     bool? isHidden,
-    bool? isTimerOverridden,
-    int? customFocusMin,
-    bool clearCustomFocus = false,
-    int? customBreakMin,
-    bool clearCustomBreak = false,
   }) {
     return LaneTarget(
       id: id,
@@ -73,13 +57,6 @@ class LaneTarget {
       parts: parts ?? this.parts,
       colorHex: colorHex ?? this.colorHex,
       isHidden: isHidden ?? this.isHidden,
-      isTimerOverridden: isTimerOverridden ?? this.isTimerOverridden,
-      customFocusMin: clearCustomFocus
-          ? null
-          : (customFocusMin ?? this.customFocusMin),
-      customBreakMin: clearCustomBreak
-          ? null
-          : (customBreakMin ?? this.customBreakMin),
       tree: tree,
     );
   }
@@ -91,9 +68,6 @@ class LaneTarget {
     'parts': parts,
     'colorHex': colorHex,
     'isHidden': isHidden,
-    'isTimerOverridden': isTimerOverridden,
-    'customFocusMin': customFocusMin,
-    'customBreakMin': customBreakMin,
   };
 
   factory LaneTarget.fromJson(Map<String, dynamic> j) => LaneTarget(
@@ -102,38 +76,6 @@ class LaneTarget {
     parts: (j['parts'] as List<dynamic>).cast<String>(),
     colorHex: j['colorHex'] as String,
     isHidden: (j['isHidden'] as bool?) ?? false,
-    isTimerOverridden: (j['isTimerOverridden'] as bool?) ?? false,
-    customFocusMin: j['customFocusMin'] as int?,
-    customBreakMin: j['customBreakMin'] as int?,
-  );
-}
-
-/// 영역(1층 루트 노드) 타이머 기본값. 루트 노드 id로 찾는다.
-class AreaRootTimer {
-  const AreaRootTimer({
-    required this.rootId,
-    this.isOverridden = false,
-    this.focusMin,
-    this.breakMin,
-  });
-
-  final String rootId;
-  final bool isOverridden;
-  final int? focusMin;
-  final int? breakMin;
-
-  Map<String, dynamic> toJson() => {
-    'rootId': rootId,
-    'isOverridden': isOverridden,
-    'focusMin': focusMin,
-    'breakMin': breakMin,
-  };
-
-  factory AreaRootTimer.fromJson(Map<String, dynamic> j) => AreaRootTimer(
-    rootId: j['rootId'] as String,
-    isOverridden: (j['isOverridden'] as bool?) ?? false,
-    focusMin: j['focusMin'] as int?,
-    breakMin: j['breakMin'] as int?,
   );
 }
 

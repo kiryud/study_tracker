@@ -7,46 +7,26 @@ import '../models/timer_state.dart';
 class TimerService {
   const TimerService();
 
-  /// ver.1.0.1 노드별 집중·휴식 시간 상속 해석: [nodeId]에서 루트 쪽으로
-  /// 올라가며 처음 만나는 직접 고친 값을 쓴다.
-  /// 1) 노드(줄)에 직접 고친 값이 있으면 사용
-  /// 2) 없으면 위 노드, 루트(영역)면 영역 값
-  /// 3) 그래도 없으면 전체 설정 기본값(defaultFocus, defaultBreak)
+  /// 노드별 집중·휴식 시간: [nodeId]에서 루트 쪽으로 올라가며 처음 만나는
+  /// 직접 고친 값(TreeNode.timer). 없으면 설정 기본값. 세 번째 값은 어디서
+  /// 왔는지(화면 표시).
   (int focusMin, int breakMin, String inheritedFrom) resolveFocusBreak({
     required String? nodeId,
     required NodeTree tree,
-    required List<LaneTarget> lanes,
-    required Map<String, AreaRootTimer> areaTimers,
     required int defaultFocusMin,
     required int defaultBreakMin,
   }) {
-    final chain = tree.ancestors(nodeId).reversed;
-    for (final n in chain) {
+    for (final n in tree.ancestors(nodeId).reversed) {
+      final t = n.timer;
+      if (t == null) continue;
       final self = n.id == nodeId;
-      final lane = lanes.where((l) => l.id == n.id).firstOrNull;
-      if (lane != null &&
-          lane.isTimerOverridden &&
-          lane.customFocusMin != null &&
-          lane.customBreakMin != null) {
-        return (
-          lane.customFocusMin!,
-          lane.customBreakMin!,
-          self ? '이 대상 직접 설정' : '${n.name} 값 상속',
-        );
-      }
-      if (n.isRoot) {
-        final t = areaTimers[n.id];
-        if (t != null &&
-            t.isOverridden &&
-            t.focusMin != null &&
-            t.breakMin != null) {
-          return (
-            t.focusMin!,
-            t.breakMin!,
-            self ? '${n.name} 영역 직접 설정' : '${n.name} 영역 값 상속',
-          );
-        }
-      }
+      final from = switch ((self, n.isRoot)) {
+        (true, true) => '${n.name} 영역 직접 설정',
+        (true, false) => '이 대상 직접 설정',
+        (false, true) => '${n.name} 영역 값 상속',
+        (false, false) => '${n.name} 값 상속',
+      };
+      return (t.focusMin, t.breakMin, from);
     }
     return (defaultFocusMin, defaultBreakMin, '전체 설정 기본값');
   }

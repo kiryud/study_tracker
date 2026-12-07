@@ -344,16 +344,14 @@ void main() {
     expect(rule['innerLaneOrder'], {
       'r1': ['k'],
     });
-    expect(j['areaTimers'], {
-      'r1': {
-        'isOverridden': true,
-        'focusMin': 50,
-        'breakMin': 10,
-        'rootId': 'r1',
-      },
-    });
+    // v15에서 영역 타이머는 루트 노드로 옮겨짐
+    expect(j.containsKey('areaTimers'), isFalse);
     final st = AppState.initial().mergePersisted(j);
-    expect(st.areaTimers['r1']!.focusMin, 50);
+    expect(
+      st.tree.nodeOf('r1')!.timer,
+      const NodeTimer(focusMin: 50, breakMin: 10),
+    );
+    expect(st.tree.nodeOf('r2')!.timer, isNull);
     expect([for (final r in st.areaRootsAt(0)) r.id], ['r2', 'r1']);
     expect(migrateAppStateJson(Map.of(j)), j);
   });
@@ -474,5 +472,52 @@ void main() {
     final saved = AppState.initial().toPersistJson();
     expect(saved['trackerTarget'], isNull);
     expect(withTarget.mergePersisted(saved).trackerTarget, isNull);
+  });
+
+  test('v14 → v15: 줄·영역의 직접 고친 타이머를 노드로 옮기고 예전 키는 지움', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 14,
+      'nodes': [
+        {'id': 'r', 'parentId': null, 'name': '수능'},
+        {'id': 'm', 'parentId': 'r', 'name': '수학'},
+        {'id': 'k', 'parentId': 'r', 'name': '국어'},
+      ],
+      'lanes': [
+        {
+          'id': 'm',
+          'shortLabel': '수학',
+          'parts': ['수능', '수학'],
+          'colorHex': '#000000',
+          'isTimerOverridden': true,
+          'customFocusMin': 40,
+          'customBreakMin': 8,
+        },
+        {
+          'id': 'k',
+          'shortLabel': '국어',
+          'parts': ['수능', '국어'],
+          'colorHex': '#000000',
+          'isTimerOverridden': false,
+          'customFocusMin': 30,
+          'customBreakMin': 6,
+        },
+      ],
+      'areaTimers': {
+        'r': {
+          'rootId': 'r',
+          'isOverridden': true,
+          'focusMin': 50,
+          'breakMin': 10,
+        },
+      },
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j.containsKey('areaTimers'), isFalse);
+    expect((j['lanes'] as List).first, isNot(contains('customFocusMin')));
+    final t = AppState.initial().mergePersisted(j).tree;
+    expect(t.nodeOf('r')!.timer, const NodeTimer(focusMin: 50, breakMin: 10));
+    expect(t.nodeOf('m')!.timer, const NodeTimer(focusMin: 40, breakMin: 8));
+    expect(t.nodeOf('k')!.timer, isNull, reason: '직접 고치지 않은 값은 버림');
+    expect(migrateAppStateJson(Map.of(j)), j);
   });
 }

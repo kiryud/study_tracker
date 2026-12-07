@@ -561,8 +561,6 @@ class _NormalTimerView extends ConsumerWidget {
     final (resolvedFocus, resolvedBreak, _) = timerSvc.resolveFocusBreak(
       nodeId: st.trackerTarget?.nodeId,
       tree: st.tree,
-      lanes: st.lanes,
-      areaTimers: st.areaTimers,
       defaultFocusMin: st.defaultFocusMin,
       defaultBreakMin: st.defaultBreakMin,
     );
@@ -3168,8 +3166,6 @@ class _FullscreenTimerOverlayState
     final (rf, rb, _) = timerSvc.resolveFocusBreak(
       nodeId: st.trackerTarget?.nodeId,
       tree: st.tree,
-      lanes: st.lanes,
-      areaTimers: st.areaTimers,
       defaultFocusMin: st.defaultFocusMin,
       defaultBreakMin: st.defaultBreakMin,
     );

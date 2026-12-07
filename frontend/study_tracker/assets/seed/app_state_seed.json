@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 14,
+  "schemaVersion": 15,
   "nodes": [
     {
       "id": "A:수능",
@@ -245,10 +245,7 @@
         "국어"
       ],
       "colorHex": "#CF4A3F",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "math",
@@ -259,10 +256,7 @@
         "수학 개념"
       ],
       "colorHex": "#2F63D8",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "mathp",
@@ -273,10 +267,7 @@
         "수학 기출"
       ],
       "colorHex": "#5A86EA",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "eng",
@@ -287,10 +278,7 @@
         "영어"
       ],
       "colorHex": "#E08A1E",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "hist",
@@ -301,10 +289,7 @@
         "한국사"
       ],
       "colorHex": "#8D6E63",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "isoc",
@@ -315,10 +300,7 @@
         "통합사회"
       ],
       "colorHex": "#7A4FD0",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "isci",
@@ -329,10 +311,7 @@
         "통합과학"
       ],
       "colorHex": "#16946A",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "kor27",
@@ -343,10 +322,7 @@
         "국어"
       ],
       "colorHex": "#C9756D",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "math27",
@@ -357,10 +333,7 @@
         "수학 개념"
       ],
       "colorHex": "#6F8FD8",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "mathp27",
@@ -371,10 +344,7 @@
         "수학 기출"
       ],
       "colorHex": "#8AA6E6",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "eng27",
@@ -385,10 +355,7 @@
         "영어"
       ],
       "colorHex": "#D9A35C",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "hist27",
@@ -399,10 +366,7 @@
         "한국사"
       ],
       "colorHex": "#A1887F",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "bio27",
@@ -413,10 +377,7 @@
         "생명과학Ⅰ"
       ],
       "colorHex": "#4FAE8C",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "earth27",
@@ -427,10 +388,7 @@
         "지구과학Ⅰ"
       ],
       "colorHex": "#5C9BB0",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "gym",
@@ -440,10 +398,7 @@
         "근력"
       ],
       "colorHex": "#D6790F",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "cardio",
@@ -453,10 +408,7 @@
         "유산소"
       ],
       "colorHex": "#E39A3B",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "score",
@@ -466,10 +418,7 @@
         "수능 성적 통지"
       ],
       "colorHex": "#B0457A",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "apply",
@@ -479,10 +428,7 @@
         "정시 원서 접수"
       ],
       "colorHex": "#C2185B",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "essay",
@@ -492,10 +438,7 @@
         "논술"
       ],
       "colorHex": "#8E24AA",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "intv",
@@ -505,10 +448,7 @@
         "면접"
       ],
       "colorHex": "#6A1B9A",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "piano",
@@ -518,10 +458,7 @@
         "피아노"
       ],
       "colorHex": "#00838F",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "read",
@@ -531,10 +468,7 @@
         "독서"
       ],
       "colorHex": "#558B2F",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "trip",
@@ -544,10 +478,7 @@
         "여행"
       ],
       "colorHex": "#EF6C00",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     },
     {
       "id": "chores",
@@ -557,13 +488,9 @@
         "방 정리·세금 같은 투두"
       ],
       "colorHex": "#78909C",
-      "isHidden": false,
-      "isTimerOverridden": false,
-      "customFocusMin": null,
-      "customBreakMin": null
+      "isHidden": false
     }
   ],
-  "areaTimers": {},
   "goalNodes": {
     "kor": {
       "id": "kor",

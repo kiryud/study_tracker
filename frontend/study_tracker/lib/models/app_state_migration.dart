@@ -22,7 +22,65 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 12) j = _v11ToV12(j);
   if (version < 13) j = _v12ToV13(j);
   if (version < 14) j = _v13ToV14(j);
+  if (version < 15) j = _v14ToV15(j);
   return j;
+}
+
+/// 14 → 15: 타이머 시간을 노드 하나(TreeNode.timer)에 둔다. 줄의 직접 고친
+/// 값(isTimerOverridden·customFocusMin·customBreakMin)과 영역 타이머
+/// (areaTimers[루트 id]의 직접 고친 값)를 그 노드로 옮기고 예전 키는 지운다.
+/// 중간 노드도 이제 값을 가질 수 있다.
+Map<String, dynamic> _v14ToV15(Map<String, dynamic> j) {
+  final timers = <String, Map<String, dynamic>>{};
+  final lanes = j['lanes'];
+  if (lanes is List) {
+    j['lanes'] = [
+      for (final l in lanes)
+        if (l is Map) _laneWithoutTimer(l, timers) else l,
+    ];
+  }
+  final area = j['areaTimers'];
+  if (area is Map) {
+    for (final e in area.entries) {
+      final t = e.value;
+      if (t is Map &&
+          t['isOverridden'] == true &&
+          t['focusMin'] is int &&
+          t['breakMin'] is int) {
+        timers[e.key as String] = {
+          'focusMin': t['focusMin'],
+          'breakMin': t['breakMin'],
+        };
+      }
+    }
+  }
+  j.remove('areaTimers');
+  final nodes = j['nodes'];
+  if (nodes is List) {
+    j['nodes'] = [
+      for (final n in nodes)
+        if (n is Map && timers[n['id']] != null)
+          {...Map<String, dynamic>.from(n), 'timer': timers[n['id']]}
+        else
+          n,
+    ];
+  }
+  j['schemaVersion'] = 15;
+  return j;
+}
+
+Map<String, dynamic> _laneWithoutTimer(
+  Map lane,
+  Map<String, Map<String, dynamic>> timers,
+) {
+  final out = Map<String, dynamic>.from(lane);
+  final on = out.remove('isTimerOverridden') == true;
+  final f = out.remove('customFocusMin');
+  final b = out.remove('customBreakMin');
+  if (on && f is int && b is int) {
+    timers[out['id'] as String] = {'focusMin': f, 'breakMin': b};
+  }
+  return out;
 }
 
 /// 13 → 14: 진행 중인 시험이 템플릿 id 대신 시작할 때의 템플릿 복사본을
