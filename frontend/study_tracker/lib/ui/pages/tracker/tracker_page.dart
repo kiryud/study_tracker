@@ -225,6 +225,34 @@ class _NormalTimerView extends ConsumerWidget {
     );
   }
 
+  /// 측정 취소 확인: 버리면 기록도 결과 창도 남지 않는다.
+  static Future<void> _confirmDiscard(
+    BuildContext context,
+    AppStateNotifier notifier,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('측정을 버릴까요?'),
+        content: const AllowWrap(
+          child: Text('지금 측정한 시간은 기록에 남지 않아요.'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('계속 측정'),
+          ),
+          FilledButton(
+            key: const ValueKey('discard_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('버리기'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) notifier.discardActiveTimer();
+  }
+
   /// 보기 아이콘: 원판은 시계, 카운트다운은 LED 숫자
   static NavTabItem _viewItem(
     PomoView v,
@@ -669,7 +697,7 @@ class _NormalTimerView extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
 
-        // 조작 버튼 (정지 / 시작·일시정지). 시작 버튼이 가운데에 오게 오른쪽은 빈칸.
+        // 조작 버튼: 취소 / 시작·일시정지 / 정지. 취소·정지는 측정 중에만.
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -678,9 +706,9 @@ class _NormalTimerView extends ConsumerWidget {
               backgroundColor: c.surf2,
               foregroundColor: c.ink,
               enabled: run != null,
-              icon: LucideIcons.square,
-              tooltip: '정지',
-              onTap: notifier.stopActiveTimer,
+              icon: LucideIcons.x,
+              tooltip: '취소',
+              onTap: () => _confirmDiscard(context, notifier),
             ),
             const SizedBox(width: 22),
             _CircleActionBtn(
@@ -698,7 +726,15 @@ class _NormalTimerView extends ConsumerWidget {
               onTap: notifier.startOrTogglePauseTimer,
             ),
             const SizedBox(width: 22),
-            const SizedBox(width: 56),
+            _CircleActionBtn(
+              size: 56,
+              backgroundColor: c.surf2,
+              foregroundColor: c.ink,
+              enabled: run != null,
+              icon: LucideIcons.square,
+              tooltip: '정지',
+              onTap: notifier.stopActiveTimer,
+            ),
           ],
         ),
 

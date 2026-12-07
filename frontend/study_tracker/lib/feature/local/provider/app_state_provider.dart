@@ -971,6 +971,18 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 측정 취소: 지금 측정을 버린다(기록·결과 창 없음). 재는 대상은 그대로.
+  void discardActiveTimer() {
+    if (state.activeRun == null) return;
+    state = state.copyWith(
+      isTimerFullscreen: false,
+      isFullscreenRotated: false,
+      clearPendingStopResult: true,
+      clearActiveRun: true,
+    );
+    _persist();
+  }
+
   void dismissStopResultWithoutSaving() {
     state = state.copyWith(
       clearPendingStopResult: true,
