@@ -12,6 +12,14 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 4) j = _v3ToV4(j);
   if (version < 5) j = _v4ToV5(j);
   if (version < 6) j = _v5ToV6(j);
+  if (version < 7) j = _v6ToV7(j);
+  return j;
+}
+
+/// 6 → 7: 진행 중인 시험(activeExamRun)을 저장한다. 예전 저장본에는 진행 중인
+/// 시험이 없으므로(저장하지 않았음) 버전만 올린다.
+Map<String, dynamic> _v6ToV7(Map<String, dynamic> j) {
+  j['schemaVersion'] = 7;
   return j;
 }
 

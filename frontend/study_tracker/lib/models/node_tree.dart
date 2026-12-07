@@ -347,7 +347,9 @@ class NodeTree {
         newId?.call(pid, name) ??
         'nd_${DateTime.now().microsecondsSinceEpoch}_${seq++}';
     int nextOrder(String? pid) =>
-        out.where((n) => n.parentId == pid).fold(-1, (m, n) => math.max(m, n.order)) +
+        out
+            .where((n) => n.parentId == pid)
+            .fold(-1, (m, n) => math.max(m, n.order)) +
         1;
 
     String? parent;
@@ -357,7 +359,12 @@ class NodeTree {
       if (k == 0) {
         final rid = TreeNode.rootIdOf(name);
         if (!byId.containsKey(rid)) {
-          final r = TreeNode(id: rid, parentId: null, name: name, order: nextOrder(null));
+          final r = TreeNode(
+            id: rid,
+            parentId: null,
+            name: name,
+            order: nextOrder(null),
+          );
           out.add(r);
           byId[rid] = r;
         }
@@ -367,7 +374,12 @@ class NodeTree {
       }
       if (last && leafId != null) {
         if (!byId.containsKey(leafId)) {
-          final n = TreeNode(id: leafId, parentId: parent, name: name, order: nextOrder(parent));
+          final n = TreeNode(
+            id: leafId,
+            parentId: parent,
+            name: name,
+            order: nextOrder(parent),
+          );
           out.add(n);
           byId[leafId] = n;
         }
@@ -380,7 +392,12 @@ class NodeTree {
         continue;
       }
       final id = makeId(parent, name);
-      final n = TreeNode(id: id, parentId: parent, name: name, order: nextOrder(parent));
+      final n = TreeNode(
+        id: id,
+        parentId: parent,
+        name: name,
+        order: nextOrder(parent),
+      );
       out.add(n);
       byId[id] = n;
       parent = id;

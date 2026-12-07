@@ -1597,22 +1597,15 @@ class _ExamTimerView extends ConsumerWidget {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     final ex = st.activeExamRun;
-    final tpl = ex != null
-        ? st.examTemplates.where((t) => t.id == ex.templateId).firstOrNull
-        : st.selectedExamTemplate;
+    final tpl = ex != null ? st.activeExamTemplate : st.selectedExamTemplate;
     final running = ex != null && tpl != null;
 
     final tests = tpl?.testOnlyItems ?? const <ExamStepItem>[];
     final step = running ? tpl.items[ex.stepIndex] : tests.firstOrNull;
     final isTest = step?.isTest ?? true;
     // 지금 몇 번째 과목인지(쉬는 시간이면 막 끝난 과목)
-    final currentTestOrder = running
-        ? tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length -
-              1
-        : -1;
-    final totalSec = step == null
-        ? 0.0
-        : (isTest ? step.minutes : (step.breakMinutes ?? 10)) * 60.0;
+    final currentTestOrder = running ? tpl.testOrderAt(ex.stepIndex) : -1;
+    final totalSec = step == null ? 0.0 : step.durationMs / 1000.0;
     final elapsed = running
         ? ((st.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, totalSec)
         : 0.0;

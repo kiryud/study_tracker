@@ -106,6 +106,13 @@ class AppState {
 
   bool get isMeasuring => measuringTab != null;
 
+  /// 진행 중인 시험의 템플릿(템플릿이 지워졌으면 null)
+  ExamTemplate? get activeExamTemplate {
+    final ex = activeExamRun;
+    if (ex == null) return null;
+    return examTemplates.where((t) => t.id == ex.templateId).firstOrNull;
+  }
+
   /// [sub] 칸을 열 수 없는 이유. null이면 열 수 있다.
   /// - 결과 창이 떠 있으면 지금 칸에만 머문다.
   /// - 측정 중이면 측정 칸과 기록(보기)만 열린다.
@@ -131,7 +138,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 6;
+  static const schemaVersion = 7;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -640,6 +647,7 @@ class AppState {
     'defaultBreakMin': defaultBreakMin,
     'trackerTarget': trackerTarget?.toJson(),
     'activeRun': activeRun?.toJson(),
+    'activeExamRun': activeExamRun?.toJson(),
     'trackerLogs': trackerLogs.map((e) => e.toJson()).toList(),
     'examTemplates': examTemplates.map((e) => e.toJson()).toList(),
     'reviewIntervals': reviewIntervals,
@@ -800,6 +808,19 @@ class AppState {
       trackerTarget: j['trackerTarget'] != null
           ? TrackerTarget.fromJson(j['trackerTarget'] as Map<String, dynamic>)
           : trackerTarget,
+      // 진행 중이던 측정: 저장본에 없으면 비운다(프로필을 바꿔 다시 합칠 때 남지 않게)
+      activeRun: j['activeRun'] is Map
+          ? ActiveTimerRun.fromJson(
+              Map<String, dynamic>.from(j['activeRun'] as Map),
+            )
+          : null,
+      clearActiveRun: j['activeRun'] is! Map,
+      activeExamRun: j['activeExamRun'] is Map
+          ? ActiveExamRun.fromJson(
+              Map<String, dynamic>.from(j['activeExamRun'] as Map),
+            )
+          : null,
+      clearActiveExamRun: j['activeExamRun'] is! Map,
       trackerLogs:
           (j['trackerLogs'] as List<dynamic>?)
               ?.map((e) => TrackerLogEntry.fromJson(e as Map<String, dynamic>))

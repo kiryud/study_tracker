@@ -988,6 +988,13 @@ class ExamStepItem {
 
   bool get isTest => subjectName != null && subjectName!.isNotEmpty;
 
+  /// 쉬는 시간 길이를 안 정했을 때
+  static const defaultBreakMinutes = 10;
+
+  /// 이 단계의 길이(과목은 시험 시간, 쉬는 시간은 쉬는 시간)
+  int get durationMs =>
+      (isTest ? minutes : (breakMinutes ?? defaultBreakMinutes)) * 60000;
+
   Map<String, dynamic> toJson() => {
     'subjectName': subjectName,
     'minutes': minutes,
@@ -1023,6 +1030,11 @@ class ExamTemplate {
 
   List<ExamStepItem> get testOnlyItems => items.where((e) => e.isTest).toList();
   int get totalTestMinutes => testOnlyItems.fold(0, (a, b) => a + b.minutes);
+
+  /// [stepIndex] 단계까지 나온 과목 중 마지막 과목의 순번(0부터). 쉬는 시간이면
+  /// 막 끝난 과목, 아직 과목이 없으면 -1.
+  int testOrderAt(int stepIndex) =>
+      items.take(stepIndex + 1).where((i) => i.isTest).length - 1;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -1107,6 +1119,22 @@ class ExamOutcomeRow {
   final double? usedSeconds;
   final bool skipped;
 
+  Map<String, dynamic> toJson() => {
+    'subjectName': subjectName,
+    'plannedMinutes': plannedMinutes,
+    'laneId': laneId,
+    'usedSeconds': usedSeconds,
+    'skipped': skipped,
+  };
+
+  factory ExamOutcomeRow.fromJson(Map<String, dynamic> j) => ExamOutcomeRow(
+    subjectName: j['subjectName'] as String,
+    plannedMinutes: j['plannedMinutes'] as int,
+    laneId: j['laneId'] as String?,
+    usedSeconds: (j['usedSeconds'] as num?)?.toDouble(),
+    skipped: (j['skipped'] as bool?) ?? false,
+  );
+
   ExamOutcomeRow copyWith({double? usedSeconds, bool? skipped}) =>
       ExamOutcomeRow(
         subjectName: subjectName,
@@ -1133,6 +1161,34 @@ class ActiveExamRun {
   final int overallStartMs;
   final List<ExamOutcomeRow> outcomes;
   final List<LapRecord> laps;
+
+  /// 지금 단계가 끝나는 시각
+  int stepEndMs(ExamTemplate tpl) =>
+      stepStartMs + tpl.items[stepIndex].durationMs;
+
+  Map<String, dynamic> toJson() => {
+    'templateId': templateId,
+    'stepIndex': stepIndex,
+    'stepStartMs': stepStartMs,
+    'overallStartMs': overallStartMs,
+    'outcomes': outcomes.map((e) => e.toJson()).toList(),
+    'laps': laps.map((e) => e.toJson()).toList(),
+  };
+
+  factory ActiveExamRun.fromJson(Map<String, dynamic> j) => ActiveExamRun(
+    templateId: j['templateId'] as String,
+    stepIndex: j['stepIndex'] as int,
+    stepStartMs: j['stepStartMs'] as int,
+    overallStartMs: j['overallStartMs'] as int,
+    outcomes: [
+      for (final e in j['outcomes'] as List)
+        ExamOutcomeRow.fromJson(e as Map<String, dynamic>),
+    ],
+    laps: [
+      for (final e in (j['laps'] as List?) ?? const [])
+        LapRecord.fromJson(e as Map<String, dynamic>),
+    ],
+  );
 
   ActiveExamRun copyWith({
     int? stepIndex,

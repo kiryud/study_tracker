@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/enum/app_enums.dart';
@@ -26,7 +27,6 @@ class AppStateNotifier extends Notifier<AppState> {
   /// 측정이 없을 때 '지금'을 밀어 주는 간격(날짜가 바뀌면 오늘도 바뀜)
   static const _idlePushMs = 30000;
   int _idleSinceMs = 0;
-  String? _autoAdvancedExamKey;
 
   @override
   AppState build() {
@@ -41,27 +41,41 @@ class AppStateNotifier extends Notifier<AppState> {
 
   void _startTicker() {
     _clockTimer?.cancel();
-    _clockTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      final realNow = AppClock.nowMs();
-      final delta = realNow - _lastRealMs;
-      _lastRealMs = realNow;
+    _clockTimer = Timer.periodic(
+      const Duration(milliseconds: 250),
+      (_) => _tick(force: false),
+    );
+  }
 
-      final nextNow = state.nowEpochMs + delta;
-      final hasActiveClock =
-          (state.activeRun != null && !state.activeRun!.paused) ||
-          state.activeExamRun != null;
-      _idleSinceMs += delta;
+  /// 앱이 다시 앞으로 왔을 때: 다음 틱을 기다리지 않고 바로 '지금'을 맞추고
+  /// 쉬는 동안 지난 시험 단계를 따라잡는다.
+  void refreshClock() => _tick(force: true);
 
-      if (hasActiveClock || delta >= 1000 || _idleSinceMs >= _idlePushMs) {
-        _idleSinceMs = 0;
-        final today = StudyDateUtils.dayIndexFromEpochMs(
-          nextNow,
-          dayStart: state.dayStartTime,
-        );
-        state = state.copyWith(nowEpochMs: nextNow, todayIndex: today);
-        _checkExamAutoAdvance(nextNow);
-      }
-    });
+  /// '지금'을 실제 시계만큼 밀고, 시간이 다 된 시험 단계를 넘긴다.
+  /// 측정이 없으면 [_idlePushMs]마다만 밀어 다시 그리기를 줄인다.
+  void _tick({required bool force}) {
+    final realNow = AppClock.nowMs();
+    final delta = realNow - _lastRealMs;
+    _lastRealMs = realNow;
+
+    final nextNow = state.nowEpochMs + delta;
+    final hasActiveClock =
+        (state.activeRun != null && !state.activeRun!.paused) ||
+        state.activeExamRun != null;
+    _idleSinceMs += delta;
+
+    if (force ||
+        hasActiveClock ||
+        delta >= 1000 ||
+        _idleSinceMs >= _idlePushMs) {
+      _idleSinceMs = 0;
+      final today = StudyDateUtils.dayIndexFromEpochMs(
+        nextNow,
+        dayStart: state.dayStartTime,
+      );
+      state = state.copyWith(nowEpochMs: nextNow, todayIndex: today);
+      _catchUpExam(nextNow);
+    }
   }
 
   Future<void> _loadInitialFromDb() async {
@@ -1095,27 +1109,22 @@ class AppStateNotifier extends Notifier<AppState> {
       isFullscreenRotated: false,
       clearActiveExamRun: true,
     );
+    _persist();
   }
 
   void recordExamLap() {
     final ex = state.activeExamRun;
-    if (ex == null) return;
-    final tpl = state.examTemplates
-        .where((t) => t.id == ex.templateId)
-        .firstOrNull;
-    if (tpl == null) return;
+    final tpl = state.activeExamTemplate;
+    if (ex == null || tpl == null) return;
     final step = tpl.items[ex.stepIndex];
     if (!step.isTest) return;
-    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
-      0.0,
-      86400.0,
-    );
     final lap = LapRecord(
       name: '랩 ${ex.laps.length + 1}',
       subject: step.subjectName!,
-      elapsedSeconds: elapsed,
+      elapsedSeconds: _examStepSeconds(ex, tpl, state.nowEpochMs),
     );
     state = state.copyWith(activeExamRun: ex.copyWith(laps: [...ex.laps, lap]));
+    _persist();
   }
 
   void renameExamLap(int index, String name) {
@@ -1124,82 +1133,104 @@ class AppStateNotifier extends Notifier<AppState> {
     final nextLaps = [...ex.laps];
     nextLaps[index] = nextLaps[index].copyWith(name: name);
     state = state.copyWith(activeExamRun: ex.copyWith(laps: nextLaps));
+    _persist();
   }
 
+  /// 지금 단계를 지금 끝내고 다음 단계로(과목 끝내기·건너뛰기·다음 시험 바로 시작)
   void advanceExamStep({required bool skipCurrentTest}) {
-    final ex = state.activeExamRun;
-    if (ex == null) return;
-    final tpl = state.examTemplates
-        .where((t) => t.id == ex.templateId)
-        .firstOrNull;
-    if (tpl == null) return;
-
-    final step = tpl.items[ex.stepIndex];
-    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
-      0.0,
-      86400.0,
-    );
-    var updatedOutcomes = [...ex.outcomes];
-
-    if (step.isTest) {
-      final testIdx =
-          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length -
-          1;
-      if (testIdx >= 0 && testIdx < updatedOutcomes.length) {
-        final maxSec = step.minutes * 60.0;
-        updatedOutcomes[testIdx] = updatedOutcomes[testIdx].copyWith(
-          usedSeconds: skipCurrentTest ? null : elapsed.clamp(1.0, maxSec),
-          skipped: skipCurrentTest,
-        );
-      }
-    }
-
-    final nextIdx = ex.stepIndex + 1;
-    if (nextIdx >= tpl.items.length) {
-      _finishExamRun(tpl, ex, updatedOutcomes);
-    } else {
-      state = state.copyWith(
-        activeExamRun: ex.copyWith(
-          stepIndex: nextIdx,
-          stepStartMs: state.nowEpochMs,
-          outcomes: updatedOutcomes,
-        ),
-      );
-    }
+    _endExamStep(atMs: state.nowEpochMs, skip: skipCurrentTest);
+    _persist();
   }
 
+  /// 시험 전체 멈추기: 지금 과목은 쓴 만큼 남기고 결과 창으로
   void stopEntireExam() {
     final ex = state.activeExamRun;
-    if (ex == null) return;
-    final tpl = state.examTemplates
-        .where((t) => t.id == ex.templateId)
-        .firstOrNull;
-    if (tpl == null) return;
-
-    final step = tpl.items[ex.stepIndex];
-    final elapsed = ((state.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
-      0.0,
-      86400.0,
+    final tpl = state.activeExamTemplate;
+    if (ex == null || tpl == null) return;
+    final now = state.nowEpochMs;
+    _finishExamRun(
+      tpl,
+      ex,
+      _outcomesWithStepEnded(ex, tpl, atMs: now, skip: false),
+      endMs: now,
     );
-    var updatedOutcomes = [...ex.outcomes];
-    if (step.isTest) {
-      final testIdx =
-          tpl.items.sublist(0, ex.stepIndex + 1).where((i) => i.isTest).length -
-          1;
-      if (testIdx >= 0 && testIdx < updatedOutcomes.length) {
-        updatedOutcomes[testIdx] = updatedOutcomes[testIdx].copyWith(
-          usedSeconds: elapsed.clamp(1.0, step.minutes * 60.0),
-        );
-      }
+    _persist();
+  }
+
+  /// 시간이 다 된 단계를 그 경계 시각에 끝낸다. 앱이 쉬는 동안 여러 경계를
+  /// 지났으면 경계마다 이어서 넘긴다(각 단계는 정해진 길이를 다 쓴 것으로).
+  /// 넘길 것이 없으면 아무것도 바꾸지 않는다(여러 번 불러도 같음).
+  void _catchUpExam(int nowMs) {
+    var advanced = false;
+    while (true) {
+      final ex = state.activeExamRun;
+      final tpl = state.activeExamTemplate;
+      if (ex == null || tpl == null) break;
+      final end = ex.stepEndMs(tpl);
+      if (nowMs < end) break;
+      _endExamStep(atMs: end, skip: false);
+      advanced = true;
     }
-    _finishExamRun(tpl, ex, updatedOutcomes);
+    if (advanced) _persist();
+  }
+
+  /// 지금 단계를 [atMs]에 끝내고 다음 단계를 [atMs]에 시작한다.
+  /// 마지막 단계였으면 결과 창으로.
+  void _endExamStep({required int atMs, required bool skip}) {
+    final ex = state.activeExamRun;
+    final tpl = state.activeExamTemplate;
+    if (ex == null || tpl == null) return;
+    final outcomes = _outcomesWithStepEnded(ex, tpl, atMs: atMs, skip: skip);
+    final next = ex.stepIndex + 1;
+    if (next >= tpl.items.length) {
+      _finishExamRun(tpl, ex, outcomes, endMs: atMs);
+      return;
+    }
+    state = state.copyWith(
+      activeExamRun: ex.copyWith(
+        stepIndex: next,
+        stepStartMs: atMs,
+        outcomes: outcomes,
+      ),
+    );
+  }
+
+  /// 지금 단계에서 지난 시간(초). 단계 길이를 넘지 않는다.
+  double _examStepSeconds(ActiveExamRun ex, ExamTemplate tpl, int atMs) {
+    final maxSec = tpl.items[ex.stepIndex].durationMs / 1000.0;
+    return ((atMs - ex.stepStartMs) / 1000.0).clamp(0.0, maxSec);
+  }
+
+  /// 지금 단계가 과목이면 그 과목 결과를 [atMs] 기준으로 채운 목록
+  List<ExamOutcomeRow> _outcomesWithStepEnded(
+    ActiveExamRun ex,
+    ExamTemplate tpl, {
+    required int atMs,
+    required bool skip,
+  }) {
+    final step = tpl.items[ex.stepIndex];
+    final order = tpl.testOrderAt(ex.stepIndex);
+    if (!step.isTest || order < 0 || order >= ex.outcomes.length) {
+      return ex.outcomes;
+    }
+    final used = _examStepSeconds(ex, tpl, atMs);
+    return [
+      for (final (i, o) in ex.outcomes.indexed)
+        i == order
+            ? o.copyWith(
+                usedSeconds: skip ? null : math.max(1.0, used),
+                skipped: skip,
+              )
+            : o,
+    ];
   }
 
   void _finishExamRun(
     ExamTemplate tpl,
     ActiveExamRun ex,
-    List<ExamOutcomeRow> outcomes,
-  ) {
+    List<ExamOutcomeRow> outcomes, {
+    required int endMs,
+  }) {
     final totalUsed = outcomes.fold<double>(
       0.0,
       (a, o) => a + (o.usedSeconds ?? 0.0),
@@ -1210,7 +1241,7 @@ class AppStateNotifier extends Notifier<AppState> {
       clearActiveExamRun: true,
       pendingStopResult: StopResultPayload(
         startMs: ex.overallStartMs,
-        endMs: state.nowEpochMs,
+        endMs: endMs,
         totalSeconds: totalUsed,
         target: TrackerTarget(nodeId: state.tree.rootNamed(tpl.area)?.id),
         examOutcomes: outcomes,
@@ -1218,26 +1249,6 @@ class AppStateNotifier extends Notifier<AppState> {
         examName: tpl.name,
       ),
     );
-  }
-
-  void _checkExamAutoAdvance(int nowMs) {
-    final ex = state.activeExamRun;
-    if (ex == null) return;
-    final tpl = state.examTemplates
-        .where((t) => t.id == ex.templateId)
-        .firstOrNull;
-    if (tpl == null || ex.stepIndex >= tpl.items.length) return;
-    final step = tpl.items[ex.stepIndex];
-    final totalSec =
-        (step.isTest ? step.minutes : (step.breakMinutes ?? 10)) * 60.0;
-    final elapsed = (nowMs - ex.stepStartMs) / 1000.0;
-    if (elapsed >= totalSec) {
-      final key = '${ex.templateId}:${ex.stepIndex}:${ex.stepStartMs}';
-      if (_autoAdvancedExamKey != key) {
-        _autoAdvancedExamKey = key;
-        advanceExamStep(skipCurrentTest: false);
-      }
-    }
   }
 
   void addExamTemplate({

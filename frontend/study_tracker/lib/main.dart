@@ -8,6 +8,7 @@ import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/extensions/context_extensions.dart';
 import 'feature/local/provider/app_state_provider.dart';
+import 'ui/widget/common/resume_clock_refresh.dart';
 import 'ui/widget/common/truncated_text_reveal.dart';
 
 void main() {
@@ -52,7 +53,9 @@ class StudyTrackerApp extends ConsumerWidget {
       builder: (context, child) => DevicePreview.appBuilder(
         context,
         MinWidthFrame(
-          child: TruncatedTextReveal(child: child ?? const SizedBox.shrink()),
+          child: ResumeClockRefresh(
+            child: TruncatedTextReveal(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
       // 웹·데스크톱(DevicePreview 포함)에서 마우스로 끌어도 스크롤되게

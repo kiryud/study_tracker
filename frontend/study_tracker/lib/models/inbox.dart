@@ -6,12 +6,13 @@ import 'domain_models.dart';
 extension AppStateInbox on AppState {
   /// 처리할 것: 열린 확인 항목. 사유 필요 먼저, 그다음 확인 필요, 각각 날짜 순.
   /// 끄는 스위치가 없다.
-  List<PlanCheckItem> get openChecksSorted => checks.where((x) => x.isOpen).toList()
-    ..sort((a, b) {
-      final pri =
-          (a.status == .needReason ? 0 : 1) - (b.status == .needReason ? 0 : 1);
-      return pri != 0 ? pri : a.day.compareTo(b.day);
-    });
+  List<PlanCheckItem> get openChecksSorted =>
+      checks.where((x) => x.isOpen).toList()..sort((a, b) {
+        final pri =
+            (a.status == .needReason ? 0 : 1) -
+            (b.status == .needReason ? 0 : 1);
+        return pri != 0 ? pri : a.day.compareTo(b.day);
+      });
 
   /// 복습: 진행 중이고 오늘이 기한이거나 지난 것(지난 것 먼저). '복습 알림'을 끄면 없음.
   List<ReviewEntry> get inboxReviews => !pushReviewEnabled
@@ -30,9 +31,7 @@ extension AppStateInbox on AppState {
   /// '루틴 알림'을 끄면 없음.
   List<RoutineEntry> get inboxRoutines => !pushRoutineEnabled
       ? const []
-      : routines
-            .where((r) => r.isActiveOnDay(todayIndex) && !r.done)
-            .toList();
+      : routines.where((r) => r.isActiveOnDay(todayIndex) && !r.done).toList();
 
   /// 알림함 전체 개수(앱 바 배지)
   int get inboxCount =>
