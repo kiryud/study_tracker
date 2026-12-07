@@ -382,8 +382,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final fit = !collapsed && context.isHeightCompact
         ? _fitDrawer(context)
         : null;
-    final width = collapsed ? 60.0 : (fit?.width ?? 236.0);
-    final subRightPad = fit?.subRightPad ?? _subRowRightPad;
+    final width = collapsed ? 60.0 : (fit ?? 236.0);
 
     return Container(
       key: const ValueKey('side_nav'),
@@ -437,7 +436,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                       for (final sub in TrackerSubTab.values)
                         _buildSubRow(
                           c: c,
-                          rightPad: subRightPad,
                           label: sub.label,
                           selected:
                               st.mainTab == .tracker && st.trackerSubTab == sub,
@@ -447,7 +445,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                       for (final sub in PlannerSubTab.values)
                         _buildSubRow(
                           c: c,
-                          rightPad: subRightPad,
                           label: sub.label,
                           selected:
                               st.mainTab == .planner && st.plannerSubTab == sub,
@@ -460,7 +457,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                       for (final sub in AnalysisSubTab.values)
                         _buildSubRow(
                           c: c,
-                          rightPad: subRightPad,
                           label: sub.label,
                           selected:
                               st.mainTab == .analysis &&
@@ -500,14 +496,16 @@ class _HomePageState extends ConsumerState<HomePage> {
   static const _rowChevronW = 40.0;
   static const _rowLabelSize = 15.0;
   static const _subRowIndent = 48.0;
-  static const _subRowRightPad = 14.0;
+
+  /// 하위 줄 선택 표시(글자를 감싼 알약) 좌우 여백. 글자는 들여쓰기 끝(56)에 그대로.
+  static const _subPillPad = 6.0;
   static const _subRowLabelSize = 14.0;
 
   /// 가로 폰 서랍 폭: 메뉴·하위 메뉴 모든 줄의 이름 폭(선택 시 굵기, 실제 글자
   /// 배율)에 스페이스 한 칸을 더해 가장 긴 줄에 맞춘다. 하위 메뉴는 펼치고
-  /// 접어도 폭이 안 바뀌게 보이든 말든 다 잰다. 하위 줄 오른쪽 안쪽 여백은
-  /// 스페이스 한 칸으로 바꾼다.
-  static ({double width, double subRightPad}) _fitDrawer(BuildContext context) {
+  /// 접어도 폭이 안 바뀌게 보이든 말든 다 잰다. 하위 줄은 글자 뒤에 선택 알약
+  /// 여백(6, 배율 1.0·1.3의 스페이스보다 넓음)이 붙는다.
+  static double _fitDrawer(BuildContext context) {
     // 셸 context는 Scaffold 위라 DefaultTextStyle이 아직 기본값이다. 서랍 글자는
     // Material이 까는 bodyMedium 위에 그려지므로 그것으로 잰다.
     final base =
@@ -532,7 +530,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
 
     final mainSpace = measure(' ', _rowLabelSize);
-    final subSpace = measure(' ', _subRowLabelSize);
     var width = 0.0;
     for (final (tab, _) in _navItems) {
       final chevron = _hasSubMenu(tab) ? _rowChevronW : 0.0;
@@ -564,11 +561,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         _rowOuterPad * 2 +
             _subRowIndent +
             measure(label, _subRowLabelSize) +
-            subSpace,
+            _subPillPad,
       );
     }
     // 서랍 오른쪽 테두리 1
-    return (width: (width + 1).ceilToDouble(), subRightPad: subSpace);
+    return (width + 1).ceilToDouble();
   }
 
   static bool _hasSubMenu(MainNavTab tab) =>
@@ -673,34 +670,54 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
+  /// 하위 메뉴 줄. 선택 표시는 글자를 감싼 알약만 칠하고 들여쓰기 빈자리는 칠하지
+  /// 않아 안쪽 항목임이 드러난다. 누르는 범위는 줄 전체, 물결은 알약 안에만.
   Widget _buildSubRow({
     required AppColors c,
     required String label,
     required bool selected,
     required VoidCallback onTap,
-    double rightPad = _subRowRightPad,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: _rowOuterPad),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: SizedBox(
           height: 38,
-          padding: EdgeInsets.only(left: _subRowIndent, right: rightPad),
-          alignment: Alignment.centerLeft,
-          decoration: BoxDecoration(
-            color: selected ? c.pri : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: _subRowLabelSize,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? c.onPri : c.mute,
+          child: Padding(
+            padding: const EdgeInsets.only(left: _subRowIndent - _subPillPad),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Material(
+                key: ValueKey('sub_row_pill_$label'),
+                color: selected ? c.pri : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: onTap,
+                  // alignment를 준 Container는 폭을 꽉 채우므로 Align(widthFactor: 1)로 글자 폭만
+                  child: Container(
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: _subPillPad),
+                    child: Align(
+                      widthFactor: 1,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _subRowLabelSize,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w400,
+                          color: selected ? c.onPri : c.mute,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

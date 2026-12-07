@@ -12,6 +12,7 @@ import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/main.dart';
 
 Future<void> _loadFonts() async {
@@ -129,6 +130,59 @@ void main() {
       });
     }
   }
+
+  testWidgets('하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감',
+      (t) async {
+    await _launch(t, const Size(1280, 800), 1.0);
+    final c = Theme.of(t.element(_nav)).extension<AppColors>()!;
+    final nav = t.getRect(_nav);
+    final n = ProviderScope.containerOf(t.element(find.byType(StudyTrackerApp)))
+        .read(appStateProvider.notifier);
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.pomo);
+    await t.pump(const Duration(milliseconds: 300));
+
+    Finder pill(String label) => find.descendant(
+      of: _nav,
+      matching: find.byKey(ValueKey('sub_row_pill_$label')),
+    );
+    final sel = pill('포모도로');
+    expect(t.widget<Material>(sel).color, c.pri);
+    final pr = t.getRect(sel);
+    final text = t.getRect(find.descendant(of: sel, matching: find.text('포모도로')));
+    expect(pr.left, closeTo(text.left - 6, 0.5));
+    expect(pr.right, closeTo(text.right + 6, 0.5));
+    expect(text.left - nav.left, closeTo(8 + 48, 0.5), reason: '글자는 위 메뉴 이름과 같은 자리');
+    // 같은 줄의 들여쓰기 자리(알약 왼쪽)에는 선택 색을 칠한 상자가 없다
+    final colored = find.descendant(
+      of: _nav,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            (w is Material && w.color == c.pri) ||
+            (w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration! as BoxDecoration).color == c.pri),
+      ),
+    );
+    for (final e in colored.evaluate()) {
+      final r = t.getRect(find.byWidget(e.widget));
+      if (r.center.dy < pr.top || r.center.dy > pr.bottom) continue;
+      expect(r.left, greaterThanOrEqualTo(pr.left - 0.5), reason: '들여쓰기 자리에 색 없음');
+    }
+    expect(t.widget<Material>(pill('스톱워치')).color, Colors.transparent);
+
+    // 알약 밖(들여쓰기 빈자리)을 눌러도 그 하위 메뉴로 간다
+    final sw = t.getRect(pill('스톱워치'));
+    await t.tapAt(Offset(nav.left + 20, sw.center.dy));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(
+      ProviderScope.containerOf(t.element(find.byType(StudyTrackerApp)))
+          .read(appStateProvider)
+          .trackerSubTab,
+      TrackerSubTab.stopwatch,
+    );
+    await _teardown(t);
+  });
 
   testWidgets('가로 폰이 아니면 그대로 236', (t) async {
     await _launch(t, const Size(1280, 700), 1.0);
