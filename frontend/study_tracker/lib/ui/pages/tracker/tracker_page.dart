@@ -995,11 +995,19 @@ class _NormalTimerView extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '수능 (전 과목)',
-                    style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
-                  ),
-                  const SizedBox(height: 2),
+                  if (st.examTemplates.isNotEmpty) ...[
+                    Text(
+                      st.examTemplates.first.name,
+                      key: const ValueKey('today_exam_name'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: c.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
                   Text(
                     '템플릿 ${st.examTemplates.length}개 · 시험 타이머로 전환',
                     style: TextStyle(fontSize: 12, color: c.mute),

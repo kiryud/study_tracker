@@ -8,47 +8,12 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
+import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
-
-Map<int, Map<String, double>> _computeMinutesByDayAndLane(
-  AppState st,
-  int startDay,
-  int endDay,
-  List<String>? filterLanes,
-) {
-  final out = <int, Map<String, double>>{};
-  void add(int d, String? laneId, double mins) {
-    if (filterLanes != null &&
-        filterLanes.isNotEmpty &&
-        (laneId == null || !filterLanes.contains(laneId))) {
-      return;
-    }
-    final dayMap = out.putIfAbsent(d, () => {});
-    final key = laneId ?? 'none';
-    dayMap[key] = (dayMap[key] ?? 0) + mins;
-  }
-
-  for (final r in st.plannerRecords) {
-    if (r.day >= startDay && r.day <= endDay && !r.isUntimedDid) {
-      add(r.day, r.laneId, r.durationMinutes.toDouble());
-    }
-  }
-  for (final log in st.trackerLogs) {
-    if (!log.registered && log.endMs != null && !log.isExam) {
-      final d = StudyDateUtils.dayIndexFromEpochMs(
-        log.startMs,
-        dayStart: st.dayStartTime,
-      );
-      if (d >= startDay && d <= endDay) {
-        add(d, log.nodeId, (log.endMs! - log.startMs) / 60000.0);
-      }
-    }
-  }
-  return out;
-}
+import '../../widget/common/node_color.dart';
 
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key});
@@ -350,7 +315,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     final notifier = ref.read(appStateProvider.notifier);
 
     final (s, e, label, lanes) = _resolvePeriod(st);
-    final map = _computeMinutesByDayAndLane(st, s, e, lanes);
+    final map = minutesByDayAndNode(st, s, e, lanes);
     final daysCount = (e - s + 1).clamp(1, 366);
     final dayTotals = List.generate(
       daysCount,
@@ -368,12 +333,10 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
       }
     }
 
-    final planN = math.max(1, (daysCount * 2.3).round());
-    final doneN = (planN *
-            (totalMins > 0
-                ? math.min(0.95, 0.45 + totalMins / (daysCount * 600))
-                : 0))
-        .round();
+    final checkCounts = planCheckCounts(st, s, e, lanes);
+    final planN = checkCounts.planned;
+    final doneN = checkCounts.done;
+    final routineCounts = routineHistoryCounts(st.routines);
 
     final okRev = st.reviews.where((x) => x.status == .succeeded).length;
     final ingRev = st.reviews.where((x) => x.status == .inProgress).length;
@@ -495,7 +458,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                 ),
                 _SummaryStatCard(
                   title: '계획 대비',
-                  bigValue: '${((doneN / planN) * 100).round()}%',
+                  bigValue: '${percentOf(doneN, planN)}%',
                   subText: '$doneN/$planN 했음',
                   onTap: () => _openCardDetailSheet(
                     kind: 'plan',
@@ -516,7 +479,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                 ),
                 _SummaryStatCard(
                   title: '루틴',
-                  bigValue: '72%',
+                  bigValue:
+                      '${percentOf(routineCounts.done, routineCounts.total)}%',
                   subText: '지난 6일 달성',
                   onTap: () => notifier.selectMainTab(.reminder),
                 ),
@@ -674,7 +638,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                             1.0,
                           ),
                           backgroundColor: c.surf2,
-                          color: AppColors.areaColor(area),
+                          color: areaColorOf(st, area),
                         ),
                       ),
                     ),
@@ -864,14 +828,15 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
   String _mode = 'done'; // 'done' | 'act'
   String? _selectedId;
 
-  static const Map<String, double> _completionMap = {
-    'math': 0.65,
-    'mathp': 0.08,
-    'kor': 0.56,
-    'bio': 0.70,
-    'lin': 0.25,
-    'gym': 0.43,
-  };
+  /// 완성도 = 계획 막대 진행(done)의 합 / 목표(total)의 합. 계획이 없으면 0.
+  static double _completionOf(Iterable<PlanBar> bars) {
+    var done = 0, total = 0;
+    for (final b in bars) {
+      done += b.done;
+      total += b.total;
+    }
+    return total <= 0 ? 0 : (done / total).clamp(0.0, 1.0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -911,7 +876,11 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
         y: cy,
         r: 22,
         color: c.ink,
-        completion: 1.0,
+        completion: _completionOf(
+          st.bars.where((b) => areaGroups.values.any(
+                (ls) => ls.any((l) => l.id == b.laneId),
+              )),
+        ),
       ),
     ];
     final edges = <(String, String)>[];
@@ -928,8 +897,10 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
         x: ax,
         y: ay,
         r: 16,
-        color: AppColors.areaColor(areas[i].key),
-        completion: 0.5,
+        color: areaColorOf(st, areas[i].key),
+        completion: _completionOf(
+          st.bars.where((b) => areas[i].value.any((l) => l.id == b.laneId)),
+        ),
       ));
       edges.add(('root', areaId));
 
@@ -949,7 +920,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
           y: ly,
           r: 12,
           color: AppColors.parseHex(ls[j].colorHex),
-          completion: _completionMap[ls[j].id] ?? 0.3,
+          completion: _completionOf(st.bars.where((b) => b.laneId == ls[j].id)),
         ));
         edges.add((areaId, ls[j].id));
       }
@@ -993,6 +964,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                       painter: _MindmapEdgesPainter(
                         nodes: nodes,
                         edges: edges,
+                        links: st.nodeLinks,
                         lineColor: c.line,
                         sameColor: c.pri,
                         relColor: c.amber,
@@ -1107,6 +1079,7 @@ class _MindmapEdgesPainter extends CustomPainter {
   const _MindmapEdgesPainter({
     required this.nodes,
     required this.edges,
+    required this.links,
     required this.lineColor,
     required this.sameColor,
     required this.relColor,
@@ -1114,6 +1087,7 @@ class _MindmapEdgesPainter extends CustomPainter {
 
   final List<dynamic> nodes;
   final List<(String, String)> edges;
+  final List<NodeLink> links;
   final Color lineColor;
   final Color sameColor;
   final Color relColor;
@@ -1137,40 +1111,42 @@ class _MindmapEdgesPainter extends CustomPainter {
         canvas.drawLine(p1, p2, p);
       }
     }
-    // 동일/연관 곡선 예시 ('math' <-> 'mathp', 'math' <-> 'lin')
-    final m1 = _findPos('math');
-    final m2 = _findPos('mathp');
-    if (m1 != null && m2 != null) {
-      final path = Path()
-        ..moveTo(m1.dx, m1.dy)
-        ..quadraticBezierTo(
-          (m1.dx + m2.dx) / 2 + 24,
-          (m1.dy + m2.dy) / 2 - 18,
-          m2.dx,
-          m2.dy,
+    // 동일(곡선)·연관(직선) 연결
+    for (final l in links) {
+      final m1 = _findPos(l.a);
+      final m2 = _findPos(l.b);
+      if (m1 == null || m2 == null) continue;
+      if (l.kind == 'same') {
+        final path = Path()
+          ..moveTo(m1.dx, m1.dy)
+          ..quadraticBezierTo(
+            (m1.dx + m2.dx) / 2 + 24,
+            (m1.dy + m2.dy) / 2 - 18,
+            m2.dx,
+            m2.dy,
+          );
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = sameColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
         );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = sameColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6,
-      );
-    }
-    final lPos = _findPos('lin');
-    if (m1 != null && lPos != null) {
-      canvas.drawLine(
-        m1,
-        lPos,
-        Paint()
-          ..color = relColor
-          ..strokeWidth = 1.4,
-      );
+      } else {
+        canvas.drawLine(
+          m1,
+          m2,
+          Paint()
+            ..color = relColor
+            ..strokeWidth = 1.4,
+        );
+      }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _MindmapEdgesPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _MindmapEdgesPainter oldDelegate) =>
+      oldDelegate.nodes != nodes || oldDelegate.links != links;
 }
 
 /// 분석 서브: 회고 목록 화면
@@ -1492,13 +1468,17 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                   ActionChip(
                     label: Text(opt.$2),
                     onPressed: () {
+                      // 회고 날짜가 속한 주(월요일~회고 날짜) · 전체 노드
+                      final ws = mondayOf(draft.date);
+                      final counts = planCheckCounts(st, ws, draft.date);
                       final unit = opt.$1 == 'plan' || opt.$1 == 'time'
                           ? RetroUnit(
                               kind: opt.$1,
                               conditionLabel: '이번 주 · 전체',
-                              plannedCount: 9,
-                              doneCount: 6,
-                              totalMinutes: 420,
+                              plannedCount: counts.planned,
+                              doneCount: counts.done,
+                              totalMinutes:
+                                  totalMinutes(st, ws, draft.date).round(),
                             )
                           : opt.$1 == 'memo'
                           ? const RetroUnit(kind: 'memo')

@@ -11,6 +11,7 @@ import '../../widget/common/max_lines_formatter.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
+import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
@@ -492,11 +493,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             .where(
               (b) =>
                   b.startDay <= st.todayIndex &&
-                  b.endDay >= st.todayIndex &&
-                  b.laneId != 'gym',
+                  b.endDay >= st.todayIndex,
             )
             .take(2)
             .toList();
+        final habit = habitSuggestion(st);
+        final habitName = habit == null
+            ? ''
+            : st.nodeLabel(habit.bar.laneId);
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -533,14 +537,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ],
               ),
             ),
+            if (habit != null)
             InkWell(
+              key: const ValueKey('dash_habit_suggest'),
               borderRadius: BorderRadius.circular(10),
               onTap: () {
                 notifier.startSuggestedHabitTimer(
-                  laneId: 'gym',
-                  barId: 'b7',
+                  laneId: habit.bar.laneId,
+                  barId: habit.bar.id,
                 );
-                context.showAppSnackBar('근력으로 측정을 시작했어요.');
+                context.showAppSnackBar("'$habitName' 측정을 시작했어요.");
               },
               child: Container(
                 width: double.infinity,
@@ -550,7 +556,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  '이번 주 3회 중 1회 했어요. 오늘 근력 하실래요?',
+                  '이번 주 ${habit.weekCount}회 했어요. 오늘 $habitName 하실래요?',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -883,6 +889,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       case 'stat':
       default:
         final per = st.dashboardPeriods['stat'] ?? 'week';
+        // 지난주(월~일) 또는 지난달
+        final ({int s, int e}) span;
+        if (per == 'month') {
+          span = monthOf(monthOf(st.todayIndex).s - 1);
+        } else {
+          final mon = mondayOf(st.todayIndex) - 7;
+          span = (s: mon, e: mon + 6);
+        }
+        final spanMins = totalMinutes(st, span.s, span.e);
+        final spanChecks = planCheckCounts(st, span.s, span.e);
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -890,7 +906,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               child: ClippedColumn(
                 children: [
             Text(
-              per == 'month' ? '지난달 84시간' : '지난주 21시간',
+              '${per == 'month' ? '지난달' : '지난주'} ${StudyDateUtils.formatDurationMinutes(spanMins)}',
+              key: const ValueKey('dash_stat_time'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -900,7 +917,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              '계획 대비 ${per == 'month' ? '68' : '72'}%',
+              '계획 대비 ${percentOf(spanChecks.done, spanChecks.planned)}%',
+              key: const ValueKey('dash_stat_plan'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: c.mute),
             ),
                 ],

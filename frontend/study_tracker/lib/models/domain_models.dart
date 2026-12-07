@@ -272,6 +272,75 @@ class SequenceGate {
   final int requiredCount;
   final double x;
   final double y;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'layer': layer,
+    'label': label,
+    'sources': sources,
+    'requiredCount': requiredCount,
+    'x': x,
+    'y': y,
+  };
+
+  factory SequenceGate.fromJson(Map<String, dynamic> j) => SequenceGate(
+    id: j['id'] as String,
+    layer: (j['layer'] as num?)?.toInt() ?? 1,
+    label: (j['label'] as String?) ?? '',
+    sources: (j['sources'] as List<dynamic>?)?.cast<String>() ?? const [],
+    requiredCount: (j['requiredCount'] as num?)?.toInt() ?? 0,
+    x: (j['x'] as num?)?.toDouble() ?? 0,
+    y: (j['y'] as num?)?.toDouble() ?? 0,
+  );
+}
+
+/// 목표 그래프 간선. [kind] 'seq'는 선행(from을 끝내야 to가 열림),
+/// 'rel'은 같은 층의 연관 표시(잠금에 안 씀).
+class GoalEdge {
+  const GoalEdge({
+    required this.layer,
+    required this.from,
+    required this.to,
+    this.kind = 'seq',
+  });
+
+  final int layer;
+  final String from;
+  final String to;
+  final String kind;
+
+  bool get isSequence => kind == 'seq';
+
+  Map<String, dynamic> toJson() => {
+    'layer': layer,
+    'from': from,
+    'to': to,
+    'kind': kind,
+  };
+
+  factory GoalEdge.fromJson(Map<String, dynamic> j) => GoalEdge(
+    layer: (j['layer'] as num?)?.toInt() ?? 1,
+    from: j['from'] as String,
+    to: j['to'] as String,
+    kind: (j['kind'] as String?) ?? 'seq',
+  );
+}
+
+/// 분석 그래프의 노드 연결(두 줄 사이). [kind] 'same' 동일, 'rel' 연관.
+class NodeLink {
+  const NodeLink({required this.a, required this.b, required this.kind});
+
+  final String a;
+  final String b;
+  final String kind;
+
+  Map<String, dynamic> toJson() => {'a': a, 'b': b, 'kind': kind};
+
+  factory NodeLink.fromJson(Map<String, dynamic> j) => NodeLink(
+    a: j['a'] as String,
+    b: j['b'] as String,
+    kind: (j['kind'] as String?) ?? 'rel',
+  );
 }
 
 /// ver.1.0.1 기간별 우선순위 (영역 순서 및 영역 안 대상 순서)
@@ -1121,7 +1190,7 @@ class RoutineEntry {
     this.qtyUnit,
     this.qtyGoal,
     this.qtyVal = 0,
-    this.history6Days = const [1, 1, 0, 1, 1, 1],
+    this.history6Days = const [null, null, null, null, null, null],
   });
 
   final String id;

@@ -1068,7 +1068,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('어느 쪽을 쓸까요?'),
         content: const Text(
-          '이 기기와 서버에 서로 다른 변경이 있어요.\n• 이 기기: 12월 1일 최신 기록 포함\n• 서버: 11월 30일 23:10 저장본',
+          '이 기기와 서버에 서로 다른 변경이 있어요.',
         ),
         actions: [
           TextButton(

@@ -9,5 +9,11 @@ Color? nodeDotColor(AppState st, String? nodeId) {
   final hex = st.nodeColorHex(nodeId);
   if (hex != null) return AppColors.parseHex(hex);
   final area = st.nodeArea(nodeId);
-  return area == null ? null : AppColors.areaColor(area);
+  return area == null ? null : areaColorOf(st, area);
+}
+
+/// 영역 색: 영역 루트 노드의 색, 없으면 기본 영역 색.
+Color areaColorOf(AppState st, String area) {
+  final hex = st.tree.rootNamed(area)?.colorHex;
+  return hex == null ? AppColors.areaFallback : AppColors.parseHex(hex);
 }

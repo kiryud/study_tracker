@@ -1807,7 +1807,7 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                                       final maxE = bs
                                           .map((b) => b.endDay)
                                           .reduce(math.max);
-                                      final col = AppColors.areaColor(area);
+                                      final col = areaColorOf(st, area);
                                       return Stack(
                                         children: [
                                           Positioned(

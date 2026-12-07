@@ -23,6 +23,7 @@ class TreeNode {
     this.endDay,
     this.order = 0,
     this.hidden = false,
+    this.colorHex,
   }) : assert(
          (startDay == null) == (endDay == null),
          '기간은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
@@ -40,6 +41,9 @@ class TreeNode {
   /// 같은 부모 안의 순서. 루트끼리의 순서는 영역 우선순위.
   final int order;
   final bool hidden;
+
+  /// 색(#RRGGBB). 영역 루트에 둔다. 없으면 기본 색.
+  final String? colorHex;
 
   bool get isRoot => parentId == null;
 
@@ -62,6 +66,7 @@ class TreeNode {
     endDay: endDay,
     order: order ?? this.order,
     hidden: hidden ?? this.hidden,
+    colorHex: colorHex,
   );
 
   /// 자기 기간 바꾸기. null이면 지움(상위를 따르거나 무기한).
@@ -73,6 +78,7 @@ class TreeNode {
     endDay: p?.e,
     order: order,
     hidden: hidden,
+    colorHex: colorHex,
   );
 
   Map<String, dynamic> toJson() => {
@@ -83,6 +89,7 @@ class TreeNode {
     if (endDay != null) 'endDay': endDay,
     'order': order,
     if (hidden) 'hidden': true,
+    if (colorHex != null) 'colorHex': colorHex,
   };
 
   factory TreeNode.fromJson(Map<String, dynamic> j) => TreeNode(
@@ -93,6 +100,7 @@ class TreeNode {
     endDay: j['endDay'] as int?,
     order: (j['order'] as int?) ?? 0,
     hidden: (j['hidden'] as bool?) ?? false,
+    colorHex: j['colorHex'] as String?,
   );
 
   @override
@@ -104,11 +112,20 @@ class TreeNode {
       other.startDay == startDay &&
       other.endDay == endDay &&
       other.order == order &&
-      other.hidden == hidden;
+      other.hidden == hidden &&
+      other.colorHex == colorHex;
 
   @override
-  int get hashCode =>
-      Object.hash(id, parentId, name, startDay, endDay, order, hidden);
+  int get hashCode => Object.hash(
+    id,
+    parentId,
+    name,
+    startDay,
+    endDay,
+    order,
+    hidden,
+    colorHex,
+  );
 
   @override
   String toString() =>

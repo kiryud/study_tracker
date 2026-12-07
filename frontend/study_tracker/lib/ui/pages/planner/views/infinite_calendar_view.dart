@@ -15,6 +15,7 @@ import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
 import '../../../../models/inbox.dart';
 import '../../../widget/common/allow_wrap.dart';
+import '../../../widget/common/node_color.dart';
 import 'selection_ring.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
@@ -770,7 +771,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
     RingRange? areaRange(String area) => spanOf(
       st.lanes.where((l) => l.area == area).map((l) => l.id),
-      AppColors.areaColor(area),
+      areaColorOf(st, area),
     );
     RingRange? laneRange(LaneTarget l) =>
         spanOf([l.id], AppColors.parseHex(l.colorHex));
@@ -1297,11 +1298,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     cellSize,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.areaColor(g.areaName).withValues(
+                    color: areaColorOf(st, g.areaName).withValues(
                       alpha: 0.14,
                     ),
                     border: Border.all(
-                      color: AppColors.areaColor(g.areaName).withValues(
+                      color: areaColorOf(st, g.areaName).withValues(
                         alpha: 0.65,
                       ),
                       width: st.selectedHeaderKey == 'A:${g.areaName}' ? 2 : 1,
@@ -1325,7 +1326,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                               style: TextStyle(
                                 fontSize: st.infiniteUnit == .day ? 8.5 : 11.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.areaColor(g.areaName),
+                                color: areaColorOf(st, g.areaName),
                               ),
                             ),
                           ),
@@ -2009,10 +2010,12 @@ class _AreaGroupLayout {
     required this.width,
     required this.columns,
     required this.laneX,
+    required this.color,
     this.span,
   });
 
   final String areaName;
+  final Color color;
   final double x;
   final double width;
   final List<_ColumnSlot> columns;
@@ -2143,7 +2146,7 @@ class _InfiniteGridLayout {
           x: localX,
           width: cellSize,
           label: areaName,
-          color: AppColors.areaColor(areaName),
+          color: areaColorOf(st, areaName),
           span: areaSpan,
         ),
       );
@@ -2226,6 +2229,7 @@ class _InfiniteGridLayout {
           width: localX,
           columns: cols,
           laneX: laneX,
+          color: areaColorOf(st, areaName),
           span: areaSpan,
         ),
       );
@@ -2252,7 +2256,7 @@ class _InfiniteGridLayout {
           title: g.areaName,
           isArea: true,
           selectable: true,
-          areaDotColor: AppColors.areaColor(g.areaName),
+          areaDotColor: g.color,
         ),
       );
       out.add(

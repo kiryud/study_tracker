@@ -9,12 +9,13 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../feature/timer/provider/timer_provider.dart';
 import '../../../models/app_state.dart';
+import '../../../models/goal_graph.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/inbox.dart';
-import '../../../models/seed_data.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/check_resolve_dialog.dart';
+import '../../widget/common/node_color.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -36,33 +37,18 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     super.dispose();
   }
 
-  int _fulfilledGateCount(SequenceGate gate, Map<String, GoalNode> nodes) {
-    int count = 0;
-    for (final srcId in gate.sources) {
-      final subGate = SeedData.sequenceGates[srcId];
-      if (subGate != null) {
-        if (_fulfilledGateCount(subGate, nodes) >= subGate.requiredCount) {
-          count++;
-        }
-      } else if (nodes[srcId]?.completed == true) {
-        count++;
-      }
-    }
-    return count;
+  /// 그래프 맨 위 이름: 1층 노드 경로의 첫 칸(영역)
+  String _graphRootName(AppState st) {
+    final n = st.goalNodes.values.where((n) => n.layer == 1).firstOrNull;
+    return n?.path.split(' › ').first ?? '';
   }
 
-  /// 선행 간선(src → 이 노드) 중 하나라도 안 끝났으면 잠김. src가 관문이면
-  /// 필요한 개수를 채웠는지, 노드면 끝냈는지로 본다.
-  bool _isNodeLocked(String nodeId, Map<String, GoalNode> nodes, int layer) {
-    for (final e in SeedData.graphEdges[layer] ?? const <List<String>>[]) {
-      if (e[1] != nodeId) continue;
-      final gate = SeedData.sequenceGates[e[0]];
-      final done = gate != null
-          ? _fulfilledGateCount(gate, nodes) >= gate.requiredCount
-          : nodes[e[0]]?.completed == true;
-      if (!done) return true;
-    }
-    return false;
+  /// 확대한 노드까지 경로(영역 다음부터): '› 수학 › 개념 학습' 꼴
+  String _zoomCrumb(AppState st) {
+    final n = st.goalNodes[_zoomedNodeId];
+    if (n == null) return '';
+    final parts = [...n.path.split(' › ').skip(1), n.title];
+    return parts.map((p) => '› $p').join(' ');
   }
 
   @override
@@ -131,8 +117,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                   _zoomedNodeId = null;
                                   _selectedNodeOrGateId = null;
                                 }),
-                                child: const Text(
-                                  '수능',
+                                child: Text(
+                                  _graphRootName(st),
+                                  key: const ValueKey('goal_crumb_root'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -141,8 +128,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                             Flexible(
                               child: Text(
                                 _zoomedNodeId != null
-                                    ? '› 수학 › 개념 학습 (2층 해야 할 일)'
+                                    ? '${_zoomCrumb(st)} (2층 해야 할 일)'
                                     : '› 1층 학습 대상',
+                                key: const ValueKey('goal_crumb_rest'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: 13, color: c.mute),
@@ -177,10 +165,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   Widget _buildGoalGraphCanvas(AppColors c, AppState st) {
     final layer = _zoomedNodeId != null ? 2 : 1;
     final nodes = st.goalNodes.values.where((n) => n.layer == layer).toList();
-    final gates = SeedData.sequenceGates.values
-        .where((g) => g.layer == layer)
-        .toList();
-    final edges = SeedData.graphEdges[layer] ?? const [];
+    final gates = st.goalGates.values.where((g) => g.layer == layer).toList();
+    final edges = st.goalEdges.where((e) => e.layer == layer).toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 48),
@@ -202,10 +188,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                   Positioned.fill(
                     child: CustomPaint(
                       painter: _GoalGraphEdgesPainter(
-                        layer: layer,
                         edges: edges,
                         nodes: st.goalNodes,
-                        gates: SeedData.sequenceGates,
+                        gates: st.goalGates,
                         inkColor: c.ink,
                         muteColor: c.mute,
                       ),
@@ -218,7 +203,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                       width: 130,
                       child: Builder(
                         builder: (_) {
-                          final cnt = _fulfilledGateCount(g, st.goalNodes);
+                          final cnt = gateFulfilledCount(st, g);
                           final ok = cnt >= g.requiredCount;
                           return InkWell(
                             borderRadius: BorderRadius.circular(999),
@@ -271,7 +256,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                       width: 150,
                       child: Builder(
                         builder: (_) {
-                          final locked = _isNodeLocked(n.id, st.goalNodes, layer);
+                          final locked = isGoalNodeLocked(st, n.id, layer);
                           final pr = n.total > 0
                               ? (n.done / n.total).clamp(0.0, 1.0)
                               : 0.0;
@@ -469,7 +454,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                           width: 10,
                           height: 10,
                           decoration: BoxDecoration(
-                            color: AppColors.areaColor(areaName),
+                            color: areaColorOf(st, areaName),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -696,8 +681,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                 style: TextStyle(fontSize: 13.5, color: c.mute, height: 1.5),
               )),
             )
-          : SeedData.sequenceGates.containsKey(id)
-          ? _buildGateDetail(c, st, SeedData.sequenceGates[id]!, isPhone)
+          : st.goalGates.containsKey(id)
+          ? _buildGateDetail(c, st, st.goalGates[id]!, isPhone)
           : _buildGoalNodeDetail(c, st, st.goalNodes[id]!, notifier, isPhone),
     );
   }
@@ -708,7 +693,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     SequenceGate g,
     bool isPhone,
   ) {
-    final cnt = _fulfilledGateCount(g, st.goalNodes);
+    final cnt = gateFulfilledCount(st, g);
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 56),
       children: [
@@ -961,7 +946,6 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
 
 class _GoalGraphEdgesPainter extends CustomPainter {
   const _GoalGraphEdgesPainter({
-    required this.layer,
     required this.edges,
     required this.nodes,
     required this.gates,
@@ -969,8 +953,7 @@ class _GoalGraphEdgesPainter extends CustomPainter {
     required this.muteColor,
   });
 
-  final int layer;
-  final List<List<String>> edges;
+  final List<GoalEdge> edges;
   final Map<String, GoalNode> nodes;
   final Map<String, SequenceGate> gates;
   final Color inkColor;
@@ -989,27 +972,24 @@ class _GoalGraphEdgesPainter extends CustomPainter {
     final paint = Paint()
       ..color = inkColor
       ..strokeWidth = 1.6;
+    final relPaint = Paint()
+      ..color = muteColor
+      ..strokeWidth = 1.5;
     for (final e in edges) {
-      final a = _posOf(e[0], size);
-      final b = _posOf(e[1], size);
-      if (a != null && b != null) {
+      final a = _posOf(e.from, size);
+      final b = _posOf(e.to, size);
+      if (a == null || b == null) continue;
+      if (e.isSequence) {
         canvas.drawLine(
           Offset(a.dx, a.dy + 26),
           Offset(b.dx, b.dy - 24),
           paint,
         );
-      }
-    }
-    if (layer == 2) {
-      final a = _posOf('t2', size);
-      final b = _posOf('t3', size);
-      if (a != null && b != null) {
+      } else {
         canvas.drawLine(
           Offset(a.dx, a.dy + 34),
           Offset(b.dx, b.dy - 34),
-          Paint()
-            ..color = muteColor
-            ..strokeWidth = 1.5,
+          relPaint,
         );
       }
     }
@@ -1017,7 +997,9 @@ class _GoalGraphEdgesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GoalGraphEdgesPainter oldDelegate) =>
-      oldDelegate.layer != layer || oldDelegate.nodes != nodes;
+      oldDelegate.edges != edges ||
+      oldDelegate.nodes != nodes ||
+      oldDelegate.gates != gates;
 }
 
 /// 플래너 서브: 기간 템플릿 뷰

@@ -54,6 +54,9 @@ class AppState {
     required List<LaneTarget> lanes,
     required this.areaTimers,
     required this.goalNodes,
+    this.goalGates = const {},
+    this.goalEdges = const [],
+    this.nodeLinks = const [],
     required this.periodPriorities,
     required this.bars,
     required this.schedules,
@@ -93,7 +96,7 @@ class AppState {
   }) : lanes = _bindLanes(lanes, treeOf(nodes));
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 4;
+  static const schemaVersion = 5;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -159,6 +162,15 @@ class AppState {
   final List<LaneTarget> lanes;
   final Map<String, AreaRootTimer> areaTimers;
   final Map<String, GoalNode> goalNodes;
+
+  /// 목표 그래프의 'n개 중 k개' 관문
+  final Map<String, SequenceGate> goalGates;
+
+  /// 목표 그래프 간선(층별)
+  final List<GoalEdge> goalEdges;
+
+  /// 분석 그래프의 동일·연관 연결
+  final List<NodeLink> nodeLinks;
   final List<PeriodPriorityRule> periodPriorities;
   final List<PlanBar> bars;
   final List<ScheduleBlock> schedules;
@@ -268,6 +280,9 @@ class AppState {
       lanes: SeedData.defaultLanes(),
       areaTimers: const {},
       goalNodes: SeedData.defaultGoalNodes(),
+      goalGates: SeedData.defaultGoalGates(),
+      goalEdges: SeedData.defaultGoalEdges(),
+      nodeLinks: SeedData.defaultNodeLinks(),
       periodPriorities: SeedData.defaultPeriodPriorities(),
       bars: SeedData.defaultBars(),
       schedules: SeedData.defaultSchedules(),
@@ -401,6 +416,9 @@ class AppState {
     List<LaneTarget>? lanes,
     Map<String, AreaRootTimer>? areaTimers,
     Map<String, GoalNode>? goalNodes,
+    Map<String, SequenceGate>? goalGates,
+    List<GoalEdge>? goalEdges,
+    List<NodeLink>? nodeLinks,
     List<PeriodPriorityRule>? periodPriorities,
     List<PlanBar>? bars,
     List<ScheduleBlock>? schedules,
@@ -490,6 +508,9 @@ class AppState {
       lanes: lanes ?? this.lanes,
       areaTimers: areaTimers ?? this.areaTimers,
       goalNodes: goalNodes ?? this.goalNodes,
+      goalGates: goalGates ?? this.goalGates,
+      goalEdges: goalEdges ?? this.goalEdges,
+      nodeLinks: nodeLinks ?? this.nodeLinks,
       periodPriorities: periodPriorities ?? this.periodPriorities,
       bars: bars ?? this.bars,
       schedules: schedules ?? this.schedules,
@@ -558,6 +579,9 @@ class AppState {
     'lanes': lanes.map((e) => e.toJson()).toList(),
     'areaTimers': areaTimers.map((k, v) => MapEntry(k, v.toJson())),
     'goalNodes': goalNodes.map((k, v) => MapEntry(k, v.toJson())),
+    'goalGates': goalGates.map((k, v) => MapEntry(k, v.toJson())),
+    'goalEdges': goalEdges.map((e) => e.toJson()).toList(),
+    'nodeLinks': nodeLinks.map((e) => e.toJson()).toList(),
     'periodPriorities': periodPriorities.map((e) => e.toJson()).toList(),
     'bars': bars.map((e) => e.toJson()).toList(),
     'schedules': schedules.map((e) => e.toJson()).toList(),
@@ -648,6 +672,19 @@ class AppState {
             (k, v) => MapEntry(k, GoalNode.fromJson(v as Map<String, dynamic>)),
           ) ??
           goalNodes,
+      goalGates: (j['goalGates'] as Map<String, dynamic>?)?.map(
+            (k, v) =>
+                MapEntry(k, SequenceGate.fromJson(v as Map<String, dynamic>)),
+          ) ??
+          goalGates,
+      goalEdges: (j['goalEdges'] as List<dynamic>?)
+              ?.map((e) => GoalEdge.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          goalEdges,
+      nodeLinks: (j['nodeLinks'] as List<dynamic>?)
+              ?.map((e) => NodeLink.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          nodeLinks,
       periodPriorities: (j['periodPriorities'] as List<dynamic>?)
               ?.map((e) => PeriodPriorityRule.fromJson(e as Map<String, dynamic>))
               .toList() ??

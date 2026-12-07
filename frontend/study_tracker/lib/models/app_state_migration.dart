@@ -10,6 +10,17 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 2) j = _v1ToV2(j);
   if (version < 3) j = _v2ToV3(j);
   if (version < 4) j = _v3ToV4(j);
+  if (version < 5) j = _v4ToV5(j);
+  return j;
+}
+
+/// 4 → 5: 목표 그래프 관문·간선과 분석 그래프 연결이 코드 상수에서 상태로.
+/// 예전 저장본에는 그 데이터가 없으므로 빈 값으로 둔다(코드 상수를 옮겨 넣지 않음).
+Map<String, dynamic> _v4ToV5(Map<String, dynamic> j) {
+  j.putIfAbsent('goalGates', () => <String, dynamic>{});
+  j.putIfAbsent('goalEdges', () => <dynamic>[]);
+  j.putIfAbsent('nodeLinks', () => <dynamic>[]);
+  j['schemaVersion'] = 5;
   return j;
 }
 

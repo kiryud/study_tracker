@@ -146,6 +146,14 @@ class SeedData {
   static List<TreeNode> defaultNodes() {
     int ix(String s) => StudyDateUtils.dayIndexFromIso(s);
     final order = <String?, int>{};
+    const rootColors = {
+      '수능': '#4A5A80',
+      '대학': '#7A4FD0',
+      '운동': '#D6790F',
+      '입시': '#AD1457',
+      '취미': '#00838F',
+      '일상관리': '#546E7A',
+    };
     TreeNode n(String id, String? pid, String name, [String? s, String? e]) =>
         TreeNode(
           id: id,
@@ -154,6 +162,7 @@ class SeedData {
           startDay: s == null ? null : ix(s),
           endDay: e == null ? null : ix(e),
           order: order[pid] = (order[pid] ?? -1) + 1,
+          colorHex: pid == null ? rootColors[name] : null,
         );
     return [
       n('A:수능', null, '수능'),
@@ -685,7 +694,7 @@ class SeedData {
     ),
   };
 
-  static const Map<String, SequenceGate> sequenceGates = {
+  static Map<String, SequenceGate> defaultGoalGates() => const {
     'g_t': SequenceGate(
       id: 'g_t',
       layer: 1,
@@ -715,24 +724,25 @@ class SeedData {
     ),
   };
 
-  static const Map<int, List<List<String>>> graphEdges = {
-    1: [
-      ['mathc', 'mathp'],
-      ['bio', 'g_t'],
-      ['earth', 'g_t'],
-      ['chem', 'g_t'],
-      ['kor', 'g_m'],
-      ['mathp', 'g_m'],
-      ['g_t', 'g_m'],
-      ['g_m', 'mock'],
-    ],
-    2: [
-      ['t1', 't2'],
-      ['t2', 'g_c'],
-      ['t3', 'g_c'],
-      ['g_c', 'ext'],
-    ],
-  };
+  static List<GoalEdge> defaultGoalEdges() => const [
+    GoalEdge(layer: 1, from: 'mathc', to: 'mathp'),
+    GoalEdge(layer: 1, from: 'bio', to: 'g_t'),
+    GoalEdge(layer: 1, from: 'earth', to: 'g_t'),
+    GoalEdge(layer: 1, from: 'chem', to: 'g_t'),
+    GoalEdge(layer: 1, from: 'kor', to: 'g_m'),
+    GoalEdge(layer: 1, from: 'mathp', to: 'g_m'),
+    GoalEdge(layer: 1, from: 'g_t', to: 'g_m'),
+    GoalEdge(layer: 1, from: 'g_m', to: 'mock'),
+    GoalEdge(layer: 2, from: 't1', to: 't2'),
+    GoalEdge(layer: 2, from: 't2', to: 'g_c'),
+    GoalEdge(layer: 2, from: 't3', to: 'g_c'),
+    GoalEdge(layer: 2, from: 'g_c', to: 'ext'),
+    GoalEdge(layer: 2, from: 't2', to: 't3', kind: 'rel'),
+  ];
+
+  static List<NodeLink> defaultNodeLinks() => const [
+    NodeLink(a: 'math', b: 'mathp', kind: 'same'),
+  ];
 
   static List<PeriodTemplate> defaultTemplates() => const [
     PeriodTemplate(

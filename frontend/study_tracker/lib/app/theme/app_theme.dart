@@ -106,15 +106,8 @@ class AppColors extends ThemeExtension<AppColors> {
     rec: Color(0xFF6FD0A6),
   );
 
-  static Color areaColor(String area) => switch (area) {
-    '수능' => const Color(0xFF4A5A80),
-    '대학' => const Color(0xFF7A4FD0),
-    '운동' => const Color(0xFFD6790F),
-    '입시' => const Color(0xFFAD1457),
-    '취미' => const Color(0xFF00838F),
-    '일상관리' => const Color(0xFF546E7A),
-    _ => const Color(0xFF556070),
-  };
+  /// 영역 루트에 색이 없을 때 쓰는 기본 영역 색
+  static const areaFallback = Color(0xFF556070);
 
   static Color parseHex(String hex) {
     final cleaned = hex.replaceFirst('#', '');
