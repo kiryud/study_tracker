@@ -250,8 +250,13 @@ void main() {
       await t.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('그리는 위치: 영역은 칸 바깥 격자선, 줄은 안쪽 2.5px', (t) async {
+    List<Rect> paintRects(RingCell? area, RingCell? lane) {
       final rec = _RecordingCanvas();
+      SelectionRingPainter(area: area, lane: lane).paint(rec, const Size(30, 30));
+      return rec.rects;
+    }
+
+    test('그리는 위치: 영역은 칸 바깥 격자선, 줄은 영역 선 바로 안에 붙음(틈 없음)', () {
       const area = RingCell(
         color: _c,
         edges: {RingSide.l, RingSide.t},
@@ -262,18 +267,48 @@ void main() {
         edges: {RingSide.t},
         corners: {RingSide.tl},
       );
-      const SelectionRingPainter(
-        area: area,
-        lane: lane,
-      ).paint(rec, const Size(30, 30));
-      expect(rec.rects, [
+      expect(paintRects(area, lane), [
         const Rect.fromLTRB(-1, -1, 30, 1.5), // 영역 위 변(격자선 포함)
         const Rect.fromLTRB(-1, -1, 1.5, 30), // 영역 왼 변
         const Rect.fromLTWH(28.5, 28.5, 2.5, 2.5), // 영역 오른쪽 아래 오목 메움
-        const Rect.fromLTRB(0, 2.5, 30, 4), // 줄 위 변(안쪽 2.5px, 1.5px)
-        const Rect.fromLTWH(2.5, -1, 1.5, 5), // 줄 왼쪽 위 오목 메움 ①
-        const Rect.fromLTWH(-1, 2.5, 5, 1.5), // 줄 왼쪽 위 오목 메움 ②
+        const Rect.fromLTRB(0, 1.5, 30, 3), // 줄 위 변: 영역 선(~1.5) 바로 아래
+        const Rect.fromLTWH(1.5, -1, 1.5, 4), // 줄 왼쪽 위 오목 메움 ①(세로)
+        const Rect.fromLTWH(-1, 1.5, 4, 1.5), // 줄 왼쪽 위 오목 메움 ②(가로)
       ]);
+    });
+
+    test('영역 선이 없는 변: 줄 선이 칸 가장자리(0)에 붙음', () {
+      const lane = RingCell(
+        color: _c,
+        edges: {RingSide.r, RingSide.b},
+        corners: {RingSide.tl},
+      );
+      expect(paintRects(null, lane), [
+        const Rect.fromLTRB(0, 28.5, 30, 30), // 줄 아래 변
+        const Rect.fromLTRB(28.5, 0, 30, 30), // 줄 오른 변
+        const Rect.fromLTWH(0, -1, 1.5, 2.5), // 오목 메움 ①
+        const Rect.fromLTWH(-1, 0, 2.5, 1.5), // 오목 메움 ②
+      ]);
+    });
+
+    test('영역 선과 줄 선 사이 틈 없음: 영역 안쪽 끝 = 줄 바깥 끝', () {
+      for (final side in [RingSide.l, RingSide.r, RingSide.t, RingSide.b]) {
+        final area = RingCell(color: _c, edges: {side}, corners: const {});
+        final lane = RingCell(color: _c, edges: {side}, corners: const {});
+        final rects = paintRects(area, lane);
+        final a = rects.first, l = rects.last;
+        switch (side) {
+          case RingSide.l:
+            expect(l.left, a.right, reason: '왼');
+          case RingSide.r:
+            expect(l.right, a.left, reason: '오른');
+          case RingSide.t:
+            expect(l.top, a.bottom, reason: '위');
+          case RingSide.b:
+            expect(l.bottom, a.top, reason: '아래');
+          default:
+        }
+      }
     });
   });
 }

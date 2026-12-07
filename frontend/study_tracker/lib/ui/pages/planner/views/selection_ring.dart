@@ -8,7 +8,9 @@ import 'package:flutter/widgets.dart';
 /// 선이 끊기지 않게 한다.
 ///
 /// - 영역(바깥 링): 칸 바깥 격자선 위 굵은 선(목업의 2.5px 모서리 메움과 맞물림)
-/// - 줄(안쪽 링): 칸 안쪽 2.5px 지점의 1.5px 선(목업 `.sring`)
+/// - 줄(안쪽 링): 1.5px 선. 틈 없이 바깥에 붙는다(2026-12-07 지시, 목업 `.sring`의
+///   2.5px 안쪽에서 바꿈): 그 변에 영역 선이 있으면 영역 선 바로 안(1.5), 없으면
+///   칸 가장자리(0). 그래서 계획 채움 색이 안쪽 링 밖으로 보이지 않는다.
 
 /// 선택 범위: [s, e]는 하루 번호.
 typedef RingRange = ({int s, int e, Color color});
@@ -125,9 +127,19 @@ class SelectionRingPainter extends CustomPainter {
   static const areaOut = 1.0;
   static const areaIn = 1.5;
 
-  /// 줄 선: 칸 안쪽 2.5px 지점, 굵기 1.5px
-  static const laneInset = 2.5;
+  /// 줄 선 굵기. 시작 위치는 [laneInsetFor].
   static const laneWidth = 1.5;
+
+  /// 줄 선이 [side] 쪽에서 들어오는 거리: 영역 선이 그 변을 지나면 그 안쪽(1.5),
+  /// 아니면 칸 가장자리(0). 오목 모서리 방향(tl 등)은 이웃 칸의 선과 이어지도록
+  /// 그 방향 영역 변이나 영역 오목 모서리가 있는지로 본다.
+  static double laneInsetFor(RingCell? area, RingSide side, [RingSide? corner]) {
+    if (area == null) return 0;
+    final hasArea =
+        area.edges.contains(side) ||
+        (corner != null && area.corners.contains(corner));
+    return hasArea ? areaIn : 0;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -167,11 +179,11 @@ class SelectionRingPainter extends CustomPainter {
     final l = lane;
     if (l != null) {
       final p = Paint()..color = l.color;
-      // 목업 .sring::before: 밖인 변만 2.5px 들어와 1.5px 선, 아닌 변은 칸 끝까지
-      final il = l.edges.contains(RingSide.l) ? laneInset : 0.0;
-      final ir = l.edges.contains(RingSide.r) ? laneInset : 0.0;
-      final it = l.edges.contains(RingSide.t) ? laneInset : 0.0;
-      final ib = l.edges.contains(RingSide.b) ? laneInset : 0.0;
+      // 밖인 변만 선을 긋고, 선은 영역 선(있으면) 또는 칸 가장자리에 붙인다
+      final il = l.edges.contains(RingSide.l) ? laneInsetFor(a, RingSide.l) : 0.0;
+      final ir = l.edges.contains(RingSide.r) ? laneInsetFor(a, RingSide.r) : 0.0;
+      final it = l.edges.contains(RingSide.t) ? laneInsetFor(a, RingSide.t) : 0.0;
+      final ib = l.edges.contains(RingSide.b) ? laneInsetFor(a, RingSide.b) : 0.0;
       final box = Rect.fromLTRB(il, it, w - ir, h - ib);
       if (l.edges.contains(RingSide.t)) {
         canvas.drawRect(
@@ -197,16 +209,19 @@ class SelectionRingPainter extends CustomPainter {
           p,
         );
       }
-      // 오목 모서리: 목업 {[x]:2.5,width:1.5,[y]:-1,height:5} + {[x]:-1,width:5,[y]:2.5,height:1.5}
+      // 오목 모서리: 이웃 칸의 세로·가로 선이 이 칸 모서리에서 이어지도록 짧은 조각 둘.
+      // 이웃의 선 위치는 그 방향 영역 선이 있는지로 정해진다(위 laneInsetFor).
       for (final k in l.corners) {
         final left = k == RingSide.tl || k == RingSide.bl;
         final top = k == RingSide.tl || k == RingSide.tr;
-        final x0 = left ? laneInset : w - laneInset - laneWidth;
-        final y0 = top ? -1.0 : h + 1 - 5;
-        canvas.drawRect(Rect.fromLTWH(x0, y0, laneWidth, 5), p);
-        final x1 = left ? -1.0 : w + 1 - 5;
-        final y1 = top ? laneInset : h - laneInset - laneWidth;
-        canvas.drawRect(Rect.fromLTWH(x1, y1, 5, laneWidth), p);
+        final ix = laneInsetFor(a, left ? RingSide.l : RingSide.r, k);
+        final iy = laneInsetFor(a, top ? RingSide.t : RingSide.b, k);
+        final x0 = left ? ix : w - ix - laneWidth;
+        final y0 = top ? -1.0 : h + 1 - (iy + laneWidth + 1);
+        canvas.drawRect(Rect.fromLTWH(x0, y0, laneWidth, iy + laneWidth + 1), p);
+        final x1 = left ? -1.0 : w + 1 - (ix + laneWidth + 1);
+        final y1 = top ? iy : h - iy - laneWidth;
+        canvas.drawRect(Rect.fromLTWH(x1, y1, ix + laneWidth + 1, laneWidth), p);
       }
     }
   }
