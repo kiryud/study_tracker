@@ -1875,7 +1875,9 @@ class AppStateNotifier extends Notifier<AppState> {
   String postponeReview(String reviewId) {
     final v = state.reviews.where((x) => x.id == reviewId).firstOrNull;
     if (v == null) return '';
-    final nextPost = v.effectivePostponementsAt(state.todayIndex) + 1;
+    // 놓친 것도 미룬 것과 똑같이 센다: 놓친 복습을 미루는 것은 그 놓침과
+    // 같은 한 번이라 저장된 횟수에 1만 더한다(놓침 1 + 미루기 1이 아님).
+    final nextPost = v.postponements + 1;
 
     if (nextPost > state.maxPostponements) {
       state = state.copyWith(
