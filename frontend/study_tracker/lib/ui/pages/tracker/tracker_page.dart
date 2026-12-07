@@ -2527,6 +2527,8 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                     Expanded(
                       child: Text(
                         e.key,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: c.ink,
@@ -2545,31 +2547,42 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                   ],
                 ),
                 const SizedBox(height: 6),
+                // 막대 폭은 실제 받은 폭 × 비율(Row 안 FractionallySizedBox는
+                // 폭 제약이 없어 무한 폭 오류가 난다)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: Container(
                     height: 8,
                     color: c.surf2,
-                    child: Row(
-                      children: [
-                        if (e.value.studySec > 0)
-                          FractionallySizedBox(
-                            widthFactor:
-                                (e.value.studySec / maxSec).clamp(0.0, 1.0),
-                            child: Container(color: e.value.color),
-                          ),
-                        if (e.value.examSec > 0)
-                          FractionallySizedBox(
-                            widthFactor:
-                                (e.value.examSec / maxSec).clamp(0.0, 1.0),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: e.value.color.withValues(alpha: 0.3),
-                                border: Border.all(color: e.value.color),
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final studyW = box.maxWidth *
+                            (e.value.studySec / maxSec).clamp(0.0, 1.0);
+                        final examW = math.min(
+                          box.maxWidth - studyW,
+                          box.maxWidth *
+                              (e.value.examSec / maxSec).clamp(0.0, 1.0),
+                        );
+                        return Row(
+                          children: [
+                            if (studyW > 0)
+                              SizedBox(
+                                width: studyW,
+                                child: Container(color: e.value.color),
                               ),
-                            ),
-                          ),
-                      ],
+                            if (examW > 0)
+                              SizedBox(
+                                width: examW,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: e.value.color.withValues(alpha: 0.3),
+                                    border: Border.all(color: e.value.color),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),
