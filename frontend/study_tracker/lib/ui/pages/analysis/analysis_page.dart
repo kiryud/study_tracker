@@ -879,8 +879,20 @@ class _AnalysisGraphScreen extends ConsumerStatefulWidget {
       _AnalysisGraphScreenState();
 }
 
+/// 그래프 노드 색 진하기의 기준
+enum _GraphFill {
+  /// 계획 완성도
+  completion,
+
+  /// 최근 30일 공부 시간(같은 고리에서 가장 많이 한 노드 대비)
+  recentActivity,
+}
+
+/// '최근 30일 활동'의 날 수(오늘 포함)
+const _activityDays = 30;
+
 class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
-  String _mode = 'done'; // 'done' | 'act'
+  _GraphFill _mode = _GraphFill.completion;
   String? _selectedId;
 
   /// 완성도 = 계획 막대 진행(done)의 합 / 목표(total)의 합. 계획이 없으면 0.
@@ -912,6 +924,14 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
       areaGroups.putIfAbsent(l.area, () => []).add(l);
     }
     final areas = areaGroups.entries.toList();
+    final recent = minutesRolledUp(
+      st,
+      st.todayIndex - (_activityDays - 1),
+      st.todayIndex,
+    );
+    double laneMin(LaneTarget l) => recent[l.id] ?? 0;
+    double areaMin(List<LaneTarget> ls) =>
+        ls.fold(0.0, (a, l) => a + laneMin(l));
 
     final nodes =
         <
@@ -924,6 +944,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             double r,
             Color color,
             double completion,
+            double minutes,
+            int ring,
           })
         >[
           (
@@ -942,6 +964,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                 ),
               ),
             ),
+            minutes: areas.fold(0.0, (a, e) => a + areaMin(e.value)),
+            ring: 0,
           ),
         ];
     final edges = <(String, String)>[];
@@ -963,6 +987,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
           st,
           st.bars.where((b) => areas[i].value.any((l) => l.id == b.laneId)),
         ),
+        minutes: areaMin(areas[i].value),
+        ring: 1,
       ));
       edges.add(('root', areaId));
 
@@ -984,10 +1010,24 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             st,
             st.bars.where((b) => b.laneId == ls[j].id),
           ),
+          minutes: laneMin(ls[j]),
+          ring: 2,
         ));
         edges.add((areaId, ls[j].id));
       }
     }
+
+    // 활동 진하기: 같은 고리(0 나·1 영역·2 레인)에서 가장 많이 한 노드가 1
+    final ringMax = <int, double>{};
+    for (final n in nodes) {
+      ringMax[n.ring] = math.max(ringMax[n.ring] ?? 0, n.minutes);
+    }
+    double fillOf(int ring, double minutes, double completion) =>
+        switch (_mode) {
+          _GraphFill.completion => completion,
+          _GraphFill.recentActivity =>
+            (ringMax[ring] ?? 0) <= 0 ? 0 : minutes / ringMax[ring]!,
+        };
 
     final selectedNode = nodes.where((n) => n.id == _selectedId).firstOrNull;
 
@@ -1003,8 +1043,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              selected: _mode == 'done',
-              onSelected: (_) => setState(() => _mode = 'done'),
+              selected: _mode == _GraphFill.completion,
+              onSelected: (_) => setState(() => _mode = _GraphFill.completion),
             ),
             ChoiceChip(
               label: const Text(
@@ -1012,8 +1052,9 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              selected: _mode == 'act',
-              onSelected: (_) => setState(() => _mode = 'act'),
+              selected: _mode == _GraphFill.recentActivity,
+              onSelected: (_) =>
+                  setState(() => _mode = _GraphFill.recentActivity),
             ),
             Text(
               '실선: 계층 · 파란선: 동일 · 점선: 연관',
@@ -1056,13 +1097,21 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                         child: Column(
                           children: [
                             Container(
+                              key: ValueKey('graph_node_${n.id}'),
                               width: n.r * 2,
                               height: n.r * 2,
                               decoration: BoxDecoration(
                                 color: n.id == 'root'
                                     ? c.surf2
                                     : n.color.withValues(
-                                        alpha: 0.2 + 0.5 * n.completion,
+                                        alpha:
+                                            0.2 +
+                                            0.5 *
+                                                fillOf(
+                                                  n.ring,
+                                                  n.minutes,
+                                                  n.completion,
+                                                ),
                                       ),
                                 shape: BoxShape.circle,
                                 border: Border.all(
@@ -1111,7 +1160,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '완성도: ${(selectedNode.completion * 100).round()}% · 여기서는 보기만 하고 구조 편집은 영역 관리에서 해요.',
+                  '완성도: ${(selectedNode.completion * 100).round()}% · 최근 $_activityDays일: ${StudyDateUtils.formatDurationMinutes(selectedNode.minutes)} · 여기서는 보기만 하고 구조 편집은 영역 관리에서 해요.',
                   style: TextStyle(fontSize: 12.5, color: c.mute),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

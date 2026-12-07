@@ -97,6 +97,23 @@ double totalMinutes(
   return sum;
 }
 
+/// 기간 안 노드별 공부 시간(분). 기록한 노드와 그 위 모든 노드에 더한다
+/// (노드 시간 = 자기와 아래 노드 기록의 합). 기록 없는 노드는 빠진다.
+Map<String, double> minutesRolledUp(AppState st, int startDay, int endDay) {
+  final out = <String, double>{};
+  for (final e in studyEntries(st, startDay, endDay)) {
+    final mins = e.minutes;
+    if (mins == null || e.nodeId == null) continue;
+    final chain = st.tree.ancestors(e.nodeId);
+    // 트리에 없는 노드(지워진 노드 등)의 기록은 그 노드 id에만
+    final ids = chain.isEmpty ? [e.nodeId!] : chain.map((n) => n.id);
+    for (final id in ids) {
+      out[id] = (out[id] ?? 0) + mins;
+    }
+  }
+  return out;
+}
+
 /// 계획 대비: 기간 안 계획 확인 항목 수와 그중 '했음' 수
 ({int planned, int done}) planCheckCounts(
   AppState st,
