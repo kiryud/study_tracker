@@ -75,16 +75,105 @@ class _NormalTimerView extends ConsumerWidget {
     WidgetRef ref,
     NumberSkin current,
   ) {
+    // 가로 폰(heightCompact): 시트는 화면 높이의 90%까지, 내용은 안에서 스크롤,
+    // 견본은 가로 한 줄. 그 밖에는 기본 시트 높이(9/16)까지, 견본은 세로로.
+    final compact = context.isHeightCompact;
     return showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.colors.bg,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * (compact ? 0.9 : 9 / 16),
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         final c = ctx.colors;
+        void pick(NumberSkin skin) {
+          ref.read(appStateProvider.notifier).setNumberSkin(skin);
+          Navigator.of(ctx).pop();
+        }
+
+        BoxDecoration frame(NumberSkin skin) => BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: current == skin ? c.pri : c.line,
+            width: current == skin ? 2 : 1,
+          ),
+        );
+        // 가로 한 줄 견본: 숫자 칸 높이는 시트 높이에 맞춰 줄인다
+        final swatchH =
+            (MediaQuery.sizeOf(ctx).height * 0.9 - 150).clamp(28.0, 64.0);
+        Widget rowSwatch(NumberSkin skin) => InkWell(
+          key: ValueKey('skin_swatch_${skin.key}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => pick(skin),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+            decoration: frame(skin),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: swatchH,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: DigitalClockDisplay(
+                      text: '25:00',
+                      skin: skin,
+                      large: false,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  skin.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w500, color: c.ink),
+                ),
+              ],
+            ),
+          ),
+        );
+        Widget columnSwatch(NumberSkin skin) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            key: ValueKey('skin_swatch_${skin.key}'),
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => pick(skin),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: frame(skin),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: DigitalClockDisplay(
+                        text: '25:00',
+                        skin: skin,
+                        large: false,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    skin.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w500, color: c.ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
+            key: const ValueKey('skin_sheet_scroll'),
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -103,6 +192,8 @@ class _NormalTimerView extends ConsumerWidget {
                 ),
                 Text(
                   '숫자 표시',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -115,47 +206,17 @@ class _NormalTimerView extends ConsumerWidget {
                   style: TextStyle(fontSize: 13, color: c.mute),
                 )),
                 const SizedBox(height: 14),
-                for (final skin in NumberSkin.values)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () {
-                        ref.read(appStateProvider.notifier).setNumberSkin(skin);
-                        Navigator.of(ctx).pop();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: current == skin ? c.pri : c.line,
-                            width: current == skin ? 2 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            DigitalClockDisplay(
-                              text: '25:00',
-                              skin: skin,
-                              large: false,
-                            ),
-                            Text(
-                              skin.label,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: c.ink,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                if (compact)
+                  Row(
+                    children: [
+                      for (final (i, skin) in NumberSkin.values.indexed) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(child: rowSwatch(skin)),
+                      ],
+                    ],
+                  )
+                else
+                  for (final skin in NumberSkin.values) columnSwatch(skin),
               ],
             ),
           ),
@@ -195,7 +256,9 @@ class _NormalTimerView extends ConsumerWidget {
           return SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(ctx).height * 0.8,
+                // 가로 폰은 90%까지(목록은 안에서 스크롤)
+                maxHeight: MediaQuery.sizeOf(ctx).height *
+                    (ctx.isHeightCompact ? 0.9 : 0.8),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
