@@ -188,4 +188,14 @@ void main() {
       expect(t.areaSegments('입시').map((x) => x.id), ['A:입시']);
     });
   });
+
+  test('부모가 서로를 가리키는(고리) 저장본에서도 하위 찾기가 끝남', () {
+    final t = NodeTree(const [
+      TreeNode(id: 'a', parentId: 'b', name: 'A'),
+      TreeNode(id: 'b', parentId: 'a', name: 'B'),
+      TreeNode(id: 'c', parentId: 'b', name: 'C'),
+    ]);
+    expect({for (final n in t.descendants('a')) n.id}, {'b', 'c'});
+    expect(t.ancestors('c').length, lessThanOrEqualTo(3));
+  });
 }

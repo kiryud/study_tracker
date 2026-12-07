@@ -232,11 +232,14 @@ class NodeTree {
   bool isDescendant(String? id, String? ancestor) =>
       ancestor != null && ancestors(id).any((n) => n.id == ancestor);
 
-  /// [id] 아래 모든 노드(자기 제외, 숨긴 것 포함)
+  /// [id] 아래 모든 노드(자기 제외, 숨긴 것 포함). 부모가 고리를 이룬
+  /// 저장본에서도 끝나도록 한 번 들른 노드는 다시 들르지 않는다.
   List<TreeNode> descendants(String id) {
     final out = <TreeNode>[];
+    final seen = <String>{id};
     void walk(String pid) {
       for (final k in allKidsOf(pid)) {
+        if (!seen.add(k.id)) continue;
         out.add(k);
         walk(k.id);
       }
