@@ -250,6 +250,15 @@ void main() {
     await _teardown(t);
   });
 
+  testWidgets('플래너 도구 줄에 따로 사유 기록 추가 버튼 없음(사유는 확인 항목에서만)', (t) async {
+    final (n, _) = await _launch(t);
+    n.selectMainTab(.planner);
+    await _settle(t);
+    expect(find.byTooltip('사유 기록 추가'), findsNothing);
+    expect(find.text('사유 기록'), findsNothing);
+    await _teardown(t);
+  });
+
   testWidgets('특이사항 목록: 확인 항목을 누르면 바로 했음이 아니라 처리 창', (t) async {
     final (_, st) = await _launch(t);
     appRouter.push(AppPage.specialList.path);

@@ -360,18 +360,6 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                   ],
                 ),
               ),
-              // 사유 직접 추가 빠른 버튼
-              IconButton(
-                tooltip: '사유 기록 추가',
-                visualDensity: VisualDensity.compact,
-                onPressed: () => setState(
-                  () => _activeInput = _ActivePlannerInput(
-                    type: 'reason',
-                    day: st.todayIndex,
-                  ),
-                ),
-                icon: Icon(LucideIcons.fileText, size: 19, color: c.mute),
-              ),
               // 오늘 버튼
               InkWell(
                 borderRadius: BorderRadius.circular(12),
