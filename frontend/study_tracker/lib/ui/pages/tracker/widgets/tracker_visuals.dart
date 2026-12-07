@@ -21,6 +21,7 @@ class PomodoroDiscWidget extends StatefulWidget {
     required this.pair,
     required this.auraEnabled,
     this.darkSurfaceOverride,
+    this.fitTicks = false,
   });
 
   final double fraction;
@@ -31,6 +32,25 @@ class PomodoroDiscWidget extends StatefulWidget {
   final PomodoroColorPair pair;
   final bool auraEnabled;
   final Color? darkSurfaceOverride;
+
+  /// true면 눈금(과 그 자리의 별) 바깥 끝이 칸 가장자리에 닿게 키운다
+  /// (가로 폰). 아우라는 칸 밖으로 번져도 된다.
+  final bool fitTicks;
+
+  /// 원판 가장자리(r)에서 큰 눈금 바깥 끝까지
+  static const tickOuter = 14.0;
+
+  /// 별은 눈금 자리(r+6 ~ r+14) 위에, 그 자리 눈금을 가리며 놓인다.
+  /// 바깥 끝이 눈금 바깥 끝(r+14)과 같다.
+  static const starRing = 9.0;
+  static const starHalf = 5.0;
+
+  /// 칸 가장자리에서 원판 가장자리까지
+  static double insetFor({required bool fitTicks}) => fitTicks ? tickOuter : 26;
+
+  /// [size] 칸에서 눈금 바깥 지름
+  static double tickDiameter(double size, {required bool fitTicks}) =>
+      size - 2 * (insetFor(fitTicks: fitTicks) - tickOuter);
 
   @override
   State<PomodoroDiscWidget> createState() => _PomodoroDiscWidgetState();
@@ -82,6 +102,7 @@ class _PomodoroDiscWidgetState extends State<PomodoroDiscWidget>
               tickColor: c.mute,
               auraEnabled: widget.auraEnabled,
               auraPulse: pulse,
+              fitTicks: widget.fitTicks,
             ),
           );
         },
@@ -104,7 +125,14 @@ class _PomodoroDiscPainter extends CustomPainter {
     required this.auraEnabled,
     required this.auraPulse,
     required this.auraColor,
+    this.fitTicks = false,
   });
+
+  static const tickOuter = PomodoroDiscWidget.tickOuter;
+  static const starRing = PomodoroDiscWidget.starRing;
+  static const starHalf = PomodoroDiscWidget.starHalf;
+  static double insetFor({required bool fitTicks}) =>
+      PomodoroDiscWidget.insetFor(fitTicks: fitTicks);
 
   final double fraction;
   final int lap;
@@ -118,11 +146,12 @@ class _PomodoroDiscPainter extends CustomPainter {
   final bool auraEnabled;
   final double auraPulse;
   final Color auraColor;
+  final bool fitTicks;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final r = (size.shortestSide / 2) - 26;
+    final r = (size.shortestSide / 2) - insetFor(fitTicks: fitTicks);
 
     // 1) 은은한 아우라: 원판 바깥으로만 빛난다(원판 안쪽 색은 그대로).
     if (auraEnabled) {
@@ -171,8 +200,9 @@ class _PomodoroDiscPainter extends CustomPainter {
       }
     }
 
-    // 4) 둘레 12개 눈금
+    // 4) 둘레 12개 눈금. 별(1~12번째)이 있는 자리의 눈금은 별이 대신한다.
     for (int k = 0; k < 12; k++) {
+      if (k < stars) continue;
       final angle = (k / 12) * 2 * math.pi - math.pi / 2;
       final isMajor = k % 3 == 0;
       final p1 = Offset(
@@ -180,8 +210,8 @@ class _PomodoroDiscPainter extends CustomPainter {
         center.dy + (r + 6) * math.sin(angle),
       );
       final p2 = Offset(
-        center.dx + (r + (isMajor ? 14 : 10)) * math.cos(angle),
-        center.dy + (r + (isMajor ? 14 : 10)) * math.sin(angle),
+        center.dx + (r + (isMajor ? tickOuter : 10)) * math.cos(angle),
+        center.dy + (r + (isMajor ? tickOuter : 10)) * math.sin(angle),
       );
       canvas.drawLine(
         p1,
@@ -205,7 +235,7 @@ class _PomodoroDiscPainter extends CustomPainter {
     );
 
     // 6) 십자별 (1~12번째: 0°부터 30° 간격, 13~24번째: +15° 사잇각)
-    final starRadius = r + 20;
+    final starRadius = r + starRing;
     for (int k = 0; k < stars; k++) {
       final deg = k < 12 ? k * 30.0 : (k - 12) * 30.0 + 15.0;
       final rad = deg * math.pi / 180.0;
@@ -213,7 +243,7 @@ class _PomodoroDiscPainter extends CustomPainter {
         center.dx + starRadius * math.sin(rad),
         center.dy - starRadius * math.cos(rad),
       );
-      _drawCrossStar(canvas, pos, 8.5, firstLapColor);
+      _drawCrossStar(canvas, pos, starHalf, firstLapColor);
     }
   }
 
@@ -271,7 +301,8 @@ class _PomodoroDiscPainter extends CustomPainter {
         oldDelegate.auraPulse != auraPulse ||
         oldDelegate.auraColor != auraColor ||
         oldDelegate.activeColor != activeColor ||
-        oldDelegate.firstLapColor != firstLapColor;
+        oldDelegate.firstLapColor != firstLapColor ||
+        oldDelegate.fitTicks != fitTicks;
   }
 }
 

@@ -381,7 +381,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     AppState st,
     AppStateNotifier notifier,
   ) {
-    final collapsed = st.railCollapsed;
+    final collapsed = context.isHeightCompact
+        ? st.railCollapsedCompact
+        : st.railCollapsed;
     // 가로 폰(heightCompact): 펼친 서랍은 가장 긴 줄 + 스페이스 한 칸만큼만
     final fit = !collapsed && context.isHeightCompact
         ? _fitDrawer(context)
@@ -407,7 +409,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: IconButton(
                 tooltip: collapsed ? '메뉴 펼치기' : '메뉴 접기',
                 icon: Icon(LucideIcons.panelLeft, size: 20, color: c.mute),
-                onPressed: notifier.toggleRailCollapsed,
+                onPressed: () => notifier.toggleRailCollapsed(
+                  compact: context.isHeightCompact,
+                ),
               ),
             ),
           ),

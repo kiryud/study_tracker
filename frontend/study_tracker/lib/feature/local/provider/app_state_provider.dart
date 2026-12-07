@@ -333,7 +333,12 @@ class AppStateNotifier extends Notifier<AppState> {
   void setReminderBranch(ReminderBranch branch) =>
       state = state.copyWith(reminderBranch: branch);
 
-  void toggleRailCollapsed() {
+  /// 서랍 접기·펼치기. [compact]면 가로 폰 서랍(저장 안 함).
+  void toggleRailCollapsed({bool compact = false}) {
+    if (compact) {
+      state = state.copyWith(railCollapsedCompact: !state.railCollapsedCompact);
+      return;
+    }
     state = state.copyWith(railCollapsed: !state.railCollapsed);
     _persist();
   }

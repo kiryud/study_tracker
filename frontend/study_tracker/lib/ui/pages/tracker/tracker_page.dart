@@ -562,6 +562,7 @@ class _NormalTimerView extends ConsumerWidget {
                   size: side,
                   pair: st.pomoPair,
                   auraEnabled: st.pomoAuraEnabled,
+                  fitTicks: context.isHeightCompact,
                 )
               // 포모도로 원판과 같은 정사각형 칸 폭에 맞춰 커지고 줄어든다
               : SizedBox.square(
@@ -699,11 +700,16 @@ class _NormalTimerView extends ConsumerWidget {
                         )
                       : LayoutBuilder(
                           builder: (context, box) => SingleChildScrollView(
-                            padding: TimerBodyLayout.padding,
+                            padding: context.isHeightCompact
+                                ? TimerBodyLayout.compactPadding
+                                : TimerBodyLayout.padding,
                             child: TimerBodyLayout(
                               viewportHeight: math.max(
                                 0.0,
-                                box.maxHeight - TimerBodyLayout.verticalPadding,
+                                box.maxHeight -
+                                    (context.isHeightCompact
+                                        ? TimerBodyLayout.compactVerticalPadding
+                                        : TimerBodyLayout.verticalPadding),
                               ),
                               clockFirst: context.isHeightCompact,
                               top: topRow,
@@ -829,6 +835,7 @@ class _NormalTimerView extends ConsumerWidget {
     AppStateNotifier notifier, {
     required double areaHeight,
   }) {
+    void toggle() => notifier.toggleTrackerPanelCollapsed();
     if (st.trackerPanelCollapsed) {
       return Container(
         width: 56,
@@ -841,7 +848,7 @@ class _NormalTimerView extends ConsumerWidget {
         child: IconButton(
           tooltip: '오늘 측정 펼치기',
           icon: Icon(LucideIcons.panelRight, size: 20, color: c.mute),
-          onPressed: notifier.toggleTrackerPanelCollapsed,
+          onPressed: toggle,
         ),
       );
     }
@@ -881,7 +888,7 @@ class _NormalTimerView extends ConsumerWidget {
                         size: 19,
                         color: c.mute,
                       ),
-                      onPressed: notifier.toggleTrackerPanelCollapsed,
+                      onPressed: toggle,
                     ),
                     Flexible(
                       child: Text(

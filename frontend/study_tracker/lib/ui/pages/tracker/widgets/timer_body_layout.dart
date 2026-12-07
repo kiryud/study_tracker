@@ -13,10 +13,9 @@ import 'package:flutter/widgets.dart';
 /// - 좌우: 남는 높이가 [minClock]보다 모자라고 폭이 넉넉하면(가로로 눕힌 폰,
 ///   납작한 창) 왼쪽에 시계, 오른쪽에 위 줄·조작을 둔다. 창 크기 구간이 아니라
 ///   이 영역이 실제로 받은 크기로 판정한다.
-/// - [clockFirst]면(heightCompact 창) 높이와 상관없이 좌우로 두고, 시계 칸을
-///   먼저 높이만 한 정사각형으로 잡는다. 오른쪽 칸은 남는 폭 전부(모자라면
-///   줄여서). 오른쪽 칸이 [sideMinVisible]보다 좁아질 만큼 폭이 모자랄 때만
-///   시계 칸 폭을 줄인다.
+/// - [clockFirst]면(heightCompact 창) 높이와 상관없이 좌우로 두고, 시계 칸은
+///   본문 폭의 [clockFirstRatio](60%) × 높이 전체, 오른쪽 칸은 나머지 40%
+///   (간격 포함, 모자라면 줄여서). 원판은 칸 높이에 맞추고 가로 가운데.
 /// - 둘 다 안 되면 위아래로 두되 시계는 [minClock]을 지키고, 넘치는 만큼은
 ///   바깥 스크롤에 맡긴다.
 ///
@@ -45,6 +44,13 @@ class TimerBodyLayout extends MultiChildRenderObjectWidget {
   /// 바깥 스크롤의 여백
   static const padding = EdgeInsets.fromLTRB(16, 14, 16, 36);
   static const verticalPadding = 50.0;
+
+  /// 가로 폰(heightCompact): 시계 칸이 본문 높이를 거의 다 쓰게 위아래 8
+  static const compactPadding = EdgeInsets.fromLTRB(16, 8, 16, 8);
+  static const compactVerticalPadding = 16.0;
+
+  /// 가로 폰: 시계 칸이 차지하는 본문 폭 몫
+  static const clockFirstRatio = 0.6;
   static const horizontalPadding = 32.0;
 
   /// 위아래로 쌓을 때 위 줄·조작이 보통 차지하는 높이(배율 1.0, 하위 대상 없음)
@@ -191,15 +197,14 @@ class RenderTimerBodyLayout extends RenderBox
       return;
     }
 
-    // 시계 먼저면 시계 칸 = 높이(오른쪽 칸 최소 폭은 남김), 오른쪽 칸은
-    // 나머지 전부.
+    // 시계 먼저면 시계 칸 = 본문 폭의 60%, 오른쪽 칸은 간격을 뺀 나머지.
     final clockW = first
-        ? math.max(0.0, math.min(h, sideAvail - TimerBodyLayout.sideMinVisible))
+        ? w * TimerBodyLayout.clockFirstRatio
         : sideAvail - TimerBodyLayout.sideMinWidth >= t
         ? math.min(h, sideAvail - TimerBodyLayout.sideMinWidth)
         : math.min(h, math.max(t, sideAvail / 2));
     final rightW = first
-        ? sideAvail - clockW
+        ? math.max(0.0, sideAvail - clockW)
         : math.min(sideAvail - clockW, TimerBodyLayout.sideMaxWidth);
 
     // 오른쪽 칸: 기본 폭(sideMinWidth) 이상으로 배치한 뒤, 받은 폭·높이에

@@ -21,6 +21,7 @@ class AppState {
     required this.analysisSubTab,
     required this.reminderBranch,
     required this.railCollapsed,
+    this.railCollapsedCompact = true,
     required this.trackerPanelCollapsed,
     required this.pinnedPlannerMain,
     required this.settingsAnchor,
@@ -121,6 +122,10 @@ class AppState {
   final AnalysisSubTab analysisSubTab;
   final ReminderBranch reminderBranch;
   final bool railCollapsed;
+
+  /// 가로 폰(heightCompact)의 서랍 접힘. 처음엔 아이콘 레일. 저장하지 않는다
+  /// (태블릿 접힘 [railCollapsed]와 따로).
+  final bool railCollapsedCompact;
   final bool trackerPanelCollapsed;
   final String pinnedPlannerMain; // 'calendar' | 'areas'
   final String? settingsAnchor;
@@ -375,6 +380,7 @@ class AppState {
     AnalysisSubTab? analysisSubTab,
     ReminderBranch? reminderBranch,
     bool? railCollapsed,
+    bool? railCollapsedCompact,
     bool? trackerPanelCollapsed,
     String? pinnedPlannerMain,
     String? settingsAnchor,
@@ -464,6 +470,7 @@ class AppState {
       analysisSubTab: analysisSubTab ?? this.analysisSubTab,
       reminderBranch: reminderBranch ?? this.reminderBranch,
       railCollapsed: railCollapsed ?? this.railCollapsed,
+      railCollapsedCompact: railCollapsedCompact ?? this.railCollapsedCompact,
       trackerPanelCollapsed:
           trackerPanelCollapsed ?? this.trackerPanelCollapsed,
       pinnedPlannerMain: pinnedPlannerMain ?? this.pinnedPlannerMain,
