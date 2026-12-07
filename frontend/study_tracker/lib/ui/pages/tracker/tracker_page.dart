@@ -16,7 +16,6 @@ import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/tracker_levels.dart';
-import '../../../models/seed_data.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/node_color.dart';
 import '../../widget/common/node_picker_sheet.dart';
@@ -2503,15 +2502,11 @@ class _StopResultSheetOverlay extends ConsumerStatefulWidget {
 class _StopResultSheetOverlayState
     extends ConsumerState<_StopResultSheetOverlay> {
   TrackerTarget? _target;
-  bool _checkPeriodPlan = false;
-  bool _checkTodayPlan = false;
 
   @override
   void initState() {
     super.initState();
     _target = widget.result.target;
-    _checkPeriodPlan = _target?.barId != null;
-    _checkTodayPlan = _target?.todayTitle != null;
   }
 
   @override
@@ -2521,22 +2516,7 @@ class _StopResultSheetOverlayState
     final notifier = ref.read(appStateProvider.notifier);
     final res = widget.result;
 
-    // 계획 연결은 줄(말단)을 골랐을 때만
-    final laneId = st.laneById(_target?.nodeId)?.id;
     final levels = res.isExam ? const <LevelTime>[] : levelTimes(st.tree, res.segments);
-    final periodBar = laneId == null
-        ? null
-        : st.bars
-              .where(
-                (b) =>
-                    b.laneId == laneId &&
-                    b.startDay <= st.todayIndex &&
-                    b.endDay >= st.todayIndex,
-              )
-              .firstOrNull;
-    final todaySuggested = laneId == null
-        ? null
-        : SeedData.todaySuggestedTasks[laneId];
     final hasAnyTarget = _target != null && _target!.hasAny;
 
     return Container(
@@ -2736,11 +2716,7 @@ class _StopResultSheetOverlayState
                     start: _target?.nodeId,
                   );
                   if (picked != null) {
-                    setState(() {
-                      _target = picked;
-                      _checkPeriodPlan = picked.barId != null;
-                      _checkTodayPlan = picked.todayTitle != null;
-                    });
+                    setState(() => _target = picked);
                   }
                 },
                 child: Container(
@@ -2774,49 +2750,6 @@ class _StopResultSheetOverlayState
                   ),
                 ),
               ),
-              if (laneId != null && !res.isExam) ...[
-                const SizedBox(height: 12),
-                Text(
-                  '무엇을 했나요',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: c.mute,
-                  ),
-                ),
-                if (periodBar != null)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _checkPeriodPlan,
-                    onChanged: (v) =>
-                        setState(() => _checkPeriodPlan = v ?? false),
-                    title: const Text(
-                      '이번 시기에 하기로 한 이것을 했다',
-                      style: TextStyle(fontSize: 14),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      periodBar.title,
-                      style: TextStyle(fontSize: 12, color: c.mute),
-                    ),
-                  ),
-                if (todaySuggested != null)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _checkTodayPlan,
-                    onChanged: (v) =>
-                        setState(() => _checkTodayPlan = v ?? false),
-                    title: const Text(
-                      '오늘 하기로 한 이것을 했다',
-                      style: TextStyle(fontSize: 14),
-                    ),
-                    subtitle: Text(
-                      todaySuggested,
-                      style: TextStyle(fontSize: 12, color: c.mute),
-                    ),
-                  ),
-              ],
               const SizedBox(height: 16),
               // 버튼은 한 줄. 좁으면 버튼 글자가 말줄임.
               Row(
@@ -2849,10 +2782,6 @@ class _StopResultSheetOverlayState
                             notifier.finalizeStopResult(
                               registerToPlanner: true,
                               chosenTarget: _target,
-                              linkedPlan: _checkPeriodPlan ? periodBar : null,
-                              todayPlanTitle: _checkTodayPlan
-                                  ? todaySuggested
-                                  : null,
                             );
                             context.showAppSnackBar('플래너에 "한 일"로 등록했어요.');
                           },

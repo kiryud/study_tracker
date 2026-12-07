@@ -855,8 +855,6 @@ class AppStateNotifier extends Notifier<AppState> {
   void finalizeStopResult({
     required bool registerToPlanner,
     TrackerTarget? chosenTarget,
-    PlanBar? linkedPlan,
-    String? todayPlanTitle,
   }) {
     final res = state.pendingStopResult;
     if (res == null) return;
@@ -890,7 +888,11 @@ class AppStateNotifier extends Notifier<AppState> {
       }
     } else {
       final sid = res.sessionId ?? 'tl_$stamp';
-      final title = todayPlanTitle ?? (linkedPlan?.title ?? '');
+      // 기록 제목: 대상을 고를 때 연결한 계획 이름, 아니면 오늘 할 일 제목
+      final tg = chosenTarget ?? res.target;
+      final title = tg?.todayTitle ??
+          state.bars.where((b) => b.id == tg?.barId).firstOrNull?.title ??
+          '';
       var segs = [
         for (final s in res.segments)
           if (s.endMs > s.startMs) s,
@@ -913,9 +915,7 @@ class AppStateNotifier extends Notifier<AppState> {
         final retarget =
             chosenTarget != null && (retargetAll || seg.nodeId == null);
         final nodeId = retarget ? chosenTarget.nodeId : seg.nodeId;
-        final barId = linkedPlan != null && linkedPlan.laneId == nodeId
-            ? linkedPlan.id
-            : (retarget ? chosenTarget.barId : seg.barId);
+        final barId = retarget ? chosenTarget.barId : seg.barId;
         logs.add(
           TrackerLogEntry(
             id: segs.length == 1 ? sid : '${sid}_$i',

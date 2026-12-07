@@ -345,6 +345,38 @@ void main() {
       await _teardown(t);
     });
 
+    testWidgets('결과 창: 계획 없는 대상이면 계획 체크가 안 뜨고, 고를 때 연결한 계획만 기록에', (t) async {
+      final (n, st) = await _launch(t);
+      // math는 오늘을 포함하는 계획 막대가 있는 줄. 계획 연결 없이 잼
+      n.setTrackerTarget(const TrackerTarget(nodeId: 'math'));
+      n.startOrTogglePauseTimer();
+      var sid = st().activeRun!.sessionId;
+      n.advance(5);
+      n.stopActiveTimer();
+      await _settle(t);
+      expect(find.text('무엇을 했나요'), findsNothing);
+      expect(find.text('이번 시기에 하기로 한 이것을 했다'), findsNothing);
+      expect(find.text('오늘 하기로 한 이것을 했다'), findsNothing);
+      await t.tap(find.text('플래너에 등록'));
+      await _settle(t);
+      expect(_session(st(), sid).single.barId, isNull);
+      expect(_session(st(), sid).single.title, '');
+
+      // 고를 때 계획(b2)을 연결했으면 그 계획이 기록에 남고 제목도 그 계획
+      n.setTrackerTarget(const TrackerTarget(nodeId: 'math', barId: 'b2'));
+      n.startOrTogglePauseTimer();
+      sid = st().activeRun!.sessionId;
+      n.advance(5);
+      n.stopActiveTimer();
+      await _settle(t);
+      await t.tap(find.text('플래너에 등록'));
+      await _settle(t);
+      final log = _session(st(), sid).single;
+      expect(log.barId, 'b2');
+      expect(log.title, st().bars.firstWhere((b) => b.id == 'b2').title);
+      await _teardown(t);
+    });
+
     testWidgets('결과 창 계층별 시간, 기록 탭은 세션 머리 줄 아래 구간', (t) async {
       final (n, st) = await _launch(t);
       n.startOrTogglePauseTimer();
