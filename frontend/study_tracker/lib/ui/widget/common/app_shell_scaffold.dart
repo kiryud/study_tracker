@@ -160,12 +160,39 @@ class _HomePageState extends ConsumerState<HomePage> {
                             if (st.mainTab == .planner &&
                                 st.plannerSubTab == .calendar) ...[
                               const SizedBox(width: 8),
-                              Text(
-                                '2025 ~ 2029',
-                                style: TextStyle(fontSize: 13, color: c.mute),
+                              Flexible(
+                                child: Text(
+                                  '2025 ~ 2029',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 13, color: c.mute),
+                                ),
                               ),
                             ],
                           ],
+                        ),
+                      ),
+                      // 오른쪽: 도움말 · 프로필 · 전체 메뉴
+                      IconButton(
+                        tooltip: '도움말',
+                        onPressed: () =>
+                            showScreenHelpSheet(context, _helpKey(st)),
+                        icon: Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: c.line, width: 1.5),
+                          ),
+                          child: Text(
+                            '?',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: c.mute,
+                            ),
+                          ),
                         ),
                       ),
                       IconButton(
@@ -217,39 +244,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                             Positioned.fill(
                               child: BodyWidthProvider(
                                 child: _buildMainBody(st),
-                              ),
-                            ),
-                            // 모든 화면 우측 하단 동그라미 '?' 도움말 버튼
-                            Positioned(
-                              right: 14,
-                              bottom: 14,
-                              child: Material(
-                                color: c.bg,
-                                shape: CircleBorder(
-                                  side: BorderSide(color: c.line, width: 1.5),
-                                ),
-                                elevation: 1,
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: () => showScreenHelpSheet(
-                                    context,
-                                    _helpKey(st),
-                                  ),
-                                  child: SizedBox(
-                                    width: 34,
-                                    height: 34,
-                                    child: Center(
-                                      child: Text(
-                                        '?',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 15,
-                                          color: c.mute,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
                               ),
                             ),
                           ],
