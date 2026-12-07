@@ -379,6 +379,9 @@ class PlanBar {
   final String kind;
   final int startDay;
   final int endDay;
+
+  /// 직접 넣은 양. 이은 한 일 기록의 양은 더하지 않고 계산한다
+  /// (PlanProgress.doneOf).
   final int done;
   final int total;
   final String unit;
