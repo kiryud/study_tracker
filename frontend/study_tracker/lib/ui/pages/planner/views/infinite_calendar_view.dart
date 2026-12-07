@@ -51,7 +51,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
   bool _syncingV = false;
   bool _syncingH = false;
-  int _topAnchoredDay = StudyDateUtils.referenceToday;
+  late int _topAnchoredDay;
   InfiniteRowUnit? _lastUnit;
   double _pinchBaseScale = 1.0;
   bool _pinchTriggered = false;
@@ -59,7 +59,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   @override
   void initState() {
     super.initState();
-    final initialRow = (StudyDateUtils.referenceToday ~/ 7 - 3).clamp(0, 250);
+    _topAnchoredDay = ref.read(appStateProvider).todayIndex;
+    final initialRow = (_topAnchoredDay ~/ 7 - 3).clamp(0, 250);
     final initialOffset = initialRow * cellSize;
 
     _vCalCtrl = ScrollController(initialScrollOffset: initialOffset);

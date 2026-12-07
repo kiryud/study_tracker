@@ -5,7 +5,7 @@ import 'node_tree.dart';
 class SeedData {
   const SeedData._();
 
-  static const int today = StudyDateUtils.referenceToday; // 2026-12-01 (화)
+  static const int today = 701; // 예시 데이터 기준일 2026-12-01 (화)
 
   static List<LaneTarget> defaultLanes() => const [
     LaneTarget(

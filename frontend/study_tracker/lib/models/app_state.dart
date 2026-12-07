@@ -1,4 +1,6 @@
 import '../core/enum/app_enums.dart';
+import '../core/utils/app_clock.dart';
+import '../core/utils/study_date_utils.dart';
 import 'domain_models.dart';
 import 'app_state_migration.dart';
 import 'node_tree.dart';
@@ -210,14 +212,18 @@ class AppState {
   final RetroDocument? editingRetroDraft;
 
   factory AppState.initial() {
-    // 목업 기준 시작 시각: 2026-12-01 09:41 KST
-    final initialNowMs = DateTime.utc(2026, 12, 1, 0, 41).millisecondsSinceEpoch;
+    final initialNowMs = AppClock.nowMs();
+    const dayStart = '04:00';
+    final today = StudyDateUtils.dayIndexFromEpochMs(
+      initialNowMs,
+      dayStart: dayStart,
+    );
     return AppState(
       initialized: false,
       hasCompletedOnboarding: true,
       user: UserAccount.guest,
       themeSetting: .system,
-      todayIndex: SeedData.today,
+      todayIndex: today,
       nowEpochMs: initialNowMs,
       mainTab: .dash,
       plannerSubTab: .calendar,
@@ -243,12 +249,12 @@ class AppState {
       ],
       dashboardPeriods: const {'week': 'week', 'stat': 'week'},
       weekStartDay: '월',
-      dayStartTime: '04:00',
+      dayStartTime: dayStart,
       pushReviewEnabled: true,
       pushRoutineEnabled: false,
       calendarViewMode: .infinite,
       plannerInputMode: .view,
-      calendarCursorDay: SeedData.today,
+      calendarCursorDay: today,
       selectedBarId: 'b2',
       selectedDayIndex: null,
       infiniteUnit: .week,
@@ -292,13 +298,13 @@ class AppState {
       routines: SeedData.defaultRoutines(),
       reviews: SeedData.defaultReviews(),
       todos: SeedData.defaultTodos(),
-      customAnalysisViews: const [
+      customAnalysisViews: [
         CustomAnalysisView(
           id: 'cv1',
           name: '수능 수학 · 30일',
-          startDay: SeedData.today - 29,
-          endDay: SeedData.today,
-          lanes: ['math', 'mathp'],
+          startDay: today - 29,
+          endDay: today,
+          lanes: const ['math', 'mathp'],
         ),
       ],
       retros: SeedData.defaultRetros(),

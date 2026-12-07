@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/models/result.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
@@ -20,12 +21,16 @@ final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
 
 class AppStateNotifier extends Notifier<AppState> {
   Timer? _clockTimer;
-  int _lastRealMs = DateTime.now().millisecondsSinceEpoch;
+  int _lastRealMs = AppClock.nowMs();
+
+  /// 측정이 없을 때 '지금'을 밀어 주는 간격(날짜가 바뀌면 오늘도 바뀜)
+  static const _idlePushMs = 30000;
+  int _idleSinceMs = 0;
   String? _autoAdvancedExamKey;
 
   @override
   AppState build() {
-    _lastRealMs = DateTime.now().millisecondsSinceEpoch;
+    _lastRealMs = AppClock.nowMs();
     _startTicker();
     ref.onDispose(() {
       _clockTimer?.cancel();
@@ -37,7 +42,7 @@ class AppStateNotifier extends Notifier<AppState> {
   void _startTicker() {
     _clockTimer?.cancel();
     _clockTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      final realNow = DateTime.now().millisecondsSinceEpoch;
+      final realNow = AppClock.nowMs();
       final delta = realNow - _lastRealMs;
       _lastRealMs = realNow;
 
@@ -45,9 +50,15 @@ class AppStateNotifier extends Notifier<AppState> {
       final hasActiveClock =
           (state.activeRun != null && !state.activeRun!.paused) ||
           state.activeExamRun != null;
+      _idleSinceMs += delta;
 
-      if (hasActiveClock || delta >= 1000) {
-        state = state.copyWith(nowEpochMs: nextNow);
+      if (hasActiveClock || delta >= 1000 || _idleSinceMs >= _idlePushMs) {
+        _idleSinceMs = 0;
+        final today = StudyDateUtils.dayIndexFromEpochMs(
+          nextNow,
+          dayStart: state.dayStartTime,
+        );
+        state = state.copyWith(nowEpochMs: nextNow, todayIndex: today);
         _checkExamAutoAdvance(nextNow);
       }
     });

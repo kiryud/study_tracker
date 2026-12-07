@@ -6,9 +6,6 @@ class StudyDateUtils {
   static const int totalWeeks = 262;
   static const int baseOffsetDay = 679;
 
-  /// 목업 기준 오늘: 2026-12-01 (화요일, index = 701)
-  static const int referenceToday = 701;
-
   static const List<String> weekdaysKo = ['월', '화', '수', '목', '금', '토', '일'];
 
   static int dayIndexFromDate(DateTime date) {
@@ -18,10 +15,12 @@ class StudyDateUtils {
 
   static int dayIndexFromIso(String isoDate) {
     final parts = isoDate.split('-');
-    if (parts.length != 3) return referenceToday;
-    final y = int.tryParse(parts[0]) ?? 2026;
-    final m = int.tryParse(parts[1]) ?? 12;
-    final d = int.tryParse(parts[2]) ?? 1;
+    final y = parts.length == 3 ? int.tryParse(parts[0]) : null;
+    final m = parts.length == 3 ? int.tryParse(parts[1]) : null;
+    final d = parts.length == 3 ? int.tryParse(parts[2]) : null;
+    if (y == null || m == null || d == null) {
+      throw FormatException('YYYY-MM-DD가 아님: $isoDate');
+    }
     return dayIndexFromDate(DateTime.utc(y, m, d));
   }
 
