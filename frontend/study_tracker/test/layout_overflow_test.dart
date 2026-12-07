@@ -47,6 +47,11 @@ const landscapeScenarios = [
   '트래커/스톱워치 구간',
   '대시보드',
   '트래커/기록',
+  '트래커/기록 노드별 합계',
+  '트래커/시험',
+  '트래커/시험 진행 중',
+  '트래커/측정 결과 시트',
+  '트래커/시험 결과 창',
   '플래너/월',
   '리마인더/전체',
   '분석/기본 보기',
@@ -63,6 +68,8 @@ const Map<String, String> knownFailures = {};
 const Map<String, String> screenMarkers = {
   '대시보드': '오늘 공부 시간',
   '트래커/측정 결과 시트': '등록 없이 넘기기',
+  '트래커/시험 결과 창': '시험 결과',
+  '트래커/기록 노드별 합계': '많은 순',
   '트래커/측정 결과 계층별 시간': '계층별 시간',
   '트래커/포모도로 계층별 시간': '계층별 시간',
   '트래커/계층 멈춤 창': '어디까지 멈출까요?',
@@ -283,6 +290,29 @@ final scenarios = <Scenario>[
   }),
   Scenario('트래커/시험', _tab(.tracker, (n) => n.setTrackerSubTab(.exam))),
   Scenario('트래커/기록', _tab(.tracker, (n) => n.setTrackerSubTab(.log))),
+  Scenario('트래커/기록 노드별 합계', (t, n) async {
+    n.selectMainTab(.tracker);
+    n.setTrackerSubTab(.log);
+    await t.pump();
+    await t.tap(find.text('노드별 합계'));
+  }),
+  Scenario(
+    '트래커/시험 진행 중',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.exam);
+      final tpl = n.state.selectedExamTemplate;
+      if (tpl != null) n.startExam(tpl);
+    }),
+  ),
+  Scenario(
+    '트래커/시험 결과 창',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.exam);
+      final tpl = n.state.selectedExamTemplate;
+      if (tpl != null) n.startExam(tpl);
+      n.stopEntireExam();
+    }),
+  ),
   Scenario(
     '트래커/전체화면',
     _tab(.tracker, (n) {
@@ -675,6 +705,7 @@ const emptyScenarios = {
   '트래커/스톱워치',
   '트래커/시험',
   '트래커/기록',
+  '트래커/기록 노드별 합계',
   '플래너/∞',
   '플래너/연',
   '플래너/월',
