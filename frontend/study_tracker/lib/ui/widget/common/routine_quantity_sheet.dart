@@ -14,7 +14,7 @@ Future<void> showRoutineQuantitySheet(
   WidgetRef ref,
   RoutineEntry routine,
 ) async {
-  int val = routine.qtyVal;
+  int val = routine.qtyOn(ref.read(appStateProvider).todayIndex);
   await showModalBottomSheet<void>(
     context: context,
     backgroundColor: context.colors.bg,

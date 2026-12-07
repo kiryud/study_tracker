@@ -1397,73 +1397,112 @@ class RoutineEntry {
   const RoutineEntry({
     required this.id,
     required this.title,
-    required this.done,
+    this.doneDays = const {},
     this.dayRule = '매일', // '매일' | '평일' | '주말'
     this.qtyUnit,
     this.qtyGoal,
+    this.qtyDay,
     this.qtyVal = 0,
-    this.history6Days = const [null, null, null, null, null, null],
-  });
+    this.startDay,
+  }) : assert(qtyVal >= 0);
+
+  /// 지난 며칠을 보여 주는가(리마인더 줄의 칸 수)
+  static const historyDays = 6;
 
   final String id;
   final String title;
-  final bool done;
+
+  /// 했음으로 표시한 날(day index). 오늘·지난 며칠은 여기서 계산한다.
+  final Set<int> doneDays;
   final String dayRule;
   final String? qtyUnit;
   final int? qtyGoal;
+
+  /// [qtyVal]을 센 날. 다른 날이면 그날 수량은 0.
+  final int? qtyDay;
   final int qtyVal;
-  final List<int?> history6Days; // 1=했음, 0=안했음, null=해당없음
+
+  /// 만든 날. 이보다 앞선 날은 '해당 없음'. null이면 모름(제한 없음).
+  final int? startDay;
 
   bool get hasQty => qtyGoal != null && qtyGoal! > 0;
 
   bool isActiveOnDay(int dayIndex) {
+    if (startDay != null && dayIndex < startDay!) return false;
     final dow = ((dayIndex % 7) + 7) % 7;
     if (dayRule == '평일') return dow < 5;
     if (dayRule == '주말') return dow >= 5;
     return true;
   }
 
+  bool doneOn(int day) => doneDays.contains(day);
+
+  int qtyOn(int day) => qtyDay == day ? qtyVal : 0;
+
+  /// [today] 앞 [historyDays]일(오래된 날 먼저): 1=했음, 0=안 했음, null=해당 없음
+  List<int?> historyBefore(int today) => [
+    for (var d = today - historyDays; d < today; d++)
+      !isActiveOnDay(d) ? null : (doneOn(d) ? 1 : 0),
+  ];
+
+  /// [day]의 했음 표시를 [done]으로
+  RoutineEntry withDone(int day, bool done) => copyWith(
+    doneDays: done ? {...doneDays, day} : ({...doneDays}..remove(day)),
+  );
+
+  /// [day]의 수량을 [val]로. 목표에 닿으면 그날 했음, 아니면 안 했음.
+  RoutineEntry withQty(int day, int val) {
+    final v = val < 0 ? 0 : val;
+    return copyWith(
+      qtyDay: day,
+      qtyVal: v,
+    ).withDone(day, qtyGoal != null && v >= qtyGoal!);
+  }
+
   RoutineEntry copyWith({
     String? title,
-    bool? done,
+    Set<int>? doneDays,
     String? dayRule,
+    int? qtyDay,
     int? qtyVal,
-    List<int?>? history6Days,
   }) {
     return RoutineEntry(
       id: id,
       title: title ?? this.title,
-      done: done ?? this.done,
+      doneDays: doneDays ?? this.doneDays,
       dayRule: dayRule ?? this.dayRule,
       qtyUnit: qtyUnit,
       qtyGoal: qtyGoal,
+      qtyDay: qtyDay ?? this.qtyDay,
       qtyVal: qtyVal ?? this.qtyVal,
-      history6Days: history6Days ?? this.history6Days,
+      startDay: startDay,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
-    'done': done,
+    'doneDays': (doneDays.toList()..sort()),
     'dayRule': dayRule,
     'qtyUnit': qtyUnit,
     'qtyGoal': qtyGoal,
+    if (qtyDay != null) 'qtyDay': qtyDay,
     'qtyVal': qtyVal,
-    'history6Days': history6Days,
+    if (startDay != null) 'startDay': startDay,
   };
 
   factory RoutineEntry.fromJson(Map<String, dynamic> j) => RoutineEntry(
     id: j['id'] as String,
     title: j['title'] as String,
-    done: (j['done'] as bool?) ?? false,
+    doneDays: {
+      for (final d in (j['doneDays'] as List<dynamic>? ?? const [])) d as int,
+    },
     dayRule: (j['dayRule'] as String?) ?? '매일',
     qtyUnit: j['qtyUnit'] as String?,
     qtyGoal: j['qtyGoal'] as int?,
+    qtyDay: j['qtyDay'] as int?,
     qtyVal: (j['qtyVal'] as int?) ?? 0,
-    history6Days: (j['history6Days'] as List<dynamic>? ?? const [])
-        .map((e) => e as int?)
-        .toList(),
+    startDay: j['startDay'] as int?,
   );
 }
 

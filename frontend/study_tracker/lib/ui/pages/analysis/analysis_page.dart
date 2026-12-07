@@ -327,7 +327,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     final checkCounts = planCheckCounts(st, s, e, lanes);
     final planN = checkCounts.planned;
     final doneN = checkCounts.done;
-    final routineCounts = routineHistoryCounts(st.routines);
+    final routineCounts = routineHistoryCounts(st.routines, st.todayIndex);
 
     final okRev = st.reviews.where((x) => x.status == .succeeded).length;
     final ingRev = st.reviews.where((x) => x.status == .inProgress).length;

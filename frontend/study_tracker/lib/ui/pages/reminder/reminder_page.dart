@@ -167,7 +167,9 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
             .toList()
           ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
 
-    final leftRoutine = todayRoutines.where((r) => !r.done).length;
+    final leftRoutine = todayRoutines
+        .where((r) => !r.doneOn(st.todayIndex))
+        .length;
     final leftReview = dueReviews.length;
     final leftTodo = st.todos
         .where((t) => !t.done && t.dueDay == st.todayIndex)
@@ -245,7 +247,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                     _SectionHeader(
                       title: '루틴',
                       subtitle:
-                          '오늘 ${todayRoutines.where((r) => r.done).length}/${todayRoutines.length}',
+                          '오늘 ${todayRoutines.where((r) => r.doneOn(st.todayIndex)).length}/${todayRoutines.length}',
                       buttonLabel: '루틴',
                       onAdd: () => setState(() => _inputBranchType = 'routine'),
                     ),
@@ -258,7 +260,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                         child: Row(
                           children: [
                             Checkbox(
-                              value: r.done,
+                              value: r.doneOn(st.todayIndex),
                               onChanged: (v) =>
                                   notifier.toggleRoutine(r.id, v ?? false),
                             ),
@@ -270,8 +272,10 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                     r.title,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: r.done ? c.mute : c.ink,
-                                      decoration: r.done
+                                      color: r.doneOn(st.todayIndex)
+                                          ? c.mute
+                                          : c.ink,
+                                      decoration: r.doneOn(st.todayIndex)
                                           ? TextDecoration.lineThrough
                                           : null,
                                     ),
@@ -296,7 +300,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                   ),
                                   onPressed: () => _openRoutineQuantitySheet(r),
                                   child: Text(
-                                    '${r.qtyVal}/${r.qtyGoal}${r.qtyUnit}',
+                                    '${r.qtyOn(st.todayIndex)}/${r.qtyGoal}${r.qtyUnit}',
                                     style: const TextStyle(fontSize: 12.5),
                                   ),
                                 ),
@@ -304,7 +308,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                             // 지난 6일 + 오늘 히스토리 사각형
                             Row(
                               children: [
-                                for (final h in r.history6Days)
+                                for (final h in r.historyBefore(st.todayIndex))
                                   Container(
                                     width: 9,
                                     height: 9,
@@ -325,7 +329,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                   width: 9,
                                   height: 9,
                                   decoration: BoxDecoration(
-                                    color: r.done
+                                    color: r.doneOn(st.todayIndex)
                                         ? c.pri.withValues(alpha: 0.8)
                                         : c.surf2,
                                     borderRadius: BorderRadius.circular(2),

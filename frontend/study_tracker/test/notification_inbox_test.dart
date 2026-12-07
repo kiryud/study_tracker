@@ -201,7 +201,10 @@ void main() {
     await t.ensureVisible(row);
     await t.tap(find.descendant(of: row, matching: find.byType(Checkbox)));
     await _settle(t);
-    expect(st().routines.firstWhere((r) => r.id == plain.id).done, isTrue);
+    expect(
+      st().routines.firstWhere((r) => r.id == plain.id).doneOn(st().todayIndex),
+      isTrue,
+    );
     expect(row, findsNothing);
 
     // 수량 루틴: 리마인더와 같은 수량 시트

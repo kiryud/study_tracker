@@ -1,3 +1,4 @@
+import '../core/utils/app_clock.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
 import 'node_tree.dart';
@@ -23,7 +24,45 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 13) j = _v12ToV13(j);
   if (version < 14) j = _v13ToV14(j);
   if (version < 15) j = _v14ToV15(j);
+  if (version < 16) j = _v15ToV16(j);
   return j;
+}
+
+/// 15 → 16: 루틴을 '한 날 집합'(doneDays)으로. 예전 done·history6Days는
+/// 날짜 없이 '오늘'·'지난 6일'이라 날이 바뀌어도 풀리지 않았다. 옮기는 지금을
+/// 그 '오늘'로 보고 날짜를 붙인다(history6Days는 오래된 날 먼저). 수량은 오늘
+/// 것으로(qtyDay).
+Map<String, dynamic> _v15ToV16(Map<String, dynamic> j) {
+  final dayStart = j['dayStartTime'];
+  final today = StudyDateUtils.dayIndexFromEpochMs(
+    AppClock.nowMs(),
+    dayStart: dayStart is String ? dayStart : AppState.initial().dayStartTime,
+  );
+  final routines = j['routines'];
+  if (routines is List) {
+    j['routines'] = [
+      for (final r in routines)
+        if (r is Map) _routineWithDays(r, today) else r,
+    ];
+  }
+  j['schemaVersion'] = 16;
+  return j;
+}
+
+Map<String, dynamic> _routineWithDays(Map r, int today) {
+  final out = Map<String, dynamic>.from(r);
+  final done = out.remove('done') == true;
+  final hist = out.remove('history6Days');
+  final days = <int>{
+    if (done) today,
+    if (hist is List)
+      for (final (k, h) in hist.indexed)
+        if (h == 1) today - hist.length + k,
+  };
+  out['doneDays'] = days.toList()..sort();
+  final q = out['qtyVal'];
+  if (q is int && q > 0) out['qtyDay'] = today;
+  return out;
 }
 
 /// 14 → 15: 타이머 시간을 노드 하나(TreeNode.timer)에 둔다. 줄의 직접 고친

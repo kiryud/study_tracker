@@ -784,9 +784,9 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                 if (activeR.isEmpty) {
                                   return const SizedBox.shrink();
                                 }
-                                final doneCnt = d == st.todayIndex
-                                    ? activeR.where((r) => r.done).length
-                                    : (activeR.length * 0.7).round();
+                                final doneCnt = activeR
+                                    .where((r) => r.doneOn(d))
+                                    .length;
                                 return Text(
                                   '루틴 $doneCnt/${activeR.length}',
                                   style: TextStyle(

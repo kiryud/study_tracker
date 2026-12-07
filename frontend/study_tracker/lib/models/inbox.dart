@@ -31,7 +31,9 @@ extension AppStateInbox on AppState {
   /// '루틴 알림'을 끄면 없음.
   List<RoutineEntry> get inboxRoutines => !pushRoutineEnabled
       ? const []
-      : routines.where((r) => r.isActiveOnDay(todayIndex) && !r.done).toList();
+      : routines
+            .where((r) => r.isActiveOnDay(todayIndex) && !r.doneOn(todayIndex))
+            .toList();
 
   /// 알림함 전체 개수(앱 바 배지)
   int get inboxCount =>

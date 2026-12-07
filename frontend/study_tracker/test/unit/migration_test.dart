@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/core/utils/app_clock.dart';
+import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/feature/local/service/sqlite_service.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
@@ -518,6 +520,33 @@ void main() {
     expect(t.nodeOf('r')!.timer, const NodeTimer(focusMin: 50, breakMin: 10));
     expect(t.nodeOf('m')!.timer, const NodeTimer(focusMin: 40, breakMin: 8));
     expect(t.nodeOf('k')!.timer, isNull, reason: '직접 고치지 않은 값은 버림');
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
+
+  test('v15 → v16: 루틴 done·history6Days를 지금을 오늘로 보고 날짜로 옮김', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 15,
+      'dayStartTime': '04:00',
+      'routines': [
+        {
+          'id': 'r',
+          'title': '영단어',
+          'done': true,
+          'qtyGoal': 30,
+          'qtyVal': 12,
+          'history6Days': [1, 0, null, 1, 0, 1],
+        },
+      ],
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final today = StudyDateUtils.dayIndexFromEpochMs(
+      AppClock.nowMs(),
+      dayStart: '04:00',
+    );
+    final r = AppState.initial().mergePersisted(j).routines.single;
+    expect(r.doneDays, {today - 6, today - 3, today - 1, today});
+    expect(r.qtyOn(today), 12);
+    expect((j['routines'] as List).single, isNot(contains('history6Days')));
     expect(migrateAppStateJson(Map.of(j)), j);
   });
 }

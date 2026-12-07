@@ -111,11 +111,14 @@ double totalMinutes(AppState st, int startDay, int endDay) {
 int percentOf(int part, int whole) =>
     whole <= 0 ? 0 : (part * 100 / whole).round();
 
-/// 루틴 달성: 지난 6일 이력 중 해당 있는 날(null 제외) 수와 했음 수
-({int done, int total}) routineHistoryCounts(Iterable<RoutineEntry> routines) {
+/// 루틴 달성: [today] 앞 며칠 중 해당 있는 날(null 제외) 수와 했음 수
+({int done, int total}) routineHistoryCounts(
+  Iterable<RoutineEntry> routines,
+  int today,
+) {
   var done = 0, total = 0;
   for (final r in routines) {
-    for (final h in r.history6Days) {
+    for (final h in r.historyBefore(today)) {
       if (h == null) continue;
       total++;
       if (h == 1) done++;

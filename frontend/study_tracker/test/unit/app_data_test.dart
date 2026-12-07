@@ -178,7 +178,7 @@ void main() {
       final st = _base();
       expect(totalMinutes(st, today - 30, today), 0);
       expect(planCheckCounts(st, today - 30, today), (planned: 0, done: 0));
-      expect(routineHistoryCounts(st.routines), (done: 0, total: 0));
+      expect(routineHistoryCounts(st.routines, today), (done: 0, total: 0));
       expect(percentOf(0, 0), 0);
       expect(habitSuggestion(st), isNull);
     });
@@ -250,27 +250,44 @@ void main() {
       expect(percentOf(c.done, c.planned), 67);
     });
 
-    test('루틴 달성: 해당 없는 날(null)은 빼고 셈', () {
-      const rs = [
-        RoutineEntry(
+    test('루틴 달성: 오늘 앞 6일 중 해당 없는 날(평일 루틴의 주말·만들기 전)은 빼고 셈', () {
+      // 701(화) 기준 지난 6일: 695(수)…700(월). 698·699는 주말.
+      const d = 701;
+      final rs = [
+        const RoutineEntry(
           id: 'a',
           title: '',
-          done: false,
-          history6Days: [1, 0, null, 1, null, 1],
+          dayRule: '평일',
+          doneDays: {695, 697, 700, d},
         ),
-        RoutineEntry(
-          id: 'b',
-          title: '',
-          done: false,
-          history6Days: [0, 0, 0, 0, 0, 1],
-        ),
+        const RoutineEntry(id: 'b', title: '', startDay: 699, doneDays: {699}),
       ];
-      expect(routineHistoryCounts(rs), (done: 4, total: 10));
+      expect(rs[0].historyBefore(d), [1, 0, 1, null, null, 1]);
+      expect(rs[1].historyBefore(d), [null, null, null, null, 1, 0]);
+      expect(routineHistoryCounts(rs, d), (done: 4, total: 6));
     });
 
-    test('새 루틴의 지난 6일 이력은 모두 해당 없음', () {
-      const r = RoutineEntry(id: 'a', title: '', done: false);
-      expect(r.history6Days.every((h) => h == null), isTrue);
+    test('새 루틴(오늘 만듦)의 지난 6일은 모두 해당 없음, 했음은 그날만', () {
+      final r = const RoutineEntry(
+        id: 'a',
+        title: '',
+        startDay: 701,
+      ).withDone(701, true);
+      expect(r.historyBefore(701).every((h) => h == null), isTrue);
+      expect(r.doneOn(701), isTrue);
+      expect(r.doneOn(702), isFalse);
+      expect(r.historyBefore(702).last, 1);
+    });
+
+    test('수량: 다른 날 센 수량은 오늘 0, 목표에 닿으면 그날 했음', () {
+      final r = const RoutineEntry(
+        id: 'a',
+        title: '',
+        qtyGoal: 30,
+      ).withQty(701, 30);
+      expect(r.doneOn(701), isTrue);
+      expect(r.qtyOn(702), 0);
+      expect(r.withQty(701, 10).doneOn(701), isFalse);
     });
 
     test('횟수 계획 제안: 오늘 안 잰 첫 회 단위 계획, 이번 주 세션 수', () {

@@ -205,6 +205,7 @@ class _RoutineRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final notifier = ref.read(appStateProvider.notifier);
+    final today = ref.watch(appStateProvider.select((s) => s.todayIndex));
     return Container(
       key: ValueKey('inbox_routine_${r.id}'),
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -217,7 +218,7 @@ class _RoutineRow extends ConsumerWidget {
             const SizedBox(width: 48)
           else
             Checkbox(
-              value: r.done,
+              value: r.doneOn(today),
               onChanged: (v) => notifier.toggleRoutine(r.id, v ?? false),
             ),
           Expanded(
@@ -235,7 +236,7 @@ class _RoutineRow extends ConsumerWidget {
               ),
               onPressed: () => showRoutineQuantitySheet(context, ref, r),
               child: Text(
-                '${r.qtyVal}/${r.qtyGoal}${r.qtyUnit}',
+                '${r.qtyOn(today)}/${r.qtyGoal}${r.qtyUnit}',
                 maxLines: 1,
                 style: const TextStyle(fontSize: 12.5),
               ),

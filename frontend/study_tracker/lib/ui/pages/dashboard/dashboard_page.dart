@@ -832,7 +832,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           children: [
             for (final r in activeRoutines)
               InkWell(
-                onTap: () => notifier.toggleRoutine(r.id, !r.done),
+                onTap: () =>
+                    notifier.toggleRoutine(r.id, !r.doneOn(st.todayIndex)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
@@ -841,7 +842,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         width: 20,
                         height: 20,
                         child: Checkbox(
-                          value: r.done,
+                          value: r.doneOn(st.todayIndex),
                           onChanged: (v) =>
                               notifier.toggleRoutine(r.id, v ?? false),
                         ),
@@ -854,8 +855,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12.5,
-                            color: r.done ? c.mute : c.ink,
-                            decoration: r.done
+                            color: r.doneOn(st.todayIndex) ? c.mute : c.ink,
+                            decoration: r.doneOn(st.todayIndex)
                                 ? TextDecoration.lineThrough
                                 : null,
                           ),

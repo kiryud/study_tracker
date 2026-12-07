@@ -1802,27 +1802,30 @@ class AppStateNotifier extends Notifier<AppState> {
 
   // ──────────────────── 리마인더 동작 ────────────────────
 
+  /// 오늘 했음 표시. 수량 루틴을 수량 없이 체크하면 오늘 수량을 목표로 채운다.
   void toggleRoutine(String routineId, bool done) {
+    final today = state.todayIndex;
     state = state.copyWith(
-      routines: state.routines.map((r) {
-        if (r.id != routineId) return r;
-        final nextQty = (r.hasQty && done && r.qtyVal == 0)
-            ? (r.qtyGoal ?? 0)
-            : r.qtyVal;
-        return r.copyWith(done: done, qtyVal: nextQty);
-      }).toList(),
+      routines: [
+        for (final r in state.routines)
+          if (r.id != routineId)
+            r
+          else if (r.hasQty && done && r.qtyOn(today) == 0)
+            r.withQty(today, r.qtyGoal!)
+          else
+            r.withDone(today, done),
+      ],
     );
     _persist();
   }
 
+  /// 오늘 수량. 목표에 닿으면 오늘 했음.
   void updateRoutineQuantity(String routineId, int qtyVal) {
     state = state.copyWith(
-      routines: state.routines.map((r) {
-        if (r.id != routineId) return r;
-        final clamped = qtyVal < 0 ? 0 : qtyVal;
-        final isDone = r.qtyGoal != null && clamped >= r.qtyGoal!;
-        return r.copyWith(qtyVal: clamped, done: isDone);
-      }).toList(),
+      routines: [
+        for (final r in state.routines)
+          r.id == routineId ? r.withQty(state.todayIndex, qtyVal) : r,
+      ],
     );
     _persist();
   }
@@ -1966,13 +1969,12 @@ class AppStateNotifier extends Notifier<AppState> {
     final item = RoutineEntry(
       id: 'rt_${DateTime.now().millisecondsSinceEpoch}',
       title: title.trim(),
-      done: false,
       dayRule: dayRule,
+      startDay: state.todayIndex,
       qtyGoal: qtyGoal,
       qtyUnit: (qtyUnit == null || qtyUnit.trim().isEmpty)
           ? '개'
           : qtyUnit.trim(),
-      history6Days: const [null, null, null, null, null, null],
     );
     state = state.copyWith(routines: [...state.routines, item]);
     _persist();

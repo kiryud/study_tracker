@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 15,
+  "schemaVersion": 16,
   "nodes": [
     {
       "id": "A:수능",
@@ -2075,69 +2075,59 @@
     {
       "id": "r1",
       "title": "물 2L",
-      "done": true,
       "dayRule": "매일",
       "qtyUnit": null,
       "qtyGoal": null,
       "qtyVal": 0,
-      "history6Days": [
-        1,
-        1,
-        0,
-        1,
-        1,
-        1
+      "doneDays": [
+        695,
+        696,
+        698,
+        699,
+        700,
+        701
       ]
     },
     {
       "id": "r2",
       "title": "스트레칭 10분",
-      "done": false,
       "dayRule": "매일",
       "qtyUnit": null,
       "qtyGoal": null,
       "qtyVal": 0,
-      "history6Days": [
-        1,
-        0,
-        0,
-        1,
-        1,
-        0
+      "doneDays": [
+        695,
+        698,
+        699
       ]
     },
     {
       "id": "r3",
       "title": "영단어",
-      "done": false,
       "dayRule": "매일",
       "qtyUnit": "개",
       "qtyGoal": 30,
       "qtyVal": 0,
-      "history6Days": [
-        1,
-        1,
-        1,
-        0,
-        1,
-        1
+      "doneDays": [
+        695,
+        696,
+        697,
+        699,
+        700
       ]
     },
     {
       "id": "r4",
       "title": "등교 준비물 챙기기",
-      "done": false,
       "dayRule": "평일",
       "qtyUnit": null,
       "qtyGoal": null,
       "qtyVal": 0,
-      "history6Days": [
-        1,
-        1,
-        null,
-        null,
-        1,
-        1
+      "doneDays": [
+        695,
+        696,
+        699,
+        700
       ]
     }
   ],
