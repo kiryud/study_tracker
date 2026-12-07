@@ -1107,14 +1107,14 @@ class AppStateNotifier extends Notifier<AppState> {
         ];
       }
       // 결과 창에서 고른 대상: 한 노드만 쟀으면 모든 구간을 그 노드로, 여러
-      // 노드를 쟀으면 노드 없이 잰 구간에만 넣는다.
+      // 노드를 쟀으면 노드 없이 잰 구간에만 넣는다. 빈 대상은 고르지 않은 것.
+      final chosen = chosenTarget?.hasAny == true ? chosenTarget : null;
       final measured = {for (final s in segs) s.nodeId}..remove(null);
       final retargetAll = measured.length <= 1;
       for (final (i, seg) in segs.indexed) {
-        final retarget =
-            chosenTarget != null && (retargetAll || seg.nodeId == null);
-        final nodeId = retarget ? chosenTarget.nodeId : seg.nodeId;
-        final barId = retarget ? chosenTarget.barId : seg.barId;
+        final retarget = chosen != null && (retargetAll || seg.nodeId == null);
+        final nodeId = retarget ? chosen.nodeId : seg.nodeId;
+        final barId = retarget ? chosen.barId : seg.barId;
         logs.add(
           TrackerLogEntry(
             id: segs.length == 1 ? sid : '${sid}_$i',

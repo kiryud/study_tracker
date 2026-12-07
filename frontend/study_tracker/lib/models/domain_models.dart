@@ -1369,6 +1369,14 @@ class StopResultPayload {
 
   bool get isExam => examOutcomes != null;
 
+  /// 결과 창에서 [chosen]을 대상으로 골랐을 때 플래너에 등록할 기록이 하나라도
+  /// 있는지. 노드가 있는 구간(시험은 과목)이 있거나 고른 대상이 있으면 된다.
+  bool canRegisterWith(TrackerTarget? chosen) =>
+      chosen?.hasAny == true ||
+      (isExam
+          ? examOutcomes!.any((o) => o.laneId != null)
+          : segments.any((s) => s.nodeId != null));
+
   /// 모든 시각을 [deltaMs]만큼 옮긴 결과(측정 시각 → 벽시계)
   StopResultPayload shifted(int deltaMs) => deltaMs == 0
       ? this

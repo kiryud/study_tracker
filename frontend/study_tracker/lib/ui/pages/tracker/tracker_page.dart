@@ -2633,6 +2633,7 @@ class _StopResultSheetOverlayState
         ? const <LevelTime>[]
         : levelTimes(st.tree, res.segments);
     final hasAnyTarget = _target != null && _target!.hasAny;
+    final canRegister = res.canRegisterWith(_target);
 
     // 가운데 팝업: 폭 최대 560, 높이 화면의 90%까지. 내용만 스크롤하고
     // 버튼은 오른쪽 아래에 떠 있게 고정(마지막 줄이 가리지 않게 아래 여백).
@@ -2936,7 +2937,7 @@ class _StopResultSheetOverlayState
                           const SizedBox(width: 8),
                           Flexible(
                             child: FilledButton(
-                              onPressed: !hasAnyTarget
+                              onPressed: !canRegister
                                   ? null
                                   : () {
                                       notifier.finalizeStopResult(

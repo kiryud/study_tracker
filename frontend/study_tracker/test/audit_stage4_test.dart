@@ -272,5 +272,34 @@ void main() {
       expect([for (final l in logs) l.title], [a.title, b.title]);
       await h.dispose();
     });
+
+    testWidgets('마지막 구간만 대상이 없어도 플래너에 등록할 수 있음(앞 구간만 등록)', (t) async {
+      final h = await AppHarness.launch(t);
+      h.n.selectMainTab(.tracker);
+      h.n.setTrackerSubTab(TrackerSubTab.stopwatch);
+      final node = h.st.trackerTarget!.nodeId!;
+      h.n.startOrTogglePauseTimer();
+      h.jumpWallClock(10 * _min);
+      h.n.moveActiveTarget(const TrackerTarget());
+      h.jumpWallClock(5 * _min);
+      h.n.stopActiveTimer();
+      await AppHarness.settle(t);
+      final btn = t.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('플래너에 등록'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(btn.onPressed, isNotNull);
+      final sid = h.st.pendingStopResult!.sessionId;
+      btn.onPressed!();
+      final logs = h.st.trackerLogs.where((l) => l.sessionId == sid).toList()
+        ..sort((x, y) => x.startMs.compareTo(y.startMs));
+      expect(
+        [for (final l in logs) (l.nodeId, l.registered)],
+        [(node, true), (null, false)],
+      );
+      await h.dispose();
+    });
   });
 }
