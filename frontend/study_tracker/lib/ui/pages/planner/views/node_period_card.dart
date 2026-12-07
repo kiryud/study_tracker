@@ -33,8 +33,7 @@ class NodePeriodCard extends ConsumerWidget {
     final parent = tree.parentPeriod(nodeId);
     final kidsOut = tree.descendantsOutside(nodeId);
 
-    Future<void> apply(NodePeriod? v) =>
-        _apply(context, ref, v);
+    Future<void> apply(NodePeriod? v) => _apply(context, ref, v);
 
     final body = own != null
         ? Column(
@@ -57,7 +56,8 @@ class NodePeriodCard extends ConsumerWidget {
                     child: _DateButton(
                       label: '끝',
                       day: own.e,
-                      onPicked: (d) => apply((s: own.s, e: d < own.s ? own.s : d)),
+                      onPicked: (d) =>
+                          apply((s: own.s, e: d < own.s ? own.s : d)),
                     ),
                   ),
                 ],
@@ -77,13 +77,13 @@ class NodePeriodCard extends ConsumerWidget {
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                      onPressed: () => apply(null),
-                      child: Text(
-                        parent != null ? '상위 기간 따르기' : '무기한으로',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        onPressed: () => apply(null),
+                        child: Text(
+                          parent != null ? '상위 기간 따르기' : '무기한으로',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
                     ),
                   ),
                 ],
@@ -116,19 +116,18 @@ class NodePeriodCard extends ConsumerWidget {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                  onPressed: () {
-                    final b =
-                        inherited != null
-                            ? (s: inherited.s, e: inherited.e)
-                            : (s: st.todayIndex, e: st.todayIndex + 364);
-                    apply(b);
-                  },
-                  child: const Text(
-                    '기간 정하기',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    onPressed: () {
+                      final b = inherited != null
+                          ? (s: inherited.s, e: inherited.e)
+                          : (s: st.todayIndex, e: st.todayIndex + 364);
+                      apply(b);
+                    },
+                    child: const Text(
+                      '기간 정하기',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
                 ),
               ),
             ],
@@ -163,7 +162,11 @@ class NodePeriodCard extends ConsumerWidget {
   }
 
   /// 기간 적용. 상위 기간을 넘으면 창으로 묻는다.
-  Future<void> _apply(BuildContext context, WidgetRef ref, NodePeriod? v) async {
+  Future<void> _apply(
+    BuildContext context,
+    WidgetRef ref,
+    NodePeriod? v,
+  ) async {
     final notifier = ref.read(appStateProvider.notifier);
     final r = notifier.setNodePeriod(nodeId, v);
     if (r is! PeriodExceedsParent || !context.mounted) return;
@@ -214,14 +217,12 @@ Future<ExceedsParentChoice?> showExceedsParentDialog(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FilledButton(
-              onPressed: () =>
-                  Navigator.of(ctx).pop(ExceedsParentChoice.widen),
+              onPressed: () => Navigator.of(ctx).pop(ExceedsParentChoice.widen),
               child: label('상위까지 늘리기'),
             ),
             const SizedBox(height: 6),
             TextButton(
-              onPressed: () =>
-                  Navigator.of(ctx).pop(ExceedsParentChoice.clamp),
+              onPressed: () => Navigator.of(ctx).pop(ExceedsParentChoice.clamp),
               child: label('상위 기간 안으로 맞추기'),
             ),
             TextButton(

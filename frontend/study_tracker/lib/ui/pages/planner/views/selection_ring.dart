@@ -133,7 +133,11 @@ class SelectionRingPainter extends CustomPainter {
   /// 줄 선이 [side] 쪽에서 들어오는 거리: 영역 선이 그 변을 지나면 그 안쪽(1.5),
   /// 아니면 칸 가장자리(0). 오목 모서리 방향(tl 등)은 이웃 칸의 선과 이어지도록
   /// 그 방향 영역 변이나 영역 오목 모서리가 있는지로 본다.
-  static double laneInsetFor(RingCell? area, RingSide side, [RingSide? corner]) {
+  static double laneInsetFor(
+    RingCell? area,
+    RingSide side, [
+    RingSide? corner,
+  ]) {
     if (area == null) return 0;
     final hasArea =
         area.edges.contains(side) ||
@@ -180,10 +184,18 @@ class SelectionRingPainter extends CustomPainter {
     if (l != null) {
       final p = Paint()..color = l.color;
       // 밖인 변만 선을 긋고, 선은 영역 선(있으면) 또는 칸 가장자리에 붙인다
-      final il = l.edges.contains(RingSide.l) ? laneInsetFor(a, RingSide.l) : 0.0;
-      final ir = l.edges.contains(RingSide.r) ? laneInsetFor(a, RingSide.r) : 0.0;
-      final it = l.edges.contains(RingSide.t) ? laneInsetFor(a, RingSide.t) : 0.0;
-      final ib = l.edges.contains(RingSide.b) ? laneInsetFor(a, RingSide.b) : 0.0;
+      final il = l.edges.contains(RingSide.l)
+          ? laneInsetFor(a, RingSide.l)
+          : 0.0;
+      final ir = l.edges.contains(RingSide.r)
+          ? laneInsetFor(a, RingSide.r)
+          : 0.0;
+      final it = l.edges.contains(RingSide.t)
+          ? laneInsetFor(a, RingSide.t)
+          : 0.0;
+      final ib = l.edges.contains(RingSide.b)
+          ? laneInsetFor(a, RingSide.b)
+          : 0.0;
       final box = Rect.fromLTRB(il, it, w - ir, h - ib);
       if (l.edges.contains(RingSide.t)) {
         canvas.drawRect(
@@ -193,7 +205,12 @@ class SelectionRingPainter extends CustomPainter {
       }
       if (l.edges.contains(RingSide.b)) {
         canvas.drawRect(
-          Rect.fromLTRB(box.left, box.bottom - laneWidth, box.right, box.bottom),
+          Rect.fromLTRB(
+            box.left,
+            box.bottom - laneWidth,
+            box.right,
+            box.bottom,
+          ),
           p,
         );
       }
@@ -218,10 +235,16 @@ class SelectionRingPainter extends CustomPainter {
         final iy = laneInsetFor(a, top ? RingSide.t : RingSide.b, k);
         final x0 = left ? ix : w - ix - laneWidth;
         final y0 = top ? -1.0 : h + 1 - (iy + laneWidth + 1);
-        canvas.drawRect(Rect.fromLTWH(x0, y0, laneWidth, iy + laneWidth + 1), p);
+        canvas.drawRect(
+          Rect.fromLTWH(x0, y0, laneWidth, iy + laneWidth + 1),
+          p,
+        );
         final x1 = left ? -1.0 : w + 1 - (ix + laneWidth + 1);
         final y1 = top ? iy : h - iy - laneWidth;
-        canvas.drawRect(Rect.fromLTWH(x1, y1, ix + laneWidth + 1, laneWidth), p);
+        canvas.drawRect(
+          Rect.fromLTWH(x1, y1, ix + laneWidth + 1, laneWidth),
+          p,
+        );
       }
     }
   }

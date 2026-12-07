@@ -175,7 +175,8 @@ class NavTabCell extends StatelessWidget {
     final icon = Stack(
       clipBehavior: Clip.none,
       children: [
-        item.iconBuilder?.call(fg) ?? Icon(item.icon, size: iconSize, color: fg),
+        item.iconBuilder?.call(fg) ??
+            Icon(item.icon, size: iconSize, color: fg),
         if (item.dotColor != null)
           Positioned(
             right: -5,
@@ -202,7 +203,10 @@ class NavTabCell extends StatelessWidget {
             color: item.selected ? c.pri : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(onTap: item.onTap, child: Center(child: icon)),
+            child: InkWell(
+              onTap: item.onTap,
+              child: Center(child: icon),
+            ),
           ),
         ),
       );

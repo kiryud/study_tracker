@@ -57,7 +57,8 @@ class StudyDateUtils {
     final shiftHours = int.tryParse(parts.firstOrNull ?? '0') ?? 0;
     final shiftMinutes = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
     final shiftedMs =
-        kstMs - Duration(hours: shiftHours, minutes: shiftMinutes).inMilliseconds;
+        kstMs -
+        Duration(hours: shiftHours, minutes: shiftMinutes).inMilliseconds;
     return ((shiftedMs - epochMondayUtc.millisecondsSinceEpoch) /
             Duration.millisecondsPerDay)
         .floor();

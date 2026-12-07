@@ -40,10 +40,12 @@ Future<void> showRoutineQuantitySheet(
                   ),
                 ),
                 const SizedBox(height: 4),
-                AllowWrap(child: Text(
-                  '목표 ${routine.qtyGoal}${routine.qtyUnit}. 목표에 닿으면 했음으로 체크돼요.',
-                  style: TextStyle(fontSize: 13, color: c.mute),
-                )),
+                AllowWrap(
+                  child: Text(
+                    '목표 ${routine.qtyGoal}${routine.qtyUnit}. 목표에 닿으면 했음으로 체크돼요.',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

@@ -53,7 +53,10 @@ bool _enabled(WidgetTester t, String tooltip) =>
     t
         .widget<Opacity>(
           find
-              .ancestor(of: find.byTooltip(tooltip), matching: find.byType(Opacity))
+              .ancestor(
+                of: find.byTooltip(tooltip),
+                matching: find.byType(Opacity),
+              )
               .first,
         )
         .opacity ==
@@ -61,7 +64,10 @@ bool _enabled(WidgetTester t, String tooltip) =>
 
 Finder _capsuleCell(String label) => find.descendant(
   of: find.byType(NavCapsuleBar).first,
-  matching: find.ancestor(of: find.text(label), matching: find.byType(NavTabCell)),
+  matching: find.ancestor(
+    of: find.text(label),
+    matching: find.byType(NavTabCell),
+  ),
 );
 
 void main() {
@@ -159,7 +165,10 @@ void main() {
         )
         .map((c) => c.decoration)
         .whereType<BoxDecoration>();
-    expect(boxes.every((d) => d.boxShadow == null || d.boxShadow!.isEmpty), isTrue);
+    expect(
+      boxes.every((d) => d.boxShadow == null || d.boxShadow!.isEmpty),
+      isTrue,
+    );
     await _teardown(t);
   });
 
@@ -189,8 +198,11 @@ void main() {
       PomodoroDiscWidget.starRing + PomodoroDiscWidget.starHalf,
       PomodoroDiscWidget.tickOuter,
     );
-    expect(PomodoroDiscWidget.starRing - PomodoroDiscWidget.starHalf, lessThanOrEqualTo(6),
-        reason: '별이 눈금 안쪽 끝(r+6)까지 덮음');
+    expect(
+      PomodoroDiscWidget.starRing - PomodoroDiscWidget.starHalf,
+      lessThanOrEqualTo(6),
+      reason: '별이 눈금 안쪽 끝(r+6)까지 덮음',
+    );
     expect(PomodoroDiscWidget.tickDiameter(300, fitTicks: true), 300);
   });
 }

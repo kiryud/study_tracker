@@ -77,14 +77,16 @@ class CustomInputScaffold extends StatelessWidget {
                         ),
                         if (leadText != null) ...[
                           const SizedBox(height: 6),
-                          AllowWrap(child: Text(
-                            leadText!,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: c.mute,
-                              height: 1.5,
+                          AllowWrap(
+                            child: Text(
+                              leadText!,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: c.mute,
+                                height: 1.5,
+                              ),
                             ),
-                          )),
+                          ),
                         ],
                         const SizedBox(height: 20),
                         child,

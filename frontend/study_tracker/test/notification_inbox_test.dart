@@ -56,8 +56,7 @@ void main() {
     expect(badgeText(100), '99+');
   });
 
-  testWidgets('앱 바 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴, 본문 위 떠 있는 ?는 없음',
-      (t) async {
+  testWidgets('앱 바 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴, 본문 위 떠 있는 ?는 없음', (t) async {
     await _launch(t);
     final xs = [
       for (final tip in ['도움말', '알림', '프로필', '전체 메뉴'])
@@ -65,8 +64,11 @@ void main() {
     ];
     expect(xs, [...xs]..sort(), reason: '왼쪽부터 이 순서');
     for (final tip in ['도움말', '알림', '프로필', '전체 메뉴']) {
-      expect(t.getRect(find.byTooltip(tip)).bottom, lessThanOrEqualTo(56 + 1),
-          reason: '$tip은 앱 바 안');
+      expect(
+        t.getRect(find.byTooltip(tip)).bottom,
+        lessThanOrEqualTo(56 + 1),
+        reason: '$tip은 앱 바 안',
+      );
     }
     expect(find.text('?'), findsOneWidget, reason: '앱 바의 것 하나뿐');
     expect(
@@ -120,7 +122,8 @@ void main() {
     // 화면 순서도 사유 필요 먼저
     final ids = [for (final ck in st().openChecksSorted) ck.id];
     final ys = [
-      for (final id in ids) t.getRect(find.byKey(ValueKey('inbox_check_$id'))).top,
+      for (final id in ids)
+        t.getRect(find.byKey(ValueKey('inbox_check_$id'))).top,
     ];
     expect(ys, [...ys]..sort());
     await _teardown(t);
@@ -172,18 +175,22 @@ void main() {
 
     final r0 = st().inboxReviews[0];
     final r1 = st().inboxReviews[1];
-    await t.tap(find.descendant(
-      of: find.byKey(ValueKey('inbox_review_${r0.id}')),
-      matching: find.text('완료'),
-    ));
+    await t.tap(
+      find.descendant(
+        of: find.byKey(ValueKey('inbox_review_${r0.id}')),
+        matching: find.text('완료'),
+      ),
+    );
     await _settle(t);
     expect(st().inboxReviews.map((v) => v.id), isNot(contains(r0.id)));
     expect(st().reviews.firstWhere((v) => v.id == r0.id).stage, r0.stage + 1);
 
-    await t.tap(find.descendant(
-      of: find.byKey(ValueKey('inbox_review_${r1.id}')),
-      matching: find.text('미루기'),
-    ));
+    await t.tap(
+      find.descendant(
+        of: find.byKey(ValueKey('inbox_review_${r1.id}')),
+        matching: find.text('미루기'),
+      ),
+    );
     await _settle(t);
     final after = st().reviews.firstWhere((v) => v.id == r1.id);
     expect(after.dueDay, greaterThan(st().todayIndex));
@@ -214,7 +221,14 @@ void main() {
     await _settle(t);
     expect(st().inboxCount, 0);
     expect(
-      t.widget<Badge>(find.descendant(of: find.byTooltip('알림'), matching: find.byType(Badge))).isLabelVisible,
+      t
+          .widget<Badge>(
+            find.descendant(
+              of: find.byTooltip('알림'),
+              matching: find.byType(Badge),
+            ),
+          )
+          .isLabelVisible,
       isFalse,
     );
     await _openInbox(t);
@@ -227,19 +241,27 @@ void main() {
     n.selectMainTab(.planner);
     await _settle(t);
     final count = find.byKey(const ValueKey('special_count'));
-    final text = t.widget<Text>(find.descendant(of: count, matching: find.byType(Text)));
+    final text = t.widget<Text>(
+      find.descendant(of: count, matching: find.byType(Text)),
+    );
     expect(text.data, '${st().openChecksSorted.length}');
     final c = Theme.of(t.element(count)).extension<AppColors>()!;
     expect(text.style!.color, c.mute);
     // 숫자가 머리 칸(30) 안
     final cell = t.getRect(find.byTooltip('특이사항 목록'));
     final r = t.getRect(count);
-    expect(cell.contains(r.topLeft) && cell.contains(r.bottomRight - const Offset(0.01, 0.01)), isTrue);
+    expect(
+      cell.contains(r.topLeft) &&
+          cell.contains(r.bottomRight - const Offset(0.01, 0.01)),
+      isTrue,
+    );
 
     n.markCheckDone(st().openChecksSorted.first.id);
     await _settle(t);
     expect(
-      t.widget<Text>(find.descendant(of: count, matching: find.byType(Text))).data,
+      t
+          .widget<Text>(find.descendant(of: count, matching: find.byType(Text)))
+          .data,
       '${st().openChecksSorted.length}',
     );
     for (final ck in st().openChecksSorted) {

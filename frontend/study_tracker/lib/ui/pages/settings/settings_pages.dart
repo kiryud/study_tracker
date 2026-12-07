@@ -215,19 +215,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             value: st.pushReviewEnabled,
-                            onChanged: (v) =>
-                                notifier.updateGeneralPlannerSettings(
-                                  pushReview: v,
-                                ),
+                            onChanged: (v) => notifier
+                                .updateGeneralPlannerSettings(pushReview: v),
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('루틴 알림 (선택)'),
                             value: st.pushRoutineEnabled,
-                            onChanged: (v) =>
-                                notifier.updateGeneralPlannerSettings(
-                                  pushRoutine: v,
-                                ),
+                            onChanged: (v) => notifier
+                                .updateGeneralPlannerSettings(pushRoutine: v),
                           ),
                           ListTile(
                             contentPadding: EdgeInsets.zero,
@@ -406,42 +402,43 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           // 라벨 + 세그먼트는 한 줄(좁으면 라벨이 말줄임).
                           LayoutBuilder(
                             builder: (context, cons) => Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  '∞ 보기 반 칸 모양',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    '∞ 보기 반 칸 모양',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              // 세그먼트는 줄 폭의 2/3까지. 좁으면 칸이 줄고 글자가 말줄임.
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: cons.maxWidth * 2 / 3,
-                                ),
-                                child: SegmentedButton<BarPrecision>(
-                                showSelectedIcon: false,
-                                style: const ButtonStyle(
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                                segments: [
-                                  for (final p in BarPrecision.values)
-                                    ButtonSegment(
-                                      value: p,
-                                      label: Text(
-                                        p.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                const SizedBox(width: 8),
+                                // 세그먼트는 줄 폭의 2/3까지. 좁으면 칸이 줄고 글자가 말줄임.
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: cons.maxWidth * 2 / 3,
+                                  ),
+                                  child: SegmentedButton<BarPrecision>(
+                                    showSelectedIcon: false,
+                                    style: const ButtonStyle(
+                                      visualDensity: VisualDensity.compact,
                                     ),
-                                ],
-                                selected: {st.barPrecision},
-                                onSelectionChanged: (s) =>
-                                    notifier.setBarPrecision(s.first),
-                              )),
-                            ],
-                          ),
+                                    segments: [
+                                      for (final p in BarPrecision.values)
+                                        ButtonSegment(
+                                          value: p,
+                                          label: Text(
+                                            p.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                    ],
+                                    selected: {st.barPrecision},
+                                    onSelectionChanged: (s) =>
+                                        notifier.setBarPrecision(s.first),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -620,42 +617,43 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           // 라벨 + 세그먼트는 한 줄(좁으면 라벨이 말줄임).
                           LayoutBuilder(
                             builder: (context, cons) => Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  '숫자 표시 기본 스킨',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    '숫자 표시 기본 스킨',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              // 세그먼트는 줄 폭의 2/3까지. 좁으면 칸이 줄고 글자가 말줄임.
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: cons.maxWidth * 2 / 3,
-                                ),
-                                child: SegmentedButton<NumberSkin>(
-                                showSelectedIcon: false,
-                                style: const ButtonStyle(
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                                segments: [
-                                  for (final sk in NumberSkin.values)
-                                    ButtonSegment(
-                                      value: sk,
-                                      label: Text(
-                                        sk.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                const SizedBox(width: 8),
+                                // 세그먼트는 줄 폭의 2/3까지. 좁으면 칸이 줄고 글자가 말줄임.
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: cons.maxWidth * 2 / 3,
+                                  ),
+                                  child: SegmentedButton<NumberSkin>(
+                                    showSelectedIcon: false,
+                                    style: const ButtonStyle(
+                                      visualDensity: VisualDensity.compact,
                                     ),
-                                ],
-                                selected: {st.numberSkin},
-                                onSelectionChanged: (s) =>
-                                    notifier.updateTimerSettings(skin: s.first),
-                              )),
-                            ],
-                          ),
+                                    segments: [
+                                      for (final sk in NumberSkin.values)
+                                        ButtonSegment(
+                                          value: sk,
+                                          label: Text(
+                                            sk.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                    ],
+                                    selected: {st.numberSkin},
+                                    onSelectionChanged: (s) => notifier
+                                        .updateTimerSettings(skin: s.first),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -836,11 +834,9 @@ class _StepperRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          )),
+          Expanded(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           Row(
             children: [
               IconButton(
@@ -1093,9 +1089,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('어느 쪽을 쓸까요?'),
-        content: const Text(
-          '이 기기와 서버에 서로 다른 변경이 있어요.',
-        ),
+        content: const Text('이 기기와 서버에 서로 다른 변경이 있어요.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -1149,10 +1143,12 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     color: c.surf,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: AllowWrap(child: Text(
-                    '게스트는 서버와 동기화할 수 없어요. 로그인하면 쓸 수 있어요. 내보내기·가져오기는 게스트도 돼요.',
-                    style: TextStyle(fontSize: 13.5, color: c.mute),
-                  )),
+                  child: AllowWrap(
+                    child: Text(
+                      '게스트는 서버와 동기화할 수 없어요. 로그인하면 쓸 수 있어요. 내보내기·가져오기는 게스트도 돼요.',
+                      style: TextStyle(fontSize: 13.5, color: c.mute),
+                    ),
+                  ),
                 )
               else ...[
                 Text(
@@ -1451,11 +1447,7 @@ class _NumberInputDialogState extends State<_NumberInputDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
+    title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
     content: TextField(
       controller: _ctrl,
       autofocus: true,

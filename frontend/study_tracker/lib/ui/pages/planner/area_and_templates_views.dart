@@ -72,76 +72,77 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                 // 보기 전환 + 경로는 한 줄. 좁으면 경로 글자가 말줄임.
                 child: LayoutBuilder(
                   builder: (context, cons) => Row(
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: cons.maxWidth * 0.6,
-                      ),
-                      child: SegmentedButton<String>(
-                      showSelectedIcon: false,
-                      style: const ButtonStyle(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      segments: const [
-                        ButtonSegment(
-                          value: 'graph',
-                          label: Text(
-                            '목표 그래프',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: cons.maxWidth * 0.6,
                         ),
-                        ButtonSegment(
-                          value: 'tree',
-                          label: Text(
-                            '구조 편집',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        child: SegmentedButton<String>(
+                          showSelectedIcon: false,
+                          style: const ButtonStyle(
+                            visualDensity: VisualDensity.compact,
                           ),
-                        ),
-                      ],
-                      selected: {_mode},
-                      onSelectionChanged: (s) => setState(() {
-                        _mode = s.first;
-                        _selectedNodeOrGateId = null;
-                      }),
-                    )),
-                    if (_mode == 'graph') ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: TextButton(
-                                onPressed: () => setState(() {
-                                  _zoomedNodeId = null;
-                                  _selectedNodeOrGateId = null;
-                                }),
-                                child: Text(
-                                  _graphRootName(st),
-                                  key: const ValueKey('goal_crumb_root'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                            Flexible(
-                              child: Text(
-                                _zoomedNodeId != null
-                                    ? '${_zoomCrumb(st)} (2층 해야 할 일)'
-                                    : '› 1층 학습 대상',
-                                key: const ValueKey('goal_crumb_rest'),
+                          segments: const [
+                            ButtonSegment(
+                              value: 'graph',
+                              label: Text(
+                                '목표 그래프',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 13, color: c.mute),
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: 'tree',
+                              label: Text(
+                                '구조 편집',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
+                          selected: {_mode},
+                          onSelectionChanged: (s) => setState(() {
+                            _mode = s.first;
+                            _selectedNodeOrGateId = null;
+                          }),
                         ),
                       ),
+                      if (_mode == 'graph') ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: TextButton(
+                                  onPressed: () => setState(() {
+                                    _zoomedNodeId = null;
+                                    _selectedNodeOrGateId = null;
+                                  }),
+                                  child: Text(
+                                    _graphRootName(st),
+                                    key: const ValueKey('goal_crumb_root'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                              Flexible(
+                                child: Text(
+                                  _zoomedNodeId != null
+                                      ? '${_zoomCrumb(st)} (2층 해야 할 일)'
+                                      : '› 1층 학습 대상',
+                                  key: const ValueKey('goal_crumb_rest'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 13, color: c.mute),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
+                  ),
                 ),
               ),
               Expanded(
@@ -240,7 +241,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                     '${g.label} · $cnt/${g.requiredCount}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 11, color: c.mute),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: c.mute,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -368,10 +372,12 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             ),
           ),
           const SizedBox(height: 10),
-          AllowWrap(child: Text(
-            '실선 화살표: 시퀀스(선행 조건) · 점선: 다대다 연결 · 노드의 완료 표시는 상세 창에서 수동으로 해요.',
-            style: TextStyle(fontSize: 12, color: c.mute),
-          )),
+          AllowWrap(
+            child: Text(
+              '실선 화살표: 시퀀스(선행 조건) · 점선: 다대다 연결 · 노드의 완료 표시는 상세 창에서 수동으로 해요.',
+              style: TextStyle(fontSize: 12, color: c.mute),
+            ),
+          ),
         ],
       ),
     );
@@ -523,7 +529,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                               Expanded(
                                 child: Text(
                                   lane.parts.skip(1).join(' › '),
-                                  style: TextStyle(fontSize: 13.5, color: c.ink),
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    color: c.ink,
+                                  ),
                                 ),
                               ),
                               TextButton(
@@ -678,10 +687,12 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
       child: id == null
           ? Padding(
               padding: const EdgeInsets.all(20),
-              child: AllowWrap(child: Text(
-                '노드나 "n개 중 k개" 문을 누르면 상세가 열려요. 완료 표시는 노드 상세에서만 할 수 있어요.',
-                style: TextStyle(fontSize: 13.5, color: c.mute, height: 1.5),
-              )),
+              child: AllowWrap(
+                child: Text(
+                  '노드나 "n개 중 k개" 문을 누르면 상세가 열려요. 완료 표시는 노드 상세에서만 할 수 있어요.',
+                  style: TextStyle(fontSize: 13.5, color: c.mute, height: 1.5),
+                ),
+              ),
             )
           : st.goalGates.containsKey(id)
           ? _buildGateDetail(c, st, st.goalGates[id]!, isPhone)
@@ -768,7 +779,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           ),
         ),
         // 1층 칸이면 대응 트리 노드의 기간 (목업 x.L===1 → PeriodBox)
-        if (node.nodeIdInTree case final treeId? when st.tree.contains(treeId)) ...[
+        if (node.nodeIdInTree case final treeId?
+            when st.tree.contains(treeId)) ...[
           const SizedBox(height: 14),
           NodePeriodCard(nodeId: treeId),
         ],
@@ -883,7 +895,10 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               padding: const EdgeInsets.only(bottom: 4),
               // 사용자가 쓴 목표라 줄바꿈 허용
               child: AllowWrap(
-                child: Text('• $g', style: TextStyle(fontSize: 13, color: c.ink)),
+                child: Text(
+                  '• $g',
+                  style: TextStyle(fontSize: 13, color: c.ink),
+                ),
               ),
             ),
         const SizedBox(height: 16),
@@ -963,9 +978,13 @@ class _GoalGraphEdgesPainter extends CustomPainter {
 
   Offset? _posOf(String id, Size size) {
     final n = nodes[id];
-    if (n != null) return Offset(n.x / 100 * size.width, n.y / 100 * size.height);
+    if (n != null) {
+      return Offset(n.x / 100 * size.width, n.y / 100 * size.height);
+    }
     final g = gates[id];
-    if (g != null) return Offset(g.x / 100 * size.width, g.y / 100 * size.height);
+    if (g != null) {
+      return Offset(g.x / 100 * size.width, g.y / 100 * size.height);
+    }
     return null;
   }
 
@@ -1114,10 +1133,12 @@ class PeriodTemplatesView extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: 6),
-            AllowWrap(child: Text(
-              '템플릿은 초깃값이라 미래에만 적용돼요. 그 주만 바꾸기와 직접 세운 계획은 템플릿을 고쳐도 남아요.',
-              style: TextStyle(fontSize: 12.5, color: c.mute),
-            )),
+            AllowWrap(
+              child: Text(
+                '템플릿은 초깃값이라 미래에만 적용돼요. 그 주만 바꾸기와 직접 세운 계획은 템플릿을 고쳐도 남아요.',
+                style: TextStyle(fontSize: 12.5, color: c.mute),
+              ),
+            ),
           ],
         ),
         Positioned(

@@ -180,10 +180,11 @@ void main() {
 
     test('월·연 줄: 하루가 아닌 기간 칸도 겹치면 범위 안', () {
       const r = (s: 40, e: 70, color: _c);
-      final c = ringCellFor(r, (31, 59), {
-        RingSide.t: (0, 30),
-        RingSide.b: (60, 90),
-      })!;
+      final c = ringCellFor(
+        r,
+        (31, 59),
+        {RingSide.t: (0, 30), RingSide.b: (60, 90)},
+      )!;
       expect(c.edges, {RingSide.l, RingSide.r, RingSide.t});
     });
   });
@@ -225,8 +226,11 @@ void main() {
       expect(checked, greaterThan(7), reason: '화면에 범위 칸이 여럿');
       // 칸마다 네모였다면 변이 칸 수 × 4. 바깥 테두리 하나면 훨씬 적다.
       expect(edges, lessThan(checked * 2));
-      expect(_cells(t).values.where((v) => v.$3 != null), isEmpty,
-          reason: '영역만 고르면 줄 테두리 없음');
+      expect(
+        _cells(t).values.where((v) => v.$3 != null),
+        isEmpty,
+        reason: '영역만 고르면 줄 테두리 없음',
+      );
 
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 5));
@@ -252,7 +256,10 @@ void main() {
 
     List<Rect> paintRects(RingCell? area, RingCell? lane) {
       final rec = _RecordingCanvas();
-      SelectionRingPainter(area: area, lane: lane).paint(rec, const Size(30, 30));
+      SelectionRingPainter(
+        area: area,
+        lane: lane,
+      ).paint(rec, const Size(30, 30));
       return rec.rects;
     }
 

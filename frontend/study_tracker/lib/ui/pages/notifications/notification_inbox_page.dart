@@ -183,9 +183,7 @@ class _ReviewRow extends ConsumerWidget {
           ),
           const SizedBox(width: 4),
           FilledButton(
-            style: FilledButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-            ),
+            style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: () {
               final msg = notifier.completeReview(v.id);
               if (msg.isNotEmpty) context.showAppSnackBar(msg);

@@ -23,7 +23,9 @@ class PomodoroPairPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: CustomPaint(painter: _PairPreviewPainter(main: main, sub: sub)),
+    child: CustomPaint(
+      painter: _PairPreviewPainter(main: main, sub: sub),
+    ),
   );
 }
 
@@ -255,7 +257,9 @@ class _PomodoroPairEditorState extends ConsumerState<_PomodoroPairEditor> {
             _colorSection('서브 (휴식)', _subCtrl),
             const SizedBox(height: 14),
             if (main != null && sub != null)
-              Center(child: PomodoroPairPreview(main: main, sub: sub, size: 72)),
+              Center(
+                child: PomodoroPairPreview(main: main, sub: sub, size: 72),
+              ),
           ],
         ),
       ),

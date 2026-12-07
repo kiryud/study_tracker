@@ -26,7 +26,10 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
-Future<AppState Function()> _launch(WidgetTester t, {bool resetStore = true}) async {
+Future<AppState Function()> _launch(
+  WidgetTester t, {
+  bool resetStore = true,
+}) async {
   if (resetStore) SharedPreferences.setMockInitialValues({});
   t.view.physicalSize = const Size(1280, 900);
   t.view.devicePixelRatio = 1;
@@ -57,11 +60,20 @@ void main() {
       final db = SqliteService();
       await db.openForUser(isGuest: true, uuid: 'guest');
       expect(await db.seedIfFresh(_seed), isTrue);
-      expect((await db.loadCollection(SqliteService.appStateCollection))['nodes'], hasLength(1));
-      expect(await db.loadCollection(SqliteService.seedMarkerCollection), isTrue);
+      expect(
+        (await db.loadCollection(SqliteService.appStateCollection))['nodes'],
+        hasLength(1),
+      );
+      expect(
+        await db.loadCollection(SqliteService.seedMarkerCollection),
+        isTrue,
+      );
       await db.saveCollection(SqliteService.appStateCollection, {'nodes': []});
       expect(await db.seedIfFresh(_seed), isFalse);
-      expect((await db.loadCollection(SqliteService.appStateCollection))['nodes'], isEmpty);
+      expect(
+        (await db.loadCollection(SqliteService.appStateCollection))['nodes'],
+        isEmpty,
+      );
     });
 
     test('이미 앱 상태가 있으면(예전 설치) 안 넣고 표시만 남김', () async {
@@ -69,8 +81,14 @@ void main() {
       await db.openForUser(isGuest: true, uuid: 'guest');
       await db.saveCollection(SqliteService.appStateCollection, {'nodes': []});
       expect(await db.seedIfFresh(_seed), isFalse);
-      expect(await db.loadCollection(SqliteService.seedMarkerCollection), isTrue);
-      expect((await db.loadCollection(SqliteService.appStateCollection))['nodes'], isEmpty);
+      expect(
+        await db.loadCollection(SqliteService.seedMarkerCollection),
+        isTrue,
+      );
+      expect(
+        (await db.loadCollection(SqliteService.appStateCollection))['nodes'],
+        isEmpty,
+      );
     });
 
     test('예시가 비어 있으면(출시) 앱 상태 없이 표시만', () async {
@@ -78,7 +96,10 @@ void main() {
       await db.openForUser(isGuest: true, uuid: 'guest');
       expect(await db.seedIfFresh(const {}), isFalse);
       expect(await db.loadCollection(SqliteService.appStateCollection), isNull);
-      expect(await db.loadCollection(SqliteService.seedMarkerCollection), isTrue);
+      expect(
+        await db.loadCollection(SqliteService.seedMarkerCollection),
+        isTrue,
+      );
     });
 
     test('지우면 앱 데이터는 없어지고 표시는 남아 다시 안 넣음', () async {
@@ -102,7 +123,10 @@ void main() {
       await db.clearAppData();
       expect(await db.loadCollection(SqliteService.appStateCollection), isNull);
       await db.openForUser(isGuest: true, uuid: 'guest');
-      expect(await db.loadCollection(SqliteService.appStateCollection), isNotNull);
+      expect(
+        await db.loadCollection(SqliteService.appStateCollection),
+        isNotNull,
+      );
     });
   });
 
@@ -116,7 +140,9 @@ void main() {
       await _teardown(t);
     });
 
-    testWidgets('프로필 메뉴 데이터 초기화: 확인 창, 취소하면 그대로, 지우면 빈 앱, 다시 켜도 예시 없음', (t) async {
+    testWidgets('프로필 메뉴 데이터 초기화: 확인 창, 취소하면 그대로, 지우면 빈 앱, 다시 켜도 예시 없음', (
+      t,
+    ) async {
       final st = await _launch(t);
       expect(st().nodes, isNotEmpty);
       appRouter.go(AppPage.profile.path);

@@ -51,7 +51,10 @@ Future<void> _teardown(WidgetTester t) async {
 /// 위 캡슐(트래커 칸)의 [label] 칸
 Finder _topCell(String label) => find.descendant(
   of: find.byType(NavCapsuleBar).first,
-  matching: find.ancestor(of: find.text(label), matching: find.byType(NavTabCell)),
+  matching: find.ancestor(
+    of: find.text(label),
+    matching: find.byType(NavTabCell),
+  ),
 );
 
 void main() {
@@ -67,7 +70,12 @@ void main() {
         effectiveFocusMin: 25,
         effectiveBreakMin: 5,
       );
-      return (clock: r.displayClock, frac: r.fraction, brk: r.isBreak, lap: r.lap);
+      return (
+        clock: r.displayClock,
+        frac: r.fraction,
+        brk: r.isBreak,
+        lap: r.lap,
+      );
     }
 
     test('사이클: 집중 중에는 집중 남은 시간', () {
@@ -101,7 +109,10 @@ void main() {
     });
 
     test('스톱워치는 지난 시간', () {
-      expect(v(.cycle, 61, .stopwatch).clock, StudyDateUtils.formatClockSeconds(61 * 60));
+      expect(
+        v(.cycle, 61, .stopwatch).clock,
+        StudyDateUtils.formatClockSeconds(61 * 60),
+      );
     });
   });
 
@@ -147,11 +158,23 @@ void main() {
     await _launch(t);
     final viewBar = find.byType(NavCapsuleBar).last;
     for (final v in PomoView.values) {
-      expect(find.descendant(of: viewBar, matching: find.text(v.label)), findsNothing);
-      expect(find.descendant(of: viewBar, matching: find.byTooltip(v.label)), findsOneWidget);
+      expect(
+        find.descendant(of: viewBar, matching: find.text(v.label)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: viewBar, matching: find.byTooltip(v.label)),
+        findsOneWidget,
+      );
     }
-    expect(find.descendant(of: viewBar, matching: find.byIcon(LucideIcons.clock)), findsOneWidget);
-    expect(find.descendant(of: viewBar, matching: find.byType(LedDigitsIcon)), findsOneWidget);
+    expect(
+      find.descendant(of: viewBar, matching: find.byIcon(LucideIcons.clock)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: viewBar, matching: find.byType(LedDigitsIcon)),
+      findsOneWidget,
+    );
     await _teardown(t);
   });
 
@@ -162,8 +185,7 @@ void main() {
       find.byTooltip(find.byTooltip('일시정지').evaluate().isEmpty ? '시작' : '일시정지'),
     );
 
-    testWidgets('느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리)',
-        (t) async {
+    testWidgets('느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리)', (t) async {
       final (n, st) = await _launch(t);
       n.startOrTogglePauseTimer();
       await _settle(t);
@@ -181,7 +203,10 @@ void main() {
       await _settle(t);
       await t.pump(const Duration(seconds: 1)); // 되돌아가는 애니메이션
       expect(st().pomoView, PomoView.dial);
-      expect(t.getRect(find.byType(PomodoroDiscWidget)).left, closeTo(discLeft, 0.5));
+      expect(
+        t.getRect(find.byType(PomodoroDiscWidget)).left,
+        closeTo(discLeft, 0.5),
+      );
 
       final g = await t.startGesture(pager(t));
       double? leftAt10;
@@ -194,7 +219,10 @@ void main() {
       // 아래에 붙어 세로 스크롤과 겨루므로 처음 터치 슬롭만큼은 늦게 따라온다.
       final left = t.getRect(find.byType(PomodoroDiscWidget)).left;
       expect(left, closeTo(leftAt10! - 120, 1), reason: '잡힌 뒤로는 손가락과 1:1');
-      expect(left, inInclusiveRange(discLeft - 240, discLeft - 240 + kTouchSlop + 6));
+      expect(
+        left,
+        inInclusiveRange(discLeft - 240, discLeft - 240 + kTouchSlop + 6),
+      );
       expect(play(t), before, reason: '버튼은 넘겨도 제자리');
       // 멈췄다 놓음: 속도 없이 끈 거리(반 쪽 넘음)만으로 넘어가야 함
       await t.pump(const Duration(milliseconds: 300));
@@ -210,7 +238,12 @@ void main() {
         matching: find.byTooltip(PomoView.countdown.label),
       );
       expect(
-        t.widget<NavTabCell>(find.ancestor(of: cd, matching: find.byType(NavTabCell))).item.selected,
+        t
+            .widget<NavTabCell>(
+              find.ancestor(of: cd, matching: find.byType(NavTabCell)),
+            )
+            .item
+            .selected,
         isTrue,
       );
       await _teardown(t);
@@ -247,12 +280,14 @@ void main() {
     testWidgets('트랙패드: 웹 휠 신호(PointerScrollEvent), 관성은 한 쪽으로 끝', (t) async {
       final (_, st) = await _launch(t);
       Future<void> wheel(double dx, int ms, {double dy = 0}) async {
-        t.binding.handlePointerEvent(PointerScrollEvent(
-          position: pager(t),
-          kind: PointerDeviceKind.trackpad,
-          scrollDelta: Offset(dx, dy),
-          timeStamp: Duration(milliseconds: ms),
-        ));
+        t.binding.handlePointerEvent(
+          PointerScrollEvent(
+            position: pager(t),
+            kind: PointerDeviceKind.trackpad,
+            scrollDelta: Offset(dx, dy),
+            timeStamp: Duration(milliseconds: ms),
+          ),
+        );
         await t.pump(const Duration(milliseconds: 16));
       }
 
@@ -284,10 +319,19 @@ void main() {
       final (_, st) = await _launch(t);
       final bar = find.byType(NavCapsuleBar).last;
       await t.ensureVisible(bar);
-      await t.tap(find.descendant(of: bar, matching: find.byTooltip(PomoView.countdown.label)));
+      await t.tap(
+        find.descendant(
+          of: bar,
+          matching: find.byTooltip(PomoView.countdown.label),
+        ),
+      );
       await _settle(t);
       expect(st().pomoView, PomoView.countdown);
-      expect(find.byType(DigitalClockDisplay), findsOneWidget, reason: '시계 쪽도 넘어감');
+      expect(
+        find.byType(DigitalClockDisplay),
+        findsOneWidget,
+        reason: '시계 쪽도 넘어감',
+      );
       expect(find.byType(PomodoroDiscWidget), findsNothing);
 
       // 캡슐을 오른쪽으로 천천히(속도 거의 0) 끌면 이전
@@ -309,7 +353,11 @@ void main() {
     n.setTrackerSubTab(.stopwatch);
     await _settle(t);
     expect(find.byType(PageView), findsNothing);
-    await t.fling(find.byType(DigitalClockDisplay), const Offset(-200, 0), 1000);
+    await t.fling(
+      find.byType(DigitalClockDisplay),
+      const Offset(-200, 0),
+      1000,
+    );
     await _settle(t);
     expect(st().pomoView, PomoView.dial);
     await _teardown(t);
@@ -328,15 +376,18 @@ void main() {
     expect(digits.bottom, lessThanOrEqualTo(lapBtn.top));
     expect(lapBtn.bottom, lessThanOrEqualTo(stop.top));
     expect(stop.bottom, lessThanOrEqualTo(list.top));
-    expect(list.height, greaterThanOrEqualTo(100), reason: '구간이 없어도 영역은 남는 높이 전부');
+    expect(
+      list.height,
+      greaterThanOrEqualTo(100),
+      reason: '구간이 없어도 영역은 남는 높이 전부',
+    );
     // 목록은 하단 내비 바로 위까지
     final nav = t.getRect(find.byType(NavTabBar));
     expect(nav.top - list.bottom, lessThan(1));
     await _teardown(t);
   });
 
-  testWidgets('스톱워치 구간 55개: 최신이 맨 위, 목록 안에서만 스크롤, 숫자·버튼 그대로',
-      (t) async {
+  testWidgets('스톱워치 구간 55개: 최신이 맨 위, 목록 안에서만 스크롤, 숫자·버튼 그대로', (t) async {
     final (n, st) = await _launch(t);
     n.setTrackerSubTab(.stopwatch);
     n.startOrTogglePauseTimer();
@@ -359,16 +410,25 @@ void main() {
     expect(fixed(), before);
 
     // 맨 위 줄이 최신(구간 55)
-    final rows = find.descendant(of: listFinder, matching: find.byType(TextFormField));
+    final rows = find.descendant(
+      of: listFinder,
+      matching: find.byType(TextFormField),
+    );
     expect(t.widget<TextFormField>(rows.first).initialValue, '구간 55');
     expect(t.getRect(rows.first).top, closeTo(before['목록']!.top, 6));
-    expect(find.widgetWithText(TextFormField, '구간 1'), findsNothing, reason: '영역 밖은 안 그림');
+    expect(
+      find.widgetWithText(TextFormField, '구간 1'),
+      findsNothing,
+      reason: '영역 밖은 안 그림',
+    );
 
     // 목록 안에서 끝까지 내리면 구간 1, 숫자·버튼은 그대로
     await t.scrollUntilVisible(
       find.widgetWithText(TextFormField, '구간 1'),
       300,
-      scrollable: find.descendant(of: listFinder, matching: find.byType(Scrollable)).first,
+      scrollable: find
+          .descendant(of: listFinder, matching: find.byType(Scrollable))
+          .first,
     );
     await _settle(t);
     expect(find.widgetWithText(TextFormField, '구간 1'), findsOneWidget);
@@ -411,9 +471,14 @@ void main() {
     await _settle(t);
     // 측정 전에는 구간 기록을 못 누름
     expect(
-      t.widget<ButtonStyleButton>(
-        find.ancestor(of: find.text('구간 기록'), matching: find.bySubtype<ButtonStyleButton>()),
-      ).onPressed,
+      t
+          .widget<ButtonStyleButton>(
+            find.ancestor(
+              of: find.text('구간 기록'),
+              matching: find.bySubtype<ButtonStyleButton>(),
+            ),
+          )
+          .onPressed,
       isNull,
     );
 
@@ -426,7 +491,10 @@ void main() {
     await _settle(t);
     var laps = st().activeRun!.laps;
     expect(laps.map((l) => l.name), ['구간 1', '구간 2']);
-    expect(laps[1].elapsedSeconds, greaterThanOrEqualTo(laps[0].elapsedSeconds));
+    expect(
+      laps[1].elapsedSeconds,
+      greaterThanOrEqualTo(laps[0].elapsedSeconds),
+    );
     expect(laps.every((l) => l.subject == null), isTrue);
 
     // 측정 화면에서 무엇이었는지 적기
@@ -469,4 +537,9 @@ void main() {
   });
 }
 
-typedef TimerComputedViewLike = ({String clock, double frac, bool brk, int lap});
+typedef TimerComputedViewLike = ({
+  String clock,
+  double frac,
+  bool brk,
+  int lap,
+});

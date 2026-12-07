@@ -218,10 +218,7 @@ final scenarios = <Scenario>[
       n.setPomoView(.countdown);
     }),
   ),
-  Scenario(
-    '트래커/스톱워치',
-    _tab(.tracker, (n) => n.setTrackerSubTab(.stopwatch)),
-  ),
+  Scenario('트래커/스톱워치', _tab(.tracker, (n) => n.setTrackerSubTab(.stopwatch))),
   Scenario(
     '트래커/스톱워치 구간',
     _tab(.tracker, (n) {
@@ -664,9 +661,8 @@ List<String> _multiLineTexts() {
     );
     // 줄 수: 세로 범위가 겹치는 글자 상자는 같은 줄(크기가 다른 글자가
     // 섞여도 한 줄로 센다). 말줄임으로 가려진 줄은 세지 않는다.
-    final visible =
-        boxes.where((b) => b.top < ro.size.height - 1).toList()
-          ..sort((a, b) => a.top.compareTo(b.top));
+    final visible = boxes.where((b) => b.top < ro.size.height - 1).toList()
+      ..sort((a, b) => a.top.compareTo(b.top));
     var lines = 0;
     var lineBottom = double.negativeInfinity;
     for (final b in visible) {
@@ -748,9 +744,7 @@ Future<List<String>> _run(
   // 빈 상태: 예시 데이터를 넣지 않는다(출시 때와 같음)
   final overrides = [
     if (empty)
-      appSeedLoaderProvider.overrideWithValue(
-        () async => <String, dynamic>{},
-      ),
+      appSeedLoaderProvider.overrideWithValue(() async => <String, dynamic>{}),
   ];
   t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
@@ -797,7 +791,9 @@ Future<List<String>> _run(
 
     if (empty) {
       final st = container.read(appStateProvider);
-      if (st.nodes.isNotEmpty || st.bars.isNotEmpty || st.trackerLogs.isNotEmpty) {
+      if (st.nodes.isNotEmpty ||
+          st.bars.isNotEmpty ||
+          st.trackerLogs.isNotEmpty) {
         errors.add('빈 상태가 아님 (예시 데이터가 들어감)');
       }
     }
@@ -870,12 +866,13 @@ void main() {
           for (final s in textScales) {
             final key =
                 '${sc.name} 크기 ${size.width.toInt()}x${size.height.toInt()} s=$s';
-            testWidgets('크기 ${size.width.toInt()}x${size.height.toInt()} s=$s', (
-              t,
-            ) async {
-              final errors = await _run(t, sc, size.width, s, h: size.height);
-              expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
-            });
+            testWidgets(
+              '크기 ${size.width.toInt()}x${size.height.toInt()} s=$s',
+              (t) async {
+                final errors = await _run(t, sc, size.width, s, h: size.height);
+                expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+              },
+            );
           }
         }
       }
@@ -884,12 +881,13 @@ void main() {
           for (final s in textScales) {
             final key =
                 '${sc.name} ${size.width.toInt()}x${size.height.toInt()} s=$s';
-            testWidgets('가로 ${size.width.toInt()}x${size.height.toInt()} s=$s', (
-              t,
-            ) async {
-              final errors = await _run(t, sc, size.width, s, h: size.height);
-              expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
-            });
+            testWidgets(
+              '가로 ${size.width.toInt()}x${size.height.toInt()} s=$s',
+              (t) async {
+                final errors = await _run(t, sc, size.width, s, h: size.height);
+                expect(errors, isEmpty, reason: '[$key]\n${errors.join('\n')}');
+              },
+            );
           }
         }
       }

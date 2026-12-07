@@ -33,7 +33,13 @@ void main() {
     test('하위는 순서대로, 숨긴 것은 빼고', () {
       final t = NodeTree([
         ..._tree().nodes,
-        const TreeNode(id: 'h', parentId: 'y', name: '숨김', order: 2, hidden: true),
+        const TreeNode(
+          id: 'h',
+          parentId: 'y',
+          name: '숨김',
+          order: 2,
+          hidden: true,
+        ),
       ]);
       expect(t.kidsOf('y').map((n) => n.id), ['sub', 'sub2']);
       expect(t.allKidsOf('y').map((n) => n.id), ['sub', 'sub2', 'h']);
@@ -53,10 +59,9 @@ void main() {
 
     test('깊이 제한 없음', () {
       var nodes = <TreeNode>[];
-      final (out, leaf) = NodeTree(nodes).ensurePath(
-        ['영역', '1', '2', '3', '4', '5', '6'],
-        leafId: 'deep',
-      );
+      final (out, leaf) = NodeTree(
+        nodes,
+      ).ensurePath(['영역', '1', '2', '3', '4', '5', '6'], leafId: 'deep');
       nodes = out;
       final t = NodeTree(nodes);
       expect(t.ancestors(leaf).length, 7);
@@ -113,7 +118,10 @@ void main() {
     });
 
     test('끝만 넘어도 물어봄', () {
-      expect(_tree().setPeriod('leaf', (s: 150, e: 210)), isA<PeriodExceedsParent>());
+      expect(
+        _tree().setPeriod('leaf', (s: 150, e: 210)),
+        isA<PeriodExceedsParent>(),
+      );
     });
 
     test('상위에 기간이 없으면 무엇이든 적용', () {

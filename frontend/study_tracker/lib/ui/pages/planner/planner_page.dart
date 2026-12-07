@@ -85,11 +85,11 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
       }
     } else if (st.plannerInputMode == .planEdit) {
       if (day < st.todayIndex) {
-        context.showAppSnackBar(
-          '지난 날에는 계획을 세우지 않아요. 기록 추가(펜)로 바꿔 보세요.',
-        );
+        context.showAppSnackBar('지난 날에는 계획을 세우지 않아요. 기록 추가(펜)로 바꿔 보세요.');
       } else {
-        setState(() => _activeInput = _ActivePlannerInput(type: 'plan', day: day));
+        setState(
+          () => _activeInput = _ActivePlannerInput(type: 'plan', day: day),
+        );
       }
     } else {
       if (day > st.todayIndex) {
@@ -185,9 +185,11 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('밀린 계획 이월'),
-        content: AllowWrap(child: Text(
-          '"${bar.title}" 계획이 아직 끝나지 않았어요.\n예비 칸(다음 주)으로 일정을 밀어줄까요?',
-        )),
+        content: AllowWrap(
+          child: Text(
+            '"${bar.title}" 계획이 아직 끝나지 않았어요.\n예비 칸(다음 주)으로 일정을 밀어줄까요?',
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -278,85 +280,91 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
               Expanded(
                 child: Row(
                   children: [
-              Flexible(
-                flex: 2,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: c.line),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final v in CalendarViewMode.values)
-                          InkWell(
-                            onTap: () => notifier.setCalendarViewMode(v),
-                            child: Container(
-                              height: 34,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: v == .infinite ? 13 : 10,
-                              ),
-                              alignment: Alignment.center,
-                              color: st.calendarViewMode == v ? c.ink : c.bg,
-                              child: Text(
-                                v.label,
-                                style: TextStyle(
-                                  fontSize: v == .infinite ? 17 : 13,
-                                  fontWeight: st.calendarViewMode == v
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                  color: st.calendarViewMode == v
-                                      ? c.bg
-                                      : c.mute,
-                                ),
-                              ),
-                            ),
+                    Flexible(
+                      flex: 2,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: c.line),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                      ],
+                          clipBehavior: Clip.antiAlias,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final v in CalendarViewMode.values)
+                                InkWell(
+                                  onTap: () => notifier.setCalendarViewMode(v),
+                                  child: Container(
+                                    height: 34,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: v == .infinite ? 13 : 10,
+                                    ),
+                                    alignment: Alignment.center,
+                                    color: st.calendarViewMode == v
+                                        ? c.ink
+                                        : c.bg,
+                                    child: Text(
+                                      v.label,
+                                      style: TextStyle(
+                                        fontSize: v == .infinite ? 17 : 13,
+                                        fontWeight: st.calendarViewMode == v
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                        color: st.calendarViewMode == v
+                                            ? c.bg
+                                            : c.mute,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              if (st.calendarViewMode != .infinite &&
-                  st.calendarViewMode != .gantt) ...[
-                const SizedBox(width: 6),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => notifier.setCalendarCursorDay(
-                    _stepCursor(
-                      st.calendarViewMode,
-                      st.calendarCursorDay,
-                      -1,
-                    ),
-                  ),
-                  icon: const Icon(LucideIcons.chevronLeft, size: 18),
-                ),
-                Flexible(
-                  child: Text(
-                    _cursorPeriodLabel(
-                      st.calendarViewMode,
-                      st.calendarCursorDay,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: c.ink,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => notifier.setCalendarCursorDay(
-                    _stepCursor(st.calendarViewMode, st.calendarCursorDay, 1),
-                  ),
-                  icon: const Icon(LucideIcons.chevronRight, size: 18),
-                ),
-              ],
+                    if (st.calendarViewMode != .infinite &&
+                        st.calendarViewMode != .gantt) ...[
+                      const SizedBox(width: 6),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => notifier.setCalendarCursorDay(
+                          _stepCursor(
+                            st.calendarViewMode,
+                            st.calendarCursorDay,
+                            -1,
+                          ),
+                        ),
+                        icon: const Icon(LucideIcons.chevronLeft, size: 18),
+                      ),
+                      Flexible(
+                        child: Text(
+                          _cursorPeriodLabel(
+                            st.calendarViewMode,
+                            st.calendarCursorDay,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: c.ink,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => notifier.setCalendarCursorDay(
+                          _stepCursor(
+                            st.calendarViewMode,
+                            st.calendarCursorDay,
+                            1,
+                          ),
+                        ),
+                        icon: const Icon(LucideIcons.chevronRight, size: 18),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -375,7 +383,11 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: c.line, width: 1.5),
                   ),
-                  child: Icon(LucideIcons.calendarCheck, size: 19, color: c.mute),
+                  child: Icon(
+                    LucideIcons.calendarCheck,
+                    size: 19,
+                    color: c.mute,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -726,10 +738,12 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                 color: c.surf,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: AllowWrap(child: Text(
-                '∞ 보기에서는 특이사항 열에 그 기간만큼 세로로 이어서 쓰여요. 사유가 있어도 달성률 분모에서는 빠지지 않아요.',
-                style: TextStyle(fontSize: 12.5, color: c.mute),
-              )),
+              child: AllowWrap(
+                child: Text(
+                  '∞ 보기에서는 특이사항 열에 그 기간만큼 세로로 이어서 쓰여요. 사유가 있어도 달성률 분모에서는 빠지지 않아요.',
+                  style: TextStyle(fontSize: 12.5, color: c.mute),
+                ),
+              ),
             ),
           ],
         ),

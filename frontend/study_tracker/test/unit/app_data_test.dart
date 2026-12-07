@@ -15,9 +15,9 @@ import 'package:study_tracker/models/node_tree.dart';
 import 'package:study_tracker/ui/widget/common/node_color.dart';
 
 /// 하루 [day]의 KST 10시(하루 시작 04:00 이후)
-int _ms(int day, [int minutes = 0]) => StudyDateUtils.dateFromDayIndex(day)
-    .add(Duration(hours: 1, minutes: minutes))
-    .millisecondsSinceEpoch;
+int _ms(int day, [int minutes = 0]) => StudyDateUtils.dateFromDayIndex(
+  day,
+).add(Duration(hours: 1, minutes: minutes)).millisecondsSinceEpoch;
 
 GoalNode _g(String id, {int layer = 1, bool completed = false}) => GoalNode(
   id: id,
@@ -51,7 +51,12 @@ void main() {
     test('관문·간선·연결·루트 색이 저장 후 다시 불러와도 같음', () {
       final st = _base().copyWith(
         nodes: const [
-          TreeNode(id: 'A:영역A', parentId: null, name: '영역A', colorHex: '#123456'),
+          TreeNode(
+            id: 'A:영역A',
+            parentId: null,
+            name: '영역A',
+            colorHex: '#123456',
+          ),
         ],
         goalGates: const {
           'g1': SequenceGate(
@@ -75,8 +80,10 @@ void main() {
       expect(back.goalGates['g1']!.sources, ['a', 'b']);
       expect(back.goalGates['g1']!.requiredCount, 1);
       expect(back.goalGates['g1']!.x, 10);
-      expect(back.goalEdges.map((e) => '${e.layer}${e.from}${e.to}${e.kind}'),
-          ['1ag1seq', '2xyrel']);
+      expect(back.goalEdges.map((e) => '${e.layer}${e.from}${e.to}${e.kind}'), [
+        '1ag1seq',
+        '2xyrel',
+      ]);
       expect(back.nodeLinks.single.kind, 'same');
       expect(back.tree.rootNamed('영역A')!.colorHex, '#123456');
     });
@@ -121,7 +128,10 @@ void main() {
         goalNodes: {'a': _g('a', completed: true), 'b': _g('b')},
       );
       expect(isGoalNodeLocked(done, 'b', 1), isFalse);
-      expect(isGoalNodeLocked(st.copyWith(goalEdges: const []), 'b', 1), isFalse);
+      expect(
+        isGoalNodeLocked(st.copyWith(goalEdges: const []), 'b', 1),
+        isFalse,
+      );
     });
 
     test('관문: 필요한 개수를 채워야 열림. 연관 간선과 다른 층은 잠금에 안 씀', () {
@@ -135,7 +145,12 @@ void main() {
         y: 0,
       );
       final st = _base().copyWith(
-        goalNodes: {'a': _g('a', completed: true), 'b': _g('b'), 'c': _g('c'), 'd': _g('d')},
+        goalNodes: {
+          'a': _g('a', completed: true),
+          'b': _g('b'),
+          'c': _g('c'),
+          'd': _g('d'),
+        },
         goalGates: const {'g': gate},
         goalEdges: const [
           GoalEdge(layer: 1, from: 'g', to: 'd'),
@@ -147,7 +162,9 @@ void main() {
       expect(isGoalNodeLocked(st, 'd', 1), isTrue);
       expect(isGoalNodeLocked(st, 'c', 1), isFalse);
       expect(isGoalNodeLocked(st, 'a', 1), isFalse);
-      final two = st.copyWith(goalNodes: {...st.goalNodes, 'c': _g('c', completed: true)});
+      final two = st.copyWith(
+        goalNodes: {...st.goalNodes, 'c': _g('c', completed: true)},
+      );
       expect(gateFulfilledCount(two, gate), 2);
       expect(isGoalNodeLocked(two, 'd', 1), isFalse);
     });
@@ -169,13 +186,42 @@ void main() {
     test('기간 시간: 플래너 기록 + 등록 안 한 측정(시험 제외)', () {
       final st = _base().copyWith(
         plannerRecords: [
-          PlannerRecord(id: 'r', day: today, laneId: 'x', title: '', startMin: 600, endMin: 660),
+          PlannerRecord(
+            id: 'r',
+            day: today,
+            laneId: 'x',
+            title: '',
+            startMin: 600,
+            endMin: 660,
+          ),
         ],
         trackerLogs: [
-          TrackerLogEntry(id: 'l1', startMs: _ms(today), endMs: _ms(today, 30), nodeId: 'x'),
-          TrackerLogEntry(id: 'l2', startMs: _ms(today), endMs: _ms(today, 30), nodeId: 'x', registered: true),
-          TrackerLogEntry(id: 'l3', startMs: _ms(today), endMs: _ms(today, 30), nodeId: 'x', isExam: true),
-          TrackerLogEntry(id: 'l4', startMs: _ms(today - 40), endMs: _ms(today - 40, 30), nodeId: 'x'),
+          TrackerLogEntry(
+            id: 'l1',
+            startMs: _ms(today),
+            endMs: _ms(today, 30),
+            nodeId: 'x',
+          ),
+          TrackerLogEntry(
+            id: 'l2',
+            startMs: _ms(today),
+            endMs: _ms(today, 30),
+            nodeId: 'x',
+            registered: true,
+          ),
+          TrackerLogEntry(
+            id: 'l3',
+            startMs: _ms(today),
+            endMs: _ms(today, 30),
+            nodeId: 'x',
+            isExam: true,
+          ),
+          TrackerLogEntry(
+            id: 'l4',
+            startMs: _ms(today - 40),
+            endMs: _ms(today - 40, 30),
+            nodeId: 'x',
+          ),
         ],
       );
       expect(totalMinutes(st, today - 6, today), 90);
@@ -205,8 +251,18 @@ void main() {
 
     test('루틴 달성: 해당 없는 날(null)은 빼고 셈', () {
       const rs = [
-        RoutineEntry(id: 'a', title: '', done: false, history6Days: [1, 0, null, 1, null, 1]),
-        RoutineEntry(id: 'b', title: '', done: false, history6Days: [0, 0, 0, 0, 0, 1]),
+        RoutineEntry(
+          id: 'a',
+          title: '',
+          done: false,
+          history6Days: [1, 0, null, 1, null, 1],
+        ),
+        RoutineEntry(
+          id: 'b',
+          title: '',
+          done: false,
+          history6Days: [0, 0, 0, 0, 0, 1],
+        ),
       ];
       expect(routineHistoryCounts(rs), (done: 4, total: 10));
     });
@@ -227,15 +283,47 @@ void main() {
         unit: unit,
       );
       final st = _base().copyWith(
-        bars: [bar('p0', 'q', unit: '쪽'), bar('p1', 'a'), bar('p2', 'b')],
+        bars: [
+          bar('p0', 'q', unit: '쪽'),
+          bar('p1', 'a'),
+          bar('p2', 'b'),
+        ],
         trackerLogs: [
           // a는 오늘 쟀음 → 건너뜀
-          TrackerLogEntry(id: 'a1', startMs: _ms(today), endMs: _ms(today, 5), nodeId: 'a'),
+          TrackerLogEntry(
+            id: 'a1',
+            startMs: _ms(today),
+            endMs: _ms(today, 5),
+            nodeId: 'a',
+          ),
           // b는 이번 주 두 세션(한 세션은 구간 두 개), 지난주 하나
-          TrackerLogEntry(id: 'b1', sessionId: 's1', startMs: _ms(mon), endMs: _ms(mon, 5), nodeId: 'b'),
-          TrackerLogEntry(id: 'b2', sessionId: 's1', startMs: _ms(mon, 6), endMs: _ms(mon, 9), nodeId: 'b'),
-          TrackerLogEntry(id: 'b3', sessionId: 's2', startMs: _ms(mon, 60), endMs: _ms(mon, 70), nodeId: 'b'),
-          TrackerLogEntry(id: 'b4', startMs: _ms(mon - 3), endMs: _ms(mon - 3, 5), nodeId: 'b'),
+          TrackerLogEntry(
+            id: 'b1',
+            sessionId: 's1',
+            startMs: _ms(mon),
+            endMs: _ms(mon, 5),
+            nodeId: 'b',
+          ),
+          TrackerLogEntry(
+            id: 'b2',
+            sessionId: 's1',
+            startMs: _ms(mon, 6),
+            endMs: _ms(mon, 9),
+            nodeId: 'b',
+          ),
+          TrackerLogEntry(
+            id: 'b3',
+            sessionId: 's2',
+            startMs: _ms(mon, 60),
+            endMs: _ms(mon, 70),
+            nodeId: 'b',
+          ),
+          TrackerLogEntry(
+            id: 'b4',
+            startMs: _ms(mon - 3),
+            endMs: _ms(mon - 3, 5),
+            nodeId: 'b',
+          ),
         ],
       );
       final s = habitSuggestion(st)!;

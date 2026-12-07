@@ -39,10 +39,8 @@ Future<void> _teardown(WidgetTester t) async {
 }
 
 /// [label] 탭 칸
-Finder _cell(String label) => find.ancestor(
-  of: find.text(label),
-  matching: find.byType(NavTabCell),
-);
+Finder _cell(String label) =>
+    find.ancestor(of: find.text(label), matching: find.byType(NavTabCell));
 
 /// 탭 칸의 배경색·아이콘색·글자색
 (Color?, Color?, Color?) _cellColors(WidgetTester t, String label) {
@@ -55,7 +53,9 @@ Finder _cell(String label) => find.ancestor(
   final icon = t
       .widget<Icon>(find.descendant(of: cell, matching: find.byType(Icon)))
       .color;
-  final text = t.widget<Text>(find.descendant(of: cell, matching: find.text(label)));
+  final text = t.widget<Text>(
+    find.descendant(of: cell, matching: find.text(label)),
+  );
   return (bg, icon, text.style?.color);
 }
 
@@ -137,14 +137,19 @@ void main() {
       find.ancestor(of: cell, matching: find.byType(NavCapsuleBar)),
       findsOneWidget,
     );
-    final iconC = t.getCenter(find.descendant(of: cell, matching: find.byType(Icon)));
+    final iconC = t.getCenter(
+      find.descendant(of: cell, matching: find.byType(Icon)),
+    );
     final textC = t.getCenter(
       find.descendant(of: cell, matching: find.text(PlannerSubTab.areas.label)),
     );
     expect(iconC.dx, lessThan(textC.dx));
     expect((iconC.dy - textC.dy).abs(), lessThan(2));
     // 선택 칸이 캡슐을 위아래 빈틈 없이 채움
-    final capsule = find.ancestor(of: cell, matching: find.byType(NavCapsuleBar));
+    final capsule = find.ancestor(
+      of: cell,
+      matching: find.byType(NavCapsuleBar),
+    );
     final capsuleRect = t.getRect(
       find.descendant(of: capsule, matching: find.byType(Container)).first,
     );
@@ -194,7 +199,10 @@ void main() {
     // 아래 보기 캡슐은 아이콘만: 이름은 툴팁으로 찾는다
     final viewBar = find.byType(NavCapsuleBar).last;
     expect(
-      find.descendant(of: viewBar, matching: find.text(PomoView.countdown.label)),
+      find.descendant(
+        of: viewBar,
+        matching: find.text(PomoView.countdown.label),
+      ),
       findsNothing,
     );
     Material bgOf(String label) => t.widget<Material>(

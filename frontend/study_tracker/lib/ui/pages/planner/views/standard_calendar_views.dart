@@ -430,7 +430,8 @@ class MonthCalendarView extends ConsumerWidget {
                             ),
                           ),
                         ),
-                      for (final sc in items.where((x) => x.kind == 'plan').take(1))
+                      for (final sc
+                          in items.where((x) => x.kind == 'plan').take(1))
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
                           child: Text(
@@ -482,7 +483,9 @@ class WeekDayTimeView extends ConsumerStatefulWidget {
 }
 
 class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
-  final ScrollController _scrollCtrl = ScrollController(initialScrollOffset: 340);
+  final ScrollController _scrollCtrl = ScrollController(
+    initialScrollOffset: 340,
+  );
   int? _dragDay;
   int? _dragAnchorMin;
   int? _dragStartMin;
@@ -536,10 +539,12 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                AllowWrap(child: Text(
-                  '${StudyDateUtils.formatMonthDayWeek(day)} · ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
-                  style: TextStyle(fontSize: 13, color: c.mute),
-                )),
+                AllowWrap(
+                  child: Text(
+                    '${StudyDateUtils.formatMonthDayWeek(day)} · ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -595,7 +600,9 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final isSingleDay = widget.daysCount == 1;
-    final hourHeight = isSingleDay ? 52.0 : (context.bodyWindowSize.isCompact ? 40.0 : 44.0);
+    final hourHeight = isSingleDay
+        ? 52.0
+        : (context.bodyWindowSize.isCompact ? 40.0 : 44.0);
     final startDay = isSingleDay
         ? widget.cursorDay
         : widget.cursorDay - (((widget.cursorDay % 7) + 7) % 7);
@@ -686,9 +693,12 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final b in st.bars
-                              .where((x) => x.startDay <= d && x.endDay >= d)
-                              .take(isSingleDay ? 4 : 2))
+                          for (final b
+                              in st.bars
+                                  .where(
+                                    (x) => x.startDay <= d && x.endDay >= d,
+                                  )
+                                  .take(isSingleDay ? 4 : 2))
                             Padding(
                               padding: const EdgeInsets.only(bottom: 2),
                               child: GestureDetector(
@@ -709,14 +719,18 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                     b.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 10, color: c.ink),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: c.ink,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          for (final did in _collectDayItems(st, d).where(
-                            (x) => x.kind == 'did',
-                          ))
+                          for (final did in _collectDayItems(
+                            st,
+                            d,
+                          ).where((x) => x.kind == 'did'))
                             Container(
                               margin: const EdgeInsets.only(bottom: 2),
                               padding: const EdgeInsets.symmetric(
@@ -778,7 +792,10 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                     : (activeR.length * 0.7).round();
                                 return Text(
                                   '루틴 $doneCnt/${activeR.length}',
-                                  style: TextStyle(fontSize: 9.5, color: c.priText),
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    color: c.priText,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 );
@@ -949,9 +966,12 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
             border: Border(top: BorderSide(color: c.line)),
           ),
           child: ChipRow(
-              spacing: 12,
-              children: [
-              Text('■ 측정 기록(채움)', style: TextStyle(fontSize: 11, color: c.mute)),
+            spacing: 12,
+            children: [
+              Text(
+                '■ 측정 기록(채움)',
+                style: TextStyle(fontSize: 11, color: c.mute),
+              ),
               Text(
                 '□ 직접 남긴 기록(점선)',
                 style: TextStyle(fontSize: 11, color: c.mute),
@@ -1003,15 +1023,11 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
           behavior: HitTestBehavior.opaque,
           onVerticalDragStart: (details) {
             if (st.plannerInputMode == .view) {
-              context.showAppSnackBar(
-                '보기 모드라 바뀌지 않아요. 자물쇠 버튼으로 모드를 바꾸세요.',
-              );
+              context.showAppSnackBar('보기 모드라 바뀌지 않아요. 자물쇠 버튼으로 모드를 바꾸세요.');
               return;
             }
             if (st.plannerInputMode == .planEdit && day < st.todayIndex) {
-              context.showAppSnackBar(
-                '지난 날에는 계획을 세우지 않아요. 기록 추가(펜)로 바꿔 보세요.',
-              );
+              context.showAppSnackBar('지난 날에는 계획을 세우지 않아요. 기록 추가(펜)로 바꿔 보세요.');
               return;
             }
             if (st.plannerInputMode == .recordAdd && day > st.todayIndex) {
@@ -1274,7 +1290,10 @@ class _TimeAxisDotsPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '$h시',
-          style: TextStyle(fontSize: 10, color: centerLabels ? inkColor : muteColor),
+          style: TextStyle(
+            fontSize: 10,
+            color: centerLabels ? inkColor : muteColor,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -1361,7 +1380,8 @@ class _TimeBlockBorderPainter extends CustomPainter {
     if (kind == 'meas') {
       canvas.drawRect(
         rect,
-        Paint()..color = Color.alphaBlend(color.withValues(alpha: 0.28), bgColor),
+        Paint()
+          ..color = Color.alphaBlend(color.withValues(alpha: 0.28), bgColor),
       );
       canvas.drawRect(
         rect,
@@ -1377,7 +1397,8 @@ class _TimeBlockBorderPainter extends CustomPainter {
     } else if (kind == 'typed') {
       canvas.drawRect(
         rect,
-        Paint()..color = Color.alphaBlend(color.withValues(alpha: 0.13), bgColor),
+        Paint()
+          ..color = Color.alphaBlend(color.withValues(alpha: 0.13), bgColor),
       );
       final dashPaint = Paint()
         ..color = color
@@ -1714,7 +1735,9 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                                       if (r.endDay >= startDay &&
                                           r.startDay <= endDay)
                                         Positioned(
-                                          left: (r.startDay - startDay) * dayWidth,
+                                          left:
+                                              (r.startDay - startDay) *
+                                              dayWidth,
                                           top: 4,
                                           bottom: 4,
                                           width: math.max(
@@ -1795,8 +1818,7 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                                           .toSet();
                                       final bs = st.bars
                                           .where(
-                                            (b) =>
-                                                areaLanes.contains(b.laneId),
+                                            (b) => areaLanes.contains(b.laneId),
                                           )
                                           .toList();
                                       if (bs.isEmpty) {
@@ -1889,8 +1911,8 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                                                   ),
                                                 ),
                                               ),
-                                            for (final rec in st.plannerRecords
-                                                .where(
+                                            for (final rec
+                                                in st.plannerRecords.where(
                                                   (r) =>
                                                       r.laneId == lane.id &&
                                                       r.day >= startDay &&

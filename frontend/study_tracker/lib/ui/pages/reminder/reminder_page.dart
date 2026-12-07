@@ -57,10 +57,16 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  AllowWrap(child: Text(
-                    '기한을 정하면 플래너의 계획(투두)이 돼요. 리마인더와 플래너 양쪽에서 보이고, 어느 쪽에서 체크해도 같은 기록이에요.',
-                    style: TextStyle(fontSize: 13, color: c.mute, height: 1.45),
-                  )),
+                  AllowWrap(
+                    child: Text(
+                      '기한을 정하면 플래너의 계획(투두)이 돼요. 리마인더와 플래너 양쪽에서 보이고, 어느 쪽에서 체크해도 같은 기록이에요.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: c.mute,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: () async {
@@ -140,24 +146,26 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
     final todayRoutines = st.routines
         .where((r) => r.isActiveOnDay(st.todayIndex))
         .toList();
-    final dueReviews = st.reviews
-        .where(
-          (v) =>
-              v.status == .inProgress &&
-              v.dueDay != null &&
-              v.dueDay! <= st.todayIndex,
-        )
-        .toList()
-      ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
-    final upcomingReviews = st.reviews
-        .where(
-          (v) =>
-              v.status == .inProgress &&
-              v.dueDay != null &&
-              v.dueDay! > st.todayIndex,
-        )
-        .toList()
-      ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
+    final dueReviews =
+        st.reviews
+            .where(
+              (v) =>
+                  v.status == .inProgress &&
+                  v.dueDay != null &&
+                  v.dueDay! <= st.todayIndex,
+            )
+            .toList()
+          ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
+    final upcomingReviews =
+        st.reviews
+            .where(
+              (v) =>
+                  v.status == .inProgress &&
+                  v.dueDay != null &&
+                  v.dueDay! > st.todayIndex,
+            )
+            .toList()
+          ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
 
     final leftRoutine = todayRoutines.where((r) => !r.done).length;
     final leftReview = dueReviews.length;
@@ -587,10 +595,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _ReminderInputScreen extends ConsumerStatefulWidget {
-  const _ReminderInputScreen({
-    required this.branchType,
-    required this.onExit,
-  });
+  const _ReminderInputScreen({required this.branchType, required this.onExit});
 
   final String branchType;
   final VoidCallback onExit;
@@ -748,8 +753,9 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
                     label: Text('$d일'),
                     onDeleted: _intervals.length > 1
                         ? () => setState(
-                            () => _intervals =
-                                _intervals.where((x) => x != d).toList(),
+                            () => _intervals = _intervals
+                                .where((x) => x != d)
+                                .toList(),
                           )
                         : null,
                   ),

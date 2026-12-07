@@ -174,7 +174,10 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
       key: key,
       color: c.bg,
       shape: StadiumBorder(
-        side: BorderSide(color: selected ? c.sel : c.line, width: selected ? 2 : 1),
+        side: BorderSide(
+          color: selected ? c.sel : c.line,
+          width: selected ? 2 : 1,
+        ),
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -220,7 +223,12 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
     );
   }
 
-  Widget _row(AppColors c, List<Widget> children, {bool top = false, Key? key}) {
+  Widget _row(
+    AppColors c,
+    List<Widget> children, {
+    bool top = false,
+    Key? key,
+  }) {
     // 경로 줄은 지금 고른 노드(맨 끝)가 먼저 보이게
     return Container(
       key: key,
@@ -283,7 +291,9 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
               key: ValueKey('picker_kid_${n.id}'),
               label: n.name,
               dot: nodeDotColor(st, n.id),
-              count: tree.kidsOf(n.id).isEmpty ? null : tree.kidsOf(n.id).length,
+              count: tree.kidsOf(n.id).isEmpty
+                  ? null
+                  : tree.kidsOf(n.id).length,
               onTap: () => setState(() => _cur = n.id),
             ),
           Tooltip(
@@ -392,9 +402,9 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
             padding: const EdgeInsets.only(bottom: 8),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => Navigator.of(context).pop(
-                TrackerTarget(nodeId: lane.id, barId: bar.id),
-              ),
+              onTap: () => Navigator.of(
+                context,
+              ).pop(TrackerTarget(nodeId: lane.id, barId: bar.id)),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -407,7 +417,10 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                   children: [
                     Text(
                       bar.title,
-                      style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: c.ink,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -421,9 +434,8 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
           ),
         InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => Navigator.of(context).pop(
-            TrackerTarget(nodeId: lane.id),
-          ),
+          onTap: () =>
+              Navigator.of(context).pop(TrackerTarget(nodeId: lane.id)),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
@@ -499,13 +511,17 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                     _targetCtrl.text.trim().isEmpty) {
                   return;
                 }
-                ref.read(appStateProvider.notifier).addNewLaneTarget(
-                  areaName: _areaCtrl.text,
-                  middleGroup: _midCtrl.text,
-                  targetName: _targetCtrl.text,
-                );
+                ref
+                    .read(appStateProvider.notifier)
+                    .addNewLaneTarget(
+                      areaName: _areaCtrl.text,
+                      middleGroup: _midCtrl.text,
+                      targetName: _targetCtrl.text,
+                    );
                 setState(() {
-                  _cur = ref.read(appStateProvider).tree
+                  _cur = ref
+                      .read(appStateProvider)
+                      .tree
                       .rootNamed(_areaCtrl.text.trim())
                       ?.id;
                   _creatingNew = false;

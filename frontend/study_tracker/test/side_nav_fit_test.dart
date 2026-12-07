@@ -69,10 +69,12 @@ double _width(String text, TextStyle style, TextScaler scaler) {
 Map<String, ({double text, double slot, double gap, double space})> _rows(
   WidgetTester t,
 ) {
-  final out = <String, ({double text, double slot, double gap, double space})>{};
-  for (final e in find
-      .descendant(of: _nav, matching: find.byType(RichText))
-      .evaluate()) {
+  final out =
+      <String, ({double text, double slot, double gap, double space})>{};
+  for (final e
+      in find
+          .descendant(of: _nav, matching: find.byType(RichText))
+          .evaluate()) {
     final p = e.renderObject! as RenderParagraph;
     final label = p.text.toPlainText();
     final isSub = _subLabels.contains(label) && !_mainLabels.contains(label);
@@ -85,7 +87,12 @@ Map<String, ({double text, double slot, double gap, double space})> _rows(
     if (isSub) {
       // 하위 줄: Container 오른쪽 안쪽 여백까지가 이름 뒤 여백
       final box = t.renderObject<RenderBox>(
-        find.ancestor(of: find.byWidget(e.widget), matching: find.byType(Container)).first,
+        find
+            .ancestor(
+              of: find.byWidget(e.widget),
+              matching: find.byType(Container),
+            )
+            .first,
       );
       final pos = p.localToGlobal(Offset.zero);
       gap = box.localToGlobal(Offset(box.size.width, 0)).dx - pos.dx - text;
@@ -101,8 +108,7 @@ void main() {
   for (final size in const [Size(844, 390), Size(740, 360)]) {
     for (final scale in const [1.0, 1.3]) {
       final name = '${size.width.toInt()}x${size.height.toInt()} s=$scale';
-      testWidgets('가로 폰 $name: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸',
-          (t) async {
+      testWidgets('가로 폰 $name: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸', (t) async {
         await _launch(t, size, scale);
         // 가로 폰은 아이콘 레일로 시작, 펼치면 맞춘 폭
         expect(t.getSize(_nav).width, 60, reason: '처음엔 접힌 레일');
@@ -127,7 +133,11 @@ void main() {
 
         for (final MapEntry(key: label, value: r) in rows.entries) {
           expect(r.text, lessThanOrEqualTo(r.slot + 0.01), reason: '$label 잘림');
-          expect(r.gap, greaterThanOrEqualTo(r.space - 0.01), reason: '$label 뒤 여백');
+          expect(
+            r.gap,
+            greaterThanOrEqualTo(r.space - 0.01),
+            reason: '$label 뒤 여백',
+          );
         }
         // 가장 빡빡한 줄: 스페이스 한 칸 + 올림·테두리(1.5 이내)
         final tight = rows.values.map((r) => r.gap - r.space).reduce(math.min);
@@ -137,13 +147,15 @@ void main() {
     }
   }
 
-  testWidgets('하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감',
-      (t) async {
+  testWidgets('하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감', (
+    t,
+  ) async {
     await _launch(t, const Size(1280, 800), 1.0);
     final c = Theme.of(t.element(_nav)).extension<AppColors>()!;
     final nav = t.getRect(_nav);
-    final n = ProviderScope.containerOf(t.element(find.byType(StudyTrackerApp)))
-        .read(appStateProvider.notifier);
+    final n = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    ).read(appStateProvider.notifier);
     n.selectMainTab(.tracker);
     n.setTrackerSubTab(.pomo);
     await t.pump(const Duration(milliseconds: 300));
@@ -155,10 +167,16 @@ void main() {
     final sel = pill('포모도로');
     expect(t.widget<Material>(sel).color, c.pri);
     final pr = t.getRect(sel);
-    final text = t.getRect(find.descendant(of: sel, matching: find.text('포모도로')));
+    final text = t.getRect(
+      find.descendant(of: sel, matching: find.text('포모도로')),
+    );
     expect(pr.left, closeTo(text.left - 6, 0.5));
     expect(pr.right, closeTo(text.right + 6, 0.5));
-    expect(text.left - nav.left, closeTo(8 + 48, 0.5), reason: '글자는 위 메뉴 이름과 같은 자리');
+    expect(
+      text.left - nav.left,
+      closeTo(8 + 48, 0.5),
+      reason: '글자는 위 메뉴 이름과 같은 자리',
+    );
     // 같은 줄의 들여쓰기 자리(알약 왼쪽)에는 선택 색을 칠한 상자가 없다
     final colored = find.descendant(
       of: _nav,
@@ -173,7 +191,11 @@ void main() {
     for (final e in colored.evaluate()) {
       final r = t.getRect(find.byWidget(e.widget));
       if (r.center.dy < pr.top || r.center.dy > pr.bottom) continue;
-      expect(r.left, greaterThanOrEqualTo(pr.left - 0.5), reason: '들여쓰기 자리에 색 없음');
+      expect(
+        r.left,
+        greaterThanOrEqualTo(pr.left - 0.5),
+        reason: '들여쓰기 자리에 색 없음',
+      );
     }
     expect(t.widget<Material>(pill('스톱워치')).color, Colors.transparent);
 
@@ -182,9 +204,9 @@ void main() {
     await t.tapAt(Offset(nav.left + 20, sw.center.dy));
     await t.pump(const Duration(milliseconds: 300));
     expect(
-      ProviderScope.containerOf(t.element(find.byType(StudyTrackerApp)))
-          .read(appStateProvider)
-          .trackerSubTab,
+      ProviderScope.containerOf(
+        t.element(find.byType(StudyTrackerApp)),
+      ).read(appStateProvider).trackerSubTab,
       TrackerSubTab.stopwatch,
     );
     await _teardown(t);

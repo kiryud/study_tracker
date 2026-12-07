@@ -231,11 +231,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            e.key == 'none'
-                                ? '영역 없음'
-                                : st.nodePath(e.key),
-                          ),
+                          Text(e.key == 'none' ? '영역 없음' : st.nodePath(e.key)),
                           Text(
                             StudyDateUtils.formatDurationMinutes(e.value),
                             style: TextStyle(color: c.mute),
@@ -248,18 +244,12 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('세운 계획'),
-                          Text('$planCount건'),
-                        ],
+                        children: [const Text('세운 계획'), Text('$planCount건')],
                       ),
                       const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('했음'),
-                          Text('$doneCount건'),
-                        ],
+                        children: [const Text('했음'), Text('$doneCount건')],
                       ),
                     ],
                   ),
@@ -289,7 +279,9 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                                 totalMinutes: totalMinutes,
                                 topLanes: sortedLanes
                                     .take(4)
-                                    .map((e) => MapEntry(e.key, e.value.round()))
+                                    .map(
+                                      (e) => MapEntry(e.key, e.value.round()),
+                                    )
                                     .toList(),
                               ),
                             ],
@@ -513,9 +505,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                           child: Builder(
                             builder: (_) {
                               final isFuture = d > e;
-                              final val = isFuture
-                                  ? 0.0
-                                  : (dayTotals[d - s]);
+                              final val = isFuture ? 0.0 : (dayTotals[d - s]);
                               final dtObj = StudyDateUtils.dateFromDayIndex(d);
                               return Column(
                                 mainAxisAlignment: MainAxisAlignment.end,
@@ -673,11 +663,12 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            for (final rec in st.plannerRecords
-                .where((r) => r.day >= s && r.day <= e)
-                .toList()
-                .reversed
-                .take(25))
+            for (final rec
+                in st.plannerRecords
+                    .where((r) => r.day >= s && r.day <= e)
+                    .toList()
+                    .reversed
+                    .take(25))
               InkWell(
                 onTap: () {
                   notifier.navigateTo(
@@ -864,31 +855,36 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     }
     final areas = areaGroups.entries.toList();
 
-    final nodes = <({
-      String id,
-      String label,
-      String fullPath,
-      double x,
-      double y,
-      double r,
-      Color color,
-      double completion,
-    })>[
-      (
-        id: 'root',
-        label: '나',
-        fullPath: '나',
-        x: cx,
-        y: cy,
-        r: 22,
-        color: c.ink,
-        completion: _completionOf(
-          st.bars.where((b) => areaGroups.values.any(
-                (ls) => ls.any((l) => l.id == b.laneId),
-              )),
-        ),
-      ),
-    ];
+    final nodes =
+        <
+          ({
+            String id,
+            String label,
+            String fullPath,
+            double x,
+            double y,
+            double r,
+            Color color,
+            double completion,
+          })
+        >[
+          (
+            id: 'root',
+            label: '나',
+            fullPath: '나',
+            x: cx,
+            y: cy,
+            r: 22,
+            color: c.ink,
+            completion: _completionOf(
+              st.bars.where(
+                (b) => areaGroups.values.any(
+                  (ls) => ls.any((l) => l.id == b.laneId),
+                ),
+              ),
+            ),
+          ),
+        ];
     final edges = <(String, String)>[];
 
     for (int i = 0; i < areas.length; i++) {
@@ -912,9 +908,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
 
       final ls = areas[i].value;
       for (int j = 0; j < ls.length; j++) {
-        final spread = ls.length > 1
-            ? (j / (ls.length - 1) - 0.5) * 0.9
-            : 0.0;
+        final spread = ls.length > 1 ? (j / (ls.length - 1) - 0.5) * 0.9 : 0.0;
         final ang2 = ang + spread;
         final lx = cx + r2 * math.cos(ang2);
         final ly = cy + r2 * math.sin(ang2) * 0.9;
@@ -1072,10 +1066,12 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             ),
           )
         else
-          AllowWrap(child: Text(
-            '노드를 누르면 설명이 나와요. 여기서는 보기만 하고, 고치는 곳은 영역 관리예요.',
-            style: TextStyle(fontSize: 13, color: c.mute),
-          )),
+          AllowWrap(
+            child: Text(
+              '노드를 누르면 설명이 나와요. 여기서는 보기만 하고, 고치는 곳은 영역 관리예요.',
+              style: TextStyle(fontSize: 13, color: c.mute),
+            ),
+          ),
       ],
     );
   }
@@ -1178,23 +1174,23 @@ class _RetroListScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '회고',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: c.ink,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '회고',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: c.ink,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '날짜별 회고 문서 (근거 + 생각 중첩)',
-                      style: TextStyle(fontSize: 12, color: c.mute),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                      Text(
+                        '날짜별 회고 문서 (근거 + 생각 중첩)',
+                        style: TextStyle(fontSize: 12, color: c.mute),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1483,8 +1479,11 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                               conditionLabel: '이번 주 · 전체',
                               plannedCount: counts.planned,
                               doneCount: counts.done,
-                              totalMinutes:
-                                  totalMinutes(st, ws, draft.date).round(),
+                              totalMinutes: totalMinutes(
+                                st,
+                                ws,
+                                draft.date,
+                              ).round(),
                             )
                           : opt.$1 == 'memo'
                           ? const RetroUnit(kind: 'memo')

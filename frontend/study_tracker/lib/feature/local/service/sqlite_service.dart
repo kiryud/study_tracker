@@ -17,7 +17,10 @@ class SqliteService {
 
   String get currentDbFileName => _currentDbFileName;
 
-  static String dbFileNameForUser({required bool isGuest, required String uuid}) {
+  static String dbFileNameForUser({
+    required bool isGuest,
+    required String uuid,
+  }) {
     if (isGuest || uuid.isEmpty || uuid == 'guest') {
       return 'guest.db';
     }
@@ -25,7 +28,10 @@ class SqliteService {
     return 'user_$sanitized.db';
   }
 
-  Future<void> openForUser({required bool isGuest, required String uuid}) async {
+  Future<void> openForUser({
+    required bool isGuest,
+    required String uuid,
+  }) async {
     final targetName = dbFileNameForUser(isGuest: isGuest, uuid: uuid);
     if (_db != null && _currentDbFileName == targetName) {
       return;
@@ -168,11 +174,11 @@ class SqliteService {
 
     if (_db != null) {
       try {
-        await _db!.insert(
-          'app_store',
-          {'collection': collection, 'payload': encoded, 'updated_at': now},
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await _db!.insert('app_store', {
+          'collection': collection,
+          'payload': encoded,
+          'updated_at': now,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
         return;
       } catch (_) {}
     }

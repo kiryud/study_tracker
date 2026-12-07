@@ -326,10 +326,7 @@ class DigitalClockDisplay extends StatelessWidget {
     final c = context.colors;
     switch (skin) {
       case .led:
-        return _SevenSegmentLedClock(
-          text: text,
-          digitHeight: large ? 60 : 36,
-        );
+        return _SevenSegmentLedClock(text: text, digitHeight: large ? 60 : 36);
       case .nixie:
         return _NixieTubeClock(text: text, large: large);
       case .plain:
@@ -414,10 +411,7 @@ class _NixieTubeClock extends StatelessWidget {
 }
 
 class _SevenSegmentLedClock extends StatelessWidget {
-  const _SevenSegmentLedClock({
-    required this.text,
-    required this.digitHeight,
-  });
+  const _SevenSegmentLedClock({required this.text, required this.digitHeight});
 
   final String text;
   final double digitHeight;
@@ -441,9 +435,7 @@ class _SevenSegmentLedClock extends StatelessWidget {
             SizedBox(
               width: text[i] == ':' ? colonWidth : digitWidth,
               height: digitHeight,
-              child: CustomPaint(
-                painter: _LedCharPainter(char: text[i]),
-              ),
+              child: CustomPaint(painter: _LedCharPainter(char: text[i])),
             ),
           ],
         ],

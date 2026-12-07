@@ -5,8 +5,7 @@ import 'help_texts.dart';
 
 Future<void> showScreenHelpSheet(BuildContext context, String helpKey) {
   final lines =
-      screenHelpTexts[helpKey] ??
-      const ['도움말', '현재 보고 있는 화면의 사용 방법을 안내해요.'];
+      screenHelpTexts[helpKey] ?? const ['도움말', '현재 보고 있는 화면의 사용 방법을 안내해요.'];
   final title = lines.first;
   final paragraphs = lines.skip(1).toList();
 
@@ -50,14 +49,16 @@ Future<void> showScreenHelpSheet(BuildContext context, String helpKey) {
               for (final p in paragraphs)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: AllowWrap(child: Text(
-                    p,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.55,
-                      color: c.mute,
+                  child: AllowWrap(
+                    child: Text(
+                      p,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.55,
+                        color: c.mute,
+                      ),
                     ),
-                  )),
+                  ),
                 ),
               Align(
                 alignment: Alignment.centerRight,

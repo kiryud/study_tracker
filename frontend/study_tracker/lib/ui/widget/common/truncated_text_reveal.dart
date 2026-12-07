@@ -138,10 +138,7 @@ class _TruncatedTextRevealState extends State<TruncatedTextReveal> {
           _hide();
         },
         child: Stack(
-          children: [
-            widget.child,
-            if (_text != null) _bubble(context, _text!),
-          ],
+          children: [widget.child, if (_text != null) _bubble(context, _text!)],
         ),
       ),
     );

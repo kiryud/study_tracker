@@ -100,7 +100,8 @@ class MinWidthFrame extends StatelessWidget {
 }
 
 extension BuildContextExtensions on BuildContext {
-  AppColors get colors => Theme.of(this).extension<AppColors>() ?? AppColors.light;
+  AppColors get colors =>
+      Theme.of(this).extension<AppColors>() ?? AppColors.light;
 
   Size get screenSize => MediaQuery.sizeOf(this);
   double get screenWidth => screenSize.width;
@@ -143,14 +144,9 @@ extension BuildContextExtensions on BuildContext {
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.ink,
         width: isTablet ? 400 : null,
-        margin: isTablet
-            ? null
-            : const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        margin: isTablet ? null : const EdgeInsets.fromLTRB(12, 0, 12, 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        content: Text(
-          message,
-          style: TextStyle(color: c.bg, fontSize: 14),
-        ),
+        content: Text(message, style: TextStyle(color: c.bg, fontSize: 14)),
         action: (actionLabel != null && onAction != null)
             ? SnackBarAction(
                 label: actionLabel,

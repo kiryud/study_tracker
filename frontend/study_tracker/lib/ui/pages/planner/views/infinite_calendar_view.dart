@@ -141,9 +141,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('가로 접힘 초기화'),
-        content: const Text(
-          '접어 둔 영역, 분류, 대상을 모두 펼쳐요. 분류 줄 수와 달력 접기는 그대로예요.',
-        ),
+        content: const Text('접어 둔 영역, 분류, 대상을 모두 펼쳐요. 분류 줄 수와 달력 접기는 그대로예요.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -209,8 +207,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
     if (_lastUnit != null && _lastUnit != st.infiniteUnit) {
       final newModel = _InfiniteRowModel.of(st.infiniteUnit);
-      final targetOffset =
-          (newModel.rowOfDay(_topAnchoredDay) * cellSize).clamp(0.0, 999999.0);
+      final targetOffset = (newModel.rowOfDay(_topAnchoredDay) * cellSize)
+          .clamp(0.0, 999999.0);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_vCalCtrl.hasClients) _vCalCtrl.jumpTo(targetOffset);
         if (_vLaneCtrl.hasClients) _vLaneCtrl.jumpTo(targetOffset);
@@ -229,10 +227,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
     // 화면 맨 윗줄 날짜 기준 기간별 우선순위 정렬 및 기간 밖 영역 소멸 계산
     final visibleRowsEstimate = (context.screenHeight / cellSize).ceil();
-    final topRow = (rowModel.rowOfDay(_topAnchoredDay)).clamp(
-      0,
-      rowModel.rowCount - 1,
-    );
+    final topRow = (rowModel.rowOfDay(
+      _topAnchoredDay,
+    )).clamp(0, rowModel.rowCount - 1);
     final bottomRow = (topRow + visibleRowsEstimate).clamp(
       0,
       rowModel.rowCount - 1,
@@ -268,168 +265,168 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.0,
               child: Stack(
-              children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final rightViewportW = (constraints.maxWidth - calWidth)
-                        .clamp(90.0, 4000.0);
-                    final totalLaneWidth = math.max(
-                      layout.totalWidth,
-                      rightViewportW,
-                    );
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final rightViewportW = (constraints.maxWidth - calWidth)
+                          .clamp(90.0, 4000.0);
+                      final totalLaneWidth = math.max(
+                        layout.totalWidth,
+                        rightViewportW,
+                      );
 
-                    return Column(
-                      children: [
-                        // 1) 상단 고정 헤더 행 (왼쪽 달력 머리 + 오른쪽 분류 머리)
-                        SizedBox(
-                          height: headerHeight,
-                          child: Row(
-                            children: [
-                              _buildLeftCalendarHeader(
-                                context,
-                                c,
-                                st,
-                                notifier,
-                                calCols,
-                                calWidth,
-                                headerRows,
-                                isWeekUnit,
-                              ),
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  controller: _hHeaderCtrl,
-                                  scrollDirection: Axis.horizontal,
-                                  child: SizedBox(
-                                    width: totalLaneWidth,
-                                    height: headerHeight,
-                                    child: _buildClassificationHeader(
-                                      c,
-                                      st,
-                                      notifier,
-                                      layout,
-                                      headerRows,
-                                      totalLaneWidth,
-                                    ),
-                                  ),
+                      return Column(
+                        children: [
+                          // 1) 상단 고정 헤더 행 (왼쪽 달력 머리 + 오른쪽 분류 머리)
+                          SizedBox(
+                            height: headerHeight,
+                            child: Row(
+                              children: [
+                                _buildLeftCalendarHeader(
+                                  context,
+                                  c,
+                                  st,
+                                  notifier,
+                                  calCols,
+                                  calWidth,
+                                  headerRows,
+                                  isWeekUnit,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // 2) 본문 스크롤 영역 (왼쪽 고정 달력·특이사항 열 + 오른쪽 가로·세로 레인)
-                        Expanded(
-                          child: Row(
-                            children: [
-                              // 왼쪽 달력 + 특이사항 열 (핀치/Ctrl+휠 시 단위 전환)
-                              Listener(
-                                onPointerSignal: (ev) {
-                                  if (ev is PointerScrollEvent &&
-                                      (HardwareKeyboard
-                                              .instance
-                                              .isControlPressed ||
-                                          HardwareKeyboard
-                                              .instance
-                                              .isMetaPressed)) {
-                                    notifier.stepInfiniteUnit(
-                                      ev.scrollDelta.dy < 0 ? 1 : -1,
-                                    );
-                                  }
-                                },
-                                child: GestureDetector(
-                                  onScaleStart: (_) {
-                                    _pinchBaseScale = 1.0;
-                                    _pinchTriggered = false;
-                                  },
-                                  onScaleUpdate: (d) {
-                                    if (_pinchTriggered) return;
-                                    if (d.scale / _pinchBaseScale > 1.28) {
-                                      _pinchTriggered = true;
-                                      notifier.stepInfiniteUnit(1);
-                                    } else if (d.scale / _pinchBaseScale <
-                                        0.76) {
-                                      _pinchTriggered = true;
-                                      notifier.stepInfiniteUnit(-1);
-                                    }
-                                  },
-                                  child: SizedBox(
-                                    width: calWidth,
-                                    child: ListView.builder(
-                                      controller: _vCalCtrl,
-                                      itemExtent: cellSize,
-                                      itemCount: rowModel.rowCount,
-                                      itemBuilder: (ctx, rIdx) =>
-                                          _buildCalendarRow(
-                                            ctx,
-                                            c,
-                                            st,
-                                            rowModel,
-                                            rIdx,
-                                            calCols,
-                                            isWeekUnit,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              // 오른쪽 계획 레인 영역 (핀치/Ctrl+휠 시 해당 계획 열 3↔7칸 전환)
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  controller: _hBodyCtrl,
-                                  scrollDirection: Axis.horizontal,
-                                  child: SizedBox(
-                                    width: totalLaneWidth,
-                                    child: SingleChildScrollView(
-                                      controller: _vLaneCtrl,
-                                      child: _buildLanesBodyCanvas(
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    controller: _hHeaderCtrl,
+                                    scrollDirection: Axis.horizontal,
+                                    child: SizedBox(
+                                      width: totalLaneWidth,
+                                      height: headerHeight,
+                                      child: _buildClassificationHeader(
                                         c,
                                         st,
                                         notifier,
-                                        rowModel,
                                         layout,
+                                        headerRows,
                                         totalLaneWidth,
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
 
-                // 우측 상단 분류 줄 수(2줄 ↔ 3줄) 변경 꺾쇠 (첫 줄 높이에 고정)
-                Positioned(
-                  right: 12,
-                  top: (cellSize - 26) / 2,
-                  child: Material(
-                    color: c.bg,
-                    elevation: 2,
-                    shape: CircleBorder(side: BorderSide(color: c.line)),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => notifier.stepInfiniteHeaderLines(
-                        headerRows == 3 ? -1 : 1,
-                      ),
-                      child: SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: Icon(
-                          headerRows == 3
-                              ? LucideIcons.chevronUp
-                              : LucideIcons.chevronDown,
-                          size: 15,
-                          color: c.ink,
+                          // 2) 본문 스크롤 영역 (왼쪽 고정 달력·특이사항 열 + 오른쪽 가로·세로 레인)
+                          Expanded(
+                            child: Row(
+                              children: [
+                                // 왼쪽 달력 + 특이사항 열 (핀치/Ctrl+휠 시 단위 전환)
+                                Listener(
+                                  onPointerSignal: (ev) {
+                                    if (ev is PointerScrollEvent &&
+                                        (HardwareKeyboard
+                                                .instance
+                                                .isControlPressed ||
+                                            HardwareKeyboard
+                                                .instance
+                                                .isMetaPressed)) {
+                                      notifier.stepInfiniteUnit(
+                                        ev.scrollDelta.dy < 0 ? 1 : -1,
+                                      );
+                                    }
+                                  },
+                                  child: GestureDetector(
+                                    onScaleStart: (_) {
+                                      _pinchBaseScale = 1.0;
+                                      _pinchTriggered = false;
+                                    },
+                                    onScaleUpdate: (d) {
+                                      if (_pinchTriggered) return;
+                                      if (d.scale / _pinchBaseScale > 1.28) {
+                                        _pinchTriggered = true;
+                                        notifier.stepInfiniteUnit(1);
+                                      } else if (d.scale / _pinchBaseScale <
+                                          0.76) {
+                                        _pinchTriggered = true;
+                                        notifier.stepInfiniteUnit(-1);
+                                      }
+                                    },
+                                    child: SizedBox(
+                                      width: calWidth,
+                                      child: ListView.builder(
+                                        controller: _vCalCtrl,
+                                        itemExtent: cellSize,
+                                        itemCount: rowModel.rowCount,
+                                        itemBuilder: (ctx, rIdx) =>
+                                            _buildCalendarRow(
+                                              ctx,
+                                              c,
+                                              st,
+                                              rowModel,
+                                              rIdx,
+                                              calCols,
+                                              isWeekUnit,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                // 오른쪽 계획 레인 영역 (핀치/Ctrl+휠 시 해당 계획 열 3↔7칸 전환)
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    controller: _hBodyCtrl,
+                                    scrollDirection: Axis.horizontal,
+                                    child: SizedBox(
+                                      width: totalLaneWidth,
+                                      child: SingleChildScrollView(
+                                        controller: _vLaneCtrl,
+                                        child: _buildLanesBodyCanvas(
+                                          c,
+                                          st,
+                                          notifier,
+                                          rowModel,
+                                          layout,
+                                          totalLaneWidth,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+                  // 우측 상단 분류 줄 수(2줄 ↔ 3줄) 변경 꺾쇠 (첫 줄 높이에 고정)
+                  Positioned(
+                    right: 12,
+                    top: (cellSize - 26) / 2,
+                    child: Material(
+                      color: c.bg,
+                      elevation: 2,
+                      shape: CircleBorder(side: BorderSide(color: c.line)),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => notifier.stepInfiniteHeaderLines(
+                          headerRows == 3 ? -1 : 1,
+                        ),
+                        child: SizedBox(
+                          width: 26,
+                          height: 26,
+                          child: Icon(
+                            headerRows == 3
+                                ? LucideIcons.chevronUp
+                                : LucideIcons.chevronDown,
+                            size: 15,
+                            color: c.ink,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
               ),
             ),
           ),
@@ -551,9 +548,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   child: Icon(LucideIcons.rotateCcw, size: 14, color: c.mute),
                 ),
                 if (isWeekUnit)
-                  for (final wd in (st.infiniteCalExpanded
-                      ? StudyDateUtils.weekdaysKo
-                      : const ['월', '일']))
+                  for (final wd
+                      in (st.infiniteCalExpanded
+                          ? StudyDateUtils.weekdaysKo
+                          : const ['월', '일']))
                     _HeaderStaticCell(width: cellSize, label: wd)
                 else if (st.infiniteUnit == .day) ...[
                   const _HeaderStaticCell(width: cellSize, label: '일'),
@@ -657,7 +655,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                         )
                       else if (box.leafColor != null && box.width > cellSize)
                         GestureDetector(
-                          onTap: (st.selectedHeaderKey == box.key &&
+                          onTap:
+                              (st.selectedHeaderKey == box.key &&
                                   st.infiniteUnit == .week &&
                                   box.laneId != null)
                               ? () => notifier.toggleSingleLaneSevenWide(
@@ -827,14 +826,15 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         : (rowModel.rowStartDay(r), rowModel.rowEndDay(r));
 
     // 특이사항 열(사유 및 확인필요/사유필요)
-    final rowCheck = st.checks
-        .where((ck) => ck.isOpen && ck.day >= rowStart && ck.day <= rowEnd)
-        .toList()
-      ..sort(
-        (a, b) =>
-            (a.status == .needReason ? 0 : 1) -
-            (b.status == .needReason ? 0 : 1),
-      );
+    final rowCheck =
+        st.checks
+            .where((ck) => ck.isOpen && ck.day >= rowStart && ck.day <= rowEnd)
+            .toList()
+          ..sort(
+            (a, b) =>
+                (a.status == .needReason ? 0 : 1) -
+                (b.status == .needReason ? 0 : 1),
+          );
     final activeReason = st.reasons
         .where((r) => r.startDay <= rowEnd && r.endDay >= rowStart)
         .firstOrNull;
@@ -843,9 +843,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       width: cellSize,
       height: cellSize,
       decoration: BoxDecoration(
-        color: activeReason != null
-            ? c.reason.withValues(alpha: 0.24)
-            : c.bg,
+        color: activeReason != null ? c.reason.withValues(alpha: 0.24) : c.bg,
         border: Border(
           right: BorderSide(color: c.line),
           bottom: BorderSide(color: c.line),
@@ -867,8 +865,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     offset: Offset(
                       0,
                       6 -
-                          (rowIdx -
-                                  rowModel.rowOfDay(activeReason.startDay)) *
+                          (rowIdx - rowModel.rowOfDay(activeReason.startDay)) *
                               cellSize,
                     ),
                     child: AllowWrap(
@@ -1040,43 +1037,50 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               muted: true,
             ),
             _ringed(
-              ringsFor((rowStart, rowEnd), {
-                RingSide.t: rowSpan(rowIdx - 1),
-                RingSide.b: rowSpan(rowIdx + 1),
-              }),
-              Container(
-              width: cellSize * 2,
-              height: cellSize,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: (planFill != null &&
-                        rowStart <= planFill.e &&
-                        rowEnd >= planFill.s)
-                    ? planFill.color.withValues(alpha: 0.25)
-                    : c.bg,
-                border: Border(
-                  right: BorderSide(color: c.line),
-                  bottom: BorderSide(color: c.line),
-                ),
+              ringsFor(
+                (rowStart, rowEnd),
+                {
+                  RingSide.t: rowSpan(rowIdx - 1),
+                  RingSide.b: rowSpan(rowIdx + 1),
+                },
               ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: hasToday
-                    ? BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: c.pri, width: 1.5),
-                      )
-                    : null,
-                child: Text(
-                  '${dObj.month}월',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: hasToday ? FontWeight.w700 : FontWeight.w400,
-                    color: c.ink,
+              Container(
+                width: cellSize * 2,
+                height: cellSize,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color:
+                      (planFill != null &&
+                          rowStart <= planFill.e &&
+                          rowEnd >= planFill.s)
+                      ? planFill.color.withValues(alpha: 0.25)
+                      : c.bg,
+                  border: Border(
+                    right: BorderSide(color: c.line),
+                    bottom: BorderSide(color: c.line),
+                  ),
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: hasToday
+                      ? BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: c.pri, width: 1.5),
+                        )
+                      : null,
+                  child: Text(
+                    '${dObj.month}월',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: hasToday ? FontWeight.w700 : FontWeight.w400,
+                      color: c.ink,
+                    ),
                   ),
                 ),
               ),
-            ),
             ),
             specialCell,
           ],
@@ -1091,39 +1095,45 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       child: Row(
         children: [
           _ringed(
-            ringsFor((rowStart, rowEnd), {
-              RingSide.t: rowSpan(rowIdx - 1),
-              RingSide.b: rowSpan(rowIdx + 1),
-            }),
-            Container(
-            width: cellSize * 4,
-            height: cellSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.bg,
-              border: Border(
-                right: BorderSide(color: c.line),
-                bottom: BorderSide(color: c.line),
-              ),
+            ringsFor(
+              (rowStart, rowEnd),
+              {
+                RingSide.t: rowSpan(rowIdx - 1),
+                RingSide.b: rowSpan(rowIdx + 1),
+              },
             ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              decoration: hasToday
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: c.pri, width: 1.5),
-                    )
-                  : null,
-              child: Text(
-                '${dObj.year}년',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: hasToday ? FontWeight.w700 : FontWeight.w500,
-                  color: c.ink,
+            Container(
+              width: cellSize * 4,
+              height: cellSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.bg,
+                border: Border(
+                  right: BorderSide(color: c.line),
+                  bottom: BorderSide(color: c.line),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
+                decoration: hasToday
+                    ? BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: c.pri, width: 1.5),
+                      )
+                    : null,
+                child: Text(
+                  '${dObj.year}년',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: hasToday ? FontWeight.w700 : FontWeight.w500,
+                    color: c.ink,
+                  ),
                 ),
               ),
             ),
-          ),
           ),
           specialCell,
         ],
@@ -1298,21 +1308,22 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     cellSize,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: areaColorOf(st, g.areaName).withValues(
-                      alpha: 0.14,
-                    ),
+                    color: areaColorOf(st, g.areaName).withValues(alpha: 0.14),
                     border: Border.all(
-                      color: areaColorOf(st, g.areaName).withValues(
-                        alpha: 0.65,
-                      ),
+                      color: areaColorOf(
+                        st,
+                        g.areaName,
+                      ).withValues(alpha: 0.65),
                       width: st.selectedHeaderKey == 'A:${g.areaName}' ? 2 : 1,
                     ),
                   ),
                   child: Column(
                     children: [
-                      for (int r = rowModel.rowOfDay(g.span!.s);
-                          r <= rowModel.rowOfDay(g.span!.e);
-                          r++)
+                      for (
+                        int r = rowModel.rowOfDay(g.span!.s);
+                        r <= rowModel.rowOfDay(g.span!.e);
+                        r++
+                      )
                         Expanded(
                           child: Center(
                             child: Text(
@@ -1433,10 +1444,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Container(
-                    height: 2,
-                    color: c.ink.withValues(alpha: 0.28),
-                  ),
+                  Container(height: 2, color: c.ink.withValues(alpha: 0.28)),
                   Positioned(
                     right: 6,
                     top: -9,
@@ -1491,7 +1499,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
     final isSelected = st.selectedBarId == bar.id;
     final laneColor = AppColors.parseHex(lane.colorHex);
-    final progress = bar.total > 0 ? (bar.done / bar.total).clamp(0.0, 1.0) : 0.0;
+    final progress = bar.total > 0
+        ? (bar.done / bar.total).clamp(0.0, 1.0)
+        : 0.0;
 
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 260),
@@ -1631,7 +1641,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       line,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, color: c.mute, height: 1.5),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: c.mute,
+                        height: 1.5,
+                      ),
                     ),
                   if (selectedBar.total > 0) ...[
                     const SizedBox(height: 8),
@@ -1706,7 +1720,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               const SizedBox(width: 6),
               if (openChecks.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: c.amberC,
                     borderRadius: BorderRadius.circular(999),
@@ -1771,10 +1788,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           for (final r in st.reasons)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: AllowWrap(child: Text(
-                '• ${r.text} (${StudyDateUtils.formatMonthDay(r.startDay)}${r.endDay > r.startDay ? '~${StudyDateUtils.dateFromDayIndex(r.endDay).day}일' : ''})',
-                style: TextStyle(fontSize: 12.5, color: c.mute),
-              )),
+              child: AllowWrap(
+                child: Text(
+                  '• ${r.text} (${StudyDateUtils.formatMonthDay(r.startDay)}${r.endDay > r.startDay ? '~${StudyDateUtils.dateFromDayIndex(r.endDay).day}일' : ''})',
+                  style: TextStyle(fontSize: 12.5, color: c.mute),
+                ),
+              ),
             ),
         ],
       ),
@@ -2122,7 +2141,8 @@ class _InfiniteGridLayout {
       final innerOrder = priority?.innerLaneOrder[areaName];
       if (innerOrder != null) {
         lanes.sort(
-          (a, b) => innerOrder.indexOf(a.id).compareTo(innerOrder.indexOf(b.id)),
+          (a, b) =>
+              innerOrder.indexOf(a.id).compareTo(innerOrder.indexOf(b.id)),
         );
       }
 
@@ -2483,7 +2503,10 @@ class _PlanBarPolygonPainter extends CustomPainter {
       final q = (d.month - 1) ~/ 3;
       return isEnd ? 2 * q + 2 : 2 * q;
     }
-    final f = math.min(7, (((d.month - 1) + (d.day - 1) / 31.0) * 8 / 12).floor());
+    final f = math.min(
+      7,
+      (((d.month - 1) + (d.day - 1) / 31.0) * 8 / 12).floor(),
+    );
     return isEnd ? f + 1 : f;
   }
 

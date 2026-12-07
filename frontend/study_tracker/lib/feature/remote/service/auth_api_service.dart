@@ -40,9 +40,12 @@ class AuthApiService {
           UserAccount(
             uuid: (body['uuid'] as String?) ?? _uuid.v7(),
             userId: id.trim(),
-            nickname: (body['nick'] as String?) ??
+            nickname:
+                (body['nick'] as String?) ??
                 (nickname.trim().isEmpty ? id.trim() : nickname.trim()),
-            email: email.trim().isEmpty ? '${id.trim()}@studytracker.local' : email.trim(),
+            email: email.trim().isEmpty
+                ? '${id.trim()}@studytracker.local'
+                : email.trim(),
             isGuest: false,
             lastSyncLabel: '방금 가입 및 연동됨',
           ),

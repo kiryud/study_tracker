@@ -75,7 +75,10 @@ void main() {
       final sid = st().activeRun!.sessionId;
       n.advance(10);
       n.stopActiveTimer();
-      n.finalizeStopResult(registerToPlanner: true, chosenTarget: st().pendingStopResult!.target);
+      n.finalizeStopResult(
+        registerToPlanner: true,
+        chosenTarget: st().pendingStopResult!.target,
+      );
       final logs = _session(st(), sid);
       expect(logs, hasLength(1));
       expect(logs.single.nodeId, 'n_math');
@@ -97,11 +100,17 @@ void main() {
       expect(segs[1].startMs, segs[0].endMs, reason: '끊긴 자리에서 바로 이어짐');
       expect(segs.map((s) => s.seconds), [300, 420]);
 
-      n.finalizeStopResult(registerToPlanner: false, chosenTarget: st().pendingStopResult!.target);
+      n.finalizeStopResult(
+        registerToPlanner: false,
+        chosenTarget: st().pendingStopResult!.target,
+      );
       final logs = _session(st(), sid);
       expect(logs.map((r) => r.nodeId), ['math', 'mathp']);
       expect(logs.map((r) => r.sessionId).toSet(), {sid});
-      expect(logs.any((r) => r.nodeId == 'n_math' || r.nodeId == 'A:수능'), isFalse);
+      expect(
+        logs.any((r) => r.nodeId == 'n_math' || r.nodeId == 'A:수능'),
+        isFalse,
+      );
       await _teardown(t);
     });
 
@@ -147,7 +156,9 @@ void main() {
       n.advance(1);
       n.stopActiveTimer();
       final res = st().pendingStopResult!;
-      final lv = {for (final l in levelTimes(st().tree, res.segments)) l.node.id: l};
+      final lv = {
+        for (final l in levelTimes(st().tree, res.segments)) l.node.id: l,
+      };
       expect(lv['n_math']!.seconds, 12 * 60);
       expect(lv['n28']!.seconds, 15 * 60);
       expect(lv['A:수능']!.seconds, 15 * 60);
@@ -156,9 +167,10 @@ void main() {
       // 루트들의 합 = 전체
       expect(lv['A:수능']!.seconds + lv['A:운동']!.seconds, res.totalSeconds);
       // 트리 순서(깊이 우선)
-      expect(levelTimes(st().tree, res.segments).map((l) => l.node.id).toList(), [
-        'A:수능', 'n28', 'n_math', 'math', 'mathp', 'eng', 'A:운동', 'gym',
-      ]);
+      expect(
+        levelTimes(st().tree, res.segments).map((l) => l.node.id).toList(),
+        ['A:수능', 'n28', 'n_math', 'math', 'mathp', 'eng', 'A:운동', 'gym'],
+      );
       await _teardown(t);
     });
 
@@ -173,7 +185,10 @@ void main() {
       n.advance(2);
       n.stopActiveTimer();
       final res = st().pendingStopResult!;
-      expect(res.segments.map((s) => (s.nodeId, s.seconds)), [('math', 180), ('math', 120)]);
+      expect(res.segments.map((s) => (s.nodeId, s.seconds)), [
+        ('math', 180),
+        ('math', 120),
+      ]);
       expect(res.totalSeconds, 300, reason: '구간 합 = 잰 시간');
       await _teardown(t);
     });
@@ -218,15 +233,26 @@ void main() {
       await _settle(t);
       final ids = ['A:수능', 'n28', 'n_math', 'mathp'];
       // 줄 안 이름 글자의 왼쪽(줄 상자는 margin까지 포함해 재면 같음)
-      double nameLeft(String id) => t.getRect(find.descendant(
-        of: find.byKey(ValueKey('level_row_$id')),
-        matching: find.byType(Text),
-      ).first).left;
+      double nameLeft(String id) => t
+          .getRect(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey('level_row_$id')),
+                  matching: find.byType(Text),
+                )
+                .first,
+          )
+          .left;
       final lefts = [for (final id in ids) nameLeft(id)];
       for (var i = 1; i < lefts.length; i++) {
-        expect(lefts[i] - lefts[i - 1], closeTo(18, 0.5), reason: '한 계층에 18씩 들여씀');
+        expect(
+          lefts[i] - lefts[i - 1],
+          closeTo(18, 0.5),
+          reason: '한 계층에 18씩 들여씀',
+        );
       }
-      String time(String id) => t.widget<Text>(find.byKey(ValueKey('level_time_$id'))).data!;
+      String time(String id) =>
+          t.widget<Text>(find.byKey(ValueKey('level_time_$id'))).data!;
       expect(time('A:수능'), '07:00');
       expect(time('n_math'), '07:00');
       expect(time('mathp'), '02:00');
@@ -413,10 +439,16 @@ void main() {
       for (final id in ['A:수능', 'n28', 'n_math', 'math', 'mathp']) {
         expect(find.byKey(ValueKey('result_level_$id')), findsOneWidget);
       }
-      double nameLeft(String id) => t.getRect(find.descendant(
-        of: find.byKey(ValueKey('result_level_$id')),
-        matching: find.byType(Text),
-      ).first).left;
+      double nameLeft(String id) => t
+          .getRect(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey('result_level_$id')),
+                  matching: find.byType(Text),
+                )
+                .first,
+          )
+          .left;
       expect(nameLeft('mathp') - nameLeft('A:수능'), closeTo(3 * 14, 0.5));
       await t.tap(find.text('등록 없이 넘기기'));
       await _settle(t);
@@ -430,12 +462,22 @@ void main() {
   });
 
   group('v3 → v4 마이그레이션', () {
-    Map<String, dynamic> v3({Map<String, dynamic>? run, Map<String, dynamic>? target}) => {
+    Map<String, dynamic> v3({
+      Map<String, dynamic>? run,
+      Map<String, dynamic>? target,
+    }) => {
       'schemaVersion': 3,
       'nodes': [for (final x in TestData.seedNodes()) x.toJson()],
       'trackerTarget': target ?? {'area': '수능', 'mid': '28학년도 수능'},
       'trackerLogs': [
-        {'id': 'a', 'startMs': 0, 'endMs': 60000, 'laneId': 'math', 'area': '수능', 'barId': 'b2'},
+        {
+          'id': 'a',
+          'startMs': 0,
+          'endMs': 60000,
+          'laneId': 'math',
+          'area': '수능',
+          'barId': 'b2',
+        },
         {'id': 'b', 'startMs': 100, 'endMs': 200, 'area': '운동'},
         {'id': 'c', 'startMs': 300, 'endMs': 400},
       ],
@@ -446,7 +488,8 @@ void main() {
       final j = migrateAppStateJson(v3());
       expect(j['schemaVersion'], AppState.schemaVersion);
       final logs = [
-        for (final e in j['trackerLogs'] as List) TrackerLogEntry.fromJson(e as Map<String, dynamic>),
+        for (final e in j['trackerLogs'] as List)
+          TrackerLogEntry.fromJson(e as Map<String, dynamic>),
       ];
       expect(logs.map((r) => r.nodeId), ['math', 'A:운동', null]);
       expect(logs.map((r) => r.sessionId), ['a', 'b', 'c']);
@@ -459,39 +502,67 @@ void main() {
 
     test('대상: area+mid → 영역 아래 그 이름 노드, laneId → 그 노드', () {
       final mid = migrateAppStateJson(v3());
-      expect(TrackerTarget.fromJson(mid['trackerTarget'] as Map<String, dynamic>).nodeId, 'n28');
-      final lane = migrateAppStateJson(v3(target: {'laneId': 'mathp', 'area': '수능', 'barId': 'b9'}));
-      final tg = TrackerTarget.fromJson(lane['trackerTarget'] as Map<String, dynamic>);
+      expect(
+        TrackerTarget.fromJson(
+          mid['trackerTarget'] as Map<String, dynamic>,
+        ).nodeId,
+        'n28',
+      );
+      final lane = migrateAppStateJson(
+        v3(target: {'laneId': 'mathp', 'area': '수능', 'barId': 'b9'}),
+      );
+      final tg = TrackerTarget.fromJson(
+        lane['trackerTarget'] as Map<String, dynamic>,
+      );
       expect((tg.nodeId, tg.barId), ('mathp', 'b9'));
     });
 
     test('측정 중이던 것: 하위 대상은 버리고 지금까지를 구간 하나로', () {
-      final running = migrateAppStateJson(v3(
-        target: {'laneId': 'math'},
-        run: {
-          'startMs': 1000,
-          'paused': false,
-          'children': [{'laneId': 'mathp', 'startMs': 2000, 'pauseAccAtStartMs': 0}],
-        },
-      ));
-      final r = ActiveTimerRun.fromJson(running['activeRun'] as Map<String, dynamic>);
+      final running = migrateAppStateJson(
+        v3(
+          target: {'laneId': 'math'},
+          run: {
+            'startMs': 1000,
+            'paused': false,
+            'children': [
+              {'laneId': 'mathp', 'startMs': 2000, 'pauseAccAtStartMs': 0},
+            ],
+          },
+        ),
+      );
+      final r = ActiveTimerRun.fromJson(
+        running['activeRun'] as Map<String, dynamic>,
+      );
       expect((running['activeRun'] as Map).containsKey('children'), isFalse);
       expect(r.openSegStart, 1000);
       expect(r.segments, isEmpty);
 
-      final paused = migrateAppStateJson(v3(
-        target: {'laneId': 'math'},
-        run: {'startMs': 1000, 'paused': true, 'pausedAtMs': 61000, 'pauses': 1},
-      ));
-      final p = ActiveTimerRun.fromJson(paused['activeRun'] as Map<String, dynamic>);
+      final paused = migrateAppStateJson(
+        v3(
+          target: {'laneId': 'math'},
+          run: {
+            'startMs': 1000,
+            'paused': true,
+            'pausedAtMs': 61000,
+            'pauses': 1,
+          },
+        ),
+      );
+      final p = ActiveTimerRun.fromJson(
+        paused['activeRun'] as Map<String, dynamic>,
+      );
       expect(p.segments.single.nodeId, 'math');
       expect(p.segments.single.seconds, 60);
       expect(p.openSegStart, isNull);
     });
 
     test('다시 돌려도 같고, 불러오면 노드 경로로 보임', () {
-      final once = migrateAppStateJson(v3(run: {'startMs': 1, 'paused': false}));
-      final twice = migrateAppStateJson(jsonDecode(jsonEncode(once)) as Map<String, dynamic>);
+      final once = migrateAppStateJson(
+        v3(run: {'startMs': 1, 'paused': false}),
+      );
+      final twice = migrateAppStateJson(
+        jsonDecode(jsonEncode(once)) as Map<String, dynamic>,
+      );
       expect(jsonEncode(twice), jsonEncode(once));
       final st = AppState.initial().mergePersisted(v3());
       expect(st.formatTargetPath(st.trackerTarget), '수능 › 28학년도 수능');

@@ -33,10 +33,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _handleLogin() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final res = await ref.read(appStateProvider.notifier).login(
-      id: _idCtrl.text,
-      password: _pwCtrl.text,
-    );
+    final res = await ref
+        .read(appStateProvider.notifier)
+        .login(id: _idCtrl.text, password: _pwCtrl.text);
     if (!mounted) return;
     setState(() => _busy = false);
 
@@ -82,11 +81,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         color: c.pri,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Icon(
-                        LucideIcons.timer,
-                        size: 34,
-                        color: c.onPri,
-                      ),
+                      child: Icon(LucideIcons.timer, size: 34, color: c.onPri),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -267,12 +262,14 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       context.showAppSnackBar('비밀번호가 서로 달라요.');
       return;
     }
-    final res = await ref.read(appStateProvider.notifier).signup(
-      id: _idCtrl.text,
-      nickname: _nickCtrl.text,
-      password: _pwCtrl.text,
-      email: _emailCtrl.text,
-    );
+    final res = await ref
+        .read(appStateProvider.notifier)
+        .signup(
+          id: _idCtrl.text,
+          nickname: _nickCtrl.text,
+          password: _pwCtrl.text,
+          email: _emailCtrl.text,
+        );
     if (!mounted) return;
     if (res is Failure<UserAccount>) {
       context.showAppSnackBar(res.message);
@@ -419,10 +416,12 @@ class _FindAccountPageState extends State<FindAccountPage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
-                  AllowWrap(child: Text(
-                    '가입할 때 적은 이메일로 아이디와 비밀번호 재설정 링크를 보내요.',
-                    style: TextStyle(fontSize: 14, color: c.mute),
-                  )),
+                  AllowWrap(
+                    child: Text(
+                      '가입할 때 적은 이메일로 아이디와 비밀번호 재설정 링크를 보내요.',
+                      style: TextStyle(fontSize: 14, color: c.mute),
+                    ),
+                  ),
                   const SizedBox(height: 18),
                   TextField(
                     controller: _emailCtrl,
@@ -437,9 +436,7 @@ class _FindAccountPageState extends State<FindAccountPage> {
                     height: 46,
                     child: FilledButton(
                       onPressed: () {
-                        context.showAppSnackBar(
-                          '메일을 보냈어요. 확인한 뒤 다시 로그인해 주세요.',
-                        );
+                        context.showAppSnackBar('메일을 보냈어요. 확인한 뒤 다시 로그인해 주세요.');
                         context.pop();
                       },
                       child: const Text('보내기'),
@@ -506,11 +503,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
       desc: ['트래커의 포모도로는 숫자 없이 원판으로 보여줘요. 집중과 휴식 시간을 정해요. 나중에 설정에서 바꿀 수 있어요.'],
       key: 'pomo',
     ),
-    (
-      title: '복습 간격',
-      desc: ['리마인더의 복습은 등록한 뒤 정한 간격마다 다시 알려줘요.'],
-      key: 'rev',
-    ),
+    (title: '복습 간격', desc: ['리마인더의 복습은 등록한 뒤 정한 간격마다 다시 알려줘요.'], key: 'rev'),
     (
       title: '공부하는 이유',
       desc: ['대시보드 맨 위 띠에 보일 문구예요. 계획이 흔들릴 때 다시 보게 돼요.'],
@@ -543,16 +536,18 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
         .where((n) => n > 0)
         .toList();
 
-    await ref.read(appStateProvider.notifier).applyOnboardingSettings(
-      theme: _theme,
-      weekStart: _weekStartCtrl.text,
-      dayStart: _dayStartCtrl.text,
-      firstAreaName: _areaCtrl.text,
-      focusMin: int.tryParse(_focusCtrl.text.trim()),
-      breakMin: int.tryParse(_breakCtrl.text.trim()),
-      reviewIntervals: intervals.isEmpty ? null : intervals,
-      motivationQuote: _quoteCtrl.text,
-    );
+    await ref
+        .read(appStateProvider.notifier)
+        .applyOnboardingSettings(
+          theme: _theme,
+          weekStart: _weekStartCtrl.text,
+          dayStart: _dayStartCtrl.text,
+          firstAreaName: _areaCtrl.text,
+          focusMin: int.tryParse(_focusCtrl.text.trim()),
+          breakMin: int.tryParse(_breakCtrl.text.trim()),
+          reviewIntervals: intervals.isEmpty ? null : intervals,
+          motivationQuote: _quoteCtrl.text,
+        );
     if (!mounted) return;
     context.go(AppPage.home.path);
   }
@@ -606,30 +601,32 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                   ),
                   const SizedBox(height: 14),
                   Container(
-                      padding: const EdgeInsets.all(14),
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: c.surf,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final d in cur.desc)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: AllowWrap(child: Text(
+                    padding: const EdgeInsets.all(14),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: c.surf,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final d in cur.desc)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: AllowWrap(
+                              child: Text(
                                 d,
                                 style: TextStyle(
                                   fontSize: 14,
                                   height: 1.55,
                                   color: c.ink,
                                 ),
-                              )),
+                              ),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
+                  ),
                   _buildControl(cur.key),
                   const SizedBox(height: 24),
                   Row(
