@@ -234,11 +234,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       0,
       rowModel.rowCount - 1,
     );
-    final priorityRule = st.priorityAtDay(_topAnchoredDay);
     final layout = _InfiniteGridLayout.compute(
       st: st,
       rowModel: rowModel,
-      priority: priorityRule,
+      anchorDay: _topAnchoredDay,
       topRow: topRow,
       bottomRow: bottomRow,
       cellSize: cellSize,
@@ -2086,7 +2085,7 @@ class _InfiniteGridLayout {
   static _InfiniteGridLayout compute({
     required AppState st,
     required _InfiniteRowModel rowModel,
-    required PeriodPriorityRule? priority,
+    required int anchorDay,
     required int topRow,
     required int bottomRow,
     required double cellSize,
@@ -2116,12 +2115,10 @@ class _InfiniteGridLayout {
       areaMap.putIfAbsent(l.area, () => []).add(l);
     }
     final areaNames = areaMap.keys.toList()
-      ..sort((a, b) {
-        final order = priority?.areaOrder ?? const <String>[];
-        final ra = order.indexOf(a);
-        final rb = order.indexOf(b);
-        return (ra < 0 ? 99 : ra).compareTo(rb < 0 ? 99 : rb);
-      });
+      ..sort(
+        (a, b) =>
+            st.areaRankAt(anchorDay, a).compareTo(st.areaRankAt(anchorDay, b)),
+      );
 
     ({int s, int e})? spanForLanes(Iterable<String> laneIds) {
       final idSet = laneIds.toSet();
@@ -2138,7 +2135,10 @@ class _InfiniteGridLayout {
 
     for (final areaName in areaNames) {
       final lanes = [...areaMap[areaName]!];
-      final innerOrder = priority?.innerLaneOrder[areaName];
+      final rootId = st.tree.rootNamed(areaName)?.id;
+      final innerOrder = rootId == null
+          ? null
+          : st.priorityAtDay(anchorDay)?.innerLaneOrder[rootId];
       if (innerOrder != null) {
         lanes.sort(
           (a, b) =>

@@ -600,8 +600,9 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            for (final (idx, area)
-                in (curPriority?.areaOrder ?? const <String>[]).indexed)
+            for (final (idx, area) in [
+              for (final r in st.areaRootsAt(e)) r.name,
+            ].indexed)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
@@ -622,7 +623,12 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                     const SizedBox(width: 8),
                     SizedBox(
                       width: 64,
-                      child: Text(area, style: TextStyle(color: c.ink)),
+                      child: Text(
+                        area,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: c.ink),
+                      ),
                     ),
                     Expanded(
                       child: ClipRRect(

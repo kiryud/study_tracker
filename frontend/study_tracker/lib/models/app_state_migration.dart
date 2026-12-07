@@ -15,6 +15,49 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 7) j = _v6ToV7(j);
   if (version < 8) j = _v7ToV8(j);
   if (version < 9) j = _v8ToV9(j);
+  if (version < 10) j = _v9ToV10(j);
+  return j;
+}
+
+/// 9 → 10: 영역을 이름 글자 대신 루트 노드 id로 가리킨다. 기간 우선순위의
+/// 영역 순서(areaOrder)·안쪽 순서 키(innerLaneOrder), 영역 타이머(areaTimers)의
+/// 키와 areaName → rootId. 이름이 같은 루트가 없으면 그 항목을 버린다.
+Map<String, dynamic> _v9ToV10(Map<String, dynamic> j) {
+  final rootIdByName = <String, String>{};
+  for (final n in (j['nodes'] as List?) ?? const []) {
+    final m = n as Map;
+    if (m['parentId'] == null) {
+      rootIdByName.putIfAbsent(m['name'] as String, () => m['id'] as String);
+    }
+  }
+  final rules = j['periodPriorities'];
+  if (rules is List) {
+    j['periodPriorities'] = [
+      for (final r in rules)
+        {
+          ...Map<String, dynamic>.from(r as Map),
+          'areaOrder': [
+            for (final name in (r['areaOrder'] as List?) ?? const [])
+              ?rootIdByName[name],
+          ],
+          'innerLaneOrder': {
+            for (final e in ((r['innerLaneOrder'] as Map?) ?? const {}).entries)
+              ?rootIdByName[e.key]: e.value,
+          },
+        },
+    ];
+  }
+  final timers = j['areaTimers'];
+  if (timers is Map) {
+    j['areaTimers'] = {
+      for (final e in timers.entries)
+        ?rootIdByName[e.key]: {
+          ...Map<String, dynamic>.from(e.value as Map)..remove('areaName'),
+          'rootId': rootIdByName[e.key],
+        },
+    };
+  }
+  j['schemaVersion'] = 10;
   return j;
 }
 

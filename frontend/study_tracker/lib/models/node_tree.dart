@@ -188,6 +188,22 @@ class NodeTree {
 
   List<TreeNode> get roots => kidsOf(null);
 
+  /// [parentId] 아래 하위의 순서를 [ids] 순서로 바꾼 노드 목록([ids]에 없는
+  /// 하위는 원래 순서대로 뒤에)
+  List<TreeNode> withKidsOrder(String? parentId, List<String> ids) {
+    final kids = allKidsOf(parentId);
+    int rank(TreeNode n) {
+      final i = ids.indexOf(n.id);
+      return i < 0 ? ids.length + kids.indexOf(n) : i;
+    }
+
+    final orderOf = {for (final k in kids) k.id: rank(k)};
+    return [
+      for (final n in nodes)
+        orderOf.containsKey(n.id) ? n.copyWith(order: orderOf[n.id]) : n,
+    ];
+  }
+
   /// 루트부터 [id]까지 (자기 포함)
   List<TreeNode> ancestors(String? id) {
     final out = <TreeNode>[];

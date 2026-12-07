@@ -107,29 +107,29 @@ class LaneTarget {
   );
 }
 
-/// 영역(1층 루트 노드) 타이머 기본값 및 메타데이터
+/// 영역(1층 루트 노드) 타이머 기본값. 루트 노드 id로 찾는다.
 class AreaRootTimer {
   const AreaRootTimer({
-    required this.areaName,
+    required this.rootId,
     this.isOverridden = false,
     this.focusMin,
     this.breakMin,
   });
 
-  final String areaName;
+  final String rootId;
   final bool isOverridden;
   final int? focusMin;
   final int? breakMin;
 
   Map<String, dynamic> toJson() => {
-    'areaName': areaName,
+    'rootId': rootId,
     'isOverridden': isOverridden,
     'focusMin': focusMin,
     'breakMin': breakMin,
   };
 
   factory AreaRootTimer.fromJson(Map<String, dynamic> j) => AreaRootTimer(
-    areaName: j['areaName'] as String,
+    rootId: j['rootId'] as String,
     isOverridden: (j['isOverridden'] as bool?) ?? false,
     focusMin: j['focusMin'] as int?,
     breakMin: j['breakMin'] as int?,
@@ -363,7 +363,11 @@ class PeriodPriorityRule {
   final String name;
   final int startDay;
   final int endDay;
+
+  /// 영역(루트 노드 id) 순서. 없는 루트는 트리 순서대로 뒤에.
   final List<String> areaOrder;
+
+  /// 영역(루트 노드 id)마다 그 안 대상(줄 id) 순서
   final Map<String, List<String>> innerLaneOrder;
 
   PeriodPriorityRule copyWith({

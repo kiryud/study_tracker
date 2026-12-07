@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "nodes": [
     {
       "id": "A:수능",
@@ -931,12 +931,12 @@
       "startDay": 0,
       "endDay": 731,
       "areaOrder": [
-        "수능",
-        "운동",
-        "취미"
+        "A:수능",
+        "A:운동",
+        "A:취미"
       ],
       "innerLaneOrder": {
-        "취미": [
+        "A:취미": [
           "piano",
           "read",
           "trip"
@@ -949,12 +949,12 @@
       "startDay": 732,
       "endDay": 790,
       "areaOrder": [
-        "입시",
-        "취미",
-        "운동"
+        "A:입시",
+        "A:취미",
+        "A:운동"
       ],
       "innerLaneOrder": {
-        "취미": [
+        "A:취미": [
           "trip",
           "piano",
           "read"
@@ -967,11 +967,11 @@
       "startDay": 791,
       "endDay": 1000000,
       "areaOrder": [
-        "취미",
-        "운동"
+        "A:취미",
+        "A:운동"
       ],
       "innerLaneOrder": {
-        "취미": [
+        "A:취미": [
           "read",
           "piano",
           "trip"

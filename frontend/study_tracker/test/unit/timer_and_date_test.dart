@@ -42,9 +42,10 @@ void main() {
 
     test('노드 -> 부모 영역 -> 설정 기본값 순서로 집중·휴식 시간을 상속한다', () {
       final lanes = TestData.sampleLanes();
+      final rootId = NodeTree(TestData.seedNodes()).rootNamed('수능')!.id;
       final areaTimers = {
-        '수능': const AreaRootTimer(
-          areaName: '수능',
+        rootId: AreaRootTimer(
+          rootId: rootId,
           isOverridden: true,
           focusMin: 50,
           breakMin: 10,

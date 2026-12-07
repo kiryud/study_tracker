@@ -35,7 +35,7 @@ class TimerService {
         );
       }
       if (n.isRoot) {
-        final t = areaTimers[n.name];
+        final t = areaTimers[n.id];
         if (t != null &&
             t.isOverridden &&
             t.focusMin != null &&

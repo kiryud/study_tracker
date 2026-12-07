@@ -145,7 +145,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 9;
+  static const schemaVersion = 10;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -379,6 +379,33 @@ class AppState {
       if (l.id == id) return l;
     }
     return null;
+  }
+
+  /// 그날 영역(트리 루트) 순서: 그날 기간 우선순위 규칙의 순서, 규칙에 없는
+  /// 루트(새로 만든 영역 등)는 트리 순서대로 뒤에. 영역을 그리는 곳은 모두 이것.
+  List<TreeNode> areaRootsAt(int dayIndex) {
+    final order = priorityAtDay(dayIndex)?.areaOrder ?? const <String>[];
+    int rank(TreeNode r) {
+      final i = order.indexOf(r.id);
+      return i < 0 ? order.length : i;
+    }
+
+    final roots = tree.roots;
+    return [
+      for (final (_, r)
+          in ([for (final (i, r) in roots.indexed) (i, r)]..sort((a, b) {
+            final c = rank(a.$2).compareTo(rank(b.$2));
+            return c != 0 ? c : a.$1.compareTo(b.$1);
+          })))
+        r,
+    ];
+  }
+
+  /// 영역(루트) 이름의 순위(그날 기준). 루트가 아닌 이름은 맨 뒤.
+  int areaRankAt(int dayIndex, String areaName) {
+    final roots = areaRootsAt(dayIndex);
+    final i = roots.indexWhere((r) => r.name == areaName);
+    return i < 0 ? roots.length : i;
   }
 
   /// 그날의 기간 우선순위. 걸치는 것이 없으면 첫 규칙, 규칙이 없으면 null.

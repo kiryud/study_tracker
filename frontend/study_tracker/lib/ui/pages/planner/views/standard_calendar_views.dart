@@ -1493,18 +1493,16 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
     final leftLabelW = context.bodyWindowSize.isCompact ? 112.0 : 164.0;
     const rowHeight = 34.0;
 
-    final priority = st.priorityAtDay(st.todayIndex);
     final areaGroups = <String, List<LaneTarget>>{};
     for (final l in st.lanes.where((x) => !x.isHidden)) {
       areaGroups.putIfAbsent(l.area, () => []).add(l);
     }
     final orderedAreas = areaGroups.keys.toList()
-      ..sort((a, b) {
-        final order = priority?.areaOrder ?? const <String>[];
-        final ra = order.indexOf(a);
-        final rb = order.indexOf(b);
-        return (ra < 0 ? 99 : ra).compareTo(rb < 0 ? 99 : rb);
-      });
+      ..sort(
+        (a, b) => st
+            .areaRankAt(st.todayIndex, a)
+            .compareTo(st.areaRankAt(st.todayIndex, b)),
+      );
 
     final selectedBar = st.selectedBarId == null
         ? null

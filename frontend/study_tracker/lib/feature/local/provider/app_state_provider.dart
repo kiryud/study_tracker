@@ -512,33 +512,39 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 구조 편집에서 영역을 끌어 순서 바꾸기([AppState.areaRootsAt] 기준 위치).
+  /// 오늘 걸친 기간 우선순위 규칙이 있으면 그 규칙에, 없으면 트리 루트 순서에.
   void reorderAreaPriorityInCurrentPeriod(int oldIndex, int newIndex) {
-    final rule = state.priorityAtDay(state.todayIndex);
-    if (rule == null) return;
-    final list = [...rule.areaOrder];
-    if (oldIndex < 0 || oldIndex >= list.length) return;
+    final ids = [for (final r in state.areaRootsAt(state.todayIndex)) r.id];
+    if (oldIndex < 0 || oldIndex >= ids.length) return;
     if (newIndex > oldIndex) newIndex -= 1;
-    final item = list.removeAt(oldIndex);
-    list.insert(newIndex.clamp(0, list.length), item);
+    ids.insert(newIndex.clamp(0, ids.length - 1), ids.removeAt(oldIndex));
 
-    final updatedRules = state.periodPriorities
-        .map((p) => p.id == rule.id ? p.copyWith(areaOrder: list) : p)
-        .toList();
-    state = state.copyWith(periodPriorities: updatedRules);
+    final rule = state.priorityAtDay(state.todayIndex);
+    if (rule != null) {
+      state = state.copyWith(
+        periodPriorities: [
+          for (final p in state.periodPriorities)
+            p.id == rule.id ? p.copyWith(areaOrder: ids) : p,
+        ],
+      );
+    } else {
+      state = state.copyWith(nodes: state.tree.withKidsOrder(null, ids));
+    }
     _persist();
   }
 
-  /// ver.1.0.1: 영역(부모) 타이머 기본값 설정 (플래그가 없는 자손 노드는 자동으로 이 값을 따름)
+  /// 영역 루트 타이머 기본값 설정(직접 고치지 않은 자손은 이 값을 따름)
   void setAreaTimerOverride({
-    required String areaName,
+    required String rootId,
     required int focusMin,
     required int breakMin,
   }) {
     state = state.copyWith(
       areaTimers: {
         ...state.areaTimers,
-        areaName: AreaRootTimer(
-          areaName: areaName,
+        rootId: AreaRootTimer(
+          rootId: rootId,
           isOverridden: true,
           focusMin: focusMin,
           breakMin: breakMin,
@@ -548,9 +554,8 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void resetAreaTimerToDefault(String areaName) {
-    final map = {...state.areaTimers}..remove(areaName);
-    state = state.copyWith(areaTimers: map);
+  void resetAreaTimerToDefault(String rootId) {
+    state = state.copyWith(areaTimers: {...state.areaTimers}..remove(rootId));
     _persist();
   }
 

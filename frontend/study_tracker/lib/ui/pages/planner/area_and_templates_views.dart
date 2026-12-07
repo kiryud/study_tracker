@@ -388,21 +388,26 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     final notifier = ref.read(appStateProvider.notifier);
     final timerSvc = ref.watch(timerServiceProvider);
     final curPeriod = st.priorityAtDay(st.todayIndex);
+    // 트리 루트 전부(새로 만든 영역 포함), 그날 우선순위 순서
+    final roots = st.areaRootsAt(st.todayIndex);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 56),
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              curPeriod == null
-                  ? '기간별 영역 우선순위'
-                  : '기간별 영역 우선순위 (${curPeriod.name})',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: c.ink,
+            Expanded(
+              child: Text(
+                curPeriod == null
+                    ? '기간별 영역 우선순위'
+                    : '기간별 영역 우선순위 (${curPeriod.name})',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                ),
               ),
             ),
             TextButton.icon(
@@ -424,17 +429,18 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: curPeriod?.areaOrder.length ?? 0,
+          itemCount: roots.length,
           onReorder: notifier.reorderAreaPriorityInCurrentPeriod,
           itemBuilder: (ctx, idx) {
-            final areaName = curPeriod!.areaOrder[idx];
-            final areaTimer = st.areaTimers[areaName];
+            final root = roots[idx];
+            final areaName = root.name;
+            final areaTimer = st.areaTimers[root.id];
             final areaLanes = st.lanes
-                .where((l) => l.area == areaName)
+                .where((l) => st.tree.rootOf(l.id)?.id == root.id)
                 .toList();
 
             return Container(
-              key: ValueKey('area_$areaName'),
+              key: ValueKey('area_${root.id}'),
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
                 color: c.bg,
@@ -467,42 +473,51 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          areaName,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: c.ink,
+                        Flexible(
+                          child: Text(
+                            areaName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: c.ink,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           '우선순위 ${idx + 1}',
+                          maxLines: 1,
                           style: TextStyle(fontSize: 12, color: c.mute),
                         ),
                         const Spacer(),
-                        TextButton(
-                          onPressed: () => _openTimerOverrideDialog(
-                            context,
-                            title: '$areaName 영역 타이머 기본값',
-                            initialFocus:
-                                areaTimer?.focusMin ?? st.defaultFocusMin,
-                            initialBreak:
-                                areaTimer?.breakMin ?? st.defaultBreakMin,
-                            isOverridden: areaTimer?.isOverridden == true,
-                            resetLabel: '전체 설정 기본값 따르기',
-                            onSave: (f, b) => notifier.setAreaTimerOverride(
-                              areaName: areaName,
-                              focusMin: f,
-                              breakMin: b,
+                        Flexible(
+                          child: TextButton(
+                            onPressed: () => _openTimerOverrideDialog(
+                              context,
+                              title: '$areaName 영역 타이머 기본값',
+                              initialFocus:
+                                  areaTimer?.focusMin ?? st.defaultFocusMin,
+                              initialBreak:
+                                  areaTimer?.breakMin ?? st.defaultBreakMin,
+                              isOverridden: areaTimer?.isOverridden == true,
+                              resetLabel: '전체 설정 기본값 따르기',
+                              onSave: (f, b) => notifier.setAreaTimerOverride(
+                                rootId: root.id,
+                                focusMin: f,
+                                breakMin: b,
+                              ),
+                              onReset: () =>
+                                  notifier.resetAreaTimerToDefault(root.id),
                             ),
-                            onReset: () =>
-                                notifier.resetAreaTimerToDefault(areaName),
-                          ),
-                          child: Text(
-                            areaTimer?.isOverridden == true
-                                ? '${areaTimer!.focusMin}/${areaTimer.breakMin}분 (직접)'
-                                : '타이머 기본값 상속',
-                            style: const TextStyle(fontSize: 12),
+                            child: Text(
+                              areaTimer?.isOverridden == true
+                                  ? '${areaTimer!.focusMin}/${areaTimer.breakMin}분 (직접)'
+                                  : '타이머 기본값 상속',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12),
+                            ),
                           ),
                         ),
                       ],

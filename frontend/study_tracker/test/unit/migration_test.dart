@@ -300,4 +300,55 @@ void main() {
     expect(AppState.initial().mergePersisted(j).pendingStopResult, isNull);
     expect(migrateAppStateJson(Map.of(j)), j);
   });
+
+  test('v9 → v10: 영역 우선순위·영역 타이머를 이름 대신 루트 id로, 없는 이름은 버림', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 9,
+      'nodes': [
+        {'id': 'r1', 'parentId': null, 'name': '수능'},
+        {'id': 'r2', 'parentId': null, 'name': '운동'},
+        {'id': 'k', 'parentId': 'r1', 'name': '수학'},
+      ],
+      'periodPriorities': [
+        {
+          'id': 'p',
+          'name': '기간',
+          'startDay': 0,
+          'endDay': 9,
+          'areaOrder': ['운동', '없는 영역', '수능'],
+          'innerLaneOrder': {
+            '수능': ['k'],
+            '없는 영역': ['x'],
+          },
+        },
+      ],
+      'areaTimers': {
+        '수능': {
+          'areaName': '수능',
+          'isOverridden': true,
+          'focusMin': 50,
+          'breakMin': 10,
+        },
+        '없는 영역': {'areaName': '없는 영역', 'isOverridden': true},
+      },
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final rule = (j['periodPriorities'] as List).single as Map;
+    expect(rule['areaOrder'], ['r2', 'r1']);
+    expect(rule['innerLaneOrder'], {
+      'r1': ['k'],
+    });
+    expect(j['areaTimers'], {
+      'r1': {
+        'isOverridden': true,
+        'focusMin': 50,
+        'breakMin': 10,
+        'rootId': 'r1',
+      },
+    });
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.areaTimers['r1']!.focusMin, 50);
+    expect([for (final r in st.areaRootsAt(0)) r.id], ['r2', 'r1']);
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
 }
