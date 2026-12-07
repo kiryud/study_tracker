@@ -1,6 +1,7 @@
 import '../core/enum/app_enums.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
+import 'node_tree.dart';
 import 'domain_models.dart';
 
 /// 저장된 기록에서 계산하는 통계. 저장하지 않고 매번 계산한다.
@@ -75,10 +76,20 @@ Map<int, Map<String, double>> minutesByDayAndNode(
   return out;
 }
 
-/// 기간 전체 공부 시간(분)
-double totalMinutes(AppState st, int startDay, int endDay) {
+/// 기간 전체 공부 시간(분). [filterNodes]가 있으면 그 노드(와 아래)만.
+double totalMinutes(
+  AppState st,
+  int startDay,
+  int endDay, [
+  List<String>? filterNodes,
+]) {
   var sum = 0.0;
-  for (final m in minutesByDayAndNode(st, startDay, endDay).values) {
+  for (final m in minutesByDayAndNode(
+    st,
+    startDay,
+    endDay,
+    filterNodes,
+  ).values) {
     for (final v in m.values) {
       sum += v;
     }
@@ -162,4 +173,44 @@ int sessionCountOf(AppState st, String nodeId, int startDay, int endDay) {
     return (bar: b, weekCount: sessionCountOf(st, b.laneId, weekStart, today));
   }
   return null;
+}
+
+/// 회고 근거를 지금 데이터로 다시 계산(조건이 없으면 null)
+({int planned, int done, int minutes})? retroNow(AppState st, RetroUnit u) {
+  final c = u.condition;
+  if (c == null) return null;
+  final counts = planCheckCounts(st, c.fromDay, c.toDay, c.nodes);
+  return (
+    planned: counts.planned,
+    done: counts.done,
+    minutes: totalMinutes(st, c.fromDay, c.toDay, c.nodes).round(),
+  );
+}
+
+/// [from]~[to]에 계획(막대·일정식)이 하나도 없는 영역(그 기간 첫날의 영역 순서)
+List<TreeNode> areasWithoutPlan(AppState st, int from, int to) {
+  final planned = <String>{
+    for (final b in st.bars)
+      if (b.startDay <= to && b.endDay >= from) ?st.tree.rootOf(b.laneId)?.id,
+    for (final x in st.schedules)
+      if (x.day >= from && x.day <= to) ?st.tree.rootOf(x.laneId)?.id,
+  };
+  return [
+    for (final r in st.areaRootsAt(from))
+      if (!planned.contains(r.id)) r,
+  ];
+}
+
+/// 간트에 그릴 날짜 범위: 계획·일정식·오늘을 모두 품는 주들(주 시작 요일 기준)
+({int from, int to}) ganttRange(AppState st) {
+  var lo = st.todayIndex, hi = st.todayIndex;
+  for (final b in st.bars) {
+    if (b.startDay < lo) lo = b.startDay;
+    if (b.endDay > hi) hi = b.endDay;
+  }
+  for (final x in st.schedules) {
+    if (x.day < lo) lo = x.day;
+    if (x.day > hi) hi = x.day;
+  }
+  return (from: st.weekStartOf(lo), to: st.weekStartOf(hi) + 6);
 }

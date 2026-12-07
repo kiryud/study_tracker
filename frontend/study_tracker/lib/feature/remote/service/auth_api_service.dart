@@ -48,11 +48,8 @@ class AuthApiService {
             nickname:
                 (body['nick'] as String?) ??
                 (nickname.trim().isEmpty ? id.trim() : nickname.trim()),
-            email: email.trim().isEmpty
-                ? '${id.trim()}@studytracker.local'
-                : email.trim(),
+            email: email.trim(),
             isGuest: false,
-            lastSyncLabel: '방금 가입 및 연동됨',
           ),
         );
       }
@@ -68,9 +65,8 @@ class AuthApiService {
         uuid: offlineUuid('id', id),
         userId: id.trim(),
         nickname: nickname.trim().isEmpty ? id.trim() : nickname.trim(),
-        email: email.trim().isEmpty ? '${id.trim()}@example.com' : email.trim(),
+        email: email.trim(),
         isGuest: false,
-        lastSyncLabel: '로컬 오프라인 계정 생성됨',
       ),
     );
   }
@@ -99,9 +95,7 @@ class AuthApiService {
             uuid: (body['uuid'] as String?) ?? offlineUuid('id', id),
             userId: id.trim(),
             nickname: (body['nick'] as String?) ?? id.trim(),
-            email: '${id.trim()}@example.com',
             isGuest: false,
-            lastSyncLabel: '방금 로그인됨',
           ),
         );
       }
@@ -117,9 +111,7 @@ class AuthApiService {
         uuid: offlineUuid('id', id),
         userId: id.trim(),
         nickname: id.trim(),
-        email: '${id.trim()}@example.com',
         isGuest: false,
-        lastSyncLabel: '11월 30일 23:10 마지막 동기화',
       ),
     );
   }
@@ -131,9 +123,7 @@ class AuthApiService {
         uuid: offlineUuid('social', slug),
         userId: '${slug}_user',
         nickname: '$providerLabel 사용자',
-        email: '$slug@example.com',
         isGuest: false,
-        lastSyncLabel: '$providerLabel 계정 연동됨',
       ),
     );
   }

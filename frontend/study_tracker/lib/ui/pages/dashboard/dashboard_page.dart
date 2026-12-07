@@ -16,6 +16,7 @@ import '../../../models/domain_models.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/tracker_block_message.dart';
+import '../../../core/utils/app_clock.dart';
 
 class DashboardCatalogItem {
   const DashboardCatalogItem({
@@ -123,7 +124,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   int _lastBandTapMs = 0;
 
   void _onBandTap() {
-    final now = DateTime.now().millisecondsSinceEpoch;
+    // 두 번 누르기 판정은 기기 시각이 바뀌어도 맞도록 단조 시계로
+    final now = AppClock.monoMs();
     if (now - _lastBandTapMs < 400) {
       _lastBandTapMs = 0;
       ref.read(appStateProvider.notifier).setSettingsAnchor('band');
@@ -736,7 +738,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               child: ClippedColumn(
                 children: [
                   Text(
-                    '다음 주 취미 영역에 계획이 없어요.',
+                    _planNudge(st),
+                    key: const ValueKey('dash_plan_nudge'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13.5,
                       color: c.ink,
@@ -1164,4 +1169,13 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
       ),
     );
   }
+}
+
+/// 계획 세우기 권유 문구: 다음 주에 계획이 없는 영역
+String _planNudge(AppState st) {
+  final from = st.weekStartOf(st.todayIndex) + 7;
+  final empty = areasWithoutPlan(st, from, from + 6);
+  if (st.areaRootsAt(from).isEmpty) return '다음 주에 계획을 세울 영역이 없어요.';
+  if (empty.isEmpty) return '다음 주 모든 영역에 계획이 있어요.';
+  return '다음 주 ${empty.map((r) => r.name).join('·')} 영역에 계획이 없어요.';
 }

@@ -928,7 +928,10 @@ class ProfilePage extends ConsumerWidget {
                         Text(
                           isGuest
                               ? '이 기기(guest.db)에만 저장돼요. 로그인하면 지금까지의 기록이 계정에 합쳐져요.'
-                              : '${st.user.email} · ${st.user.lastSyncLabel}',
+                              : [
+                                  if (st.user.email.isNotEmpty) st.user.email,
+                                  st.user.syncText,
+                                ].join(' · '),
                           style: TextStyle(fontSize: 12.5, color: c.mute),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

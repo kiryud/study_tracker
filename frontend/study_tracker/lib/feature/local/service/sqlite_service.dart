@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../models/app_state_migration.dart';
+import '../../../core/utils/app_clock.dart';
 
 /// 오프라인 우선(Offline-first) 로컬 SQLite 서비스
 /// - 비로그인: guest.db
@@ -139,10 +140,7 @@ class SqliteService {
         },
         write: (payload) => db.update(
           'app_store',
-          {
-            'payload': payload,
-            'updated_at': DateTime.now().millisecondsSinceEpoch,
-          },
+          {'payload': payload, 'updated_at': AppClock.nowMs()},
           where: 'collection = ?',
           whereArgs: [appStateCollection],
         ),
@@ -167,7 +165,7 @@ class SqliteService {
 
   Future<void> saveCollection(String collection, Object jsonEncodable) async {
     final encoded = jsonEncode(jsonEncodable);
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final now = AppClock.nowMs();
 
     final memBucket = _memoryStore.putIfAbsent(_currentDbFileName, () => {});
     memBucket[collection] = encoded;
@@ -224,7 +222,9 @@ class SqliteService {
   Future<Map<String, dynamic>> exportFullSnapshot() async {
     return {
       'dbFile': _currentDbFileName,
-      'exportedAt': DateTime.now().toIso8601String(),
+      'exportedAt': DateTime.fromMillisecondsSinceEpoch(
+        AppClock.nowMs(),
+      ).toIso8601String(),
       'collections': await _readAllCollections(),
     };
   }

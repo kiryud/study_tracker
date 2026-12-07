@@ -375,12 +375,14 @@ class AppStateNotifier extends Notifier<AppState> {
       uuid: state.user.uuid,
       snapshot: snap,
     );
-    final nowLabel = StudyDateUtils.formatHmFromEpochMs(state.nowEpochMs);
-    state = state.copyWith(
-      user: state.user.copyWith(lastSyncLabel: '12월 1일 $nowLabel 마지막 동기화'),
-    );
-    await _persist();
-    return res is Success<String> ? res.data : '서버에 동기화했어요.';
+    if (res case Success(:final data)) {
+      state = state.copyWith(
+        user: state.user.copyWith(lastSyncMs: state.nowEpochMs),
+      );
+      await _persist();
+      return data;
+    }
+    return (res as Failure<String>).message;
   }
 
   Future<String> exportLocalDbFile() async {

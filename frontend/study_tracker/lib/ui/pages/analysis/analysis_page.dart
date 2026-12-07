@@ -186,6 +186,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
 
   void _openCardDetailSheet({
     required String kind,
+    required RetroCondition condition,
     required String title,
     required String periodLabel,
     required String condText,
@@ -275,6 +276,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                               RetroUnit(
                                 kind: kind == 'time' ? 'time' : 'plan',
                                 conditionLabel: condText,
+                                condition: condition,
                                 plannedCount: planCount,
                                 doneCount: doneCount,
                                 totalMinutes: totalMinutes,
@@ -440,6 +442,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                       '하루 평균 ${StudyDateUtils.formatDurationMinutes(totalMins / daysCount)}',
                   onTap: () => _openCardDetailSheet(
                     kind: 'time',
+                    condition: RetroCondition(
+                      fromDay: s,
+                      toDay: e,
+                      nodes: lanes,
+                    ),
                     title: '공부 시간',
                     periodLabel: label,
                     condText: condText,
@@ -455,6 +462,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                   subText: '$doneN/$planN 했음',
                   onTap: () => _openCardDetailSheet(
                     kind: 'plan',
+                    condition: RetroCondition(
+                      fromDay: s,
+                      toDay: e,
+                      nodes: lanes,
+                    ),
                     title: '계획 대비',
                     periodLabel: label,
                     condText: condText,
@@ -1414,11 +1426,20 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                         if (u.kind == 'plan' || u.kind == 'time') ...[
                           const SizedBox(height: 4),
                           if (u.recalculatedNow)
-                            Text(
-                              '지금 기준: 기록이 추가되어 누적 공부 시간 ${StudyDateUtils.formatDurationMinutes((u.totalMinutes ?? 0) + 70)}',
-                              style: TextStyle(fontSize: 12, color: c.priText),
-                            )
-                          else
+                            if (retroNow(st, u) case final now?)
+                              Text(
+                                '지금 기준: 세운 계획 ${now.planned} / 했음 ${now.done} · 공부 ${StudyDateUtils.formatDurationMinutes(now.minutes)}',
+                                key: ValueKey('retro_now_$idx'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: c.priText,
+                                ),
+                              )
+                            else
+                              const SizedBox.shrink()
+                          else if (u.condition != null)
                             TextButton(
                               onPressed: () {
                                 final nextUnits = [...draft.units];
@@ -1494,6 +1515,10 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                           ? RetroUnit(
                               kind: opt.$1,
                               conditionLabel: '이번 주 · 전체',
+                              condition: RetroCondition(
+                                fromDay: ws,
+                                toDay: draft.date,
+                              ),
                               plannedCount: counts.planned,
                               doneCount: counts.done,
                               totalMinutes: totalMinutes(

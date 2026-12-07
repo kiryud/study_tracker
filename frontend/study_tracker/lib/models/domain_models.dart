@@ -1676,10 +1676,34 @@ class CustomAnalysisView {
 }
 
 /// 분석: 회고 문서의 "근거 + 생각" 단위
+/// 회고 분석 근거의 조건: 기간과 노드(없으면 전체). "지금 기준으로 다시
+/// 보기"는 이 조건으로 새로 계산한다.
+class RetroCondition {
+  const RetroCondition({required this.fromDay, required this.toDay, this.nodes})
+    : assert(fromDay <= toDay);
+
+  final int fromDay;
+  final int toDay;
+  final List<String>? nodes;
+
+  Map<String, dynamic> toJson() => {
+    'fromDay': fromDay,
+    'toDay': toDay,
+    if (nodes != null) 'nodes': nodes,
+  };
+
+  factory RetroCondition.fromJson(Map<String, dynamic> j) => RetroCondition(
+    fromDay: j['fromDay'] as int,
+    toDay: j['toDay'] as int,
+    nodes: (j['nodes'] as List<dynamic>?)?.cast<String>(),
+  );
+}
+
 class RetroUnit {
   const RetroUnit({
     required this.kind, // 'plan' | 'time' | 'q' | 'memo'
     this.conditionLabel,
+    this.condition,
     this.plannedCount,
     this.doneCount,
     this.totalMinutes,
@@ -1691,6 +1715,9 @@ class RetroUnit {
 
   final String kind;
   final String? conditionLabel;
+
+  /// 분석 조건(스냅샷과 함께 저장). 없으면 다시 계산할 수 없다.
+  final RetroCondition? condition;
   final int? plannedCount;
   final int? doneCount;
   final int? totalMinutes;
@@ -1702,6 +1729,7 @@ class RetroUnit {
   RetroUnit copyWith({String? thought, bool? recalculatedNow}) => RetroUnit(
     kind: kind,
     conditionLabel: conditionLabel,
+    condition: condition,
     plannedCount: plannedCount,
     doneCount: doneCount,
     totalMinutes: totalMinutes,
@@ -1714,6 +1742,7 @@ class RetroUnit {
   Map<String, dynamic> toJson() => {
     'kind': kind,
     'conditionLabel': conditionLabel,
+    if (condition != null) 'condition': condition!.toJson(),
     'plannedCount': plannedCount,
     'doneCount': doneCount,
     'totalMinutes': totalMinutes,
@@ -1726,6 +1755,11 @@ class RetroUnit {
   factory RetroUnit.fromJson(Map<String, dynamic> j) => RetroUnit(
     kind: j['kind'] as String,
     conditionLabel: j['conditionLabel'] as String?,
+    condition: j['condition'] is Map
+        ? RetroCondition.fromJson(
+            Map<String, dynamic>.from(j['condition'] as Map),
+          )
+        : null,
     plannedCount: j['plannedCount'] as int?,
     doneCount: j['doneCount'] as int?,
     totalMinutes: j['totalMinutes'] as int?,
@@ -1787,7 +1821,7 @@ class UserAccount {
     required this.nickname,
     this.email = '',
     this.isGuest = true,
-    this.lastSyncLabel = '동기화 기록 없음',
+    this.lastSyncMs,
   });
 
   final String uuid;
@@ -1795,7 +1829,9 @@ class UserAccount {
   final String nickname;
   final String email;
   final bool isGuest;
-  final String lastSyncLabel;
+
+  /// 마지막으로 서버에 올린 때. 없으면 동기화한 적 없음.
+  final int? lastSyncMs;
 
   static const guest = UserAccount(
     uuid: 'guest',
@@ -1804,13 +1840,21 @@ class UserAccount {
     isGuest: true,
   );
 
+  /// 프로필에 보일 동기화 줄
+  String get syncText {
+    final ms = lastSyncMs;
+    if (ms == null) return '동기화 기록 없음';
+    final day = StudyDateUtils.dayIndexFromEpochMs(ms);
+    return '${StudyDateUtils.formatMonthDay(day)} ${StudyDateUtils.formatHmFromEpochMs(ms)} 마지막 동기화';
+  }
+
   UserAccount copyWith({
     String? uuid,
     String? userId,
     String? nickname,
     String? email,
     bool? isGuest,
-    String? lastSyncLabel,
+    int? lastSyncMs,
   }) {
     return UserAccount(
       uuid: uuid ?? this.uuid,
@@ -1818,7 +1862,7 @@ class UserAccount {
       nickname: nickname ?? this.nickname,
       email: email ?? this.email,
       isGuest: isGuest ?? this.isGuest,
-      lastSyncLabel: lastSyncLabel ?? this.lastSyncLabel,
+      lastSyncMs: lastSyncMs ?? this.lastSyncMs,
     );
   }
 
@@ -1828,7 +1872,7 @@ class UserAccount {
     'nickname': nickname,
     'email': email,
     'isGuest': isGuest,
-    'lastSyncLabel': lastSyncLabel,
+    if (lastSyncMs != null) 'lastSyncMs': lastSyncMs,
   };
 
   factory UserAccount.fromJson(Map<String, dynamic> j) => UserAccount(
@@ -1837,6 +1881,6 @@ class UserAccount {
     nickname: (j['nickname'] as String?) ?? '게스트',
     email: (j['email'] as String?) ?? '',
     isGuest: (j['isGuest'] as bool?) ?? true,
-    lastSyncLabel: (j['lastSyncLabel'] as String?) ?? '동기화 기록 없음',
+    lastSyncMs: j['lastSyncMs'] as int?,
   );
 }

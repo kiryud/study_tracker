@@ -1484,8 +1484,7 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
-    final startDay = StudyDateUtils.dayIndexFromIso('2026-10-26');
-    final endDay = StudyDateUtils.dayIndexFromIso('2027-06-27');
+    final (from: startDay, to: endDay) = ganttRange(st);
     final totalDays = endDay - startDay + 1;
     final dayWidth = _scale == 'day'
         ? 30.0
