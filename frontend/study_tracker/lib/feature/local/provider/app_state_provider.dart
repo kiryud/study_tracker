@@ -563,6 +563,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 포모도로 칸 보기(원판 | 카운트다운). 같은 측정의 보기라 측정 중에도 바꾼다.
   void setPomoView(PomoView view) {
+    if (state.pomoView == view) return;
     state = state.copyWith(pomoView: view);
     _persist();
   }

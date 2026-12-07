@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:async';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -175,19 +176,6 @@ class _NormalTimerView extends ConsumerWidget {
     selected: st.pomoView == v,
     onTap: () => notifier.setPomoView(v),
   );
-
-  /// 좌우 스와이프로 보기 옮기기: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전(끝에서 멈춤)
-  static void _swipeView(
-    DragEndDetails d,
-    AppState st,
-    AppStateNotifier notifier,
-  ) {
-    final v = d.primaryVelocity ?? 0;
-    if (v.abs() < 200) return;
-    final i = st.pomoView.index + (v < 0 ? 1 : -1);
-    if (i < 0 || i >= PomoView.values.length) return;
-    notifier.setPomoView(PomoView.values[i]);
-  }
 
   /// 포모도로 색 시트: 색 쌍마다 미리보기 원판과 이름. 누르면 바로 적용하고 닫힌다.
   Future<void> _showPomoColorSheet(BuildContext context) {
@@ -491,41 +479,41 @@ class _NormalTimerView extends ConsumerWidget {
                             ],
                           );
 
-    // 시계: TimerBodyLayout이 정한 칸에 맞춰 커지고 줄어든다
-    final clockArea = LayoutBuilder(
+    // 시계: TimerBodyLayout이 정한 칸에 맞춰 커지고 줄어든다.
+    // 포모도로 칸은 원판 | 카운트다운 두 쪽을 손가락을 따라 넘긴다(측정 중에도).
+    Widget clockFor(PomoView view) => LayoutBuilder(
       builder: (context, cons) {
         final side = math.min(cons.maxWidth, cons.maxHeight);
-        return GestureDetector(
-          // 포모도로 칸: 시계를 좌우로 밀어 원판 ↔ 카운트다운
-          onHorizontalDragEnd: isStopwatch
-              ? null
-              : (d) => _swipeView(d, st, notifier),
-          child: Center(
-            child: showDial
-                ? PomodoroDiscWidget(
-                    fraction: computed.fraction,
-                    lap: computed.lap,
-                    isBreak: computed.isBreak,
-                    stars: computed.stars,
-                    size: side,
-                    pair: st.pomoPair,
-                    auraEnabled: st.pomoAuraEnabled,
-                  )
-                // 포모도로 원판과 같은 정사각형 칸 폭에 맞춰 커지고 줄어든다
-                : SizedBox.square(
-                    dimension: side,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: DigitalClockDisplay(
-                        text: computed.displayClock,
-                        skin: st.numberSkin,
-                        large: true,
-                      ),
+        return Center(
+          child: view == .dial
+              ? PomodoroDiscWidget(
+                  fraction: computed.fraction,
+                  lap: computed.lap,
+                  isBreak: computed.isBreak,
+                  stars: computed.stars,
+                  size: side,
+                  pair: st.pomoPair,
+                  auraEnabled: st.pomoAuraEnabled,
+                )
+              // 포모도로 원판과 같은 정사각형 칸 폭에 맞춰 커지고 줄어든다
+              : SizedBox.square(
+                  dimension: side,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: DigitalClockDisplay(
+                      text: computed.displayClock,
+                      skin: st.numberSkin,
+                      large: true,
                     ),
                   ),
-          ),
+                ),
         );
       },
+    );
+    final clockArea = _PomoClockPager(
+      view: st.pomoView,
+      onViewChanged: notifier.setPomoView,
+      pageBuilder: clockFor,
     );
 
     // 옵션 바·조작 버튼·하위 대상 목록
@@ -632,8 +620,9 @@ class _NormalTimerView extends ConsumerWidget {
         // 눌러서 고르거나 캡슐·시계를 좌우로 밀어 옮긴다. 같은 측정이라 측정 중에도.
         if (!isStopwatch) ...[
           const SizedBox(height: 10),
-          GestureDetector(
-            onHorizontalDragEnd: (d) => _swipeView(d, st, notifier),
+          _CapsuleSwipe(
+            view: st.pomoView,
+            onViewChanged: notifier.setPomoView,
             child: NavCapsuleBar(
               iconOnly: true,
               items: [
@@ -1037,6 +1026,155 @@ class _NormalTimerView extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 포모도로 시계 두 쪽(원판 | 카운트다운)을 넘기는 PageView.
+/// - 터치·마우스 드래그, 네이티브 트랙패드(PanZoom)는 PageView 드래그로 손가락을
+///   따라 움직이고 쪽에 맞춰 멈춘다.
+/// - 웹 트랙패드는 휠 신호(PointerScrollEvent)로 들어와 PageView가 쪽에 맞춰
+///   멈추지 않으므로, 가로 성분이 큰 신호를 가져와 한 번에 한 쪽씩 넘긴다.
+/// - 보기 캡슐로 고르면 그 쪽으로 넘어가고, 넘기면 캡슐 선택이 따라 바뀐다.
+class _PomoClockPager extends StatefulWidget {
+  const _PomoClockPager({
+    required this.view,
+    required this.onViewChanged,
+    required this.pageBuilder,
+  });
+
+  final PomoView view;
+  final ValueChanged<PomoView> onViewChanged;
+  final Widget Function(PomoView view) pageBuilder;
+
+  /// 휠 신호가 이만큼(가로) 쌓이면 한 쪽 넘김
+  static const wheelThreshold = 40.0;
+
+  /// 신호가 이만큼 끊기면 다음 넘김을 받음(그 전 신호는 관성으로 보고 버림)
+  static const wheelQuiet = Duration(milliseconds: 250);
+
+  @override
+  State<_PomoClockPager> createState() => _PomoClockPagerState();
+}
+
+class _PomoClockPagerState extends State<_PomoClockPager> {
+  late final _ctrl = PageController(initialPage: widget.view.index);
+  double _wheelAcc = 0;
+  bool _wheelLocked = false;
+  Duration? _wheelLast;
+
+  @override
+  void didUpdateWidget(_PomoClockPager old) {
+    super.didUpdateWidget(old);
+    if (widget.view == old.view || !_ctrl.hasClients) return;
+    // 넘겨서 바뀐 경우에는 이미 그 쪽이라 움직이지 않는다
+    if ((_ctrl.page ?? 0).round() == widget.view.index) return;
+    _ctrl.animateToPage(
+      widget.view.index,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _onSignal(PointerSignalEvent e) {
+    if (e is! PointerScrollEvent) return;
+    final d = e.scrollDelta;
+    if (d.dx.abs() <= d.dy.abs()) return; // 세로 휠은 바깥 스크롤로
+    GestureBinding.instance.pointerSignalResolver.register(
+      e,
+      (ev) => _onWheel(ev as PointerScrollEvent),
+    );
+  }
+
+  void _onWheel(PointerScrollEvent e) {
+    final last = _wheelLast;
+    _wheelLast = e.timeStamp;
+    if (last == null || e.timeStamp - last > _PomoClockPager.wheelQuiet) {
+      _wheelAcc = 0;
+      _wheelLocked = false;
+    }
+    if (_wheelLocked) return;
+    _wheelAcc += e.scrollDelta.dx;
+    if (_wheelAcc.abs() < _PomoClockPager.wheelThreshold) return;
+    _wheelLocked = true;
+    // 두 손가락을 왼쪽으로 밀면(dx > 0) 다음 쪽
+    final i = widget.view.index + (_wheelAcc > 0 ? 1 : -1);
+    _wheelAcc = 0;
+    if (i < 0 || i >= PomoView.values.length) return;
+    widget.onViewChanged(PomoView.values[i]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageView(
+      controller: _ctrl,
+      scrollBehavior: ScrollConfiguration.of(context).copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
+        scrollbars: false,
+      ),
+      onPageChanged: (i) => widget.onViewChanged(PomoView.values[i]),
+      children: [
+        for (final v in PomoView.values)
+          // 쪽 안쪽에서 신호를 먼저 가져가야 PageView보다 앞선다
+          Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerSignal: _onSignal,
+            child: widget.pageBuilder(v),
+          ),
+      ],
+    );
+  }
+}
+
+/// 보기 캡슐 좌우 밀기: 끈 거리가 칸 반 폭을 넘으면 한 칸 옮긴다(속도 무관).
+/// 한 번 끄는 동안 한 칸만.
+class _CapsuleSwipe extends StatefulWidget {
+  const _CapsuleSwipe({
+    required this.view,
+    required this.onViewChanged,
+    required this.child,
+  });
+
+  final PomoView view;
+  final ValueChanged<PomoView> onViewChanged;
+  final Widget child;
+
+  static const threshold = 28.0;
+
+  @override
+  State<_CapsuleSwipe> createState() => _CapsuleSwipeState();
+}
+
+class _CapsuleSwipeState extends State<_CapsuleSwipe> {
+  double _acc = 0;
+  bool _moved = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // 끈 거리를 손가락을 댄 곳부터 잰다(터치 여유 거리 포함)
+      dragStartBehavior: DragStartBehavior.down,
+      onHorizontalDragStart: (_) {
+        _acc = 0;
+        _moved = false;
+      },
+      onHorizontalDragUpdate: (d) {
+        if (_moved) return;
+        _acc += d.delta.dx;
+        if (_acc.abs() < _CapsuleSwipe.threshold) return;
+        _moved = true;
+        // 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전(끝에서 멈춤)
+        final i = widget.view.index + (_acc < 0 ? 1 : -1);
+        if (i < 0 || i >= PomoView.values.length) return;
+        widget.onViewChanged(PomoView.values[i]);
+      },
+      child: widget.child,
     );
   }
 }
