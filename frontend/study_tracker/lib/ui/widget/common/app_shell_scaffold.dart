@@ -9,6 +9,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import 'nav_tab_bar.dart';
+import 'tracker_block_message.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/inbox.dart';
@@ -53,8 +54,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _handleBack(AppState st) {
     final n = ref.read(appStateProvider.notifier);
     if (st.mainTab == .tracker) {
-      // 측정 중이면 측정하는 칸으로
-      n.setTrackerSubTab(st.activeRun?.kind.tab ?? .pomo);
+      // 트래커의 하위 페이지는 기록뿐: 측정 칸(없으면 보던 칸)으로
+      n.leaveTrackerLog();
     } else if (st.mainTab == .planner) {
       n.setPlannerSubTab(.calendar);
     } else if (st.mainTab == .analysis) {
@@ -332,18 +333,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     .analysis => const AnalysisPage(),
   };
 
-  /// 트래커 칸 열기. 측정 중에 다른 타이머 칸(포모도로 ↔ 스톱워치)은 막고 알린다.
+  /// 트래커 칸 열기(서랍·캡슐 공통). 막히면 이유를 알린다.
   void _openTrackerSub(TrackerSubTab sub) {
-    final n = ref.read(appStateProvider.notifier);
-    if (!n.canOpenTrackerSub(sub)) {
-      context.showAppSnackBar(
-        ref.read(appStateProvider).pendingStopResult != null
-            ? '측정 결과를 먼저 저장하거나 버려 주세요.'
-            : '측정 중에는 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-      );
+    final block = ref.read(appStateProvider).trackerNavBlock(sub);
+    if (block != null) {
+      context.showTrackerBlocked(block);
       return;
     }
-    n.navigateTo(mainTab: .tracker, trackerSub: sub);
+    ref
+        .read(appStateProvider.notifier)
+        .navigateTo(mainTab: .tracker, trackerSub: sub);
   }
 
   static IconData trackerSubIcon(TrackerSubTab sub) => switch (sub) {

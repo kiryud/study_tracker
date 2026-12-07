@@ -15,6 +15,7 @@ import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
+import '../../widget/common/tracker_block_message.dart';
 
 class DashboardCatalogItem {
   const DashboardCatalogItem({
@@ -537,10 +538,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 key: const ValueKey('dash_habit_suggest'),
                 borderRadius: BorderRadius.circular(10),
                 onTap: () {
-                  notifier.startSuggestedHabitTimer(
+                  final block = notifier.startSuggestedHabitTimer(
                     laneId: habit.bar.laneId,
                     barId: habit.bar.id,
                   );
+                  if (block != null) {
+                    context.showTrackerBlocked(block);
+                    return;
+                  }
                   context.showAppSnackBar("'$habitName' 측정을 시작했어요.");
                 },
                 child: Container(

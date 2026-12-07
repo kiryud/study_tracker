@@ -26,6 +26,7 @@ import '../../widget/common/nav_tab_bar.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/clipped_column.dart';
+import '../../widget/common/tracker_block_message.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -659,7 +660,10 @@ class _NormalTimerView extends ConsumerWidget {
           ? LucideIcons.play
           : LucideIcons.pause,
       primaryTooltip: (run == null || run.paused) ? '시작' : '일시정지',
-      onPrimary: notifier.startOrTogglePauseTimer,
+      onPrimary: () {
+        final block = notifier.startOrTogglePauseTimer();
+        if (block != null) context.showTrackerBlocked(block);
+      },
       onCancel: () => _confirmDiscard(context, notifier.discardActiveTimer),
       onStop: notifier.stopActiveTimer,
     );
@@ -1504,7 +1508,8 @@ class _ExamTimerView extends ConsumerWidget {
                     Text(
                       [
                         tpl.area,
-                        if (tpl.kind == .combined) '${tpl.testOnlyItems.length}과목',
+                        if (tpl.kind == .combined)
+                          '${tpl.testOnlyItems.length}과목',
                         '${tpl.totalTestMinutes}분',
                       ].join(' · '),
                       maxLines: 1,
@@ -1727,7 +1732,8 @@ class _ExamTimerView extends ConsumerWidget {
       primaryEnabled: tpl != null && tests.isNotEmpty,
       onPrimary: () {
         if (!running) {
-          if (tpl != null) notifier.startExam(tpl);
+          final block = tpl == null ? null : notifier.startExam(tpl);
+          if (block != null) context.showTrackerBlocked(block);
         } else {
           notifier.advanceExamStep(skipCurrentTest: false);
         }

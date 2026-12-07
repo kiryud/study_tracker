@@ -49,6 +49,16 @@ enum TrackerSubTab {
   bool get isTimer => this == pomo || this == stopwatch;
 }
 
+/// 트래커 칸 이동이나 새 측정 시작이 막힌 이유.
+/// 판단은 [AppState.trackerNavBlock]·[AppState.startBlock] 한 곳에서 한다.
+enum TrackerBlock {
+  /// 측정 결과 창이 떠 있음(저장할지 고르는 중)
+  pendingResult,
+
+  /// 다른 칸에서 측정 중(측정은 한 번에 하나)
+  measuring,
+}
+
 enum AnalysisSubTab {
   views('views', '기본 보기'),
   graph('graph', '그래프 뷰'),

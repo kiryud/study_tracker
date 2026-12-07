@@ -128,12 +128,12 @@ void main() {
           await t.tap(_capsuleCell(other.label), warnIfMissed: false);
           await _settle(t);
           expect(st().trackerSubTab, sub, reason: '${other.label}로 바뀌면 안 됨');
-          expect(n.canOpenTrackerSub(other), isFalse);
+          expect(st().trackerNavBlock(other), TrackerBlock.pendingResult);
         }
         expect(find.text('측정 결과를 먼저 저장하거나 버려 주세요.'), findsWidgets);
         n.dismissStopResultWithoutSaving();
         await _settle(t);
-        expect(n.canOpenTrackerSub(TrackerSubTab.log), isTrue);
+        expect(st().trackerNavBlock(TrackerSubTab.log), isNull);
         await _teardown(t);
       });
     });

@@ -280,15 +280,14 @@ class AppStateNotifier extends Notifier<AppState> {
     PlannerInputMode? plannerMode,
     int? jumpDay,
   }) {
-    // 측정 중이면 다른 타이머 칸 대신 측정 중인 칸으로
-    final run = state.activeRun;
-    final tracker =
-        (trackerSub != null &&
-            trackerSub.isTimer &&
-            run != null &&
-            run.kind.tab != trackerSub)
-        ? run.kind.tab
-        : trackerSub;
+    // 그 칸이 막혀 있으면: 측정 중이면 측정 칸, 결과 창 처리 중이면 지금 칸
+    final TrackerSubTab? tracker = trackerSub == null
+        ? null
+        : switch (state.trackerNavBlock(trackerSub)) {
+            null => trackerSub,
+            .measuring => state.measuringTab,
+            .pendingResult => state.trackerSubTab,
+          };
     state = state.copyWith(
       mainTab: mainTab,
       plannerSubTab: plannerSub ?? state.plannerSubTab,
@@ -305,21 +304,22 @@ class AppStateNotifier extends Notifier<AppState> {
   void setPlannerSubTab(PlannerSubTab sub) =>
       state = state.copyWith(plannerSubTab: sub);
 
-  /// 측정 중에 다른 타이머 칸(포모도로 ↔ 스톱워치)으로는 못 간다.
-  /// 시험·기록은 언제든. 막히면 false.
-  /// 트래커 칸을 열 수 있는지. 측정 결과 창이 떠 있으면(저장할지 고르는 중)
-  /// 지금 칸 말고는 모두 막고, 측정 중이면 다른 측정 칸만 막는다(시험·기록은 열림).
-  bool canOpenTrackerSub(TrackerSubTab sub) {
-    if (state.pendingStopResult != null) return sub == state.trackerSubTab;
-    final run = state.activeRun;
-    return !(sub.isTimer && run != null && run.kind.tab != sub);
+  /// 기록 칸에 들어가기 전 마지막 측정 칸(기록에서 돌아갈 곳)
+  TrackerSubTab _lastMeasureTab = .pomo;
+
+  /// 트래커 칸 바꾸기. 막히면([AppState.trackerNavBlock]) 그대로 두고 이유를 돌려준다.
+  TrackerBlock? setTrackerSubTab(TrackerSubTab sub) {
+    final block = state.trackerNavBlock(sub);
+    if (block != null) return block;
+    if (state.trackerSubTab != .log) _lastMeasureTab = state.trackerSubTab;
+    state = state.copyWith(trackerSubTab: sub);
+    return null;
   }
 
-  /// 트래커 칸 바꾸기. 막히면([canOpenTrackerSub]) 그대로 두고 false.
-  bool setTrackerSubTab(TrackerSubTab sub) {
-    if (!canOpenTrackerSub(sub)) return false;
-    state = state.copyWith(trackerSubTab: sub);
-    return true;
+  /// 기록 칸에서 돌아가기: 측정 중이면 측정 칸, 아니면 마지막으로 보던 칸
+  void leaveTrackerLog() {
+    final target = state.measuringTab ?? _lastMeasureTab;
+    state = state.copyWith(trackerSubTab: target);
   }
 
   void setAnalysisSubTab(AnalysisSubTab sub) =>
@@ -406,10 +406,13 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void startSuggestedHabitTimer({
+  /// 대시보드 추천 습관 바로 시작(스톱워치). 측정 중이면 막고 이유를 돌려준다.
+  TrackerBlock? startSuggestedHabitTimer({
     required String laneId,
     required String barId,
   }) {
+    final block = state.startBlock;
+    if (block != null) return block;
     state = state.copyWith(
       mainTab: .tracker,
       trackerSubTab: .stopwatch,
@@ -417,6 +420,7 @@ class AppStateNotifier extends Notifier<AppState> {
       activeRun: _newRun(.stopwatch, laneId),
     );
     _persist();
+    return null;
   }
 
   // ──────────────────── 노드 · 영역 관리 · 타이머 값 상속 ────────────────────
@@ -698,14 +702,22 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(isFullscreenRotated: !state.isFullscreenRotated);
   }
 
-  void startOrTogglePauseTimer() {
+  /// 지금 칸에서 측정 시작, 측정 중이면 일시정지·다시 시작.
+  /// 새로 시작할 수 없으면([AppState.startBlock]) 상태를 두고 이유를 돌려준다.
+  TrackerBlock? startOrTogglePauseTimer() {
     final now = state.nowEpochMs;
     final run = state.activeRun;
     if (run == null) {
-      // 시작한 칸에 측정이 묶인다
-      final kind = state.trackerSubTab == .stopwatch
-          ? TimerKind.stopwatch
-          : TimerKind.pomo;
+      final block = state.startBlock;
+      if (block != null) return block;
+      // 시작한 칸에 측정이 묶인다. 포모도로·스톱워치 칸에서만 부른다.
+      final kind = switch (state.trackerSubTab) {
+        .stopwatch => TimerKind.stopwatch,
+        .pomo => TimerKind.pomo,
+        .exam || .log => throw StateError(
+          '일반 타이머는 포모도로·스톱워치 칸에서만 시작한다: ${state.trackerSubTab}',
+        ),
+      };
       state = state.copyWith(
         activeRun: _newRun(kind, state.trackerTarget?.nodeId),
       );
@@ -732,6 +744,7 @@ class AppStateNotifier extends Notifier<AppState> {
       );
     }
     _persist();
+    return null;
   }
 
   /// 새 측정. 집중·휴식 시간은 지금 노드 기준으로 정해 세션 끝까지 그대로.
@@ -1040,7 +1053,10 @@ class AppStateNotifier extends Notifier<AppState> {
 
   // ──────────────────── 시험 타이머 동작 ────────────────────
 
-  void startExam(ExamTemplate tpl) {
+  /// 시험 시작. 측정 중이면 막고 이유를 돌려준다.
+  TrackerBlock? startExam(ExamTemplate tpl) {
+    final block = state.startBlock;
+    if (block != null) return block;
     final now = state.nowEpochMs;
     final outcomes = tpl.testOnlyItems
         .map(
@@ -1060,6 +1076,8 @@ class AppStateNotifier extends Notifier<AppState> {
         outcomes: outcomes,
       ),
     );
+    _persist();
+    return null;
   }
 
   /// 시험 칸에서 템플릿 고르기(측정 중에는 바꾸지 않음)

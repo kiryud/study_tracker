@@ -93,7 +93,37 @@ class AppState {
     required this.customAnalysisViews,
     required this.retros,
     this.editingRetroDraft,
-  }) : lanes = _bindLanes(lanes, treeOf(nodes));
+  }) : assert(
+         activeRun == null || activeExamRun == null,
+         '측정은 한 번에 하나: 일반 타이머와 시험이 동시에 진행될 수 없다',
+       ),
+       lanes = _bindLanes(lanes, treeOf(nodes));
+
+  /// 지금 측정 중인 칸. 측정이 없으면 null.
+  /// "측정 중인가"는 모든 곳이 이 값 하나로 판단한다.
+  TrackerSubTab? get measuringTab =>
+      activeExamRun != null ? .exam : activeRun?.kind.tab;
+
+  bool get isMeasuring => measuringTab != null;
+
+  /// [sub] 칸을 열 수 없는 이유. null이면 열 수 있다.
+  /// - 결과 창이 떠 있으면 지금 칸에만 머문다.
+  /// - 측정 중이면 측정 칸과 기록(보기)만 열린다.
+  TrackerBlock? trackerNavBlock(TrackerSubTab sub) {
+    if (pendingStopResult != null) {
+      return sub == trackerSubTab ? null : .pendingResult;
+    }
+    final m = measuringTab;
+    if (m == null || sub == m || sub == .log) return null;
+    return .measuring;
+  }
+
+  /// 새 측정(포모도로·스톱워치·시험)을 시작할 수 없는 이유. null이면 시작 가능.
+  TrackerBlock? get startBlock {
+    if (pendingStopResult != null) return .pendingResult;
+    if (isMeasuring) return .measuring;
+    return null;
+  }
 
   /// 시험 칸의 템플릿: 고른 것, 없으면 첫 템플릿, 템플릿이 없으면 null
   ExamTemplate? get selectedExamTemplate =>
@@ -623,7 +653,15 @@ class AppState {
   };
 
   /// 저장된 JSON을 합친다. 예전 형식이면 먼저 지금 형식으로 옮긴다.
+  /// 저장본을 합친다. 측정이 남아 있으면 그 칸을 연다(칸 자체는 저장하지 않음).
   AppState mergePersisted(Map<String, dynamic> raw) {
+    final merged = _mergePersisted(raw);
+    return merged.copyWith(
+      trackerSubTab: merged.measuringTab ?? merged.trackerSubTab,
+    );
+  }
+
+  AppState _mergePersisted(Map<String, dynamic> raw) {
     final j = migrateAppStateJson(raw);
     return copyWith(
       initialized: true,

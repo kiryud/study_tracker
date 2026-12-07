@@ -382,7 +382,7 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('측정 중에는 다른 타이머 칸으로 못 감, 시험·기록은 감', (t) async {
+  testWidgets('측정 중에는 다른 측정 칸(스톱워치·시험)으로 못 감, 기록은 감', (t) async {
     final (n, st) = await _launch(t);
     n.startOrTogglePauseTimer();
     await _settle(t);
@@ -391,16 +391,17 @@ void main() {
     await _settle(t);
     expect(st().trackerSubTab, TrackerSubTab.pomo);
     expect(find.text('측정 중에는 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.'), findsOneWidget);
-    expect(n.setTrackerSubTab(.stopwatch), isFalse);
+    expect(n.setTrackerSubTab(.stopwatch), TrackerBlock.measuring);
+    expect(n.setTrackerSubTab(.exam), TrackerBlock.measuring);
 
-    expect(n.setTrackerSubTab(.log), isTrue);
+    expect(n.setTrackerSubTab(.log), isNull);
     // 메뉴에서 다른 타이머 칸을 골라도 측정 중인 칸으로
     n.navigateTo(mainTab: .tracker, trackerSub: .stopwatch);
     expect(st().trackerSubTab, TrackerSubTab.pomo);
 
     n.stopActiveTimer();
     n.dismissStopResultWithoutSaving();
-    expect(n.setTrackerSubTab(.stopwatch), isTrue);
+    expect(n.setTrackerSubTab(.stopwatch), isNull);
     await _teardown(t);
   });
 
