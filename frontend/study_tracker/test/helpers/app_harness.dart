@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study_tracker/app/router/app_page.dart';
+import 'package:study_tracker/app/router/app_router.dart';
+import 'package:study_tracker/core/utils/app_clock.dart';
+import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
+import 'package:study_tracker/main.dart';
+import 'package:study_tracker/models/app_state.dart';
+
+import '../flutter_test_config.dart';
+
+/// 앱을 예시 데이터로 띄운 테스트 하네스. 시계는 [advance]로만 흐른다.
+class AppHarness {
+  AppHarness._(this.t, this.container);
+
+  final WidgetTester t;
+  final ProviderContainer container;
+  static int _now = fixedTestNowMs;
+
+  AppStateNotifier get n => container.read(appStateProvider.notifier);
+  AppState get st => container.read(appStateProvider);
+
+  static Future<AppHarness> launch(
+    WidgetTester t, {
+    Size size = const Size(390, 844),
+    Map<String, Object> prefs = const {},
+  }) async {
+    SharedPreferences.setMockInitialValues(prefs);
+    _now = fixedTestNowMs;
+    AppClock.nowMs = () => _now;
+    addTearDown(() => AppClock.nowMs = () => fixedTestNowMs);
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    appRouter.go(AppPage.home.path);
+    await t.pumpWidget(const ProviderScope(child: StudyTrackerApp()));
+    await settle(t);
+    final c = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    );
+    return AppHarness._(t, c);
+  }
+
+  static Future<void> settle(WidgetTester t) async {
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// 실제 시계와 앱 틱을 함께 [ms]만큼 흘린다(앱이 켜져 있는 동안).
+  Future<void> advance(int ms, {int stepMs = 250}) async {
+    var left = ms;
+    while (left > 0) {
+      final step = left < stepMs ? left : stepMs;
+      _now += step;
+      await t.pump(Duration(milliseconds: step));
+      left -= step;
+    }
+  }
+
+  /// 앱 틱 없이 실제 시계만 [ms]만큼(앱이 멈춰 있던 동안)
+  void jumpWallClock(int ms) => _now += ms;
+
+  int get wallNow => _now;
+
+  Future<void> dispose() async {
+    appRouter.go(AppPage.home.path);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  }
+}

@@ -20,6 +20,7 @@ import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
+import 'package:study_tracker/core/utils/app_clock.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
 import 'package:study_tracker/main.dart';
@@ -32,6 +33,7 @@ import 'package:study_tracker/ui/widget/common/allow_wrap.dart';
 import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
 import 'package:study_tracker/ui/widget/common/help_sheet.dart';
 import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
+import 'flutter_test_config.dart';
 
 const widths = [320.0, 600.0, 840.0, 1280.0];
 const textScales = [1.0, 1.3];
@@ -129,10 +131,11 @@ class Scenario {
 Future<void> _noop(WidgetTester t, AppStateNotifier n) async {}
 
 extension on AppStateNotifier {
-  /// 지금 시각을 [m]분 뒤로(계층별 시간에 값이 들어가게)
+  /// 실제 시계를 [m]분 뒤로 옮기고 앱 시계를 맞춘다(앱은 실제 시계만 읽음)
   void advance(int m) {
-    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-    state = state.copyWith(nowEpochMs: state.nowEpochMs + m * 60000);
+    final next = AppClock.nowMs() + m * 60000;
+    AppClock.nowMs = () => next;
+    refreshClock();
   }
 
   /// 예시 대상(개념 학습)에서 재다가 기출 풀이로 옮긴 측정
@@ -815,6 +818,7 @@ Future<List<String>> _run(
 }
 
 void main() {
+  tearDown(() => AppClock.nowMs = () => fixedTestNowMs);
   setUpAll(_loadFonts);
 
   test('Noto Sans KR이 실제로 불러와졌다 (테스트 글꼴 Ahem이 아님)', () {

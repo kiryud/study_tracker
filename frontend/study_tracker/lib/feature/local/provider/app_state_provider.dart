@@ -22,15 +22,13 @@ final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
 
 class AppStateNotifier extends Notifier<AppState> {
   Timer? _clockTimer;
-  int _lastRealMs = AppClock.nowMs();
 
-  /// 측정이 없을 때 '지금'을 밀어 주는 간격(날짜가 바뀌면 오늘도 바뀜)
+  /// 측정이 없을 때 '지금'을 다시 그리는 간격. '지금' 값은 늘 실제 시계에서
+  /// 읽으므로 이 간격은 다시 그리는 횟수만 줄인다(날짜가 바뀌면 바로 그림).
   static const _idlePushMs = 30000;
-  int _idleSinceMs = 0;
 
   @override
   AppState build() {
-    _lastRealMs = AppClock.nowMs();
     _startTicker();
     ref.onDispose(() {
       _clockTimer?.cancel();
@@ -51,31 +49,29 @@ class AppStateNotifier extends Notifier<AppState> {
   /// 쉬는 동안 지난 시험 단계를 따라잡는다.
   void refreshClock() => _tick(force: true);
 
-  /// '지금'을 실제 시계만큼 밀고, 시간이 다 된 시험 단계를 넘긴다.
-  /// 측정이 없으면 [_idlePushMs]마다만 밀어 다시 그리기를 줄인다.
-  void _tick({required bool force}) {
-    final realNow = AppClock.nowMs();
-    final delta = realNow - _lastRealMs;
-    _lastRealMs = realNow;
+  /// 사용자 동작이 쓰는 '지금': 다시 그리기 간격과 상관없이 실제 시계
+  int _actionNow() {
+    _tick(force: true);
+    return state.nowEpochMs;
+  }
 
-    final nextNow = state.nowEpochMs + delta;
+  /// '지금'을 실제 시계로 맞추고, 시간이 다 된 시험 단계를 넘긴다.
+  /// 측정이 없으면 [_idlePushMs]마다·날짜가 바뀔 때만 다시 그린다.
+  void _tick({required bool force}) {
+    final now = AppClock.nowMs();
+    final today = StudyDateUtils.dayIndexFromEpochMs(
+      now,
+      dayStart: state.dayStartTime,
+    );
     final hasActiveClock =
         (state.activeRun != null && !state.activeRun!.paused) ||
         state.activeExamRun != null;
-    _idleSinceMs += delta;
-
-    if (force ||
-        hasActiveClock ||
-        delta >= 1000 ||
-        _idleSinceMs >= _idlePushMs) {
-      _idleSinceMs = 0;
-      final today = StudyDateUtils.dayIndexFromEpochMs(
-        nextNow,
-        dayStart: state.dayStartTime,
-      );
-      state = state.copyWith(nowEpochMs: nextNow, todayIndex: today);
-      _catchUpExam(nextNow);
+    final stale = (now - state.nowEpochMs).abs() >= _idlePushMs;
+    if (!force && !hasActiveClock && !stale && today == state.todayIndex) {
+      return;
     }
+    state = state.copyWith(nowEpochMs: now, todayIndex: today);
+    _catchUpExam(now);
   }
 
   Future<void> _loadInitialFromDb() async {
@@ -721,7 +717,7 @@ class AppStateNotifier extends Notifier<AppState> {
   TrackerBlock? startOrTogglePauseTimer() {
     // 결과 창 처리 중에는 멈춘 측정(activeRun이 아직 남아 있음)도 건드리지 않는다
     if (state.pendingStopResult != null) return .pendingResult;
-    final now = state.nowEpochMs;
+    final now = _actionNow();
     final run = state.activeRun;
     if (run == null) {
       final block = state.startBlock;
@@ -765,7 +761,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 새 측정. 집중·휴식 시간은 지금 노드 기준으로 정해 세션 끝까지 그대로.
   ActiveTimerRun _newRun(TimerKind kind, String? nodeId) {
-    final now = state.nowEpochMs;
+    final now = _actionNow();
     final (f, b, _) = const TimerService().resolveFocusBreak(
       nodeId: nodeId,
       tree: state.tree,
@@ -792,11 +788,10 @@ class AppStateNotifier extends Notifier<AppState> {
       );
 
   void stopActiveTimer() {
+    final now = _actionNow();
     final run = state.activeRun;
     if (run == null) return;
-    final endMs = run.paused
-        ? (run.pausedAtMs ?? state.nowEpochMs)
-        : state.nowEpochMs;
+    final endMs = run.paused ? (run.pausedAtMs ?? now) : now;
     final totalSec = run.elapsedSecondsAt(endMs);
     final segments = _closedSegments(run, endMs);
 
@@ -832,7 +827,7 @@ class AppStateNotifier extends Notifier<AppState> {
       return;
     }
     if (state.pendingStopResult != null) return;
-    final now = state.nowEpochMs;
+    final now = _actionNow();
     state = state.copyWith(
       trackerTarget: next,
       activeRun: run.paused
@@ -868,11 +863,12 @@ class AppStateNotifier extends Notifier<AppState> {
   /// 스톱워치 구간 끊기: 측정 시작부터 지금까지를 '구간 N'으로.
   /// 일시정지 중이거나 스톱워치 측정이 아니면 아무것도 안 한다.
   void recordStopwatchLap() {
+    final now = _actionNow();
     final run = state.activeRun;
     if (run == null || run.paused || run.kind != .stopwatch) return;
     final lap = LapRecord(
       name: '구간 ${run.laps.length + 1}',
-      elapsedSeconds: run.elapsedSecondsAt(state.nowEpochMs),
+      elapsedSeconds: run.elapsedSecondsAt(now),
     );
     state = state.copyWith(activeRun: run.copyWith(laps: [...run.laps, lap]));
     _persist();
@@ -1073,7 +1069,7 @@ class AppStateNotifier extends Notifier<AppState> {
   TrackerBlock? startExam(ExamTemplate tpl) {
     final block = state.startBlock;
     if (block != null) return block;
-    final now = state.nowEpochMs;
+    final now = _actionNow();
     final outcomes = tpl.testOnlyItems
         .map(
           (i) => ExamOutcomeRow(
@@ -1115,6 +1111,8 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   void recordExamLap() {
+    // 먼저 지금으로 맞춘다(지난 경계가 있으면 넘긴 뒤의 단계에 찍힘)
+    final now = _actionNow();
     final ex = state.activeExamRun;
     final tpl = state.activeExamTemplate;
     if (ex == null || tpl == null) return;
@@ -1123,7 +1121,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final lap = LapRecord(
       name: '랩 ${ex.laps.length + 1}',
       subject: step.subjectName!,
-      elapsedSeconds: _examStepSeconds(ex, tpl, state.nowEpochMs),
+      elapsedSeconds: _examStepSeconds(ex, tpl, now),
     );
     state = state.copyWith(activeExamRun: ex.copyWith(laps: [...ex.laps, lap]));
     _persist();
@@ -1140,16 +1138,17 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 지금 단계를 지금 끝내고 다음 단계로(과목 끝내기·건너뛰기·다음 시험 바로 시작)
   void advanceExamStep({required bool skipCurrentTest}) {
-    _endExamStep(atMs: state.nowEpochMs, skip: skipCurrentTest);
+    _endExamStep(atMs: _actionNow(), skip: skipCurrentTest);
     _persist();
   }
 
   /// 시험 전체 멈추기: 지금 과목은 쓴 만큼 남기고 결과 창으로
   void stopEntireExam() {
+    // 먼저 지금으로 맞춘다(그사이 시험이 끝났으면 이미 결과 창)
+    final now = _actionNow();
     final ex = state.activeExamRun;
     final tpl = state.activeExamTemplate;
     if (ex == null || tpl == null) return;
-    final now = state.nowEpochMs;
     _finishExamRun(
       tpl,
       ex,

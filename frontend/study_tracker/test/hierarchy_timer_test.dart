@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
+import 'package:study_tracker/core/utils/app_clock.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/app_state.dart';
@@ -18,6 +19,7 @@ import 'package:study_tracker/models/node_tree.dart';
 import 'helpers/test_data.dart';
 import 'package:study_tracker/models/tracker_levels.dart';
 import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
+import 'flutter_test_config.dart';
 
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
@@ -26,10 +28,11 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 extension on AppStateNotifier {
-  /// 지금 시각을 [m]분 뒤로(앱 시계는 실제 시간을 따라가므로 테스트에서 직접)
+  /// 실제 시계를 [m]분 뒤로 옮기고 앱 시계를 맞춘다(앱은 실제 시계만 읽음)
   void advance(int m) {
-    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-    state = state.copyWith(nowEpochMs: state.nowEpochMs + m * 60000);
+    final next = AppClock.nowMs() + m * 60000;
+    AppClock.nowMs = () => next;
+    refreshClock();
   }
 }
 
@@ -63,6 +66,7 @@ List<TrackerLogEntry> _session(AppState s, String sid) =>
       ..sort((a, b) => a.startMs.compareTo(b.startMs));
 
 void main() {
+  tearDown(() => AppClock.nowMs = () => fixedTestNowMs);
   group('측정·구간', () {
     testWidgets('중간 노드(수학)를 잼: 기록 구간 하나가 그 노드', (t) async {
       final (n, st) = await _launch(t);
