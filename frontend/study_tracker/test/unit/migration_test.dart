@@ -247,7 +247,7 @@ void main() {
     expect(ids, contains('bio27'));
     expect(ids, isNot(contains('lin')));
     expect(ids, isNot(contains('bio')));
-    expect(TestData.seedLanesRaw().length, 22);
+    expect(TestData.seedLanesRaw().length, 24);
   });
 
   group('v5 → v6: 오늘 측정 패널 접힘 상태 삭제', () {

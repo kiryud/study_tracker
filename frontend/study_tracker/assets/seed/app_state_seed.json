@@ -446,6 +446,19 @@
       "customBreakMin": null
     },
     {
+      "id": "cardio",
+      "shortLabel": "유산소",
+      "parts": [
+        "운동",
+        "유산소"
+      ],
+      "colorHex": "#E39A3B",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
       "id": "score",
       "shortLabel": "성적 통지",
       "parts": [
@@ -531,6 +544,19 @@
         "여행"
       ],
       "colorHex": "#EF6C00",
+      "isHidden": false,
+      "isTimerOverridden": false,
+      "customFocusMin": null,
+      "customBreakMin": null
+    },
+    {
+      "id": "chores",
+      "shortLabel": "투두",
+      "parts": [
+        "일상관리",
+        "방 정리·세금 같은 투두"
+      ],
+      "colorHex": "#78909C",
       "isHidden": false,
       "isTimerOverridden": false,
       "customFocusMin": null,
@@ -640,7 +666,8 @@
       "notes": [
         "가계도 문제는 표를 먼저 그린다."
       ],
-      "links": []
+      "links": [],
+      "treeNodeId": "bio27"
     },
     "earth": {
       "id": "earth",
@@ -661,7 +688,8 @@
       "notes": [
         "완독 끝남. 완료 표시만 남았다."
       ],
-      "links": []
+      "links": [],
+      "treeNodeId": "earth27"
     },
     "chem": {
       "id": "chem",
@@ -1146,6 +1174,19 @@
       "done": 0,
       "total": 1,
       "unit": "회",
+      "isNew": false,
+      "connectReviewCycle": false
+    },
+    {
+      "id": "todo_bar_d3",
+      "laneId": "chores",
+      "title": "원서 접수 서류 목록 정리",
+      "kind": "투두",
+      "startDay": 735,
+      "endDay": 735,
+      "done": 0,
+      "total": 1,
+      "unit": "건",
       "isNew": false,
       "connectReviewCycle": false
     }
