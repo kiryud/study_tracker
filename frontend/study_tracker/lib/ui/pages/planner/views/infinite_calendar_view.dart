@@ -17,6 +17,7 @@ import '../../../../models/inbox.dart';
 import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
 import 'selection_ring.dart';
+import '../../../../models/plan_progress.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
 /// - 왼쪽 달력(고정) + 특이사항 열 1칸(고정) + 영역 묶음(영역 열 1칸 + 대상 열 3칸/7칸/4칸)
@@ -1498,9 +1499,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
     final isSelected = st.selectedBarId == bar.id;
     final laneColor = AppColors.parseHex(lane.colorHex);
-    final progress = bar.total > 0
-        ? (bar.done / bar.total).clamp(0.0, 1.0)
-        : 0.0;
+    final progress = st.progressOf(bar);
 
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 260),
@@ -1566,7 +1565,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       const SizedBox(height: 2),
                       Text(
                         bar.total > 0
-                            ? '${bar.done}/${bar.total}${bar.unit}'
+                            ? '${st.doneOf(bar)}/${bar.total}${bar.unit}'
                             : bar.kind,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1649,10 +1648,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   if (selectedBar.total > 0) ...[
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
-                      value: (selectedBar.done / selectedBar.total).clamp(
-                        0.0,
-                        1.0,
-                      ),
+                      value: st.progressOf(selectedBar),
                       color: AppColors.parseHex(
                         st.laneById(selectedBar.laneId)?.colorHex ?? '#3150D0',
                       ),
@@ -1660,7 +1656,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${selectedBar.done}/${selectedBar.total}${selectedBar.unit}',
+                      '${st.doneOf(selectedBar)}/${selectedBar.total}${selectedBar.unit}',
                       style: TextStyle(fontSize: 12, color: c.mute),
                     ),
                   ],

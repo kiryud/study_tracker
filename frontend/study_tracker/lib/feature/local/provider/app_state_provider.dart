@@ -9,6 +9,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
 import '../../../models/node_tree.dart';
+import '../../../models/plan_progress.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
 import '../../timer/service/timer_service.dart';
@@ -1922,42 +1923,54 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void setTodoDueDate(String todoId, int? dueDay) {
-    final target = state.todos.where((t) => t.id == todoId).firstOrNull;
-    if (target == null) return;
-
-    var updatedBars = [...state.bars];
-    final syncedBarId = 'todo_bar_$todoId';
-    updatedBars.removeWhere((b) => b.id == syncedBarId);
-
-    final todoLane = state.lanes.firstOrNull;
-    if (dueDay != null && todoLane != null) {
-      updatedBars.add(
-        PlanBar(
-          id: syncedBarId,
-          laneId: todoLane.id,
-          title: target.title,
-          kind: '투두',
-          startDay: dueDay,
-          endDay: dueDay,
-          done: target.done ? 1 : 0,
-          total: 1,
-          unit: '건',
-        ),
-      );
-    }
-
+  /// 투두 [todoId]의 기한 계획을 정함(없으면 만들고 있으면 고침). 명칭은
+  /// 투두 이름도 바꾼다. [laneId]는 줄이 있는 노드여야 한다.
+  void setTodoPlan(
+    String todoId, {
+    required String title,
+    required int startDay,
+    required int endDay,
+    required String laneId,
+  }) {
+    final name = title.trim();
+    assert(name.isNotEmpty, '명칭이 비어 있음');
+    assert(startDay <= endDay, '기간이 거꾸로');
+    assert(state.laneById(laneId) != null, '줄이 없는 노드: $laneId');
+    final todo = state.todos.where((t) => t.id == todoId).firstOrNull;
+    if (todo == null) return;
+    final old = state.todoPlanOf(todoId);
+    final plan = PlanBar(
+      id: old?.id ?? 'bar_${_uuid.v4()}',
+      laneId: laneId,
+      title: name,
+      kind: '투두',
+      startDay: startDay,
+      endDay: endDay,
+      total: 1,
+      unit: '건',
+      todoId: todoId,
+    );
     state = state.copyWith(
-      todos: state.todos
-          .map(
-            (t) => t.id == todoId
-                ? (dueDay == null
-                      ? t.copyWith(clearDue: true)
-                      : t.copyWith(dueDay: dueDay))
-                : t,
-          )
-          .toList(),
-      bars: updatedBars,
+      todos: [
+        for (final t in state.todos)
+          t.id == todoId ? t.copyWith(title: name) : t,
+      ],
+      bars: [
+        for (final b in state.bars)
+          if (b.id != plan.id) b,
+        plan,
+      ],
+    );
+    _persist();
+  }
+
+  /// 투두 [todoId]의 기한 계획을 지움(다시 리마인더에만)
+  void clearTodoPlan(String todoId) {
+    state = state.copyWith(
+      bars: [
+        for (final b in state.bars)
+          if (b.todoId != todoId) b,
+      ],
     );
     _persist();
   }

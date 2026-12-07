@@ -25,7 +25,61 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 14) j = _v13ToV14(j);
   if (version < 15) j = _v14ToV15(j);
   if (version < 16) j = _v15ToV16(j);
+  if (version < 17) j = _v16ToV17(j);
   return j;
+}
+
+/// 16 → 17: 투두의 기한(dueDay)을 계획 하나에만 둔다. 예전에 'todo_bar_<투두
+/// id>'로 만든 계획은 todoId로 잇고, 계획이 없는 기한은 예전 코드처럼 첫 줄에
+/// 그날 하루 계획을 만든다(줄이 없으면 기한을 잃음). 진행은 투두 완료로
+/// 계산하므로 계획의 done은 0.
+Map<String, dynamic> _v16ToV17(Map<String, dynamic> j) {
+  final bars = [
+    for (final b in (j['bars'] is List ? j['bars'] as List : const []))
+      if (b is Map) Map<String, dynamic>.from(b) else b,
+  ];
+  final lanes = j['lanes'];
+  final firstLane = lanes is List && lanes.isNotEmpty && lanes.first is Map
+      ? (lanes.first as Map)['id']
+      : null;
+  final todos = j['todos'];
+  if (todos is List) {
+    j['todos'] = [
+      for (final t in todos)
+        if (t is Map) _todoWithoutDue(t, bars, firstLane) else t,
+    ];
+  }
+  j['bars'] = bars;
+  j['schemaVersion'] = 17;
+  return j;
+}
+
+Map<String, dynamic> _todoWithoutDue(Map t, List bars, Object? firstLane) {
+  final out = Map<String, dynamic>.from(t);
+  final due = out.remove('dueDay');
+  final id = out['id'];
+  final old = bars
+      .whereType<Map<String, dynamic>>()
+      .where((b) => b['id'] == 'todo_bar_$id' || b['todoId'] == id)
+      .firstOrNull;
+  if (old != null) {
+    old['todoId'] = id;
+    old['done'] = 0;
+  } else if (due is int && firstLane is String) {
+    bars.add({
+      'id': 'todo_bar_$id',
+      'laneId': firstLane,
+      'title': out['title'],
+      'kind': '투두',
+      'startDay': due,
+      'endDay': due,
+      'done': 0,
+      'total': 1,
+      'unit': '건',
+      'todoId': id,
+    });
+  }
+  return out;
 }
 
 /// 15 → 16: 루틴을 '한 날 집합'(doneDays)으로. 예전 done·history6Days는

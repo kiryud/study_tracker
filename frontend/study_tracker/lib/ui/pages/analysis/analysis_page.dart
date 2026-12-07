@@ -14,6 +14,7 @@ import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/node_color.dart';
+import '../../../models/plan_progress.dart';
 
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key});
@@ -836,10 +837,10 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
   String? _selectedId;
 
   /// 완성도 = 계획 막대 진행(done)의 합 / 목표(total)의 합. 계획이 없으면 0.
-  static double _completionOf(Iterable<PlanBar> bars) {
+  static double _completionOf(AppState st, Iterable<PlanBar> bars) {
     var done = 0, total = 0;
     for (final b in bars) {
-      done += b.done;
+      done += st.doneOf(b);
       total += b.total;
     }
     return total <= 0 ? 0 : (done / total).clamp(0.0, 1.0);
@@ -887,6 +888,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             r: 22,
             color: c.ink,
             completion: _completionOf(
+              st,
               st.bars.where(
                 (b) => areaGroups.values.any(
                   (ls) => ls.any((l) => l.id == b.laneId),
@@ -911,6 +913,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
         r: 16,
         color: areaColorOf(st, areas[i].key),
         completion: _completionOf(
+          st,
           st.bars.where((b) => areas[i].value.any((l) => l.id == b.laneId)),
         ),
       ));
@@ -930,7 +933,10 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
           y: ly,
           r: 12,
           color: AppColors.parseHex(ls[j].colorHex),
-          completion: _completionOf(st.bars.where((b) => b.laneId == ls[j].id)),
+          completion: _completionOf(
+            st,
+            st.bars.where((b) => b.laneId == ls[j].id),
+          ),
         ));
         edges.add((areaId, ls[j].id));
       }

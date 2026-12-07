@@ -13,8 +13,9 @@ import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/nav_tab_bar.dart';
 import '../../widget/common/chip_row.dart';
-import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/routine_quantity_sheet.dart';
+import '../../../models/plan_progress.dart';
+import 'todo_plan_sheet.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -29,106 +30,6 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
 
   Future<void> _openRoutineQuantitySheet(RoutineEntry routine) =>
       showRoutineQuantitySheet(context, ref, routine);
-
-  Future<void> _openTodoDueSheet(AppState st, TodoEntry todo) async {
-    int chosenDay = todo.dueDay ?? (st.todayIndex + 3);
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.colors.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) {
-          final c = ctx.colors;
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '기한 정하기',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: c.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  AllowWrap(
-                    child: Text(
-                      '기한을 정하면 플래너의 계획(투두)이 돼요. 리마인더와 플래너 양쪽에서 보이고, 어느 쪽에서 체크해도 같은 기록이에요.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: c.mute,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: StudyDateUtils.dateFromDayIndex(chosenDay),
-                        firstDate: DateTime(2025, 1, 1),
-                        lastDate: DateTime(2029, 12, 31),
-                      );
-                      if (picked != null) {
-                        setLocal(
-                          () => chosenDay = StudyDateUtils.dayIndexFromDate(
-                            picked,
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(LucideIcons.calendar, size: 16),
-                    label: Text(StudyDateUtils.formatMonthDayWeek(chosenDay)),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (todo.dueDay != null)
-                        TextButton(
-                          onPressed: () {
-                            ref
-                                .read(appStateProvider.notifier)
-                                .setTodoDueDate(todo.id, null);
-                            Navigator.of(ctx).pop();
-                            context.showAppSnackBar(
-                              '기한을 지웠어요. 다시 리마인더에서만 보여요.',
-                            );
-                          },
-                          child: const Text('기한 지우기'),
-                        ),
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text('취소'),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: () {
-                          ref
-                              .read(appStateProvider.notifier)
-                              .setTodoDueDate(todo.id, chosenDay);
-                          Navigator.of(ctx).pop();
-                          context.showAppSnackBar('기한을 정했어요. 플래너에서도 보여요.');
-                        },
-                        child: const Text('저장'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +73,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
         .length;
     final leftReview = dueReviews.length;
     final leftTodo = st.todos
-        .where((t) => !t.done && t.dueDay == st.todayIndex)
+        .where((t) => !t.done && st.todoPlanOf(t.id)?.endDay == st.todayIndex)
         .length;
     final leftAll = leftRoutine + leftReview + leftTodo;
 
@@ -428,9 +329,9 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  if (t.dueDay != null)
+                                  if (st.todoPlanOf(t.id) case final plan?)
                                     Text(
-                                      '기한 ${StudyDateUtils.formatMonthDayWeek(t.dueDay!)} · 플래너에도 보여요',
+                                      '기한 ${StudyDateUtils.formatMonthDayWeek(plan.endDay)} · 플래너에도 보여요',
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         color: c.priText,
@@ -442,9 +343,12 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                               ),
                             ),
                             TextButton(
-                              onPressed: () => _openTodoDueSheet(st, t),
+                              onPressed: () => showTodoPlanSheet(context, t),
                               child: Text(
-                                t.dueDay != null ? '기한 바꾸기' : '기한 정하기',
+                                st.todoPlanOf(t.id) != null
+                                    ? '기한 바꾸기'
+                                    : '기한 정하기',
+                                maxLines: 1,
                               ),
                             ),
                           ],

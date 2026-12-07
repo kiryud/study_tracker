@@ -549,4 +549,43 @@ void main() {
     expect((j['routines'] as List).single, isNot(contains('history6Days')));
     expect(migrateAppStateJson(Map.of(j)), j);
   });
+
+  test('v16 → v17: 투두 기한을 계획(todoId)으로, 계획 없는 기한은 첫 줄에 만듦', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 16,
+      'lanes': [
+        {
+          'id': 'l1',
+          'shortLabel': 'a',
+          'parts': ['a'],
+          'colorHex': '#000000',
+        },
+      ],
+      'todos': [
+        {'id': 'a', 'title': '있음', 'done': true, 'dueDay': 10},
+        {'id': 'b', 'title': '계획 없음', 'done': false, 'dueDay': 12},
+        {'id': 'c', 'title': '기한 없음', 'done': false, 'dueDay': null},
+      ],
+      'bars': [
+        {
+          'id': 'todo_bar_a',
+          'laneId': 'l1',
+          'title': '있음',
+          'kind': '투두',
+          'startDay': 10,
+          'endDay': 10,
+          'done': 1,
+          'total': 1,
+        },
+      ],
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final bars = (j['bars'] as List).cast<Map<String, dynamic>>();
+    expect(
+      [for (final b in bars) (b['todoId'], b['endDay'], b['done'])],
+      [('a', 10, 0), ('b', 12, 0)],
+    );
+    expect((j['todos'] as List).first, isNot(contains('dueDay')));
+    expect(migrateAppStateJson(Map.of(j)), j);
+  });
 }

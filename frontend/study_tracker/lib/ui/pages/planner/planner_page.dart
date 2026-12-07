@@ -14,6 +14,7 @@ import 'views/standard_calendar_views.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
+import '../../../models/plan_progress.dart';
 
 class _ActivePlannerInput {
   const _ActivePlannerInput({
@@ -108,7 +109,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
       notifier.selectPlanBar(bar.id);
     } else if (st.plannerInputMode == .planEdit) {
       // 밀린 계획이면 이월 묻기 창 표시, 아니면 계획 추가
-      if (bar.endDay < st.todayIndex && bar.done < bar.total) {
+      if (bar.endDay < st.todayIndex && st.doneOf(bar) < bar.total) {
         _showCarryOverDialog(bar);
       } else {
         setState(

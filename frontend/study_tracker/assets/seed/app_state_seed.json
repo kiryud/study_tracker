@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 16,
+  "schemaVersion": 17,
   "nodes": [
     {
       "id": "A:수능",
@@ -1115,7 +1115,8 @@
       "total": 1,
       "unit": "건",
       "isNew": false,
-      "connectReviewCycle": false
+      "connectReviewCycle": false,
+      "todoId": "d3"
     }
   ],
   "schedules": [
@@ -2187,26 +2188,22 @@
     {
       "id": "d1",
       "title": "인강 패스 연장하기",
-      "done": false,
-      "dueDay": null
+      "done": false
     },
     {
       "id": "d2",
       "title": "모의고사 오답노트 새로 사기",
-      "done": false,
-      "dueDay": null
+      "done": false
     },
     {
       "id": "d3",
       "title": "원서 접수 서류 목록 정리",
-      "done": false,
-      "dueDay": 735
+      "done": false
     },
     {
       "id": "d4",
       "title": "책상 정리",
-      "done": true,
-      "dueDay": null
+      "done": true
     }
   ],
   "customAnalysisViews": [

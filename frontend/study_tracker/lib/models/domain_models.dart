@@ -370,6 +370,7 @@ class PlanBar {
     this.unit = '',
     this.isNew = false,
     this.connectReviewCycle = false,
+    this.todoId,
   });
 
   final String id;
@@ -383,6 +384,9 @@ class PlanBar {
   final String unit;
   final bool isNew;
   final bool connectReviewCycle;
+
+  /// 이 계획을 만든 투두. 있으면 진행은 그 투두의 완료로 계산한다.
+  final String? todoId;
 
   PlanBar copyWith({
     String? laneId,
@@ -408,6 +412,7 @@ class PlanBar {
       unit: unit ?? this.unit,
       isNew: isNew ?? this.isNew,
       connectReviewCycle: connectReviewCycle ?? this.connectReviewCycle,
+      todoId: todoId,
     );
   }
 
@@ -423,6 +428,7 @@ class PlanBar {
     'unit': unit,
     'isNew': isNew,
     'connectReviewCycle': connectReviewCycle,
+    if (todoId != null) 'todoId': todoId,
   };
 
   factory PlanBar.fromJson(Map<String, dynamic> j) => PlanBar(
@@ -437,6 +443,7 @@ class PlanBar {
     unit: (j['unit'] as String?) ?? '',
     isNew: (j['isNew'] as bool?) ?? false,
     connectReviewCycle: (j['connectReviewCycle'] as bool?) ?? false,
+    todoId: j['todoId'] as String?,
   );
 }
 
@@ -1576,46 +1583,24 @@ class ReviewEntry {
   );
 }
 
-/// 리마인더: 기한 없는 투두 (dueDay 지정 시 플래너 투두 계획과 양방향 공유)
+/// 리마인더: 투두. 기한을 정하면 플래너 계획(PlanBar.todoId)이 생기고, 기한은
+/// 그 계획의 끝 날이다(AppState.todoPlanOf).
 class TodoEntry {
-  const TodoEntry({
-    required this.id,
-    required this.title,
-    this.done = false,
-    this.dueDay,
-  });
+  const TodoEntry({required this.id, required this.title, this.done = false});
 
   final String id;
   final String title;
   final bool done;
-  final int? dueDay;
 
-  TodoEntry copyWith({
-    String? title,
-    bool? done,
-    int? dueDay,
-    bool clearDue = false,
-  }) {
-    return TodoEntry(
-      id: id,
-      title: title ?? this.title,
-      done: done ?? this.done,
-      dueDay: clearDue ? null : (dueDay ?? this.dueDay),
-    );
-  }
+  TodoEntry copyWith({String? title, bool? done}) =>
+      TodoEntry(id: id, title: title ?? this.title, done: done ?? this.done);
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'title': title,
-    'done': done,
-    'dueDay': dueDay,
-  };
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'done': done};
 
   factory TodoEntry.fromJson(Map<String, dynamic> j) => TodoEntry(
     id: j['id'] as String,
     title: j['title'] as String,
     done: (j['done'] as bool?) ?? false,
-    dueDay: j['dueDay'] as int?,
   );
 }
 

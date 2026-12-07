@@ -14,6 +14,7 @@ import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
 import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
+import '../../../../models/plan_progress.dart';
 
 class _TimedDisplayItem {
   const _TimedDisplayItem({
@@ -1897,6 +1898,7 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
                                                       widget.onTapBar(b),
                                                   child: _GanttProgressBar(
                                                     bar: b,
+                                                    progress: st.progressOf(b),
                                                     color: AppColors.parseHex(
                                                       lane.colorHex,
                                                     ),
@@ -1967,18 +1969,22 @@ class _HorizontalGanttViewState extends ConsumerState<HorizontalGanttView> {
 class _GanttProgressBar extends StatelessWidget {
   const _GanttProgressBar({
     required this.bar,
+    required this.progress,
     required this.color,
     required this.selected,
   });
 
   final PlanBar bar;
+
+  /// 0~1 진행(PlanProgress.progressOf)
+  final double progress;
   final Color color;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final pr = bar.total > 0 ? (bar.done / bar.total).clamp(0.0, 1.0) : 0.0;
+    final pr = progress;
     return Container(
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),

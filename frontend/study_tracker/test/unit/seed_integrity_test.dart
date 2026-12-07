@@ -31,12 +31,15 @@ void main() {
     expect(wrong, isEmpty);
   });
 
-  test('기한 있는 투두는 플래너 계획(투두)이 있음', () {
-    final missing = [
-      for (final t in st.todos)
-        if (t.dueDay != null)
-          if (!st.bars.any((b) => b.id == 'todo_bar_${t.id}')) t.id,
+  test('투두 계획은 있는 투두와 줄을 가리킴', () {
+    final wrong = [
+      for (final b in st.bars)
+        if (b.todoId != null)
+          if (!st.todos.any((t) => t.id == b.todoId) ||
+              st.laneById(b.laneId) == null)
+            b.id,
     ];
-    expect(missing, isEmpty);
+    expect(wrong, isEmpty);
+    expect(st.bars.where((b) => b.todoId != null), isNotEmpty);
   });
 }
