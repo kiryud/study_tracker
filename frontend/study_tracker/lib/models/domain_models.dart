@@ -552,6 +552,7 @@ class PlanCheckItem {
     required this.title,
     required this.kindLabel,
     required this.status,
+    this.planId,
   });
 
   final String id;
@@ -560,6 +561,9 @@ class PlanCheckItem {
   final String title;
   final String kindLabel;
   final PlanCheckStatus status;
+
+  /// 이 확인 필요를 만든 계획(PlanBar·ScheduleBlock의 id). 직접 만든 것은 null.
+  final String? planId;
 
   bool get isOpen => status == .pending || status == .needReason;
 
@@ -570,6 +574,7 @@ class PlanCheckItem {
     title: title,
     kindLabel: kindLabel,
     status: status ?? this.status,
+    planId: planId,
   );
 
   Map<String, dynamic> toJson() => {
@@ -579,6 +584,7 @@ class PlanCheckItem {
     'title': title,
     'kindLabel': kindLabel,
     'status': status.key,
+    if (planId != null) 'planId': planId,
   };
 
   factory PlanCheckItem.fromJson(Map<String, dynamic> j) => PlanCheckItem(
@@ -588,6 +594,7 @@ class PlanCheckItem {
     title: j['title'] as String,
     kindLabel: j['kindLabel'] as String,
     status: PlanCheckStatus.fromKey(j['status'] as String?),
+    planId: j['planId'] as String?,
   );
 }
 

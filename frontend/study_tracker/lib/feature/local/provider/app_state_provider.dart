@@ -8,6 +8,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
 import '../../../models/node_tree.dart';
+import '../../../models/plan_checks.dart';
 import '../../../models/plan_progress.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
@@ -80,8 +81,18 @@ class AppStateNotifier extends Notifier<AppState> {
     if (!force && !hasActiveClock && !stale && today == state.todayIndex) {
       return;
     }
+    final minuteTurned = now ~/ 60000 != state.nowEpochMs ~/ 60000;
     state = state.copyWith(nowEpochMs: now, todayIndex: today);
     _catchUpExam(now);
+    if (force || minuteTurned) _addMissingChecks();
+  }
+
+  /// 시간이 지났는데 기록이 없는 계획을 확인 필요로(한 계획에 한 번)
+  void _addMissingChecks() {
+    final add = state.missingChecks;
+    if (add.isEmpty) return;
+    state = state.copyWith(checks: [...state.checks, ...add]);
+    _persist();
   }
 
   /// 앱을 켤 때: 마지막 사용자의 프로필 DB를 열어(처음이면 예시 데이터)
@@ -93,6 +104,7 @@ class AppStateNotifier extends Notifier<AppState> {
     await db.seedIfFresh(await ref.read(appSeedLoaderProvider)());
     state = _profileState(await db.loadCollection('app_state_v1'), user);
     _recoverDeadMeasurement();
+    _addMissingChecks();
   }
 
   /// 앱을 켤 때 재던 측정(일시정지 아님)이 남아 있으면 앱이 그사이 죽은 것
