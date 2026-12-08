@@ -47,6 +47,9 @@ class PlannerPage extends ConsumerStatefulWidget {
 }
 
 class _PlannerPageState extends ConsumerState<PlannerPage> {
+  /// 툴바 아래 기간 줄 높이
+  static const double periodRowHeight = 36;
+
   _ActivePlannerInput? _activeInput;
 
   int _stepCursor(CalendarViewMode v, int cur, int dir) {
@@ -270,7 +273,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
 
     return Column(
       children: [
-        // 툴바: 왼쪽 보기 전환(∞ 연 월 주 일 간트) + 기간 화살표, 오른쪽 오늘 버튼 + 모드 버튼
+        // 툴바: 왼쪽 보기 전환(∞ 연 월 주 일 간트), 오른쪽 오늘 버튼 + 모드 버튼
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
@@ -278,12 +281,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
           ),
           child: Row(
             children: [
-              // 왼쪽 묶음(보기 전환 + 기간 이동)은 남는 폭 안에서만. 넘치면 보기 전환은 가로 스크롤, 기간 글자는 말줄임.
+              // 왼쪽 보기 전환은 남는 폭 안에서만(넘치면 가로 스크롤).
+              // 날짜·기간 글자와 화살표는 아래 줄(issues_1208 H-3).
               Expanded(
                 child: Row(
                   children: [
                     Flexible(
-                      flex: 2,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Container(
@@ -326,47 +329,6 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                         ),
                       ),
                     ),
-                    if (st.calendarViewMode != .infinite &&
-                        st.calendarViewMode != .gantt) ...[
-                      const SizedBox(width: 6),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => notifier.setCalendarCursorDay(
-                          _stepCursor(
-                            st.calendarViewMode,
-                            st.calendarCursorDay,
-                            -1,
-                          ),
-                        ),
-                        icon: const Icon(LucideIcons.chevronLeft, size: 18),
-                      ),
-                      Flexible(
-                        child: Text(
-                          _cursorPeriodLabel(
-                            st.calendarViewMode,
-                            st.calendarCursorDay,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: c.ink,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => notifier.setCalendarCursorDay(
-                          _stepCursor(
-                            st.calendarViewMode,
-                            st.calendarCursorDay,
-                            1,
-                          ),
-                        ),
-                        icon: const Icon(LucideIcons.chevronRight, size: 18),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -425,6 +387,54 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
             ],
           ),
         ),
+
+        // 기간 줄(연·월·주·일): ‹ 날짜·기간 ›
+        if (st.calendarViewMode.hasPeriodNav)
+          Container(
+            key: const ValueKey('cal_period_row'),
+            height: periodRowHeight,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  key: const ValueKey('cal_period_prev'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => notifier.setCalendarCursorDay(
+                    _stepCursor(st.calendarViewMode, st.calendarCursorDay, -1),
+                  ),
+                  icon: const Icon(LucideIcons.chevronLeft, size: 18),
+                ),
+                Expanded(
+                  child: Text(
+                    _cursorPeriodLabel(
+                      st.calendarViewMode,
+                      st.calendarCursorDay,
+                    ),
+                    key: const ValueKey('cal_period_label'),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('cal_period_next'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => notifier.setCalendarCursorDay(
+                    _stepCursor(st.calendarViewMode, st.calendarCursorDay, 1),
+                  ),
+                  icon: const Icon(LucideIcons.chevronRight, size: 18),
+                ),
+              ],
+            ),
+          ),
 
         // 선택된 캘린더 뷰 본문
         Expanded(

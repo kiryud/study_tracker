@@ -80,6 +80,12 @@ enum CalendarViewMode {
   const CalendarViewMode(this.key, this.label);
   final String key;
   final String label;
+
+  /// 툴바 아래 기간 줄(‹ 날짜·기간 ›)을 쓰는 보기. ∞·간트는 스스로 넘긴다.
+  bool get hasPeriodNav => switch (this) {
+    .year || .month || .week || .day => true,
+    .infinite || .gantt => false,
+  };
 }
 
 enum PlannerInputMode {
