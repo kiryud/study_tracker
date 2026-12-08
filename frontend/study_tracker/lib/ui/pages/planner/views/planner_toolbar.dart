@@ -8,6 +8,7 @@ import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../widget/common/coachmark.dart';
+import '../../../widget/common/selection_style.dart';
 
 /// 플래너 툴바(issues_1208 P): 왼쪽 [보기] 버튼(∞ / 캘린더 / 간트)과 그와
 /// 따로인 [연 월 주 일] 단위 전환, 오른쪽 디자인 설정·오늘·모드 버튼.
@@ -163,13 +164,13 @@ class _ViewButton extends ConsumerWidget {
 
   final PlannerView view;
 
-  static TextStyle _labelStyle(PlannerView v, Color color, bool bold) =>
-      TextStyle(
-        fontSize: v == .infinite ? 17 : 13,
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: color,
-        height: 1.2,
-      );
+  /// 보기 이름 글자(∞는 기호라 크게). 고른 것 표시는 [SelectionStyle]만.
+  static TextStyle _labelStyle(PlannerView v, Color color) => TextStyle(
+    fontSize: v == .infinite ? 17 : 13,
+    fontWeight: FontWeight.w600,
+    color: color,
+    height: 1.2,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -187,16 +188,15 @@ class _ViewButton extends ConsumerWidget {
           MenuItemButton(
             key: ValueKey('planner_view_${v.key}'),
             onPressed: () => notifier.setPlannerView(v),
-            leadingIcon: Icon(
-              LucideIcons.check,
-              size: 16,
-              color: v == view ? c.priText : Colors.transparent,
-            ),
+            style: SelectionStyle.menuItem(c, selected: v == view),
             child: Text(
               v.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _labelStyle(v, c.ink, v == view),
+              style: _labelStyle(
+                v,
+                SelectionStyle.foreground(c, v == view, c.ink),
+              ),
             ),
           ),
       ],
@@ -206,11 +206,12 @@ class _ViewButton extends ConsumerWidget {
           key: const ValueKey('planner_view_button'),
           borderRadius: BorderRadius.circular(10),
           onTap: () => menu.isOpen ? menu.close() : menu.open(),
+          // 지금 보기는 고른 것과 같은 모양(프라임 바탕 + 흰 글자), 꺾쇠 없음
           child: Container(
             height: 34,
-            padding: const EdgeInsets.only(left: 9, right: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 9),
             decoration: BoxDecoration(
-              color: c.ink,
+              color: SelectionStyle.fill(c),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
@@ -222,14 +223,8 @@ class _ViewButton extends ConsumerWidget {
                     key: const ValueKey('planner_view_label'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _labelStyle(view, c.bg, true),
+                    style: _labelStyle(view, SelectionStyle.onFill(c)),
                   ),
-                ),
-                const SizedBox(width: 2),
-                Icon(
-                  menu.isOpen ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                  size: 14,
-                  color: c.bg,
                 ),
               ],
             ),
@@ -273,15 +268,14 @@ class _UnitSwitch extends StatelessWidget {
                 width: cellWidth,
                 height: 34,
                 alignment: Alignment.center,
-                color: u == unit ? c.ink : c.bg,
+                color: SelectionStyle.background(c, u == unit),
                 child: Text(
                   u.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: u == unit ? FontWeight.w600 : FontWeight.w400,
-                    color: u == unit ? c.bg : c.mute,
+                    color: SelectionStyle.foreground(c, u == unit, c.mute),
                   ),
                 ),
               ),

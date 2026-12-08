@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/extensions/context_extensions.dart';
+import 'selection_style.dart';
 
 class SegmentChoice<T> extends StatelessWidget {
   const SegmentChoice({
@@ -40,7 +41,9 @@ class SegmentChoice<T> extends StatelessWidget {
           for (final (v, text) in choices)
             Expanded(
               child: Material(
-                color: v == value ? c.pri : Colors.transparent,
+                color:
+                    SelectionStyle.background(c, v == value) ??
+                    Colors.transparent,
                 child: InkWell(
                   key: keyOf?.call(v),
                   onTap: () => onTap(v),
@@ -53,7 +56,11 @@ class SegmentChoice<T> extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: v == value ? c.onPri : c.ink,
+                          color: SelectionStyle.foreground(
+                            c,
+                            v == value,
+                            c.ink,
+                          ),
                         ),
                       ),
                     ),
