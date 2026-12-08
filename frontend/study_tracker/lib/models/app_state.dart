@@ -9,6 +9,7 @@ import 'day_window.dart';
 import 'node_lifecycle.dart';
 import 'node_tree.dart';
 import 'pomodoro_color_pair.dart';
+import 'korean_holidays.dart';
 import 'red_days.dart';
 
 class AppState {
@@ -223,7 +224,7 @@ class AppState {
   final RedDaySettings redDays;
 
   /// 하루 [day]를 빨간 날로 칠하는가(∞ 보기·모든 캘린더 공통)
-  bool isRedDay(int day) => redDays.isRed(day, null);
+  bool isRedDay(int day) => redDays.isRed(day, KoreanHolidays.kindOf(day));
 
   /// [epochMs] 순간에 쓰던 하루 시작 시각
   String dayStartAt(int epochMs) {
