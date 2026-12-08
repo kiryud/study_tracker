@@ -2516,13 +2516,13 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                               final d = st.dayOf(r.startMs);
                               notifier.navigateTo(
                                 mainTab: .planner,
-                                plannerSub: .calendar,
+                                plannerSub: .planner,
                                 plannerMode: .view,
                                 jumpDay: d,
                                 viaShortcut: true,
                               );
                               context.showAppSnackBar(
-                                '플래너 캘린더의 ${StudyDateUtils.formatMonthDayWeek(d)}로 왔어요.',
+                                '플래너의 ${StudyDateUtils.formatMonthDayWeek(d)}로 왔어요.',
                               );
                             },
                           )

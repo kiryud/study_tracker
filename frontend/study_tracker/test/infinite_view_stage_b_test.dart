@@ -13,11 +13,11 @@ final _dot = find.byKey(const ValueKey('inf_anchor_dot'));
 Future<AppHarness> _openInfinite(
   WidgetTester t, {
   Size size = const Size(1280, 900),
-  InfiniteRowUnit unit = .week,
+  PlannerUnit unit = .week,
 }) async {
   final h = await AppHarness.launch(t, size: size);
   h.n.selectMainTab(.planner);
-  h.n.setPlannerSubTab(.calendar);
+  h.n.setPlannerSubTab(.planner);
   h.n.setCalendarViewMode(.infinite);
   h.n.setInfiniteUnit(unit);
   await AppHarness.settle(t);
@@ -151,7 +151,7 @@ void main() {
   });
 
   // H-5: 좌측 상단 버튼으로 전체를 바꾼 뒤에도 열마다 칸 수를 바꿀 수 있다
-  for (final unit in InfiniteRowUnit.values) {
+  for (final unit in PlannerUnit.values) {
     testWidgets('${unit.name} 단위: 전체 1칸 뒤 열 하나를 3·7로', (t) async {
       final h = await _openInfinite(t, unit: unit);
       expect(h.st.infiniteLaneCells, 3, reason: '기본 3칸');
@@ -201,7 +201,7 @@ void main() {
     Size(1280, 800), // expanded
     Size(844, 390), // 폰 가로(heightCompact)
   ]) {
-    for (final unit in InfiniteRowUnit.values) {
+    for (final unit in PlannerUnit.values) {
       testWidgets(
         '${size.width.toInt()}×${size.height.toInt()} ${unit.label} 단위: 레이아웃 오류 없음',
         (t) async {

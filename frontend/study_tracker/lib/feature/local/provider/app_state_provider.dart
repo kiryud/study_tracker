@@ -496,7 +496,7 @@ class AppStateNotifier extends Notifier<AppState> {
     if (tab == .planner) {
       final pinned = state.pinnedPlannerMain == 'areas'
           ? PlannerSubTab.areas
-          : PlannerSubTab.calendar;
+          : PlannerSubTab.planner;
       state = state.copyWith(mainTab: tab, plannerSubTab: pinned);
     } else if (tab == .tracker && state.measuringTab != null) {
       // 측정 중에 트래커로 돌아오면 측정 칸을 연다(J-5)
@@ -582,7 +582,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   void togglePinnedPlannerMain() {
-    final current = state.plannerSubTab == .areas ? 'areas' : 'calendar';
+    final current = state.plannerSubTab == .areas ? 'areas' : 'planner';
     state = state.copyWith(pinnedPlannerMain: current);
     _persist();
   }
@@ -594,7 +594,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 확인 항목의 사유 입력을 플래너에서 열어 달라고 요청한다(플래너 캘린더로 이동).
   LeaveBlock? requestCheckReason(String checkId) {
-    final block = navigateTo(mainTab: .planner, plannerSub: .calendar);
+    final block = navigateTo(mainTab: .planner, plannerSub: .planner);
     if (block != null) return block;
     state = state.copyWith(pendingReasonCheckId: checkId);
     return null;
@@ -1874,10 +1874,32 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  // ──────────────────── 플래너 · 캘린더 · ∞ 보기 동작 ────────────────────
+  // ──────────────────── 플래너 · 보기 · ∞ 보기 동작 ────────────────────
 
-  void setCalendarViewMode(CalendarViewMode view) {
-    state = state.copyWith(calendarViewMode: view);
+  /// 플래너 보기 고르기(issues_1208 P). 단위는 그 보기가 마지막에 쓴 것.
+  void setPlannerView(PlannerView view) {
+    state = state.copyWith(plannerView: view);
+    _persist();
+  }
+
+  /// 지금 보기의 연·월·주·일 단위. 보기마다 따로 기억한다.
+  void setPlannerUnit(PlannerUnit unit) {
+    state = switch (state.plannerView) {
+      .infinite => state.copyWith(infiniteUnit: unit),
+      .calendar => state.copyWith(calendarUnit: unit),
+      .gantt => state.copyWith(ganttUnit: unit),
+    };
+    _persist();
+  }
+
+  /// 본문 화면으로 바로 가기(연 → 월, 월·주 → 일 등). 연·월·주·일 화면은
+  /// 캘린더 보기의 그 단위다.
+  void setCalendarViewMode(CalendarViewMode mode) {
+    state = state.copyWith(
+      plannerView: mode.view,
+      calendarUnit: mode.calendarUnit,
+    );
+    _persist();
   }
 
   /// 주·일·월·간트: 계획·기록 보이기(issues_1208 F). 둘 다 끌 수 없다.
@@ -1945,13 +1967,13 @@ class AppStateNotifier extends Notifier<AppState> {
     }
   }
 
-  void setInfiniteUnit(InfiniteRowUnit unit) {
+  void setInfiniteUnit(PlannerUnit unit) {
     state = state.copyWith(infiniteUnit: unit);
     _persist();
   }
 
   void stepInfiniteUnit(int delta) {
-    const order = InfiniteRowUnit.values;
+    const order = PlannerUnit.values;
     final idx = order.indexOf(state.infiniteUnit) + delta;
     if (idx >= 0 && idx < order.length) {
       setInfiniteUnit(order[idx]);

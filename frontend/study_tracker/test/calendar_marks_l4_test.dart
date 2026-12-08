@@ -31,7 +31,7 @@ void main() {
     final h = await AppHarness.launch(t, size: const Size(1280, 900));
     final today = h.st.todayIndex;
     h.n.selectMainTab(.planner);
-    h.n.setPlannerSubTab(.calendar);
+    h.n.setPlannerSubTab(.planner);
     await AppHarness.settle(t);
     await t.tap(find.byKey(const ValueKey('planner_design')));
     await AppHarness.settle(t);

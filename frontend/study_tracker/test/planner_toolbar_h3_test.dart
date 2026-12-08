@@ -20,7 +20,7 @@ void main() {
     ) async {
       final h = await AppHarness.launch(t, size: size);
       h.n.selectMainTab(.planner);
-      h.n.setPlannerSubTab(.calendar);
+      h.n.setPlannerSubTab(.planner);
       for (final v in CalendarViewMode.values) {
         h.n.setCalendarViewMode(v);
         await AppHarness.settle(t);
@@ -47,7 +47,7 @@ void main() {
   testWidgets('화살표로 기간이 바뀐다', (t) async {
     final h = await AppHarness.launch(t, size: const Size(390, 844));
     h.n.selectMainTab(.planner);
-    h.n.setPlannerSubTab(.calendar);
+    h.n.setPlannerSubTab(.planner);
     h.n.setCalendarViewMode(.week);
     await AppHarness.settle(t);
     final d0 = h.st.calendarCursorDay;

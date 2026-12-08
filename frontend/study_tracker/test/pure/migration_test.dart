@@ -741,6 +741,45 @@ void main() {
     );
   });
 
+  test('v29 → v30: 플래너 보기·보기마다 단위, 고정한 첫 화면 이름 옮김, 저장·불러오기 그대로', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 29,
+      'infiniteUnit': 'month',
+      'pinnedPlannerMain': 'calendar',
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j['pinnedPlannerMain'], 'planner');
+    expect(migrateAppStateJson(Map.of(j)), j);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.plannerView, PlannerView.infinite);
+    expect(st.infiniteUnit, PlannerUnit.month);
+    expect(st.calendarUnit, PlannerUnit.month);
+    expect(st.ganttUnit, PlannerUnit.day);
+    expect(st.calendarViewMode, CalendarViewMode.infinite);
+    // 영역 관리로 고정한 값은 그대로
+    expect(
+      migrateAppStateJson({
+        'schemaVersion': 29,
+        'pinnedPlannerMain': 'areas',
+      })['pinnedPlannerMain'],
+      'areas',
+    );
+    final back = AppState.initial().mergePersisted(
+      st
+          .copyWith(
+            plannerView: PlannerView.calendar,
+            calendarUnit: PlannerUnit.week,
+            ganttUnit: PlannerUnit.year,
+          )
+          .toPersistJson(),
+    );
+    expect(back.plannerView, PlannerView.calendar);
+    expect(back.calendarUnit, PlannerUnit.week);
+    expect(back.ganttUnit, PlannerUnit.year);
+    expect(back.infiniteUnit, PlannerUnit.month);
+    expect(back.calendarViewMode, CalendarViewMode.week);
+  });
+
   test('v28 → v29: 본 안내는 비어 있고 저장·불러오기 그대로', () {
     final j = migrateAppStateJson({'schemaVersion': 28});
     expect(j['schemaVersion'], AppState.schemaVersion);

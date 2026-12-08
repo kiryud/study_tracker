@@ -50,7 +50,7 @@ void main() {
       expect(h.st.occupiedOn(today + 1), isEmpty, reason: '다른 요일');
 
       h.n.selectMainTab(.planner);
-      h.n.setPlannerSubTab(.calendar);
+      h.n.setPlannerSubTab(.planner);
       h.n.setCalendarViewMode(.day);
       h.n.setCalendarCursorDay(today);
       await AppHarness.settle(t);
@@ -77,7 +77,7 @@ void main() {
   testWidgets('주·일 보기의 지금 시각 선은 실제 시계를 따름', (t) async {
     final h = await AppHarness.launch(t, size: const Size(1280, 900));
     h.n.selectMainTab(.planner);
-    h.n.setPlannerSubTab(.calendar);
+    h.n.setPlannerSubTab(.planner);
     h.n.setCalendarViewMode(.day);
     h.n.setCalendarCursorDay(h.st.todayIndex);
     await AppHarness.settle(t);

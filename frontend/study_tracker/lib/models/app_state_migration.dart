@@ -39,6 +39,19 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 27) j = _v26ToV27(j);
   if (version < 28) j = _v27ToV28(j);
   if (version < 29) j = _v28ToV29(j);
+  if (version < 30) j = _v29ToV30(j);
+  return j;
+}
+
+/// 29 → 30: 플래너 보기와 보기마다의 단위(issues_1208 P). ∞ 단위는 그대로,
+/// 캘린더는 월, 간트는 하루 한 칸(예전 간트 축척)으로 연다. 하위 탭
+/// '캘린더'의 이름이 '플래너'로 바뀌어 고정한 첫 화면 값도 옮긴다.
+Map<String, dynamic> _v29ToV30(Map<String, dynamic> j) {
+  j['plannerView'] ??= 'infinite';
+  j['calendarUnit'] ??= 'month';
+  j['ganttUnit'] ??= 'day';
+  if (j['pinnedPlannerMain'] == 'calendar') j['pinnedPlannerMain'] = 'planner';
+  j['schemaVersion'] = 30;
   return j;
 }
 

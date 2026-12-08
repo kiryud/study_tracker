@@ -182,7 +182,7 @@ Future<bool> _confirmDelete(BuildContext context, String name) async {
     builder: (ctx) => AlertDialog(
       title: Text("'$name' 삭제", maxLines: 1, overflow: TextOverflow.ellipsis),
       content: const SingleChildScrollView(
-        child: AllowWrap(child: Text('캘린더에서 사라지고 되돌릴 수 없어요.')),
+        child: AllowWrap(child: Text('플래너에서 사라지고 되돌릴 수 없어요.')),
       ),
       actions: [
         TextButton(

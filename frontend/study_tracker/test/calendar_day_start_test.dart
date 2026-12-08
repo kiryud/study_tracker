@@ -21,7 +21,7 @@ Future<AppHarness> _open(
   h.jumpWallClock(24 * 3600 * 1000);
   h.n.refreshClock();
   h.n.selectMainTab(.planner);
-  h.n.setPlannerSubTab(.calendar);
+  h.n.setPlannerSubTab(.planner);
   h.n.setCalendarViewMode(mode);
   h.n.setCalendarCursorDay(h.st.todayIndex);
   await AppHarness.settle(t);

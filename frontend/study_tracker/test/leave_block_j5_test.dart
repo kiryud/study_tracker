@@ -75,7 +75,7 @@ void main() {
     expect(
       h.n.navigateTo(
         mainTab: .planner,
-        plannerSub: .calendar,
+        plannerSub: .planner,
         viaShortcut: true,
       ),
       isNull,

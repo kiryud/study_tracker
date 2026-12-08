@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import '../core/enum/app_enums.dart';
+import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
 import 'app_stats.dart';
 import 'day_window.dart';
@@ -313,3 +314,106 @@ List<int> packDayTracks(List<({int s, int e})> spans) {
       }(),
   ];
 }
+
+// ──────────────────── 간트 가로 축척(issues_1208 P) ────────────────────
+
+/// 간트 날짜축의 한 칸·한 묶음: 날 [s]‥[e](끝 포함)와 머리 글자
+typedef GanttCell = ({int s, int e, String label});
+
+/// 단위마다 하루의 가로 폭. 하루 한 칸(일)에서 연으로 갈수록 좁다.
+double ganttDayWidth(PlannerUnit unit) => switch (unit) {
+  .day => 28,
+  .week => 12,
+  .month => 4,
+  .year => 1.4,
+};
+
+/// 날짜축 범위 [from]‥[to]를 단위의 칸 경계(주·달·해)로 넓힌다.
+/// 일은 주 단위로 맞춘다(예전처럼 주 시작 요일부터).
+({int from, int to}) ganttAxisRange(
+  PlannerUnit unit,
+  int from,
+  int to,
+  int weekStartDay,
+) {
+  assert(from <= to);
+  final a = StudyDateUtils.dateFromDayIndex(from);
+  final b = StudyDateUtils.dateFromDayIndex(to);
+  return switch (unit) {
+    .day || .week => (
+      from: StudyDateUtils.weekStartOf(from, weekStartDay),
+      to: StudyDateUtils.weekStartOf(to, weekStartDay) + 6,
+    ),
+    .month => (
+      from: StudyDateUtils.dayIndexFromDate(DateTime.utc(a.year, a.month)),
+      to:
+          StudyDateUtils.dayIndexFromDate(DateTime.utc(b.year, b.month + 1)) -
+          1,
+    ),
+    .year => (
+      from: StudyDateUtils.dayIndexFromDate(DateTime.utc(a.year)),
+      to: StudyDateUtils.dayIndexFromDate(DateTime.utc(b.year + 1)) - 1,
+    ),
+  };
+}
+
+/// [from]‥[to]를 [startsAt]이 참인 날마다 끊은 칸들. 첫 칸은 [from]에서 시작.
+List<GanttCell> _cellsBy(
+  int from,
+  int to,
+  bool Function(int day) startsAt,
+  String Function(int start) label,
+) {
+  final out = <GanttCell>[];
+  var s = from;
+  for (var d = from + 1; d <= to + 1; d++) {
+    if (d == to + 1 || startsAt(d)) {
+      out.add((s: s, e: d - 1, label: label(s)));
+      s = d;
+    }
+  }
+  return out;
+}
+
+bool _isMonthStart(int d) => StudyDateUtils.dateFromDayIndex(d).day == 1;
+
+bool _isYearStart(int d) {
+  final t = StudyDateUtils.dateFromDayIndex(d);
+  return t.month == 1 && t.day == 1;
+}
+
+String _yearMonth(int d) {
+  final t = StudyDateUtils.dateFromDayIndex(d);
+  return '${t.year}년 ${t.month}월';
+}
+
+String _year(int d) => '${StudyDateUtils.dateFromDayIndex(d).year}년';
+
+String _month(int d) => '${StudyDateUtils.dateFromDayIndex(d).month}월';
+
+/// 머리 윗줄 묶음: 일·주는 달, 월·연은 해
+List<GanttCell> ganttGroups(PlannerUnit unit, int from, int to) =>
+    switch (unit) {
+      .day || .week => _cellsBy(from, to, _isMonthStart, _yearMonth),
+      .month || .year => _cellsBy(from, to, _isYearStart, _year),
+    };
+
+/// 머리 아랫줄 칸(단위 한 칸): 일은 날짜, 주는 주 첫날(월/일), 월·연은 달
+List<GanttCell> ganttCells(
+  PlannerUnit unit,
+  int from,
+  int to,
+  int weekStartDay,
+) => switch (unit) {
+  .day => [
+    for (var d = from; d <= to; d++)
+      (s: d, e: d, label: '${StudyDateUtils.dateFromDayIndex(d).day}'),
+  ],
+  .week => _cellsBy(
+    from,
+    to,
+    (d) => StudyDateUtils.weekStartOf(d, weekStartDay) == d,
+    StudyDateUtils.formatMonthDay,
+  ),
+  .month || .year => _cellsBy(from, to, _isMonthStart, _month),
+};

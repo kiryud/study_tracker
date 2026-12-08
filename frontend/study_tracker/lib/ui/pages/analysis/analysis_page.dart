@@ -640,11 +640,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                 onTap: () {
                   notifier.navigateTo(
                     mainTab: .planner,
-                    plannerSub: .calendar,
+                    plannerSub: .planner,
                     jumpDay: rec.day,
                   );
                   context.showAppSnackBar(
-                    '플래너 캘린더의 ${StudyDateUtils.formatMonthDayWeek(rec.day)}로 왔어요.',
+                    '플래너의 ${StudyDateUtils.formatMonthDayWeek(rec.day)}로 왔어요.',
                   );
                 },
                 child: Container(

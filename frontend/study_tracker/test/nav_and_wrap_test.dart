@@ -125,12 +125,12 @@ void main() {
     n.setPlannerSubTab(.areas);
     await _settle(t);
     _expectIcons(t, {
-      PlannerSubTab.calendar.label: LucideIcons.calendarDays,
+      PlannerSubTab.planner.label: LucideIcons.calendarDays,
       PlannerSubTab.areas.label: LucideIcons.network,
       PlannerSubTab.templates.label: LucideIcons.calendarRange,
     });
     _expectSelected(t, PlannerSubTab.areas.label);
-    _expectUnselected(t, PlannerSubTab.calendar.label);
+    _expectUnselected(t, PlannerSubTab.planner.label);
     // 캡슐 안, 아이콘이 이름 왼쪽 같은 줄, 캡슐 높이는 34
     final cell = _cell(PlannerSubTab.areas.label);
     expect(

@@ -1652,7 +1652,7 @@ class SpecialListPage extends ConsumerWidget {
                     onTap: () {
                       notifier.navigateTo(
                         mainTab: .planner,
-                        plannerSub: .calendar,
+                        plannerSub: .planner,
                         jumpDay: r.startDay,
                       );
                       context.pop();

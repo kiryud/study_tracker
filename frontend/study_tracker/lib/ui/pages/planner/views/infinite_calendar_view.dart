@@ -108,7 +108,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   double _dragOriginY = 0;
 
   /// 지난 빌드의 행 나눔(단위·주 시작 요일). 바뀌면 기준점 날을 다시 맞춘다.
-  (InfiniteRowUnit, int)? _lastUnit;
+  (PlannerUnit, int)? _lastUnit;
   late int _lastTodayJump;
   double _pinchBaseScale = 1.0;
   bool _pinchTriggered = false;
@@ -445,7 +445,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                             c,
                             st,
                             notifier,
-                            calCols,
                             calWidth,
                             headerRows,
                             isWeekUnit,
@@ -681,7 +680,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     AppColors c,
     AppState st,
     AppStateNotifier notifier,
-    int calCols,
     double calWidth,
     int headerRows,
     bool isWeekUnit,
@@ -700,7 +698,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       child: Column(
         children: [
           // 윗줄(행 수와 관계없이 맨 위 행, K-1): [모든 계획 칸 1·3·7칸] +
-          // [연 | 월 | 주 | 일 단위] + 남은 빈칸
+          // 남은 빈칸. 연·월·주·일 단위는 플래너 툴바(issues_1208 P).
           SizedBox(
             height: cellSize,
             child: Row(
@@ -723,41 +721,16 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     ),
                   ),
                 ),
-                CoachTarget(
-                  id: 'inf_units',
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final u in InfiniteRowUnit.values)
-                        _HeaderGridButton(
-                          width: cellSize,
-                          selected: st.infiniteUnit == u,
-                          onTap: () => notifier.setInfiniteUnit(u),
-                          child: Text(
-                            u.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: st.infiniteUnit == u
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              color: st.infiniteUnit == u ? c.priText : c.mute,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (calCols > 5)
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          right: BorderSide(color: c.line),
-                          bottom: BorderSide(color: c.line),
-                        ),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        right: BorderSide(color: c.line),
+                        bottom: BorderSide(color: c.line),
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -1971,7 +1944,6 @@ class _HeaderGridButton extends StatelessWidget {
     super.key,
     required this.width,
     this.enabled = true,
-    this.selected = false,
     this.hasBottomBorder = true,
     this.tooltip,
     required this.onTap,
@@ -1980,7 +1952,6 @@ class _HeaderGridButton extends StatelessWidget {
 
   final double width;
   final bool enabled;
-  final bool selected;
   final bool hasBottomBorder;
   final String? tooltip;
   final VoidCallback onTap;
@@ -1996,7 +1967,7 @@ class _HeaderGridButton extends StatelessWidget {
         height: double.infinity,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? c.priC : c.surf,
+          color: c.surf,
           border: Border(
             right: BorderSide(color: c.line),
             bottom: hasBottomBorder
@@ -2068,7 +2039,7 @@ class _InfiniteRowModel {
     required this.first,
   });
 
-  final InfiniteRowUnit unit;
+  final PlannerUnit unit;
 
   /// 주 단위 행의 시작 요일(0=월 … 6=일)
   final int weekStart;
@@ -2145,11 +2116,7 @@ class _InfiniteRowModel {
   }
 
   /// [day]가 창 가운데쯤 오는 창
-  static _InfiniteRowModel around(
-    InfiniteRowUnit unit,
-    int weekStart,
-    int day,
-  ) {
+  static _InfiniteRowModel around(PlannerUnit unit, int weekStart, int day) {
     final ws = unit == .week ? weekStart : 0;
     final probe = _InfiniteRowModel(unit, weekStart: ws, first: 0);
     return _InfiniteRowModel(

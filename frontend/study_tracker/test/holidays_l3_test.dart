@@ -12,7 +12,7 @@ void main() {
   testWidgets('월 보기: 공휴일·대체공휴일 빨강, 대체공휴일만 끄면 원래 공휴일만', (t) async {
     final h = await AppHarness.launch(t, size: const Size(1280, 900));
     h.n.selectMainTab(.planner);
-    h.n.setPlannerSubTab(.calendar);
+    h.n.setPlannerSubTab(.planner);
     h.n.setCalendarViewMode(.month);
     // 계산으로 찾은 평일 공휴일·평일 대체공휴일이 함께 있는 달
     final today = h.st.todayIndex;

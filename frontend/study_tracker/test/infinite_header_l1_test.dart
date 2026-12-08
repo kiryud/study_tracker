@@ -11,9 +11,9 @@ const _cell = 30.0;
 Future<AppHarness> _openInfinite(WidgetTester t, {Size? size}) async {
   final h = await AppHarness.launch(t, size: size ?? const Size(1280, 900));
   h.n.selectMainTab(.planner);
-  h.n.setPlannerSubTab(.calendar);
+  h.n.setPlannerSubTab(.planner);
   h.n.setCalendarViewMode(.infinite);
-  h.n.setInfiniteUnit(InfiniteRowUnit.week);
+  h.n.setInfiniteUnit(PlannerUnit.week);
   await AppHarness.settle(t);
   return h;
 }

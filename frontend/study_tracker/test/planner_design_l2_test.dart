@@ -11,7 +11,7 @@ import 'helpers/app_harness.dart';
 Future<AppHarness> _openPlanner(WidgetTester t) async {
   final h = await AppHarness.launch(t, size: const Size(1280, 900));
   h.n.selectMainTab(.planner);
-  h.n.setPlannerSubTab(.calendar);
+  h.n.setPlannerSubTab(.planner);
   await AppHarness.settle(t);
   return h;
 }

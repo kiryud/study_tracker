@@ -14,7 +14,7 @@ Future<AppHarness> _openPicker(WidgetTester t, Size size) async {
   final d = h.st.todayIndex;
   h.n.navigateTo(
     mainTab: .planner,
-    plannerSub: .calendar,
+    plannerSub: .planner,
     plannerMode: .recordAdd,
   );
   h.n.setCalendarViewMode(.month);

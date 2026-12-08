@@ -45,7 +45,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool _isSubPage(AppState st) {
     // 트래커: 포모도로·스톱워치·시험은 첫 화면(같은 골격), 기록만 하위 페이지
     if (st.mainTab == .tracker && st.trackerSubTab == .log) return true;
-    if (st.mainTab == .planner && st.plannerSubTab != .calendar) return true;
+    if (st.mainTab == .planner && st.plannerSubTab != .planner) return true;
     if (st.mainTab == .analysis && st.analysisSubTab != .views) return true;
     return false;
   }
@@ -56,7 +56,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       // 트래커의 하위 페이지는 기록뿐: 측정 칸(없으면 보던 칸)으로
       n.leaveTrackerLog();
     } else if (st.mainTab == .planner) {
-      n.setPlannerSubTab(.calendar);
+      n.setPlannerSubTab(.planner);
     } else if (st.mainTab == .analysis) {
       n.setAnalysisSubTab(.views);
     }
@@ -69,7 +69,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       .log => '트래커 기록',
     },
     .planner => switch (st.plannerSubTab) {
-      .calendar => '플래너',
+      .planner => '플래너',
       .areas => '영역 관리',
       .templates => '기간 템플릿',
     },
@@ -93,7 +93,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _showHelp(AppState st) {
     final infinite =
         st.mainTab == .planner &&
-        st.plannerSubTab == .calendar &&
+        st.plannerSubTab == .planner &&
         st.calendarViewMode == .infinite;
     if (!infinite) {
       showScreenHelpSheet(context, _helpKey(st));
@@ -101,7 +101,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
     showCoachHelpSheet(
       context,
-      title: screenHelpTexts['calendar']!.first,
+      title: screenHelpTexts['planner']!.first,
       steps: infiniteTourSteps,
       onReplay: () =>
           ref.read(appStateProvider.notifier).replayCoachmark(infiniteTourId),

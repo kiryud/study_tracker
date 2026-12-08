@@ -33,7 +33,7 @@ Future<AppHarness> _launch(
 }
 
 Future<void> _openInfinite(AppHarness h) async {
-  h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
+  h.n.navigateTo(mainTab: .planner, plannerSub: .planner);
   h.n.setCalendarViewMode(.infinite);
   await AppHarness.settle(h.t);
 }

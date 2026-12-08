@@ -565,7 +565,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           if (isPast) {
             notifier.selectMainTab(.analysis);
           } else {
-            notifier.navigateTo(mainTab: .planner, plannerSub: .calendar);
+            notifier.navigateTo(mainTab: .planner, plannerSub: .planner);
           }
         };
 
@@ -629,7 +629,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       case 'check':
         final openChecks = st.checks.where((x) => x.isOpen).toList();
         onTap = () =>
-            notifier.navigateTo(mainTab: .planner, plannerSub: .calendar);
+            notifier.navigateTo(mainTab: .planner, plannerSub: .planner);
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -672,7 +672,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         onTap = () {
           notifier.navigateTo(
             mainTab: .planner,
-            plannerSub: .calendar,
+            plannerSub: .planner,
             plannerMode: .planEdit,
           );
           context.showAppSnackBar('계획 편집 모드로 열었어요.');

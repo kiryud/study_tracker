@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/app_stats.dart';
@@ -17,6 +17,7 @@ import '../../../widget/common/node_color.dart';
 
 /// 간트 보기(issues_1208 F-4): 왼쪽은 노드 줄(영역 머리줄 아래 하위 노드,
 /// 모든 단계 접기·펼치기), 오른쪽은 가로 날짜축. 오늘 열을 강조한다.
+/// 가로 축척은 툴바의 연·월·주·일 단위(issues_1208 P, [ganttDayWidth]).
 ///
 /// 줄마다 그리는 것:
 /// - 노드 기간: 줄 바탕의 옅은 띠(노드 색)
@@ -35,7 +36,6 @@ class GanttView extends ConsumerStatefulWidget {
   /// 줄(계획을 둘 수 있는 노드)의 빈 날을 누름
   final void Function(String laneId, int day) onTapEmptyRowDay;
 
-  static const double dayWidth = 28;
   static const double barHeight = 18;
   static const double barGap = 3;
   static const double rowPad = 6;
@@ -60,7 +60,13 @@ class GanttView extends ConsumerStatefulWidget {
 class _GanttViewState extends ConsumerState<GanttView> {
   final _hBody = ScrollController();
   final _hHead = ScrollController();
-  bool _scrolledToToday = false;
+
+  /// 오늘 쪽으로 스크롤한 축척. 축척이 바뀌면 다시 오늘로.
+  PlannerUnit? _scrolledUnit;
+
+  /// 막대 안 제목을 쓰는 가장 좁은 폭, 막대의 가장 좁은 폭
+  static const double _barTitleMinWidth = 16;
+  static const double _barMinWidth = 3;
 
   @override
   void initState() {
@@ -80,7 +86,7 @@ class _GanttViewState extends ConsumerState<GanttView> {
   }
 
   /// 날짜축: 계획·노드 기간을 모두 담되 오늘에서 너무 멀지 않게
-  ({int from, int to}) _range(AppState st) {
+  ({int from, int to}) _range(AppState st, PlannerUnit unit) {
     var (:from, :to) = ganttRange(st);
     for (final n in st.tree.nodes) {
       final p = n.ownPeriod;
@@ -91,7 +97,7 @@ class _GanttViewState extends ConsumerState<GanttView> {
     final today = st.todayIndex;
     from = math.max(from, today - GanttView.maxDaysBefore);
     to = math.min(to, today + GanttView.maxDaysAfter);
-    return (from: st.weekStartOf(from), to: st.weekStartOf(to) + 6);
+    return ganttAxisRange(unit, from, to, st.weekStartDay);
   }
 
   @override
@@ -99,9 +105,12 @@ class _GanttViewState extends ConsumerState<GanttView> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
-    final (:from, :to) = _range(st);
-    const dayW = GanttView.dayWidth;
+    final unit = st.ganttUnit;
+    final (:from, :to) = _range(st, unit);
+    final dayW = ganttDayWidth(unit);
     final totalW = (to - from + 1) * dayW;
+    final cells = ganttCells(unit, from, to, st.weekStartDay);
+    final groups = ganttGroups(unit, from, to);
     final nameW = GanttView.nameWidthOf(context);
     final scaler = MediaQuery.textScalerOf(context);
     final headH = scaler.scale(11) * 1.4 + scaler.scale(10) * 1.4 + 14;
@@ -121,12 +130,15 @@ class _GanttViewState extends ConsumerState<GanttView> {
         }(),
     ];
 
-    if (!_scrolledToToday) {
-      _scrolledToToday = true;
+    if (_scrolledUnit != unit) {
+      _scrolledUnit = unit;
+      // 오늘 칸 첫머리가 보이는 폭의 1/4 자리에 오게(축척과 상관없이)
+      final today = cells.firstWhere((x) => x.e >= st.todayIndex);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_hBody.hasClients) return;
-        final x = (st.todayIndex - from - 3) * dayW;
-        _hBody.jumpTo(x.clamp(0.0, _hBody.position.maxScrollExtent));
+        final p = _hBody.position;
+        final x = (today.s - from) * dayW - p.viewportDimension / 4;
+        _hBody.jumpTo(x.clamp(0.0, p.maxScrollExtent));
       });
     }
 
@@ -151,6 +163,8 @@ class _GanttViewState extends ConsumerState<GanttView> {
               rowHeights[i],
               from,
               totalW,
+              dayW,
+              cells,
             ),
         ],
       ),
@@ -183,9 +197,10 @@ class _GanttViewState extends ConsumerState<GanttView> {
                     painter: _DateHeaderPainter(
                       scroll: _hBody,
                       from: from,
-                      to: to,
                       today: st.todayIndex,
                       dayWidth: dayW,
+                      groups: groups,
+                      cells: cells,
                       ink: c.ink,
                       mute: c.mute,
                       todayFill: c.pri,
@@ -193,14 +208,17 @@ class _GanttViewState extends ConsumerState<GanttView> {
                       line: c.line,
                       textScaler: scaler,
                       red: c.redDay,
-                      redDays: {
-                        for (var d = from; d <= to; d++)
-                          if (st.isRedDay(d)) d,
+                      // 빨간 날은 하루 한 칸일 때만
+                      redCells: {
+                        if (unit == .day)
+                          for (final x in cells)
+                            if (st.isRedDay(x.s)) x.s,
                       },
                       mark: c.pri,
-                      markDays: {
-                        for (var d = from; d <= to; d++)
-                          if (st.marksOn(d).isNotEmpty) d,
+                      markCells: {
+                        for (final x in cells)
+                          for (var d = x.s; d <= x.e; d++)
+                            if (st.marksOn(d).isNotEmpty) x.s,
                       },
                     ),
                   ),
@@ -304,8 +322,9 @@ class _GanttViewState extends ConsumerState<GanttView> {
     double height,
     int from,
     double totalW,
+    double dayW,
+    List<GanttCell> cells,
   ) {
-    const dayW = GanttView.dayWidth;
     final nodeColor = nodeDotColor(st, r.node.id) ?? c.mute;
     final canPlan = st.laneById(r.node.id) != null;
     return SizedBox(
@@ -328,6 +347,7 @@ class _GanttViewState extends ConsumerState<GanttView> {
                   from: from,
                   today: st.todayIndex,
                   dayWidth: dayW,
+                  cellStarts: [for (final x in cells.skip(1)) x.s],
                   period: r.node.ownPeriod,
                   periodColor: nodeColor.withValues(alpha: 0.12),
                   todayColor: c.pri.withValues(alpha: 0.08),
@@ -338,38 +358,43 @@ class _GanttViewState extends ConsumerState<GanttView> {
             ),
           ),
           for (final (i, b) in it.bars.indexed)
-            Positioned(
-              key: ValueKey('gantt_bar_${b.id}'),
-              left: (b.s - from) * dayW + 1,
-              width: (b.e - b.s + 1) * dayW - 2,
-              top:
-                  GanttView.rowPad +
-                  tracks[i] * (GanttView.barHeight + GanttView.barGap),
-              height: GanttView.barHeight,
-              child: _bar(c, st, b),
-            ),
-          for (final d in it.recordDays)
-            Positioned(
-              key: ValueKey('gantt_rec_${r.node.id}_$d'),
-              left: (d - from) * dayW + dayW / 2 - 3,
-              top: height - 8,
-              width: 6,
-              height: 6,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: nodeColor,
-                    shape: BoxShape.circle,
+            () {
+              final w = math.max((b.e - b.s + 1) * dayW - 2, _barMinWidth);
+              return Positioned(
+                key: ValueKey('gantt_bar_${b.id}'),
+                left: (b.s - from) * dayW + 1,
+                width: w,
+                top:
+                    GanttView.rowPad +
+                    tracks[i] * (GanttView.barHeight + GanttView.barGap),
+                height: GanttView.barHeight,
+                child: _bar(c, st, b, showTitle: w >= _barTitleMinWidth),
+              );
+            }(),
+          // 기록이 있는 칸(하루 한 칸이면 그날)마다 점 하나
+          for (final x in cells)
+            if (it.recordDays.any((d) => d >= x.s && d <= x.e))
+              Positioned(
+                key: ValueKey('gantt_rec_${r.node.id}_${x.s}'),
+                left: ((x.s + x.e + 1) / 2 - from) * dayW - 3,
+                top: height - 8,
+                width: 6,
+                height: 6,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: nodeColor,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),
-            ),
         ],
       ),
     );
   }
 
-  Widget _bar(AppColors c, AppState st, GanttBar b) {
+  Widget _bar(AppColors c, AppState st, GanttBar b, {required bool showTitle}) {
     final color = nodeDotColor(st, b.nodeId) ?? c.amber;
     final bar = b.source == .bar
         ? st.bars.where((x) => x.id == b.id).firstOrNull
@@ -377,33 +402,39 @@ class _GanttViewState extends ConsumerState<GanttView> {
     return GestureDetector(
       onTap: bar == null ? null : () => widget.onTapBar(bar),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: showTitle
+            ? const EdgeInsets.symmetric(horizontal: 4)
+            : EdgeInsets.zero,
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.28),
           border: Border.all(color: color.withValues(alpha: 0.8)),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(showTitle ? 4 : 1),
         ),
-        child: Text(
-          b.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10, color: c.ink, height: 1.2),
-        ),
+        child: showTitle
+            ? Text(
+                b.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 10, color: c.ink, height: 1.2),
+              )
+            : null,
       ),
     );
   }
 }
 
-/// 날짜 머리: 위 줄은 달, 아래 줄은 날짜. 오늘은 채운 칸. 달 이름은 보이는
-/// 왼쪽 끝에 붙어 있다가 다음 달 이름에 밀려난다.
+/// 날짜 머리: 위 줄은 묶음(일·주는 달, 월·연은 해), 아래 줄은 단위 한 칸
+/// (날짜·주 첫날·달). 오늘이 든 칸은 채운다. 묶음 이름은 보이는 왼쪽 끝에
+/// 붙어 있다가 다음 묶음 이름에 밀려난다. 칸이 글자보다 좁으면 글자는 뺀다.
 class _DateHeaderPainter extends CustomPainter {
   _DateHeaderPainter({
     required this.scroll,
     required this.from,
-    required this.to,
     required this.today,
     required this.dayWidth,
+    required this.groups,
+    required this.cells,
     required this.ink,
     required this.mute,
     required this.todayFill,
@@ -411,17 +442,18 @@ class _DateHeaderPainter extends CustomPainter {
     required this.line,
     required this.textScaler,
     required this.red,
-    required this.redDays,
+    required this.redCells,
     required this.mark,
-    required this.markDays,
+    required this.markCells,
   }) : super(repaint: scroll);
 
-  /// 본문 가로 스크롤(달 이름을 보이는 왼쪽 끝에 붙이려고)
+  /// 본문 가로 스크롤(묶음 이름을 보이는 왼쪽 끝에 붙이려고)
   final ScrollController scroll;
   final int from;
-  final int to;
   final int today;
   final double dayWidth;
+  final List<GanttCell> groups;
+  final List<GanttCell> cells;
   final Color ink;
   final Color mute;
   final Color todayFill;
@@ -429,13 +461,13 @@ class _DateHeaderPainter extends CustomPainter {
   final Color line;
   final TextScaler textScaler;
 
-  /// 빨간 날 글자 색과 그 날들(플래너 디자인 설정)
+  /// 빨간 날 글자 색과 그 칸들(칸 첫날, 플래너 디자인 설정)
   final Color red;
-  final Set<int> redDays;
+  final Set<int> redCells;
 
-  /// 반복 일정·D-day가 있는 날(날짜 아래 점)
+  /// 반복 일정·D-day가 든 칸(칸 첫날, 글자 아래 점)
   final Color mark;
-  final Set<int> markDays;
+  final Set<int> markCells;
 
   TextPainter _tp(String s, double size, Color color, {bool bold = false}) =>
       TextPainter(
@@ -452,68 +484,67 @@ class _DateHeaderPainter extends CustomPainter {
         maxLines: 1,
       )..layout();
 
+  double _x(int day) => (day - from) * dayWidth;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final monthH = textScaler.scale(11) * 1.4 + 6;
+    final groupH = textScaler.scale(11) * 1.4 + 6;
     final linePaint = Paint()
       ..color = line
       ..strokeWidth = 1;
+    final faint = Paint()
+      ..color = line.withValues(alpha: 0.5)
+      ..strokeWidth = 1;
     final left = scroll.hasClients ? scroll.offset : 0.0;
-    // 달 경계(첫날)마다 이름. 보이는 왼쪽 끝 달은 왼쪽에 붙이고, 다음 달
-    // 경계에 닿으면 밀려난다.
-    final starts = <int>[
-      from,
-      for (var d = from + 1; d <= to; d++)
-        if (StudyDateUtils.dateFromDayIndex(d).day == 1) d,
-    ];
-    for (final (i, d) in starts.indexed) {
-      final x0 = (d - from) * dayWidth;
-      final x1 = i + 1 < starts.length
-          ? (starts[i + 1] - from) * dayWidth
-          : size.width;
+    for (final (i, g) in groups.indexed) {
+      final x0 = _x(g.s);
+      final x1 = _x(g.e + 1);
       if (x1 <= left) continue;
-      final date = StudyDateUtils.dateFromDayIndex(d);
-      final tp = _tp('${date.year}년 ${date.month}월', 11, ink, bold: true);
+      final tp = _tp(g.label, 11, ink, bold: true);
+      if (i > 0) canvas.drawLine(Offset(x0, 0), Offset(x0, groupH), linePaint);
+      if (tp.width + 8 > x1 - x0) continue;
       final x = math.min(math.max(x0, left) + 4, x1 - tp.width - 4);
-      tp.paint(canvas, Offset(math.max(x0 + 4, x), (monthH - tp.height) / 2));
-      if (d != from) {
-        canvas.drawLine(Offset(x0, 0), Offset(x0, monthH), linePaint);
-      }
+      tp.paint(canvas, Offset(math.max(x0 + 4, x), (groupH - tp.height) / 2));
     }
-    for (var d = from; d <= to; d++) {
-      final x = (d - from) * dayWidth;
-      final date = StudyDateUtils.dateFromDayIndex(d);
-      final isToday = d == today;
+    for (final (i, cell) in cells.indexed) {
+      final x0 = _x(cell.s);
+      final w = _x(cell.e + 1) - x0;
+      final isToday = today >= cell.s && today <= cell.e;
       if (isToday) {
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(
-              x + 2,
-              monthH,
-              dayWidth - 4,
-              size.height - monthH - 3,
+              x0 + 1,
+              groupH,
+              math.max(w - 2, 2),
+              size.height - groupH - 3,
             ),
             const Radius.circular(6),
           ),
           Paint()..color = todayFill,
         );
       }
+      if (i > 0 && w > dayWidth) {
+        canvas.drawLine(Offset(x0, groupH), Offset(x0, size.height), faint);
+      }
       final tp = _tp(
-        '${date.day}',
+        cell.label,
         10,
-        isToday ? onToday : (redDays.contains(d) ? red : ink),
+        isToday ? onToday : (redCells.contains(cell.s) ? red : ink),
         bold: isToday,
       );
-      tp.paint(
-        canvas,
-        Offset(
-          x + (dayWidth - tp.width) / 2,
-          monthH + (size.height - monthH - tp.height) / 2 - 1,
-        ),
-      );
-      if (markDays.contains(d)) {
+      if (tp.width <= w - 2) {
+        tp.paint(
+          canvas,
+          Offset(
+            x0 + (w - tp.width) / 2,
+            groupH + (size.height - groupH - tp.height) / 2 - 1,
+          ),
+        );
+      }
+      if (markCells.contains(cell.s)) {
         canvas.drawCircle(
-          Offset(x + dayWidth / 2, size.height - 5),
+          Offset(x0 + w / 2, size.height - 5),
           2,
           Paint()..color = isToday ? onToday : mark,
         );
@@ -524,22 +555,25 @@ class _DateHeaderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DateHeaderPainter old) =>
       old.from != from ||
-      old.to != to ||
       old.today != today ||
+      old.dayWidth != dayWidth ||
+      !listEquals(old.cells, cells) ||
+      !listEquals(old.groups, groups) ||
       old.ink != ink ||
       old.red != red ||
-      !setEquals(old.redDays, redDays) ||
+      !setEquals(old.redCells, redCells) ||
       old.mark != mark ||
-      !setEquals(old.markDays, markDays) ||
+      !setEquals(old.markCells, markCells) ||
       old.textScaler != textScaler;
 }
 
-/// 간트 줄 바탕: 날짜 세로선, 오늘 열, 노드 기간 띠
+/// 간트 줄 바탕: 칸 경계 세로선, 오늘 열, 노드 기간 띠
 class _RowBackgroundPainter extends CustomPainter {
   _RowBackgroundPainter({
     required this.from,
     required this.today,
     required this.dayWidth,
+    required this.cellStarts,
     required this.period,
     required this.periodColor,
     required this.todayColor,
@@ -547,9 +581,15 @@ class _RowBackgroundPainter extends CustomPainter {
     this.area,
   });
 
+  /// 오늘 열의 가장 좁은 폭(연 축척에서도 보이게)
+  static const double _todayMinWidth = 2;
+
   final int from;
   final int today;
   final double dayWidth;
+
+  /// 첫 칸을 뺀 칸들의 첫날(세로선 자리)
+  final List<int> cellStarts;
   final ({int s, int e})? period;
   final Color periodColor;
   final Color todayColor;
@@ -574,15 +614,19 @@ class _RowBackgroundPainter extends CustomPainter {
       );
     }
     canvas.drawRect(
-      Rect.fromLTWH((today - from) * dayWidth, 0, dayWidth, size.height),
+      Rect.fromLTWH(
+        (today - from) * dayWidth,
+        0,
+        math.max(dayWidth, _todayMinWidth),
+        size.height,
+      ),
       Paint()..color = todayColor,
     );
     final faint = Paint()
       ..color = line.withValues(alpha: 0.5)
       ..strokeWidth = 1;
-    final n = (size.width / dayWidth).ceil();
-    for (var i = 1; i < n; i++) {
-      final x = i * dayWidth;
+    for (final d in cellStarts) {
+      final x = (d - from) * dayWidth;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), faint);
     }
     canvas.drawLine(
@@ -598,6 +642,8 @@ class _RowBackgroundPainter extends CustomPainter {
   bool shouldRepaint(covariant _RowBackgroundPainter old) =>
       old.from != from ||
       old.today != today ||
+      old.dayWidth != dayWidth ||
+      !listEquals(old.cellStarts, cellStarts) ||
       old.period != period ||
       old.periodColor != periodColor ||
       old.area != area;

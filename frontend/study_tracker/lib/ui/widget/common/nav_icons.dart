@@ -20,7 +20,7 @@ IconData trackerSubIcon(TrackerSubTab sub) => switch (sub) {
 };
 
 IconData plannerSubIcon(PlannerSubTab sub) => switch (sub) {
-  .calendar => LucideIcons.calendarDays,
+  .planner => LucideIcons.calendarDays,
   .areas => LucideIcons.network,
   .templates => LucideIcons.calendarRange,
 };

@@ -47,7 +47,9 @@ class AppState {
     this.ddays = const [],
     required this.pushReviewEnabled,
     required this.pushRoutineEnabled,
-    required this.calendarViewMode,
+    required this.plannerView,
+    required this.calendarUnit,
+    required this.ganttUnit,
     required this.plannerInputMode,
     required this.calendarCursorDay,
     required this.selectedBarId,
@@ -171,7 +173,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 29;
+  static const schemaVersion = 30;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -201,7 +203,7 @@ class AppState {
   /// 가로 폰(heightCompact)의 서랍 접힘. 처음엔 아이콘 레일. 저장하지 않는다
   /// (태블릿 접힘 [railCollapsed]와 따로).
   final bool railCollapsedCompact;
-  final String pinnedPlannerMain; // 'calendar' | 'areas'
+  final String pinnedPlannerMain; // 'planner' | 'areas'
 
   /// 시험 칸에서 고른 템플릿 id. 비었거나 없는 id면 첫 템플릿.
   final String examTemplateId;
@@ -298,13 +300,41 @@ class AppState {
   int weekStartOf(int day) => StudyDateUtils.weekStartOf(day, weekStartDay);
   final bool pushReviewEnabled;
   final bool pushRoutineEnabled;
-  final CalendarViewMode calendarViewMode;
+
+  /// 플래너 보기(∞ / 캘린더 / 간트, issues_1208 P)
+  final PlannerView plannerView;
+
+  /// 보기마다 따로 기억하는 연·월·주·일 단위(∞는 [infiniteUnit])
+  final PlannerUnit calendarUnit;
+  final PlannerUnit ganttUnit;
+
+  /// [view]가 마지막으로 쓴 단위
+  PlannerUnit unitOf(PlannerView view) => switch (view) {
+    .infinite => infiniteUnit,
+    .calendar => calendarUnit,
+    .gantt => ganttUnit,
+  };
+
+  /// 지금 보기의 단위
+  PlannerUnit get plannerUnit => unitOf(plannerView);
+
+  /// 보기와 단위로 정해지는 본문 화면
+  CalendarViewMode get calendarViewMode => switch (plannerView) {
+    .infinite => .infinite,
+    .gantt => .gantt,
+    .calendar => switch (calendarUnit) {
+      .year => .year,
+      .month => .month,
+      .week => .week,
+      .day => .day,
+    },
+  };
   final PlannerInputMode plannerInputMode;
   final int calendarCursorDay;
   final String? selectedBarId;
   final int? selectedDayIndex;
 
-  final InfiniteRowUnit infiniteUnit;
+  final PlannerUnit infiniteUnit;
   final BarPrecision barPrecision;
   final bool infiniteCalExpanded;
   final Map<String, bool> collapsedColumns;
@@ -512,12 +542,12 @@ class AppState {
       todayIndex: today,
       nowEpochMs: initialNowMs,
       mainTab: .dash,
-      plannerSubTab: .calendar,
+      plannerSubTab: .planner,
       trackerSubTab: .pomo,
       analysisSubTab: .views,
       reminderBranch: .all,
       railCollapsed: false,
-      pinnedPlannerMain: 'calendar',
+      pinnedPlannerMain: 'planner',
       settingsAnchor: null,
       showMotivationBand: true,
       motivationQuote: '"천천히 가도 멈추지만 않으면 된다." — 공자\n왜 공부하는지 여기에 적어 주세요.',
@@ -537,7 +567,9 @@ class AppState {
       dayStartTime: dayStart,
       pushReviewEnabled: true,
       pushRoutineEnabled: false,
-      calendarViewMode: .infinite,
+      plannerView: .infinite,
+      calendarUnit: .month,
+      ganttUnit: .day,
       plannerInputMode: .view,
       calendarCursorDay: today,
       selectedBarId: null,
@@ -696,14 +728,16 @@ class AppState {
     List<DDay>? ddays,
     bool? pushReviewEnabled,
     bool? pushRoutineEnabled,
-    CalendarViewMode? calendarViewMode,
+    PlannerView? plannerView,
+    PlannerUnit? calendarUnit,
+    PlannerUnit? ganttUnit,
     PlannerInputMode? plannerInputMode,
     int? calendarCursorDay,
     String? selectedBarId,
     bool clearSelectedBar = false,
     int? selectedDayIndex,
     bool clearSelectedDay = false,
-    InfiniteRowUnit? infiniteUnit,
+    PlannerUnit? infiniteUnit,
     BarPrecision? barPrecision,
     bool? infiniteCalExpanded,
     Map<String, bool>? collapsedColumns,
@@ -803,7 +837,9 @@ class AppState {
       ddays: ddays ?? this.ddays,
       pushReviewEnabled: pushReviewEnabled ?? this.pushReviewEnabled,
       pushRoutineEnabled: pushRoutineEnabled ?? this.pushRoutineEnabled,
-      calendarViewMode: calendarViewMode ?? this.calendarViewMode,
+      plannerView: plannerView ?? this.plannerView,
+      calendarUnit: calendarUnit ?? this.calendarUnit,
+      ganttUnit: ganttUnit ?? this.ganttUnit,
       plannerInputMode: plannerInputMode ?? this.plannerInputMode,
       calendarCursorDay: calendarCursorDay ?? this.calendarCursorDay,
       selectedBarId: clearSelectedBar
@@ -904,7 +940,10 @@ class AppState {
     'ddays': [for (final d in ddays) d.toJson()],
     'pushReviewEnabled': pushReviewEnabled,
     'pushRoutineEnabled': pushRoutineEnabled,
+    'plannerView': plannerView.key,
     'infiniteUnit': infiniteUnit.key,
+    'calendarUnit': calendarUnit.key,
+    'ganttUnit': ganttUnit.key,
     'barPrecision': barPrecision.key,
     'infiniteCalExpanded': infiniteCalExpanded,
     'collapsedColumns': collapsedColumns,
@@ -1026,7 +1065,13 @@ class AppState {
       pushReviewEnabled: (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
       pushRoutineEnabled:
           (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,
-      infiniteUnit: InfiniteRowUnit.fromKey(j['infiniteUnit'] as String?),
+      plannerView: PlannerView.fromKey(j['plannerView'] as String?),
+      infiniteUnit: PlannerUnit.fromKey(j['infiniteUnit'] as String?),
+      calendarUnit: PlannerUnit.fromKey(
+        j['calendarUnit'] as String?,
+        or: calendarUnit,
+      ),
+      ganttUnit: PlannerUnit.fromKey(j['ganttUnit'] as String?, or: ganttUnit),
       barPrecision: BarPrecision.fromKey(j['barPrecision'] as String?),
       infiniteCalExpanded:
           (j['infiniteCalExpanded'] as bool?) ?? infiniteCalExpanded,

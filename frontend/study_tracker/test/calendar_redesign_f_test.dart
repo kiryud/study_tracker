@@ -21,7 +21,7 @@ Future<AppHarness> _open(
 }) async {
   final h = await AppHarness.launch(t, size: size);
   h.n.selectMainTab(.planner);
-  h.n.setPlannerSubTab(.calendar);
+  h.n.setPlannerSubTab(.planner);
   h.n.setCalendarViewMode(mode);
   h.n.setCalendarCursorDay(h.st.todayIndex);
   await AppHarness.settle(t);
@@ -148,7 +148,7 @@ void main() {
       expect(h.st.calendarShow, CalendarShow.records, reason: '저장됨');
       h.n.setCalendarShow(CalendarShow.plans);
       h.n.selectMainTab(.planner);
-      h.n.setPlannerSubTab(.calendar);
+      h.n.setPlannerSubTab(.planner);
       h.n.setCalendarViewMode(.day);
       h.n.setCalendarCursorDay(today);
       await AppHarness.settle(t);

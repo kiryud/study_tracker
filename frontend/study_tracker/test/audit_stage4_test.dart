@@ -153,7 +153,7 @@ void main() {
     ) async {
       final (h, _) = await overMidnight(t, dayStart: '00:00');
       final day = h.st.dayOf(h.st.trackerLogs.last.startMs);
-      h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
+      h.n.navigateTo(mainTab: .planner, plannerSub: .planner);
       h.n.setCalendarViewMode(CalendarViewMode.day);
       h.n.setCalendarCursorDay(day);
       await AppHarness.settle(t);
@@ -167,7 +167,7 @@ void main() {
     testWidgets('일 보기, 하루 시작 04:00: 23:00–01:00 한 덩어리(같은 하루 아래쪽)', (t) async {
       final (h, _) = await overMidnight(t, dayStart: '04:00');
       final day = h.st.dayOf(h.st.trackerLogs.last.startMs);
-      h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
+      h.n.navigateTo(mainTab: .planner, plannerSub: .planner);
       h.n.setCalendarViewMode(CalendarViewMode.day);
       h.n.setCalendarCursorDay(day);
       await AppHarness.settle(t);
@@ -209,7 +209,7 @@ void main() {
       final first = h.st.weekStartOf(today);
       expect(StudyDateUtils.weekdayOf(first), '일');
       expect(today - first, inInclusiveRange(0, 6));
-      h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
+      h.n.navigateTo(mainTab: .planner, plannerSub: .planner);
       h.n.setCalendarViewMode(CalendarViewMode.week);
       await AppHarness.settle(t);
       final a = StudyDateUtils.dateFromDayIndex(first);
@@ -375,7 +375,7 @@ void main() {
       final h = await AppHarness.launch(t, size: const Size(1280, 900));
       h.n.updateGeneralPlannerSettings(weekStartDay: 6);
       h.n.selectMainTab(.planner);
-      h.n.setPlannerSubTab(.calendar);
+      h.n.setPlannerSubTab(.planner);
       h.n.setCalendarViewMode(.infinite);
       h.n.setInfiniteUnit(.week);
       // 기준점을 두 줄 내려 오늘 앞 줄(토요일)도 화면에 그려지게

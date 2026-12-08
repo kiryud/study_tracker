@@ -205,7 +205,7 @@ void main() {
       );
       final n = container.read(appStateProvider.notifier);
       n.selectMainTab(.planner);
-      n.setPlannerSubTab(.calendar);
+      n.setPlannerSubTab(.planner);
       n.setCalendarViewMode(.infinite);
       n.setInfiniteUnit(.week);
       await _settle(t);

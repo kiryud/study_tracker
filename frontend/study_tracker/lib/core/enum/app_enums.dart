@@ -26,7 +26,7 @@ enum MainNavTab {
 }
 
 enum PlannerSubTab {
-  calendar('calendar', '캘린더'),
+  planner('planner', '플래너'),
   areas('areas', '영역 관리'),
   templates('templates', '기간 템플릿');
 
@@ -76,6 +76,8 @@ enum AnalysisSubTab {
   final String label;
 }
 
+/// 플래너 본문 화면. 저장하지 않고 보기([PlannerView])와 단위로 정한다
+/// ([AppState.calendarViewMode]).
 enum CalendarViewMode {
   infinite('∞', '∞'),
   year('연', '연'),
@@ -87,6 +89,22 @@ enum CalendarViewMode {
   const CalendarViewMode(this.key, this.label);
   final String key;
   final String label;
+
+  /// 이 화면을 보여 주는 플래너 보기
+  PlannerView get view => switch (this) {
+    .infinite => .infinite,
+    .gantt => .gantt,
+    .year || .month || .week || .day => .calendar,
+  };
+
+  /// 캘린더 보기의 단위(∞·간트는 null)
+  PlannerUnit? get calendarUnit => switch (this) {
+    .year => .year,
+    .month => .month,
+    .week => .week,
+    .day => .day,
+    .infinite || .gantt => null,
+  };
 
   /// 툴바 아래 기간 줄(‹ 날짜·기간 ›)을 쓰는 보기. ∞·간트는 스스로 넘긴다.
   bool get hasPeriodNav => switch (this) {
@@ -124,18 +142,37 @@ enum PlannerInputMode {
   };
 }
 
-enum InfiniteRowUnit {
+/// 플래너 연·월·주·일 단위(issues_1208 P). ∞는 한 줄이 나타내는 기간,
+/// 캘린더는 연·월·주·일 화면, 간트는 가로 축척.
+enum PlannerUnit {
   year('year', '연'),
   month('month', '월'),
   week('week', '주'),
   day('day', '일');
 
-  const InfiniteRowUnit(this.key, this.label);
+  const PlannerUnit(this.key, this.label);
   final String key;
   final String label;
 
-  static InfiniteRowUnit fromKey(String? key) => InfiniteRowUnit.values
-      .firstWhere((e) => e.key == key, orElse: () => .week);
+  static PlannerUnit fromKey(String? key, {PlannerUnit or = .week}) =>
+      PlannerUnit.values.firstWhere((e) => e.key == key, orElse: () => or);
+}
+
+/// 플래너 보기(issues_1208 P). 세 보기 모두 [PlannerUnit] 단위 전환을 쓰고,
+/// 단위는 보기마다 따로 기억한다.
+enum PlannerView {
+  infinite('infinite', '∞'),
+  calendar('calendar', '캘린더'),
+  gantt('gantt', '간트');
+
+  const PlannerView(this.key, this.label);
+  final String key;
+  final String label;
+
+  static PlannerView fromKey(String? key) => PlannerView.values.firstWhere(
+    (e) => e.key == key,
+    orElse: () => .infinite,
+  );
 }
 
 /// 주·일·월·간트 보기에 무엇을 보일지(issues_1208 F)

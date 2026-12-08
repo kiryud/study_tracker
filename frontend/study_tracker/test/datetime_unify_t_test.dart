@@ -91,7 +91,7 @@ void main() {
     h.jumpWallClock(2 * 24 * 60 * _min);
     h.n.navigateTo(
       mainTab: .planner,
-      plannerSub: .calendar,
+      plannerSub: .planner,
       plannerMode: .recordAdd,
     );
     h.n.setCalendarViewMode(.month);

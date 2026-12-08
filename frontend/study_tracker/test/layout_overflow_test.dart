@@ -197,7 +197,7 @@ Setup _route(AppPage page) =>
     (t, n) async => appRouter.go(page.path);
 
 Setup _calendar(CalendarViewMode mode) => _tab(.planner, (n) {
-  n.setPlannerSubTab(.calendar);
+  n.setPlannerSubTab(.planner);
   n.setCalendarViewMode(mode);
 });
 
@@ -436,6 +436,15 @@ final scenarios = <Scenario>[
   Scenario('플래너/주', _calendar(.week)),
   Scenario('플래너/일', _calendar(.day)),
   Scenario('플래너/간트', _calendar(.gantt)),
+  for (final u in [PlannerUnit.week, PlannerUnit.month, PlannerUnit.year])
+    Scenario(
+      '플래너/간트 ${u.label}',
+      _tab(.planner, (n) {
+        n.setPlannerSubTab(.planner);
+        n.setPlannerView(.gantt);
+        n.setPlannerUnit(u);
+      }),
+    ),
   Scenario('플래너/영역 관리', _tab(.planner, (n) => n.setPlannerSubTab(.areas))),
   Scenario('플래너/기간 템플릿', _tab(.planner, (n) => n.setPlannerSubTab(.templates))),
   for (final b in ReminderBranch.values)
@@ -481,7 +490,7 @@ final scenarios = <Scenario>[
     await t.pump();
     showNodePickerSheet(_homeContext(t));
   }),
-  for (final key in ['dash', 'timer', 'calendar', 'reminder', 'analysis'])
+  for (final key in ['dash', 'timer', 'planner', 'reminder', 'analysis'])
     Scenario('시트/도움말 $key', (t, n) async {
       showScreenHelpSheet(_homeContext(t), key);
     }),
@@ -618,7 +627,7 @@ final scenarios = <Scenario>[
   }),
   Scenario('플래너/시간 블록 상세 시트', (t, n) async {
     n.selectMainTab(.planner);
-    n.setPlannerSubTab(.calendar);
+    n.setPlannerSubTab(.planner);
     n.setCalendarViewMode(.day);
     await _settle(t);
     // 기록 카드(계획 막대가 아닌 것)를 누르면 상세 시트
@@ -627,7 +636,7 @@ final scenarios = <Scenario>[
   }),
   Scenario('플래너/이월 묻기 창', (t, n) async {
     n.selectMainTab(.planner);
-    n.setPlannerSubTab(.calendar);
+    n.setPlannerSubTab(.planner);
     n.setCalendarViewMode(.infinite);
     while (n.cyclePlannerInputMode() != PlannerInputMode.planEdit) {}
     await _settle(t);
@@ -769,7 +778,7 @@ final scenarios = <Scenario>[
   }),
   Scenario('플래너/∞ 접기 초기화 창', (t, n) async {
     n.selectMainTab(.planner);
-    n.setPlannerSubTab(.calendar);
+    n.setPlannerSubTab(.planner);
     n.setCalendarViewMode(.infinite);
     await _settle(t);
     await _tapVisible(t, find.byTooltip('가로 접힘 초기화'));
