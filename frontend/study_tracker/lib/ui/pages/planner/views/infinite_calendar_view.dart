@@ -15,6 +15,7 @@ import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
 import '../../../../models/inbox.dart';
 import '../../../../models/infinite_header.dart';
+import '../../../../models/calendar_label_groups.dart';
 import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/coachmark.dart';
 import '../../../widget/common/help_texts.dart';
@@ -515,23 +516,39 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                                   id: 'inf_dates',
                                   child: SizedBox(
                                     width: calWidth,
-                                    child: ListView.builder(
-                                      controller: _vCalCtrl,
-                                      // 안전 영역 여백을 넣지 않는다(계획
-                                      // 영역과 길이가 같아야 함께 움직임)
-                                      padding: EdgeInsets.zero,
-                                      itemExtent: cellSize,
-                                      itemCount: _InfiniteRowModel.rowCount,
-                                      itemBuilder: (ctx, rIdx) =>
-                                          _buildCalendarRow(
-                                            ctx,
-                                            c,
-                                            st,
-                                            rowModel,
-                                            rIdx,
-                                            calCols,
-                                            isWeekUnit,
+                                    child: LayoutBuilder(
+                                      builder: (context, calBox) => Stack(
+                                        children: [
+                                          ListView.builder(
+                                            controller: _vCalCtrl,
+                                            // 안전 영역 여백을 넣지 않는다(계획
+                                            // 영역과 길이가 같아야 함께 움직임)
+                                            padding: EdgeInsets.zero,
+                                            itemExtent: cellSize,
+                                            itemCount:
+                                                _InfiniteRowModel.rowCount,
+                                            itemBuilder: (ctx, rIdx) =>
+                                                _buildCalendarRow(
+                                                  ctx,
+                                                  c,
+                                                  st,
+                                                  rowModel,
+                                                  rIdx,
+                                                  calCols,
+                                                  isWeekUnit,
+                                                ),
                                           ),
+                                          Positioned.fill(
+                                            child: _buildCalLabels(
+                                              context,
+                                              c,
+                                              st,
+                                              rowModel,
+                                              calBox.maxHeight,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1183,13 +1200,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     );
 
     if (isWeekUnit) {
-      // 창 첫 줄도 앞 줄과 견준다(창은 스크롤에 따라 옮겨지는 임시 범위).
-      final prevDate = StudyDateUtils.dateFromDayIndex(
-        rowModel.rowStartDay(rowIdx - 1),
-      );
-      final showYear = prevDate.year != dObj.year;
-      final showMonth = prevDate.month != dObj.month;
-
       final dayIndices = st.infiniteCalExpanded
           ? List.generate(7, (d) => rowStart + d)
           : [rowStart, rowStart + 6];
@@ -1202,18 +1212,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         height: cellSize,
         child: Row(
           children: [
-            _buildCalMetaCell(
-              c,
-              width: cellSize,
-              text: showYear ? '${dObj.year % 100}년' : '',
-              muted: true,
-            ),
-            _buildCalMetaCell(
-              c,
-              width: cellSize,
-              text: showMonth ? '${dObj.month}월' : '',
-              muted: false,
-            ),
+            // 연·월은 묶음 칸(라벨은 위 층에서 따로 그린다)
+            _buildGroupCell(c, rowModel, rowIdx, cellSize, yearKeyOfDay),
+            _buildGroupCell(c, rowModel, rowIdx, cellSize, monthKeyOfDay),
             Stack(
               // 영역 테두리는 칸 바깥 격자선(1px)까지 그린다
               clipBehavior: Clip.none,
@@ -1259,23 +1260,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     }
 
     if (st.infiniteUnit == .day) {
-      final prevDate = StudyDateUtils.dateFromDayIndex(rowStart - 1);
       return SizedBox(
         height: cellSize,
         child: Row(
           children: [
-            _buildCalMetaCell(
-              c,
-              width: cellSize,
-              text: prevDate.year != dObj.year ? '${dObj.year % 100}년' : '',
-              muted: true,
-            ),
-            _buildCalMetaCell(
-              c,
-              width: cellSize,
-              text: prevDate.month != dObj.month ? '${dObj.month}월' : '',
-              muted: false,
-            ),
+            _buildGroupCell(c, rowModel, rowIdx, cellSize, yearKeyOfDay),
+            _buildGroupCell(c, rowModel, rowIdx, cellSize, monthKeyOfDay),
             _buildDayButtonCell(
               c: c,
               st: st,
@@ -1305,12 +1295,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         height: cellSize,
         child: Row(
           children: [
-            _buildCalMetaCell(
-              c,
-              width: cellSize * 2,
-              text: dObj.month == 1 ? '${dObj.year}년' : '',
-              muted: true,
-            ),
+            _buildGroupCell(c, rowModel, rowIdx, cellSize * 2, yearKeyOfDay),
             _ringed(
               ringsFor(
                 (rowStart, rowEnd),
@@ -1413,6 +1398,165 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           specialCell,
         ],
       ),
+    );
+  }
+
+  /// 연·월 묶음 칸 한 줄분: 글자 없이 오른쪽 선, 아래 선은 묶음이 끝나는
+  /// 줄에만(묶음 안 줄 사이에는 격자선을 긋지 않는다, issues_1208b AI).
+  Widget _buildGroupCell(
+    AppColors c,
+    _InfiniteRowModel m,
+    int row,
+    double width,
+    int Function(int day) keyOfDay,
+  ) {
+    final closes =
+        keyOfDay(m.rowStartDay(row)) != keyOfDay(m.rowStartDay(row + 1));
+    return Container(
+      width: width,
+      height: cellSize,
+      decoration: BoxDecoration(
+        color: c.bg,
+        border: Border(
+          right: BorderSide(color: c.line),
+          bottom: closes ? BorderSide(color: c.line) : BorderSide.none,
+        ),
+      ),
+    );
+  }
+
+  /// 연 라벨: 네 자리 연도를 한 글자씩 세로로
+  static const _yearLabelStyle = TextStyle(
+    fontSize: 12,
+    height: 1.15,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// 월 라벨: 'N월' 한 줄
+  static const _monthLabelStyle = TextStyle(
+    fontSize: 11,
+    height: 1.15,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 라벨 위아래 여백
+  static const _labelPad = 6.0;
+
+  /// 왼쪽 달력 연·월 라벨 층(issues_1208b AI, 뼈대 설계 (최신) 456행). 묶음
+  /// 칸마다 라벨 하나를 두고, 라벨은 묶음 안에서 화면 위에 붙어 따라가다가
+  /// 묶음 끝에서 밀려 올라간다. 연 단위는 한 줄이 한 해라 묶음이 없다.
+  Widget _buildCalLabels(
+    BuildContext context,
+    AppColors c,
+    AppState st,
+    _InfiniteRowModel m,
+    double viewHeight,
+  ) {
+    final unit = st.infiniteUnit;
+    if (unit == .year) return const SizedBox.shrink();
+    // (열 왼쪽 끝, 폭, 열쇠, 연인가)
+    final columns = <(double, double, int Function(int), bool)>[
+      if (unit == .month)
+        (0, cellSize * 2, yearKeyOfDay, true)
+      else ...[
+        (0, cellSize, yearKeyOfDay, true),
+        (cellSize, cellSize, monthKeyOfDay, false),
+      ],
+    ];
+    final scaler = MediaQuery.textScalerOf(context);
+    double lineHeight(TextStyle style) {
+      final tp = TextPainter(
+        text: TextSpan(text: '0', style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final h = tp.height;
+      tp.dispose();
+      return h;
+    }
+
+    final yearLine = lineHeight(_yearLabelStyle);
+    final monthLine = lineHeight(_monthLabelStyle);
+    return AnimatedBuilder(
+      animation: _vCalCtrl,
+      builder: (context, _) {
+        final offset = _vCalCtrl.hasClients
+            ? _vCalCtrl.offset
+            : _vCalCtrl.initialScrollOffset;
+        const lo = 0, hi = _InfiniteRowModel.rowCount - 1;
+        final from = (offset / cellSize).floor().clamp(lo, hi);
+        final to = ((offset + viewHeight) / cellSize).ceil().clamp(from, hi);
+        final labels = <Widget>[];
+        for (final (left, width, keyOfDay, isYear) in columns) {
+          int keyOf(int r) => keyOfDay(m.rowStartDay(r));
+          for (final g in labelGroups(
+            keyOf,
+            from: from,
+            to: to,
+            lo: lo,
+            hi: hi,
+          )) {
+            final text = isYear ? '${g.key}' : '${monthOfKey(g.key)}월';
+            final style = (isYear ? _yearLabelStyle : _monthLabelStyle)
+                .copyWith(color: isYear ? c.mute : c.ink);
+            final labelH = isYear
+                ? yearLine * text.characters.length
+                : monthLine;
+            final groupTop = g.start * cellSize;
+            final groupH = g.count * cellSize;
+            final top = stickyLabelTop(
+              groupTop: groupTop,
+              groupHeight: groupH,
+              viewTop: offset,
+              labelHeight: labelH,
+              pad: _labelPad,
+            );
+            labels.add(
+              Positioned(
+                left: left,
+                width: width,
+                top: groupTop - offset,
+                height: groupH,
+                child: ClipRect(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        key: ValueKey(
+                          isYear ? 'inf_ylab_${g.key}' : 'inf_mlab_${g.key}',
+                        ),
+                        left: 0,
+                        right: 0,
+                        top: top,
+                        height: labelH,
+                        child: isYear
+                            ? Column(
+                                children: [
+                                  for (final ch in text.characters)
+                                    Text(ch, maxLines: 1, style: style),
+                                ],
+                              )
+                            : Text(
+                                text,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.clip,
+                                textAlign: TextAlign.center,
+                                style: style,
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+        }
+        return IgnorePointer(
+          child: ClipRect(child: Stack(children: labels)),
+        );
+      },
     );
   }
 
