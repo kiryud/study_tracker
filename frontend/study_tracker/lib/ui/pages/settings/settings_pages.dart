@@ -19,6 +19,7 @@ import '../../../models/sync_outcome.dart';
 import '../../../feature/local/service/backup_file_service.dart';
 import '../../../feature/local/provider/local_db_provider.dart';
 import '../../widget/common/app_text_controller.dart';
+import '../../widget/common/app_select.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
 /// 상단 칩(앱 전체, 대시보드, 플래너, 타이머, 리마인더)과 진입 앵커 자동 스크롤·강조 지원
@@ -329,23 +330,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Text('주 시작 요일'),
-                              DropdownButton<int>(
+                              AppSelect<int>(
+                                key: const ValueKey('settings_week_start'),
                                 value: st.weekStartDay,
                                 items: [
                                   for (final (i, w)
                                       in StudyDateUtils.weekdaysKo.indexed)
-                                    DropdownMenuItem(
-                                      value: i,
-                                      child: Text('$w요일'),
-                                    ),
+                                    (i, '$w요일'),
                                 ],
-                                onChanged: (v) {
-                                  if (v != null) {
+                                onChanged: (v) =>
                                     notifier.updateGeneralPlannerSettings(
                                       weekStartDay: v,
-                                    );
-                                  }
-                                },
+                                    ),
                               ),
                             ],
                           ),

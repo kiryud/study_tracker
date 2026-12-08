@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/extensions/context_extensions.dart';
-import 'selection_style.dart';
+import '../../../app/theme/selection_style.dart';
 
 class SegmentChoice<T> extends StatelessWidget {
   const SegmentChoice({

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'selection_style.dart';
 import '../../models/area_color.dart' show colorPaletteHex;
 
 @immutable
@@ -276,6 +278,8 @@ class AppTheme {
         ),
       ),
       switchTheme: _switchTheme,
+      chipTheme: SelectionStyle.chipTheme(c, fontFamily: fontFamily),
+      segmentedButtonTheme: SelectionStyle.segmentedTheme(c),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: c.priText),
       ),
@@ -323,6 +327,8 @@ class AppTheme {
         ),
       ),
       switchTheme: _switchTheme,
+      chipTheme: SelectionStyle.chipTheme(c, fontFamily: fontFamily),
+      segmentedButtonTheme: SelectionStyle.segmentedTheme(c),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: c.priText),
       ),

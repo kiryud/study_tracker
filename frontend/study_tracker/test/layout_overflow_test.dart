@@ -516,6 +516,17 @@ final scenarios = <Scenario>[
       PlanInputRequest(st.lanes.firstWhere((l) => st.isPickableNode(l.id)).id),
     );
   }),
+  // issues_1208b AJ: 영역·노드 고르기 펼친 목록(긴 경로는 …)
+  Scenario('입력/계획 영역 펼침', (t, n) async {
+    n.navigateTo(mainTab: .planner, plannerSub: .areas);
+    await _settle(t);
+    final st = n.state;
+    n.requestPlanner(
+      PlanInputRequest(st.lanes.firstWhere((l) => st.isPickableNode(l.id)).id),
+    );
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('plan_lane')));
+  }),
   Scenario('입력/기록', _noop, standalone: () => debugPlannerInputScreen('record')),
   Scenario(
     '입력/계획 일정식',

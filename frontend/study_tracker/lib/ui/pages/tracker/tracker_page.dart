@@ -32,6 +32,7 @@ import '../../widget/common/tracker_block_message.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/date_time_range_fields.dart';
 import '../../widget/common/app_text_controller.dart';
+import '../../widget/common/app_select.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -2141,17 +2142,11 @@ class _CreateExamTemplateScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: laneId,
-            decoration: const InputDecoration(
-              labelText: '과목 노드',
-              border: OutlineInputBorder(),
-            ),
-            items: [
-              for (final l in lanes)
-                DropdownMenuItem(value: l.id, child: Text(l.path)),
-            ],
+          AppSelect<String?>(
+            key: const ValueKey('exam_tpl_lane'),
+            value: laneId,
+            label: '과목 노드',
+            items: [for (final l in lanes) (l.id, l.path)],
             onChanged: (v) => setState(() => _selectedLaneId = v),
           ),
           const SizedBox(height: 14),
@@ -2273,59 +2268,20 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                   alignment: Alignment.centerRight,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 140),
-                    child: DropdownButton<String>(
+                    child: AppSelect<String>(
+                      key: const ValueKey('log_sort'),
                       value: _sort,
-                      underline: const SizedBox.shrink(),
-                      isExpanded: true,
-                      alignment: AlignmentDirectional.centerEnd,
+                      underline: false,
+                      expand: true,
+                      alignEnd: true,
                       items: _view == 'time'
                           ? const [
-                              DropdownMenuItem(
-                                value: 'new',
-                                child: Text(
-                                  '최근 순',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: 'old',
-                                child: Text(
-                                  '오래된 순',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: 'len',
-                                child: Text(
-                                  '긴 순',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
+                              ('new', '최근 순'),
+                              ('old', '오래된 순'),
+                              ('len', '긴 순'),
                             ]
-                          : const [
-                              DropdownMenuItem(
-                                value: 'new',
-                                child: Text(
-                                  '많은 순',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: 'old',
-                                child: Text(
-                                  '적은 순',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _sort = v);
-                      },
+                          : const [('new', '많은 순'), ('old', '적은 순')],
+                      onChanged: (v) => setState(() => _sort = v),
                     ),
                   ),
                 ),

@@ -391,9 +391,7 @@ class CalendarWeekRow extends StatelessWidget {
       final inMonth = month == null || date.month == month;
       final selected = d == selectedDay;
       final isToday = d == today;
-      final color = selected
-          ? c.onPri
-          : dayTextColor(c, st, d) ?? c.ink;
+      final color = selected ? c.onPri : dayTextColor(c, st, d) ?? c.ink;
       return SizedBox(
         width: cellWidth,
         height: rowHeight,
@@ -419,9 +417,7 @@ class CalendarWeekRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: selected || isToday
-                        ? FontWeight.w700
-                        : FontWeight.w400,
+                    fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
                     color: inMonth || selected
                         ? color
                         : color.withValues(alpha: 0.35),

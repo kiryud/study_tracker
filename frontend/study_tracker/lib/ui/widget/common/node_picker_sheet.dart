@@ -10,6 +10,7 @@ import '../../../models/node_tree.dart';
 import 'chip_row.dart';
 import 'node_color.dart';
 import 'app_text_controller.dart';
+import '../../../app/theme/selection_style.dart';
 
 /// 트래커·플래너 공용 고르기 창 (rework_plan 3장 6번 뼈대).
 /// 위 줄은 고른 경로 칩, 아래 줄은 하위 칩(하위 개수), 맨 아래는 경로와 확정
@@ -205,12 +206,10 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
   }) {
     return Material(
       key: key,
-      color: c.bg,
+      // 고른 칩: 프라임 바탕 + 흰 글자(SelectionStyle), 테두리·굵은 글씨 없음
+      color: SelectionStyle.background(c, selected) ?? c.bg,
       shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? c.sel : c.line,
-          width: selected ? 2 : 1,
-        ),
+        side: selected ? BorderSide.none : BorderSide(color: c.line),
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -236,8 +235,7 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
-                    color: c.ink,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: SelectionStyle.foreground(c, selected, c.ink),
                   ),
                 ),
               ),
@@ -246,7 +244,10 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                 Text(
                   '$count',
                   maxLines: 1,
-                  style: TextStyle(fontSize: 11, color: c.mute),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: SelectionStyle.foreground(c, selected, c.mute),
+                  ),
                 ),
               ],
             ],

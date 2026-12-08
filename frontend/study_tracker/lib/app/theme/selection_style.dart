@@ -3,7 +3,7 @@
 // 탭(NavTabBar·NavCapsuleBar)과 같은 모양이다.
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_theme.dart';
+import 'app_theme.dart';
 
 abstract final class SelectionStyle {
   /// 고른 항목 바탕
@@ -33,4 +33,39 @@ abstract final class SelectionStyle {
           foregroundColor: WidgetStatePropertyAll(c.ink),
           iconColor: WidgetStatePropertyAll(c.ink),
         );
+
+  /// 칩(ChoiceChip·FilterChip·InputChip): 고른 칩만 프라임 바탕 + 흰 글자,
+  /// 체크 표시 없음. 테마에 한 번 넣는다.
+  static ChipThemeData chipTheme(AppColors c, {required String fontFamily}) =>
+      ChipThemeData(
+        selectedColor: fill(c),
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.1,
+          height: 1.43,
+          color: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? onFill(c) : c.ink,
+          ),
+        ),
+      );
+
+  /// 나눔 버튼(SegmentedButton): 고른 칸만 프라임 바탕 + 흰 글자·아이콘.
+  /// 체크 아이콘은 각 SegmentedButton에서 showSelectedIcon: false로 끈다.
+  static SegmentedButtonThemeData segmentedTheme(AppColors c) =>
+      SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? fill(c) : null,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? onFill(c) : c.ink,
+          ),
+          iconColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? onFill(c) : c.ink,
+          ),
+        ),
+      );
 }

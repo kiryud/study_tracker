@@ -101,7 +101,7 @@ class NavDrawerRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: labelSize,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight: FontWeight.w400,
                     color: fg,
                   ),
                 ),
@@ -187,9 +187,7 @@ class NavDrawerSubRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: labelSize,
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                          fontWeight: FontWeight.w400,
                           color: selected ? c.onPri : c.mute,
                         ),
                       ),

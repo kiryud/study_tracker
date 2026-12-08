@@ -20,6 +20,7 @@ import '../../widget/common/day_color.dart';
 import '../../widget/common/segment_choice.dart';
 import '../../widget/common/node_color.dart';
 import 'views/tree_row.dart';
+import '../../widget/common/app_select.dart';
 
 class PlannerDesignPage extends ConsumerStatefulWidget {
   const PlannerDesignPage({super.key});
@@ -52,16 +53,13 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
       children: [
         Expanded(child: oneLine(label)),
         const SizedBox(width: 8),
-        DropdownButton<T>(
-          key: key,
-          value: value,
-          items: [
-            for (final (v, l) in items)
-              DropdownMenuItem(value: v, child: oneLine(l)),
-          ],
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
+        Flexible(
+          child: AppSelect<T>(
+            key: key,
+            value: value,
+            items: items,
+            onChanged: onChanged,
+          ),
         ),
       ],
     );

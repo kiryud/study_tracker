@@ -72,7 +72,13 @@ void main() {
     );
     await t.tap(week);
     await AppHarness.settle(t);
-    await t.tap(find.text('일요일').last);
+    // 펼친 목록의 항목(쪽의 빨간 날 '일요일' 이름과 구분)
+    await t.tap(
+      find.descendant(
+        of: find.byType(MenuItemButton),
+        matching: find.text('일요일'),
+      ),
+    );
     await AppHarness.settle(t);
     expect(h.st.weekStartDay, 6);
     // 하루 시작 시각 휠(issues_1208b AE): 시를 6으로

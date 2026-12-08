@@ -8,7 +8,7 @@ import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../widget/common/coachmark.dart';
-import '../../../widget/common/selection_style.dart';
+import '../../../../app/theme/selection_style.dart';
 
 /// 플래너 툴바(issues_1208 P): 왼쪽 [보기] 버튼(∞ / 캘린더 / 간트)과 그와
 /// 따로인 [연 월 주 일] 단위 전환, 오른쪽 디자인 설정·오늘·모드 버튼.

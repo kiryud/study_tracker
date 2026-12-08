@@ -36,6 +36,7 @@ import '../tracker/tracker_page.dart';
 import '../tracker/widgets/tracker_visuals.dart';
 import '../../widget/common/app_text_controller.dart';
 import '../../widget/common/pomodoro_cycle_bars.dart';
+import '../../widget/common/app_select.dart';
 
 /// '이 앱은 이렇게 써요' 페이지 하나: 탭 아이콘·이름, 한 줄, 실제 화면 미리보기
 typedef TourPage = ({MainNavTab tab, String text, Widget Function() preview});
@@ -456,19 +457,15 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: DropdownButtonFormField<int>(
-                  initialValue: _weekStart,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: '주 시작 요일',
-                    border: OutlineInputBorder(),
-                  ),
+                child: AppSelect<int>(
+                  key: const ValueKey('onb_week_start'),
+                  value: _weekStart,
+                  label: '주 시작 요일',
                   items: [
                     for (final (i, w) in StudyDateUtils.weekdaysKo.indexed)
-                      DropdownMenuItem(value: i, child: Text('$w요일')),
+                      (i, '$w요일'),
                   ],
-                  onChanged: (v) =>
-                      setState(() => _weekStart = v ?? _weekStart),
+                  onChanged: (v) => setState(() => _weekStart = v),
                 ),
               ),
               const SizedBox(width: 12),

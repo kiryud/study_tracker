@@ -107,7 +107,7 @@ void main() {
           await _settle(t);
 
           // 시간순 정렬 고르기
-          await t.tap(find.byType(DropdownButton<String>));
+          await t.tap(find.byKey(const ValueKey('log_sort')));
           await _settle(t);
           await t.tap(find.text(sort).last);
           await _settle(t);
@@ -118,7 +118,7 @@ void main() {
           await _settle(t);
           await _sweepMouse(t, size);
           for (final nodeSort in ['적은 순', '많은 순']) {
-            await t.tap(find.byType(DropdownButton<String>));
+            await t.tap(find.byKey(const ValueKey('log_sort')));
             await _settle(t);
             await t.tap(find.text(nodeSort).last);
             await _settle(t);

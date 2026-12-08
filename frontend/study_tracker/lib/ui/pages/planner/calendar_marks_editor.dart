@@ -20,6 +20,7 @@ import '../../widget/common/chip_row.dart';
 import '../../widget/common/color_choice.dart';
 import '../../widget/common/date_time_range_fields.dart';
 import '../../widget/common/segment_choice.dart';
+import '../../widget/common/app_select.dart';
 
 /// 반복 규칙을 한 줄 글로
 String repeatRuleText(RepeatRule e) {
@@ -165,20 +166,12 @@ Widget _dropdown<T>({
   required T value,
   required List<(T, String)> items,
   required ValueChanged<T> onChanged,
-}) => DropdownButton<T>(
+}) => AppSelect<T>(
   key: key,
   value: value,
-  isExpanded: true,
-  items: [
-    for (final (v, l) in items)
-      DropdownMenuItem(
-        value: v,
-        child: Text(l, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
-  ],
-  onChanged: (v) {
-    if (v != null) onChanged(v);
-  },
+  expand: true,
+  items: items,
+  onChanged: onChanged,
 );
 
 /// 고치기 창 버튼 줄: 왼쪽 '삭제'(고칠 때만), 오른쪽 취소·저장

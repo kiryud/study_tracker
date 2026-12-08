@@ -26,6 +26,7 @@ import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../../models/plan_progress.dart';
 import '../../widget/common/app_text_controller.dart';
+import '../../widget/common/app_select.dart';
 
 class _ActivePlannerInput {
   const _ActivePlannerInput({
@@ -694,21 +695,16 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _laneId,
-              decoration: const InputDecoration(
-                labelText: '영역·노드',
-                border: OutlineInputBorder(),
-              ),
+            AppSelect<String?>(
+              key: const ValueKey('plan_lane'),
+              value: _laneId,
+              label: '영역·노드',
               items: [
                 for (final l in st.lanes)
                   if (st.isPickableNode(l.id) || l.id == _laneId)
-                    DropdownMenuItem(value: l.id, child: Text(l.path)),
+                    (l.id, l.path),
               ],
-              onChanged: (v) {
-                if (v != null) setState(() => _laneId = v);
-              },
+              onChanged: (v) => setState(() => _laneId = v),
             ),
             const SizedBox(height: 14),
             ChipRow(
@@ -877,19 +873,15 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<String?>(
-              isExpanded: true,
-              initialValue: candidateBars.any((b) => b.id == _selectedBarId)
+            AppSelect<String?>(
+              key: const ValueKey('record_bar'),
+              value: candidateBars.any((b) => b.id == _selectedBarId)
                   ? _selectedBarId
                   : null,
-              decoration: const InputDecoration(
-                labelText: '어떤 계획을 했나요',
-                border: OutlineInputBorder(),
-              ),
+              label: '어떤 계획을 했나요',
               items: [
-                const DropdownMenuItem(value: null, child: Text('계획 없이 영역만')),
-                for (final b in candidateBars)
-                  DropdownMenuItem(value: b.id, child: Text(b.title)),
+                (null, '계획 없이 영역만'),
+                for (final b in candidateBars) (b.id, b.title),
               ],
               onChanged: (v) => setState(() {
                 _selectedBarId = v;
@@ -901,21 +893,16 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
             ),
             const SizedBox(height: 14),
             if (_selectedBarId == null) ...[
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _laneId,
-                decoration: const InputDecoration(
-                  labelText: '영역·노드',
-                  border: OutlineInputBorder(),
-                ),
+              AppSelect<String?>(
+                key: const ValueKey('record_lane'),
+                value: _laneId,
+                label: '영역·노드',
                 items: [
                   for (final l in st.lanes)
                     if (st.isPickableNode(l.id) || l.id == _laneId)
-                      DropdownMenuItem(value: l.id, child: Text(l.path)),
+                      (l.id, l.path),
                 ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _laneId = v);
-                },
+                onChanged: (v) => setState(() => _laneId = v),
               ),
               const SizedBox(height: 14),
             ],

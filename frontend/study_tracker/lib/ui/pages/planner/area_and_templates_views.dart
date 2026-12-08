@@ -24,6 +24,7 @@ import '../../widget/common/node_lifecycle_actions.dart';
 import 'views/tree_row.dart';
 import '../../widget/common/app_text_controller.dart';
 import 'calendar_marks_editor.dart';
+import '../../../app/theme/selection_style.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -223,13 +224,20 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         ],
         children: [
           for (final r in goalGraphAreas(st))
+            // 지금 영역만 프라임 바탕 + 흰 글자(SelectionStyle), 체크 없음
             ListTile(
               key: ValueKey('goal_area_${r.id}'),
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              tileColor: SelectionStyle.background(ctx.colors, r.id == current),
+              textColor: SelectionStyle.foreground(
+                ctx.colors,
+                r.id == current,
+                ctx.colors.ink,
+              ),
               title: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: r.id == current
-                  ? Icon(LucideIcons.check, size: 18, color: ctx.colors.pri)
-                  : null,
               onTap: () => Navigator.of(ctx).pop(r.id),
             ),
         ],

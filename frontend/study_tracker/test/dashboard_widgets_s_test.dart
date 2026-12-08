@@ -2,6 +2,7 @@
 // 빈 상태 안내)
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/ui/widget/common/app_select.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
@@ -239,10 +240,10 @@ void main() {
     expect(h.st.mainTab, MainNavTab.planner);
     expect(h.st.plannerRequest, isNull);
     expect(find.text('계획 입력'), findsOneWidget);
-    final dropdown = t.widget<DropdownButtonFormField<String>>(
-      find.byType(DropdownButtonFormField<String>).first,
+    final dropdown = t.widget<AppSelect<String?>>(
+      find.byKey(const ValueKey('plan_lane')),
     );
-    expect(dropdown.initialValue, lane.id);
+    expect(dropdown.value, lane.id);
     await h.dispose();
   });
 
