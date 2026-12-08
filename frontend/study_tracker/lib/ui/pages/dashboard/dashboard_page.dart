@@ -19,6 +19,7 @@ import '../../../models/domain_models.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/tracker_block_message.dart';
+import 'today_study_levels.dart';
 import '../../../core/utils/app_clock.dart';
 
 class DashboardCatalogItem {
@@ -304,42 +305,32 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: ClippedColumn(
+            RichText(
+              key: const ValueKey('study_total'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              text: TextSpan(
+                style: TextStyle(fontSize: 28, color: c.ink),
                 children: [
-                  RichText(
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    text: TextSpan(
-                      style: TextStyle(fontSize: 28, color: c.ink),
-                      children: [
-                        TextSpan(text: '${mins ~/ 60}'),
-                        TextSpan(
-                          text: '시간 ',
-                          style: TextStyle(fontSize: 13, color: c.mute),
-                        ),
-                        TextSpan(text: '${mins % 60}'),
-                        TextSpan(
-                          text: '분',
-                          style: TextStyle(fontSize: 13, color: c.mute),
-                        ),
-                      ],
-                    ),
+                  TextSpan(text: '${mins ~/ 60}'),
+                  TextSpan(
+                    text: '시간 ',
+                    style: TextStyle(fontSize: 13, color: c.mute),
+                  ),
+                  TextSpan(text: '${mins % 60}'),
+                  TextSpan(
+                    text: '분',
+                    style: TextStyle(fontSize: 13, color: c.mute),
                   ),
                 ],
               ),
             ),
+            // 오늘 기록이 있는 노드(계층별). 높이가 모자라면 목록만 스크롤.
+            Expanded(child: TodayStudyLevels(st: st)),
             Row(
               children: [
                 if (st.activeRun != null) ...[
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFE53935),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                  const MeasuringDot(),
                   const SizedBox(width: 5),
                 ],
                 Expanded(
@@ -890,6 +881,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     }
 
     return Material(
+      key: ValueKey('dash_card_$id'),
       color: c.surf,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
