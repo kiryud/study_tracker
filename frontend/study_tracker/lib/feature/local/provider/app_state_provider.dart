@@ -1359,20 +1359,9 @@ class AppStateNotifier extends Notifier<AppState> {
     );
   }
 
-  /// 지금 재던 노드의 열린 구간을 [atMs]에 닫은 구간 목록.
-  /// 포모도로 휴식을 켰으면 휴식 부분은 구간에서 뺀다(측정 중엔 모드를 못 바꿈).
-  List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) {
-    final f = run.focusMin, b = run.breakMin;
-    final cycle = run.kind == .pomo && state.pomoBreak && f != null && b != null
-        ? PomodoroCycle(focusMs: f * 60000, breakMs: b * 60000)
-        : null;
-    return run.segmentsClosedAt(
-      atMs,
-      nodeId: state.trackerTarget?.nodeId,
-      barId: state.trackerTarget?.barId,
-      cycle: cycle,
-    );
-  }
+  /// 지금 재던 노드의 열린 구간을 [atMs]에 닫은 구간 목록
+  List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) =>
+      state.closedSegmentsOf(run, atMs);
 
   void stopActiveTimer() {
     final now = _actionNow();
@@ -1446,12 +1435,7 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 이번 세션에서 [nodeId]와 그 자손을 잰 시간(지금 열린 구간 포함)
   double sessionSecondsUnder(String nodeId) {
-    final run = state.activeRun;
-    if (run == null) return 0;
-    final now = run.paused
-        ? (run.pausedAtMs ?? state.nowEpochMs)
-        : state.nowEpochMs;
-    return secondsUnder(state.tree, _closedSegments(run, now), nodeId);
+    return secondsUnder(state.tree, state.liveSegments, nodeId);
   }
 
   /// 스톱워치 구간 끊기: 측정 시작부터 지금까지를 '구간 N'으로.

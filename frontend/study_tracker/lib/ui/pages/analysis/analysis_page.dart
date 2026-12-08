@@ -317,13 +317,9 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     final (s, e, label, lanes) = _resolvePeriod(st);
     final map = minutesByDayAndNode(st, s, e, lanes);
     final daysCount = (e - s + 1).clamp(1, 366);
-    final dayTotals = List.generate(
-      daysCount,
-      (i) => (map[s + i]?.values ?? const <double>[]).fold<double>(
-        0,
-        (a, b) => a + b,
-      ),
-    );
+    // 날짜 합은 겹치는 시간을 한 번만(노드 값을 더하지 않음)
+    final byDay = minutesByDay(st, s, e, lanes);
+    final dayTotals = List.generate(daysCount, (i) => byDay[s + i] ?? 0.0);
     final totalMins = dayTotals.fold<double>(0, (a, b) => a + b);
 
     final byLane = <String, double>{};
@@ -983,7 +979,9 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
       st.todayIndex,
     );
     double laneMin(LaneTarget l) => recent[l.id] ?? 0;
+    // 영역 시간은 영역 루트의 덮는 시간(줄끼리 겹치는 시간은 한 번)
     double areaMin(List<LaneTarget> ls) =>
+        recent[st.tree.rootOf(ls.first.id)?.id] ??
         ls.fold(0.0, (a, l) => a + laneMin(l));
 
     final seeds = <_GraphNode>[
@@ -1002,7 +1000,12 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                 areaGroups.values.any((ls) => ls.any((l) => l.id == b.laneId)),
           ),
         ),
-        minutes: areas.fold(0.0, (a, e) => a + areaMin(e.value)),
+        // 전체는 영역 합이 아니라 겹치는 시간을 한 번 센 값
+        minutes: totalMinutes(
+          st,
+          st.todayIndex - (_activityDays - 1),
+          st.todayIndex,
+        ),
         ring: 0,
       ),
     ];

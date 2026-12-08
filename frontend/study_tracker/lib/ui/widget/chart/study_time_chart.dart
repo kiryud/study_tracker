@@ -39,6 +39,10 @@ class StudyTimeChart extends ConsumerWidget {
     final byDay = last < days.first
         ? const <int, Map<String?, double>>{}
         : minutesByDayAndArea(st, days.first, last, filterNodes);
+    // 전체는 영역 합이 아니라 겹치는 시간을 한 번 센 값
+    final dayTotal = last < days.first
+        ? const <int, double>{}
+        : minutesByDay(st, days.first, last, filterNodes);
 
     // 범위 안에 시간이 있는 영역만, 오늘의 영역 순서대로. 영역 없는 기록은 끝에.
     final used = {for (final m in byDay.values) ...m.keys};
@@ -62,6 +66,7 @@ class StudyTimeChart extends ConsumerWidget {
           label: showDayLabels ? StudyDateUtils.weekdayOf(d) : '',
           title: StudyDateUtils.formatMonthDayWeek(d),
           values: byDay[d] ?? const {},
+          totalValue: dayTotal[d] ?? 0,
           empty: d > today,
         ),
     ];

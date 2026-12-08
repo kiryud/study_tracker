@@ -308,7 +308,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     .analysis => LucideIcons.chartColumn,
   };
 
-  /// 그날 공부 시간(분): 통계와 같은 계산(studyEntries)
+  /// 그날 공부 시간(분): 통계와 같은 계산(겹치는 시간은 한 번)
   int _dayMinutes(AppState st, int day) => totalMinutes(st, day, day).round();
 
   Widget _buildWidgetCard(BuildContext context, String id, AppState st) {
@@ -321,8 +321,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
     switch (id) {
       case 'study':
-        final runSec = st.activeRun?.elapsedSecondsAt(st.nowEpochMs) ?? 0.0;
-        final mins = _dayMinutes(st, st.todayIndex) + (runSec ~/ 60);
+        // 오늘 창 안에서 덮는 시간(겹치면 한 번, 측정 중인 구간 포함)
+        final mins = totalMinutes(
+          st,
+          st.todayIndex,
+          st.todayIndex,
+          null,
+          true,
+        ).floor();
         // 한 번 측정(세션)을 한 번으로 센다
         final countToday = st.trackerLogs
             .where(
@@ -447,16 +453,22 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                   StudyDateUtils.formatHmFromEpochMs(
                                     log.startMs,
                                   ),
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(fontSize: 12, color: c.ink),
                                 ),
                               ),
-                              Text(
-                                StudyDateUtils.formatDurationSeconds(seconds),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: c.ink,
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  StudyDateUtils.formatDurationSeconds(seconds),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.ink,
+                                  ),
                                 ),
                               ),
                             ],

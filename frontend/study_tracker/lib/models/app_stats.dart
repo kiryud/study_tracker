@@ -54,17 +54,33 @@ Iterable<StudyEntry> studyEntries(AppState st, int startDay, int endDay) sync* {
   }
 }
 
-/// 시간 있는 기록(플래너 시간 기록, 끝난 측정 구간. 시험 제외)을 날마다
-/// 나눈 조각. 하루 시작 시각을 넘긴 기록은 걸친 날마다 그날 몫만 나온다.
-Iterable<({int day, String? nodeId, double minutes})> timedPieces(
+/// 공부 시간 토막: 시간 있는 기록 하나를 하루 창으로 자른 것
+typedef StudyPiece = ({
+  int day,
+  String? nodeId,
+  int fromMs,
+  int toMs,
+  bool fromTracker,
+});
+
+/// 시간 있는 기록(플래너 시간 기록, 끝난 측정 구간)을 날마다 나눈 토막.
+/// 하루 시작 시각을 넘긴 기록은 걸친 날마다 그날 창 안 몫만 나온다.
+/// [exam]이면 시험 측정만, 아니면 시험을 뺀 공부 기록만. [live]면 측정 중인
+/// 세션의 지금까지 구간(아직 저장 전)도 넣는다.
+///
+/// 시간 합계는 모두 이 토막을 [coveredMinutes]로 센다(겹치는 시간은 한 번).
+Iterable<StudyPiece> timedPieces(
   AppState st,
   int startDay,
-  int endDay,
-) sync* {
-  Iterable<({int day, String? nodeId, double minutes})> split(
+  int endDay, {
+  bool live = false,
+  bool exam = false,
+}) sync* {
+  Iterable<StudyPiece> split(
     int from,
     int to,
     String? nodeId,
+    bool fromTracker,
   ) sync* {
     for (var d = st.dayOf(from); d <= st.dayOf(to - 1); d++) {
       if (d < startDay || d > endDay) continue;
@@ -73,23 +89,77 @@ Iterable<({int day, String? nodeId, double minutes})> timedPieces(
       final b = to < w.toMs ? to : w.toMs;
       // 앞뒤 창이 겹치는 날(하루 시작 시각을 바꾼 날)은 조각 시작이 속한 날에만
       if (b > a && st.dayOf(a) == d) {
-        yield (day: d, nodeId: nodeId, minutes: (b - a) / 60000);
+        yield (
+          day: d,
+          nodeId: nodeId,
+          fromMs: a,
+          toMs: b,
+          fromTracker: fromTracker,
+        );
       }
     }
   }
 
-  for (final r in st.plannerRecords) {
-    if (r.isUntimedDid) continue;
-    yield* split(r.startMs!, r.endMs!, r.laneId);
+  if (!exam) {
+    for (final r in st.plannerRecords) {
+      if (r.isUntimedDid) continue;
+      yield* split(r.startMs!, r.endMs!, r.laneId, false);
+    }
   }
   for (final log in st.trackerLogs) {
     final end = log.endMs;
-    if (end == null || log.isExam || end <= log.startMs) continue;
-    yield* split(log.startMs, end, log.nodeId);
+    if (end == null || log.isExam != exam || end <= log.startMs) continue;
+    yield* split(log.startMs, end, log.nodeId, true);
+  }
+  if (live && !exam) {
+    for (final seg in st.liveSegments) {
+      if (seg.endMs > seg.startMs) {
+        yield* split(seg.startMs, seg.endMs, seg.nodeId, true);
+      }
+    }
   }
 }
 
-/// 날짜별·노드별 공부 시간(분). [timedPieces]를 더한다.
+/// 토막들이 덮는 시간(분). 겹치는 시간은 한 번만 센다(합집합).
+double coveredMinutes(Iterable<StudyPiece> pieces) {
+  final spans = [for (final p in pieces) (p.fromMs, p.toMs)]
+    ..sort((x, y) => x.$1.compareTo(y.$1));
+  var total = 0;
+  int? from, to;
+  for (final (a, b) in spans) {
+    if (to != null && a <= to) {
+      if (b > to) to = b;
+      continue;
+    }
+    if (from != null) total += to! - from;
+    from = a;
+    to = b;
+  }
+  if (from != null) total += to! - from;
+  return total / 60000;
+}
+
+/// 토막을 [keyOf]로 묶어 묶음마다 덮는 시간(분)
+Map<K, double> _coveredBy<K>(
+  Iterable<StudyPiece> pieces,
+  K Function(StudyPiece) keyOf,
+) {
+  final groups = <K, List<StudyPiece>>{};
+  for (final p in pieces) {
+    groups.putIfAbsent(keyOf(p), () => []).add(p);
+  }
+  return {for (final e in groups.entries) e.key: coveredMinutes(e.value)};
+}
+
+/// [filterNodes]가 있으면 그 노드 토막만
+Iterable<StudyPiece> _filtered(
+  Iterable<StudyPiece> pieces,
+  List<String>? filterNodes,
+) => filterNodes == null || filterNodes.isEmpty
+    ? pieces
+    : pieces.where((p) => p.nodeId != null && filterNodes.contains(p.nodeId));
+
+/// 날짜별·노드별 공부 시간(분). 노드 안에서 겹치는 시간은 한 번.
 /// [filterNodes]가 있으면 그 노드만.
 Map<int, Map<String, double>> minutesByDayAndNode(
   AppState st,
@@ -98,79 +168,103 @@ Map<int, Map<String, double>> minutesByDayAndNode(
   List<String>? filterNodes,
 ]) {
   final out = <int, Map<String, double>>{};
-  for (final e in timedPieces(st, startDay, endDay)) {
-    final mins = e.minutes;
-    if (filterNodes != null &&
-        filterNodes.isNotEmpty &&
-        (e.nodeId == null || !filterNodes.contains(e.nodeId))) {
-      continue;
-    }
-    final dayMap = out.putIfAbsent(e.day, () => {});
-    final key = e.nodeId ?? 'none';
-    dayMap[key] = (dayMap[key] ?? 0) + mins;
+  final byKey = _coveredBy(
+    _filtered(timedPieces(st, startDay, endDay), filterNodes),
+    (p) => (p.day, p.nodeId ?? 'none'),
+  );
+  for (final MapEntry(key: (day, node), :value) in byKey.entries) {
+    out.putIfAbsent(day, () => {})[node] = value;
   }
   return out;
 }
 
 /// 날짜별·영역별 공부 시간(분). 영역은 기록한 노드의 루트 id, 영역이 없는
-/// 기록(노드 없음·트리에 없는 노드)은 null 키. [filterNodes]는
-/// [minutesByDayAndNode]와 같다.
+/// 기록(노드 없음·트리에 없는 노드)은 null 키. 영역 안에서 겹치는 시간은
+/// 한 번. [filterNodes]는 [minutesByDayAndNode]와 같다.
 Map<int, Map<String?, double>> minutesByDayAndArea(
   AppState st,
   int startDay,
   int endDay, [
   List<String>? filterNodes,
-]) => {
-  for (final MapEntry(key: day, value: byNode) in minutesByDayAndNode(
-    st,
-    startDay,
-    endDay,
-    filterNodes,
-  ).entries)
-    day: byNode.entries.fold(<String?, double>{}, (m, e) {
-      final area = st.tree.rootOf(e.key)?.id;
-      m[area] = (m[area] ?? 0) + e.value;
-      return m;
-    }),
-};
+]) {
+  final out = <int, Map<String?, double>>{};
+  final byKey = _coveredBy(
+    _filtered(timedPieces(st, startDay, endDay), filterNodes),
+    (p) => (p.day, st.tree.rootOf(p.nodeId)?.id),
+  );
+  for (final MapEntry(key: (day, area), :value) in byKey.entries) {
+    out.putIfAbsent(day, () => {})[area] = value;
+  }
+  return out;
+}
 
-/// 기간 전체 공부 시간(분). [filterNodes]가 있으면 그 노드(와 아래)만.
+/// 날짜별 공부 시간(분). 겹치는 시간은 한 번이라 그날 창 길이를 넘지 않는다.
+Map<int, double> minutesByDay(
+  AppState st,
+  int startDay,
+  int endDay, [
+  List<String>? filterNodes,
+  bool live = false,
+]) => _coveredBy(
+  _filtered(timedPieces(st, startDay, endDay, live: live), filterNodes),
+  (p) => p.day,
+);
+
+/// 기간 전체 공부 시간(분). 겹치는 시간은 한 번. [filterNodes]가 있으면 그
+/// 노드만, [live]면 측정 중인 시간도.
 double totalMinutes(
   AppState st,
   int startDay,
   int endDay, [
   List<String>? filterNodes,
-]) {
-  var sum = 0.0;
-  for (final m in minutesByDayAndNode(
+  bool live = false,
+]) => minutesByDay(
+  st,
+  startDay,
+  endDay,
+  filterNodes,
+  live,
+).values.fold(0.0, (a, b) => a + b);
+
+/// 기간 안 노드별 시간(분). 노드 시간 = 자기와 아래 노드 기록이 덮는 시간
+/// (겹치면 한 번). 기록 없는 노드는 빠진다. [exam]이면 시험 측정 시간.
+Map<String, double> minutesRolledUp(
+  AppState st,
+  int startDay,
+  int endDay, {
+  bool exam = false,
+}) {
+  final groups = <String, List<StudyPiece>>{};
+  for (final p in timedPieces(st, startDay, endDay, exam: exam)) {
+    final id = p.nodeId;
+    if (id == null) continue;
+    final chain = st.tree.ancestors(id);
+    // 트리에 없는 노드(지워진 노드 등)의 기록은 그 노드 id에만
+    for (final a in chain.isEmpty ? [id] : chain.map((n) => n.id)) {
+      groups.putIfAbsent(a, () => []).add(p);
+    }
+  }
+  return {for (final e in groups.entries) e.key: coveredMinutes(e.value)};
+}
+
+/// 기간 안 노드별 시간(분). 그 노드에 바로 남긴 기록만(겹치면 한 번).
+/// 노드 없는 기록은 null 키. [exam]이면 시험 측정 시간, [trackerOnly]면
+/// 측정 기록만(플래너 기록 제외).
+Map<String?, double> minutesByNode(
+  AppState st,
+  int startDay,
+  int endDay, {
+  bool exam = false,
+  bool trackerOnly = false,
+}) => _coveredBy(
+  timedPieces(
     st,
     startDay,
     endDay,
-    filterNodes,
-  ).values) {
-    for (final v in m.values) {
-      sum += v;
-    }
-  }
-  return sum;
-}
-
-/// 기간 안 노드별 공부 시간(분). 기록한 노드와 그 위 모든 노드에 더한다
-/// (노드 시간 = 자기와 아래 노드 기록의 합). 기록 없는 노드는 빠진다.
-Map<String, double> minutesRolledUp(AppState st, int startDay, int endDay) {
-  final out = <String, double>{};
-  for (final e in timedPieces(st, startDay, endDay)) {
-    final mins = e.minutes;
-    if (e.nodeId == null) continue;
-    final chain = st.tree.ancestors(e.nodeId);
-    // 트리에 없는 노드(지워진 노드 등)의 기록은 그 노드 id에만
-    final ids = chain.isEmpty ? [e.nodeId!] : chain.map((n) => n.id);
-    for (final id in ids) {
-      out[id] = (out[id] ?? 0) + mins;
-    }
-  }
-  return out;
-}
+    exam: exam,
+  ).where((p) => !trackerOnly || p.fromTracker),
+  (p) => p.nodeId,
+);
 
 /// 계획 대비: 기간 안 계획 확인 항목 수와 그중 '했음' 수
 ({int planned, int done}) planCheckCounts(

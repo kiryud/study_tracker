@@ -13,6 +13,7 @@ import '../../../core/utils/korean_particle.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../feature/timer/provider/timer_provider.dart';
+import '../../../models/app_stats.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
@@ -2396,7 +2397,7 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                   ),
                 ),
                 Text(
-                  '${StudyDateUtils.formatDurationSeconds(entry.value.expand((ses) => ses).where((r) => r.endMs != null && !r.isExam).fold<double>(0, (a, r) => a + r.durationSeconds))} 공부',
+                  '${StudyDateUtils.formatDurationSeconds(_coveredSeconds(entry.value.expand((ses) => ses)))} 공부',
                   style: TextStyle(fontSize: 12, color: c.mute),
                 ),
               ],
@@ -2556,16 +2557,41 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     );
   }
 
+  /// 측정 구간들이 덮는 시간(초). 겹치는 시간은 한 번(시험 제외).
+  static double _coveredSeconds(Iterable<TrackerLogEntry> logs) =>
+      coveredMinutes([
+        for (final r in logs)
+          if (r.endMs case final end? when !r.isExam && end > r.startMs)
+            (
+              day: 0,
+              nodeId: r.nodeId,
+              fromMs: r.startMs,
+              toMs: end,
+              fromTracker: true,
+            ),
+      ]) *
+      60;
+
   Widget _buildNodeSummaryList(AppColors c, AppState st) {
+    // 노드별 측정 시간: 노드 안에서 겹치는 시간은 한 번(통계와 같은 계산)
+    final done = [
+      for (final r in st.trackerLogs)
+        if (r.endMs != null) r,
+    ];
+    final first = done.isEmpty
+        ? 0
+        : done.map((r) => st.dayOf(r.startMs)).reduce(math.min);
+    final last = done.isEmpty
+        ? -1
+        : done.map((r) => st.dayOf(r.endMs! - 1)).reduce(math.max);
+    final study = minutesByNode(st, first, last, trackerOnly: true);
+    final exam = minutesByNode(st, first, last, exam: true);
     final map = <String, ({Color color, double studySec, double examSec})>{};
-    for (final r in st.trackerLogs.where((x) => x.endMs != null)) {
-      final key = st.nodePath(r.nodeId);
-      final col = nodeDotColor(st, r.nodeId) ?? c.faint;
-      final prev = map[key] ?? (color: col, studySec: 0.0, examSec: 0.0);
-      map[key] = (
-        color: col,
-        studySec: prev.studySec + (r.isExam ? 0.0 : r.durationSeconds),
-        examSec: prev.examSec + (r.isExam ? r.durationSeconds : 0.0),
+    for (final id in {...study.keys, ...exam.keys}) {
+      map[st.nodePath(id)] = (
+        color: nodeDotColor(st, id) ?? c.faint,
+        studySec: (study[id] ?? 0) * 60,
+        examSec: (exam[id] ?? 0) * 60,
       );
     }
 

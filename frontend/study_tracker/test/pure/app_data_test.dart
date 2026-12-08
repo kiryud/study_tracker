@@ -195,8 +195,8 @@ void main() {
         plannerRecords: [
           PlannerRecord.timed(
             id: 'r',
-            startMs: StudyDateUtils.epochMsAt(today, 600),
-            endMs: StudyDateUtils.epochMsAt(today, 660),
+            startMs: StudyDateUtils.epochMsAt(today, 720),
+            endMs: StudyDateUtils.epochMsAt(today, 780),
             laneId: 'x',
             title: '',
           ),
@@ -210,8 +210,8 @@ void main() {
           ),
           TrackerLogEntry(
             id: 'l2',
-            startMs: _ms(today),
-            endMs: _ms(today, 30),
+            startMs: _ms(today, 40),
+            endMs: _ms(today, 70),
             nodeId: 'x',
             registered: true,
           ),
@@ -230,7 +230,8 @@ void main() {
           ),
         ],
       );
-      // 플래너 60 + 등록 안 한 측정 30 + 등록한 측정 30(등록해도 복제하지 않음)
+      // 플래너 60 + 등록 안 한 측정 30 + 등록한 측정 30(등록해도 복제하지 않음).
+      // 겹치지 않는 시각이라 그대로 더해진다(겹치면 한 번, issues_1208 AA).
       expect(totalMinutes(st, today - 6, today), 120);
     });
 

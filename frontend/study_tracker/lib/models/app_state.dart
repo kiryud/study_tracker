@@ -246,6 +246,32 @@ class AppState {
     return dayStartTime;
   }
 
+  /// 측정 중인 세션 [run]의 열린 구간을 [atMs]에 닫은 구간 목록. 포모도로
+  /// 휴식을 켰으면 휴식 부분은 뺀다(측정 중엔 모드를 못 바꿈).
+  List<TimerSegment> closedSegmentsOf(ActiveTimerRun run, int atMs) {
+    final f = run.focusMin, b = run.breakMin;
+    final cycle = run.kind == .pomo && pomoBreak && f != null && b != null
+        ? PomodoroCycle(focusMs: f * 60000, breakMs: b * 60000)
+        : null;
+    return run.segmentsClosedAt(
+      atMs,
+      nodeId: trackerTarget?.nodeId,
+      barId: trackerTarget?.barId,
+      cycle: cycle,
+    );
+  }
+
+  /// 측정 중인 세션의 지금까지 구간(일시정지 중이면 멈춘 때까지). 아직
+  /// 기록으로 저장되지 않은 시간이다. 측정 중이 아니면 빈 목록.
+  List<TimerSegment> get liveSegments {
+    final run = activeRun;
+    if (run == null) return const [];
+    return closedSegmentsOf(
+      run,
+      run.paused ? (run.pausedAtMs ?? nowEpochMs) : nowEpochMs,
+    );
+  }
+
   /// [epochMs] 순간이 속한 날(그때 쓰던 하루 시작 시각 기준). 기록의 날짜는
   /// 모두 이것으로 센다.
   int dayOf(int epochMs) => StudyDateUtils.dayIndexFromEpochMs(
