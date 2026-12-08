@@ -358,22 +358,13 @@ void main() {
     final sel = PlannerSubTab.values.last.label;
     final other = PlannerSubTab.values.first.label;
     Text textOf(String l) => t.widget<Text>(find.text(l).last);
-    BoxDecoration? boxOf(String l) =>
-        (t
-                .widget<Container>(
-                  find
-                      .ancestor(
-                        of: find.text(l).last,
-                        matching: find.byType(Container),
-                      )
-                      .first,
-                )
-                .decoration
-            as BoxDecoration?);
+    // 좌측 내비와 같은 하위 줄(issues_1208 Q): 선택 표시는 글자를 감싼 알약
+    Color? boxOf(String l) =>
+        t.widget<Material>(find.byKey(ValueKey('sub_row_pill_$l')).last).color;
     expect(textOf(sel).style?.color, c.onPri);
-    expect(boxOf(sel)?.color, c.pri);
+    expect(boxOf(sel), c.pri);
     expect(textOf(other).style?.color, isNot(c.onPri));
-    expect(boxOf(other)?.color, isNot(c.pri));
+    expect(boxOf(other), isNot(c.pri));
     await h.dispose();
   });
 

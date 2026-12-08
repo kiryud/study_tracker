@@ -10,6 +10,7 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import 'coachmark.dart';
 import 'help_texts.dart';
+import 'nav_drawer_rows.dart';
 import 'nav_icons.dart';
 import 'nav_tab_bar.dart';
 import 'tracker_block_message.dart';
@@ -37,6 +38,20 @@ class _HomePageState extends ConsumerState<HomePage> {
     .planner,
     .analysis,
   };
+
+  /// 전체 메뉴(☰)에서 펼친 묶음. 처음에는 모두 펼침(예전처럼 하위 항목이 다
+  /// 보임).
+  final Set<MainNavTab> _expandedEndSections = {
+    for (final t in MainNavTab.values)
+      if (_hasEndSubMenu(t)) t,
+  };
+
+  /// 전체 메뉴의 리마인더 하위 항목(좌측 내비에는 없음)
+  static const _endReminderBranches = [
+    ReminderBranch.routine,
+    ReminderBranch.review,
+    ReminderBranch.todo,
+  ];
 
   static final _navItems = <(MainNavTab, IconData)>[
     for (final tab in MainNavTab.values) (tab, mainTabIcon(tab)),
@@ -479,77 +494,30 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
               children: [
                 for (final (tab, icon) in _navItems) ...[
-                  _buildDrawerRow(
-                    c: c,
+                  NavDrawerRow(
                     collapsed: collapsed,
                     selected: st.mainTab == tab,
                     icon: icon,
                     label: tab.label,
-                    hasSubToggle: _hasSubMenu(tab),
-                    isExpanded: _expandedDrawerSections.contains(tab),
+                    expanded: _hasSubMenu(tab)
+                        ? _expandedDrawerSections.contains(tab)
+                        : null,
+                    onToggleExpand: _hasSubMenu(tab)
+                        ? () => _toggleSection(_expandedDrawerSections, tab)
+                        : null,
                     onTap: () => _notifyLeave(notifier.selectMainTab(tab)),
-                    onToggleExpand: () {
-                      setState(() {
-                        if (_expandedDrawerSections.contains(tab)) {
-                          _expandedDrawerSections.remove(tab);
-                        } else {
-                          _expandedDrawerSections.add(tab);
-                        }
-                      });
-                    },
                   ),
-                  if (!collapsed && _expandedDrawerSections.contains(tab)) ...[
-                    if (tab == .tracker)
-                      for (final sub in TrackerSubTab.values)
-                        _buildSubRow(
-                          c: c,
-                          label: sub.label,
-                          selected:
-                              st.mainTab == .tracker && st.trackerSubTab == sub,
-                          onTap: () => _openTrackerSub(sub),
-                        ),
-                    if (tab == .planner)
-                      for (final sub in PlannerSubTab.values)
-                        _buildSubRow(
-                          c: c,
-                          label: sub.label,
-                          selected:
-                              st.mainTab == .planner && st.plannerSubTab == sub,
-                          onTap: () => _notifyLeave(
-                            notifier.navigateTo(
-                              mainTab: .planner,
-                              plannerSub: sub,
-                            ),
-                          ),
-                        ),
-                    if (tab == .analysis)
-                      for (final sub in AnalysisSubTab.values)
-                        _buildSubRow(
-                          c: c,
-                          label: sub.label,
-                          selected:
-                              st.mainTab == .analysis &&
-                              st.analysisSubTab == sub,
-                          onTap: () => _notifyLeave(
-                            notifier.navigateTo(
-                              mainTab: .analysis,
-                              analysisSub: sub,
-                            ),
-                          ),
-                        ),
-                  ],
+                  if (!collapsed && _expandedDrawerSections.contains(tab))
+                    ..._subRows(st, notifier, tab),
                 ],
               ],
             ),
           ),
-          _buildDrawerRow(
-            c: c,
+          NavDrawerRow(
             collapsed: collapsed,
             selected: false,
             icon: LucideIcons.settings,
             label: '설정',
-            hasSubToggle: false,
-            isExpanded: false,
             onTap: () {
               notifier.setSettingsAnchor(null);
               _pushPage(AppPage.settings);
@@ -559,18 +527,6 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     );
   }
-
-  // 서랍 줄 치수(가로 폰 폭 계산과 같이 쓴다)
-  static const _rowOuterPad = 8.0; // 선택 배경과 서랍 가장자리 사이
-  static const _rowIconW = 44.0;
-  static const _rowIconGap = 4.0;
-  static const _rowChevronW = 40.0;
-  static const _rowLabelSize = 15.0;
-  static const _subRowIndent = 48.0;
-
-  /// 하위 줄 선택 표시(글자를 감싼 알약) 좌우 여백. 글자는 들여쓰기 끝(56)에 그대로.
-  static const _subPillPad = 6.0;
-  static const _subRowLabelSize = 14.0;
 
   /// 가로 폰 서랍 폭: 메뉴·하위 메뉴 모든 줄의 이름 폭(선택 시 굵기, 실제 글자
   /// 배율)에 스페이스 한 칸을 더해 가장 긴 줄에 맞춘다. 하위 메뉴는 펼치고
@@ -601,26 +557,26 @@ class _HomePageState extends ConsumerState<HomePage> {
       return w;
     }
 
-    final mainSpace = measure(' ', _rowLabelSize);
+    final mainSpace = measure(' ', NavDrawerRow.labelSize);
     var width = 0.0;
     for (final (tab, _) in _navItems) {
-      final chevron = _hasSubMenu(tab) ? _rowChevronW : 0.0;
+      final chevron = _hasSubMenu(tab) ? NavDrawerRow.chevronW : 0.0;
       width = math.max(
         width,
-        _rowOuterPad * 2 +
-            _rowIconW +
-            _rowIconGap +
-            measure(tab.label, _rowLabelSize) +
+        NavDrawerRow.outerPad * 2 +
+            NavDrawerRow.iconW +
+            NavDrawerRow.iconGap +
+            measure(tab.label, NavDrawerRow.labelSize) +
             mainSpace +
             chevron,
       );
     }
     width = math.max(
       width,
-      _rowOuterPad * 2 +
-          _rowIconW +
-          _rowIconGap +
-          measure('설정', _rowLabelSize) +
+      NavDrawerRow.outerPad * 2 +
+          NavDrawerRow.iconW +
+          NavDrawerRow.iconGap +
+          measure('설정', NavDrawerRow.labelSize) +
           mainSpace,
     );
     for (final label in [
@@ -630,10 +586,10 @@ class _HomePageState extends ConsumerState<HomePage> {
     ]) {
       width = math.max(
         width,
-        _rowOuterPad * 2 +
-            _subRowIndent +
-            measure(label, _subRowLabelSize) +
-            _subPillPad,
+        NavDrawerRow.outerPad * 2 +
+            NavDrawerSubRow.indent +
+            measure(label, NavDrawerSubRow.labelSize) +
+            NavDrawerSubRow.pillPad,
       );
     }
     // 서랍 오른쪽 테두리 1
@@ -643,158 +599,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   static bool _hasSubMenu(MainNavTab tab) =>
       tab == .tracker || tab == .planner || tab == .analysis;
 
-  Widget _buildDrawerRow({
-    required AppColors c,
-    required bool collapsed,
-    required bool selected,
-    required IconData icon,
-    required String label,
-    required bool hasSubToggle,
-    required bool isExpanded,
-    required VoidCallback onTap,
-    VoidCallback? onToggleExpand,
-  }) {
-    if (collapsed) {
-      return SizedBox(
-        height: 48,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: onTap,
-              child: Container(
-                width: 44,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? c.pri : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 22, color: selected ? c.onPri : c.ink),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _rowOuterPad),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: Container(
-          height: 48,
-          decoration: BoxDecoration(
-            color: selected ? c.pri : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: _rowIconW,
-                child: Center(
-                  child: Icon(
-                    icon,
-                    size: 22,
-                    color: selected ? c.onPri : c.ink,
-                  ),
-                ),
-              ),
-              const SizedBox(width: _rowIconGap),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: _rowLabelSize,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? c.onPri : c.ink,
-                  ),
-                ),
-              ),
-              if (hasSubToggle)
-                SizedBox(
-                  width: _rowChevronW,
-                  child: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onToggleExpand,
-                    icon: Icon(
-                      isExpanded
-                          ? LucideIcons.chevronDown
-                          : LucideIcons.chevronRight,
-                      size: 18,
-                      color: selected ? c.onPri : c.mute,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 하위 메뉴 줄. 선택 표시는 글자를 감싼 알약만 칠하고 들여쓰기 빈자리는 칠하지
-  /// 않아 안쪽 항목임이 드러난다. 누르는 범위는 줄 전체, 물결은 알약 안에만.
-  Widget _buildSubRow({
-    required AppColors c,
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _rowOuterPad),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          height: 38,
-          child: Padding(
-            padding: const EdgeInsets.only(left: _subRowIndent - _subPillPad),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Material(
-                key: ValueKey('sub_row_pill_$label'),
-                color: selected ? c.pri : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: onTap,
-                  // alignment를 준 Container는 폭을 꽉 채우므로 Align(widthFactor: 1)로 글자 폭만
-                  child: Container(
-                    height: 30,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: _subPillPad,
-                    ),
-                    child: Align(
-                      widthFactor: 1,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: _subRowLabelSize,
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: selected ? c.onPri : c.mute,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  /// 전체 메뉴는 리마인더 하위 항목도 둔다
+  static bool _hasEndSubMenu(MainNavTab tab) =>
+      _hasSubMenu(tab) || tab == .reminder;
 
   Widget _buildPhoneBottomNav(
     AppColors c,
@@ -838,6 +645,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           Align(
             alignment: Alignment.centerRight,
             child: Container(
+              key: const ValueKey('end_drawer'),
               width: (context.screenWidth * 0.86).clamp(260.0, 320.0),
               height: double.infinity,
               decoration: BoxDecoration(
@@ -878,179 +686,59 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                      padding: const EdgeInsets.only(top: 4, bottom: 24),
                       children: [
                         for (final (tab, icon) in _navItems) ...[
-                          InkWell(
-                            borderRadius: BorderRadius.circular(999),
+                          NavDrawerRow(
+                            selected: st.mainTab == tab,
+                            icon: icon,
+                            label: tab.label,
+                            expanded: _hasEndSubMenu(tab)
+                                ? _expandedEndSections.contains(tab)
+                                : null,
+                            onToggleExpand: _hasEndSubMenu(tab)
+                                ? () =>
+                                      _toggleSection(_expandedEndSections, tab)
+                                : null,
                             onTap: () {
                               setState(() => _endDrawerOpen = false);
                               _notifyLeave(notifier.selectMainTab(tab));
                             },
-                            child: Container(
-                              height: 46,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              decoration: BoxDecoration(
-                                color: st.mainTab == tab
-                                    ? c.pri
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    icon,
-                                    size: 22,
-                                    color: st.mainTab == tab ? c.onPri : c.ink,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    tab.label,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: st.mainTab == tab
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                      color: st.mainTab == tab
-                                          ? c.onPri
-                                          : c.ink,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
-                          if (tab == .tracker)
-                            for (final sub in TrackerSubTab.values)
-                              _buildEndDrawerSubItem(
-                                c,
-                                sub.label,
-                                selected:
-                                    st.mainTab == .tracker &&
-                                    st.trackerSubTab == sub,
-                                () {
-                                  setState(() => _endDrawerOpen = false);
-                                  _openTrackerSub(sub);
-                                },
-                              ),
-                          if (tab == .planner)
-                            for (final sub in PlannerSubTab.values)
-                              _buildEndDrawerSubItem(
-                                c,
-                                sub.label,
-                                selected:
-                                    st.mainTab == .planner &&
-                                    st.plannerSubTab == sub,
-                                () {
-                                  setState(() => _endDrawerOpen = false);
-                                  _notifyLeave(
-                                    notifier.navigateTo(
-                                      mainTab: .planner,
-                                      plannerSub: sub,
-                                    ),
-                                  );
-                                },
-                              ),
-                          if (tab == .reminder)
-                            for (final sub in const [
-                              ReminderBranch.routine,
-                              ReminderBranch.review,
-                              ReminderBranch.todo,
-                            ])
-                              _buildEndDrawerSubItem(
-                                c,
-                                sub.label,
-                                selected:
-                                    st.mainTab == .reminder &&
-                                    st.reminderBranch == sub,
-                                () {
-                                  setState(() => _endDrawerOpen = false);
-                                  _notifyLeave(
-                                    notifier.navigateTo(
-                                      mainTab: .reminder,
-                                      reminderBranch: sub,
-                                    ),
-                                  );
-                                },
-                              ),
-                          if (tab == .analysis)
-                            for (final sub in AnalysisSubTab.values)
-                              _buildEndDrawerSubItem(
-                                c,
-                                sub.label,
-                                selected:
-                                    st.mainTab == .analysis &&
-                                    st.analysisSubTab == sub,
-                                () {
-                                  setState(() => _endDrawerOpen = false);
-                                  _notifyLeave(
-                                    notifier.navigateTo(
-                                      mainTab: .analysis,
-                                      analysisSub: sub,
-                                    ),
-                                  );
-                                },
-                              ),
+                          if (_expandedEndSections.contains(tab))
+                            ..._subRows(
+                              st,
+                              notifier,
+                              tab,
+                              beforeOpen: () =>
+                                  setState(() => _endDrawerOpen = false),
+                            ),
                         ],
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
+                            horizontal: NavDrawerRow.outerPad,
                             vertical: 8,
                           ),
                           child: Divider(color: c.line, height: 1),
                         ),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(999),
+                        NavDrawerRow(
+                          selected: false,
+                          icon: LucideIcons.settings,
+                          label: '설정',
                           onTap: () {
                             setState(() => _endDrawerOpen = false);
                             notifier.setSettingsAnchor(null);
                             _pushPage(AppPage.settings);
                           },
-                          child: Container(
-                            height: 46,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  LucideIcons.settings,
-                                  size: 22,
-                                  color: c.ink,
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  '설정',
-                                  style: TextStyle(fontSize: 15, color: c.ink),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(999),
+                        NavDrawerRow(
+                          selected: false,
+                          icon: LucideIcons.circleHelp,
+                          label: '나에게 맞추기',
                           onTap: () {
                             setState(() => _endDrawerOpen = false);
                             _pushPage(AppPage.onboarding);
                           },
-                          child: Container(
-                            height: 46,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  LucideIcons.circleHelp,
-                                  size: 22,
-                                  color: c.ink,
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  '나에게 맞추기',
-                                  style: TextStyle(fontSize: 15, color: c.ink),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                       ],
                     ),
@@ -1064,35 +752,69 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  /// 하위 항목: 지금 화면이면 다른 내비 선택 표시와 같이 프라임 배경 + 흰 글자
-  Widget _buildEndDrawerSubItem(
-    AppColors c,
-    String label,
-    VoidCallback onTap, {
-    required bool selected,
+  void _toggleSection(Set<MainNavTab> open, MainNavTab tab) => setState(() {
+    if (!open.remove(tab)) open.add(tab);
+  });
+
+  /// [tab]의 하위 항목 줄들(좌측 내비와 전체 메뉴가 같이 쓴다). [beforeOpen]은
+  /// 옮기기 전에 할 일(전체 메뉴 닫기).
+  List<Widget> _subRows(
+    AppState st,
+    AppStateNotifier notifier,
+    MainNavTab tab, {
+    VoidCallback? beforeOpen,
   }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Container(
-        height: 36,
-        padding: const EdgeInsets.only(left: 50, right: 14),
-        alignment: Alignment.centerLeft,
-        decoration: BoxDecoration(
-          color: selected ? c.pri : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? c.onPri : c.mute,
+    void go(void Function() open) {
+      beforeOpen?.call();
+      open();
+    }
+
+    return switch (tab) {
+      .tracker => [
+        for (final sub in TrackerSubTab.values)
+          NavDrawerSubRow(
+            label: sub.label,
+            selected: st.mainTab == .tracker && st.trackerSubTab == sub,
+            onTap: () => go(() => _openTrackerSub(sub)),
           ),
-        ),
-      ),
-    );
+      ],
+      .planner => [
+        for (final sub in PlannerSubTab.values)
+          NavDrawerSubRow(
+            label: sub.label,
+            selected: st.mainTab == .planner && st.plannerSubTab == sub,
+            onTap: () => go(
+              () => _notifyLeave(
+                notifier.navigateTo(mainTab: .planner, plannerSub: sub),
+              ),
+            ),
+          ),
+      ],
+      .reminder => [
+        for (final sub in _endReminderBranches)
+          NavDrawerSubRow(
+            label: sub.label,
+            selected: st.mainTab == .reminder && st.reminderBranch == sub,
+            onTap: () => go(
+              () => _notifyLeave(
+                notifier.navigateTo(mainTab: .reminder, reminderBranch: sub),
+              ),
+            ),
+          ),
+      ],
+      .analysis => [
+        for (final sub in AnalysisSubTab.values)
+          NavDrawerSubRow(
+            label: sub.label,
+            selected: st.mainTab == .analysis && st.analysisSubTab == sub,
+            onTap: () => go(
+              () => _notifyLeave(
+                notifier.navigateTo(mainTab: .analysis, analysisSub: sub),
+              ),
+            ),
+          ),
+      ],
+      .dash => const [],
+    };
   }
 }
