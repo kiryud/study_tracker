@@ -115,7 +115,7 @@
 | D-1 공용 주간 시간 그래프(묶음형·얇은 막대·낮은 높이·영역 colorHex·밖 범례·요일 누르면 그날·기본 오늘) | 처리 | ui/widget/chart/grouped_bar_chart.dart, study_time_chart.dart, models/app_stats.dart, dashboard_page.dart, analysis_page.dart | 6107233 |
 | D-2 그래프 뷰(점·선, 힘 기반 배치로 점·글자 안 겹침, 진도 막대 없음) | 처리(분석 그래프 뷰만) | models/force_layout.dart, analysis_page.dart | 6107233 |
 | E 리마인더 '오늘 할 일 있음' 점(아이콘만·아이콘+이름 둘 다) | 처리(NavTabItem.dotColor까지 삭제, 도움말 문장 수정) | reminder_page.dart, nav_tab_bar.dart, help_texts.dart | e749c1b |
-| G 전체화면 시계 비율 통일·고정 px 여백 제거 | 처리: `_clockTopPad/_clockBottomPad/_clockSidePad` 삭제. 원판·LED 숫자·시험 모두 짧은 변 × `FullscreenTimerOverlay.clockRatio`(0.85) 정사각 칸, 화면 가운데(안전 영역 무관). 위 바·아래 버튼은 SafeArea 안 오버레이(반투명 배경, 기존 자동 숨김). 회전해도 같은 비율. CLAUDE.md 규칙 추가. 같은 패턴 2곳도 고침(아래) | CLAUDE.md, tracker_page.dart, analysis_page.dart, dashboard_page.dart | (G 커밋) |
+| G 전체화면 시계 비율 통일·고정 px 여백 제거 | 처리: `_clockTopPad/_clockBottomPad/_clockSidePad` 삭제. 원판·LED 숫자·시험 모두 짧은 변 × `FullscreenTimerOverlay.clockRatio`(0.85) 정사각 칸, 화면 가운데(안전 영역 무관). 위 바·아래 버튼은 SafeArea 안 오버레이(반투명 배경, 기존 자동 숨김). 회전해도 같은 비율. CLAUDE.md 규칙 추가. 같은 패턴 2곳도 고침(아래) | CLAUDE.md, tracker_page.dart, analysis_page.dart, dashboard_page.dart | e1ebea3 |
 
 ### B-1 연도 하드코딩 grep (`grep -rnE "totalWeeks|baseOffsetDay|20(2[4-9]|3[0-9])|firstDate|lastDate" lib`, 처리 전)
 
