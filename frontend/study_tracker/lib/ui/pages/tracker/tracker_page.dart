@@ -14,7 +14,6 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../feature/timer/provider/timer_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
-import '../../../models/node_tree.dart';
 import '../../../models/tracker_levels.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/node_color.dart';
@@ -570,7 +569,7 @@ class _NormalTimerView extends ConsumerWidget {
 
     final computed = timerSvc.computeView(
       kind: isStopwatch ? .stopwatch : .pomo,
-      pomoMode: st.pomoMode,
+      withBreak: st.pomoBreak,
       run: run,
       nowMs: st.nowEpochMs,
       effectiveFocusMin: focusMin,
@@ -646,7 +645,8 @@ class _NormalTimerView extends ConsumerWidget {
               large: true,
             ),
           )
-        : _PomoClockPager(
+        : _ClockPager<PomoView>(
+            values: PomoView.values,
             view: st.pomoView,
             onViewChanged: notifier.setPomoView,
             pageBuilder: clockFor,
@@ -667,59 +667,35 @@ class _NormalTimerView extends ConsumerWidget {
       onStop: notifier.stopActiveTimer,
     );
 
-    // 측정 중이고 재는 노드가 있으면 루트부터 지금 노드까지 계층별 시간
-    final showLevels = run != null && st.tree.contains(target?.nodeId);
     final bottomPad = TrackerSkeleton.bottomPadding(context);
 
     // 아래 영역
     // - 포모도로: 보기 캡슐(원판 | 카운트다운, 아이콘만). 눌러서 고르거나
-    //   캡슐·시계를 좌우로 밀어 옮긴다. 측정 중이면 그 아래 계층별 시간.
-    // - 스톱워치: 끊은 구간. 무엇이었는지 바로 적거나 나중에 고친다. 최신이 맨 위.
+    //   캡슐·시계를 좌우로 밀어 옮긴다.
+    // - 스톱워치: 실행 버튼 바로 아래 구간 기록 버튼, 그 아래 끊은 구간.
+    //   새 구간이 맨 아래에 붙고 목록은 남는 높이 안에서만 스크롤한다.
     final Widget below;
     if (isStopwatch) {
-      final laps = run?.laps ?? const <LapRecord>[];
-      below = ListView.builder(
-        key: const ValueKey('sw_lap_list'),
-        padding: EdgeInsets.only(bottom: bottomPad),
-        itemCount: laps.length,
-        itemBuilder: (context, i) {
-          final idx = laps.length - 1 - i;
-          final lap = laps[idx];
-          return _StopwatchLapRow(
-            // 구간 번호로 묶어 새 구간이 위에 들어와도 입력칸 상태가 섞이지 않게
-            key: ValueKey('sw_lap_${run!.startMs}_$idx'),
-            index: idx,
-            lap: lap,
-            splitSeconds:
-                lap.elapsedSeconds -
-                (idx == 0 ? 0.0 : laps[idx - 1].elapsedSeconds),
-            onRename: (v) => notifier.renameStopwatchLap(idx, v),
-          );
-        },
+      below = _StopwatchLaps(
+        run: run,
+        bottomPadding: bottomPad,
+        onLap: (run == null || run.paused) ? null : notifier.recordStopwatchLap,
+        onRename: notifier.renameStopwatchLap,
       );
     } else {
       below = SingleChildScrollView(
         padding: EdgeInsets.only(bottom: bottomPad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: _CapsuleSwipe(
-                view: st.pomoView,
-                onViewChanged: notifier.setPomoView,
-                child: NavCapsuleBar(
-                  iconOnly: true,
-                  items: [
-                    for (final v in PomoView.values) _viewItem(v, st, notifier),
-                  ],
-                ),
-              ),
+        child: Center(
+          child: _CapsuleSwipe(
+            view: st.pomoView,
+            onViewChanged: notifier.setPomoView,
+            child: NavCapsuleBar(
+              iconOnly: true,
+              items: [
+                for (final v in PomoView.values) _viewItem(v, st, notifier),
+              ],
             ),
-            if (showLevels) ...[
-              const SizedBox(height: 14),
-              const _LevelTimes(),
-            ],
-          ],
+          ),
         ),
       );
     }
@@ -727,130 +703,234 @@ class _NormalTimerView extends ConsumerWidget {
     return TrackerSkeleton(
       clock: clock,
       target: targetRow,
-      // 옵션 줄(포모도로: 사이클|무중단, 스톱워치: 구간 기록)
-      options: Center(
-        child: _buildFixedHeightOptionRow(context, c, st, notifier),
-      ),
+      // 옵션 줄(포모도로: 휴식 켬·끔, 스톱워치: 비움 — 구간 기록은 실행 버튼 아래)
+      options: isStopwatch
+          ? const SizedBox.shrink()
+          : Center(
+              child: _BreakToggle(st: st, notifier: notifier),
+            ),
       controls: controls,
       below: below,
     );
   }
+}
 
-  /// 고정 40dp 옵션 줄
-  /// - 포모도로 칸(원판·카운트다운 공통): 시간 규격 사이클 | 무중단. 두 칸 같은 폭.
-  /// - 스톱워치 칸: 구간 기록(측정 중, 일시정지 아닐 때만)
-  Widget _buildFixedHeightOptionRow(
-    BuildContext context,
-    AppColors c,
-    AppState st,
-    AppStateNotifier notifier,
-  ) {
-    if (st.trackerSubTab == .stopwatch) {
-      final run = st.activeRun;
-      return OutlinedButton.icon(
-        onPressed: (run == null || run.paused)
-            ? null
-            : notifier.recordStopwatchLap,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 34),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          shape: const StadiumBorder(),
-        ),
-        icon: const Icon(LucideIcons.flag, size: 16),
-        label: const Text(
-          '구간 기록',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      );
+/// 포모도로 옵션 줄: 휴식 켬·끔(캡슐 높이 34). 켜면 집중 뒤 휴식, 끄면 쉬지
+/// 않고 바퀴마다 별. 측정 중에는 바꾸지 않는다.
+class _BreakToggle extends StatelessWidget {
+  const _BreakToggle({required this.st, required this.notifier});
+
+  final AppState st;
+  final AppStateNotifier notifier;
+
+  static const toggleKey = ValueKey('pomo_break_toggle');
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final on = st.pomoBreak;
+    void flip() {
+      if (st.activeRun != null) {
+        context.showAppSnackBar('측정 중에는 휴식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.');
+      } else {
+        notifier.setPomoBreak(!on);
+      }
     }
-    // 포모도로 칸
-    return Container(
-      width: 196,
-      height: 34,
-      decoration: BoxDecoration(
-        color: c.surf,
+
+    return Semantics(
+      toggled: on,
+      button: true,
+      child: InkWell(
+        key: toggleKey,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: c.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        children: [
-          for (final mode in PomodoroMode.values)
-            Expanded(
-              child: InkWell(
-                onTap: () {
-                  if (st.activeRun != null) {
-                    context.showAppSnackBar(
-                      '측정 중에는 모드를 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.',
-                    );
-                  } else {
-                    notifier.setPomodoroMode(mode);
-                  }
-                },
-                child: Container(
-                  alignment: Alignment.center,
-                  color: st.pomoMode == mode ? c.pri : Colors.transparent,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    mode.label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                      color: st.pomoMode == mode ? c.onPri : c.ink,
-                    ),
+        onTap: flip,
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.only(left: 14, right: 6),
+          decoration: BoxDecoration(
+            color: c.surf,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: c.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.coffee, size: 16, color: on ? c.pri : c.mute),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  '휴식',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: c.ink,
                   ),
                 ),
               ),
-            ),
-        ],
+              const SizedBox(width: 2),
+              SizedBox(
+                height: 30,
+                child: FittedBox(
+                  child: Switch(value: on, onChanged: (_) => flip()),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// 포모도로 시계 두 쪽(원판 | 카운트다운)을 넘기는 PageView.
+/// 스톱워치 아래 영역: 실행 버튼 바로 아래 구간 기록 버튼(고정), 그 아래 끊은
+/// 구간 목록. 새 구간은 맨 아래에 붙고, 목록은 남는 높이 안에서만 스크롤하며
+/// 새 구간이 생기면 맨 아래로 내려간다.
+class _StopwatchLaps extends StatefulWidget {
+  const _StopwatchLaps({
+    required this.run,
+    required this.bottomPadding,
+    required this.onLap,
+    required this.onRename,
+  });
+
+  final ActiveTimerRun? run;
+  final double bottomPadding;
+
+  /// null이면 누를 수 없음(측정 전·일시정지)
+  final VoidCallback? onLap;
+  final void Function(int index, String name) onRename;
+
+  static const buttonHeight = 40.0;
+
+  @override
+  State<_StopwatchLaps> createState() => _StopwatchLapsState();
+}
+
+class _StopwatchLapsState extends State<_StopwatchLaps> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(_StopwatchLaps old) {
+    super.didUpdateWidget(old);
+    final before = old.run?.laps.length ?? 0;
+    final now = widget.run?.laps.length ?? 0;
+    if (now <= before) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final run = widget.run;
+    final laps = run?.laps ?? const <LapRecord>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: _StopwatchLaps.buttonHeight,
+          child: Center(
+            child: OutlinedButton.icon(
+              key: const ValueKey('sw_lap_button'),
+              onPressed: widget.onLap,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                shape: const StadiumBorder(),
+              ),
+              icon: const Icon(LucideIcons.flag, size: 16),
+              label: const Text(
+                '구간 기록',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            key: const ValueKey('sw_lap_list'),
+            controller: _scroll,
+            padding: EdgeInsets.only(bottom: widget.bottomPadding),
+            itemCount: laps.length,
+            itemBuilder: (context, idx) {
+              final lap = laps[idx];
+              return _StopwatchLapRow(
+                key: ValueKey('sw_lap_${run!.startMs}_$idx'),
+                index: idx,
+                lap: lap,
+                splitSeconds:
+                    lap.elapsedSeconds -
+                    (idx == 0 ? 0.0 : laps[idx - 1].elapsedSeconds),
+                onRename: (v) => widget.onRename(idx, v),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 시계 보기 쪽([values]: 포모도로 원판 | 카운트다운, 시험 막대 | 원)을 넘기는
+/// PageView.
 /// - 터치·마우스 드래그, 네이티브 트랙패드(PanZoom)는 PageView 드래그로 손가락을
 ///   따라 움직이고 쪽에 맞춰 멈춘다.
 /// - 웹 트랙패드는 휠 신호(PointerScrollEvent)로 들어와 PageView가 쪽에 맞춰
 ///   멈추지 않으므로, 가로 성분이 큰 신호를 가져와 한 번에 한 쪽씩 넘긴다.
 /// - 보기 캡슐로 고르면 그 쪽으로 넘어가고, 넘기면 캡슐 선택이 따라 바뀐다.
-class _PomoClockPager extends StatefulWidget {
-  const _PomoClockPager({
+class _ClockPager<T> extends StatefulWidget {
+  const _ClockPager({
+    required this.values,
     required this.view,
     required this.onViewChanged,
     required this.pageBuilder,
   });
 
-  final PomoView view;
-  final ValueChanged<PomoView> onViewChanged;
-  final Widget Function(PomoView view) pageBuilder;
-
-  /// 휠 신호가 이만큼(가로) 쌓이면 한 쪽 넘김
-  static const wheelThreshold = 40.0;
-
-  /// 신호가 이만큼 끊기면 다음 넘김을 받음(그 전 신호는 관성으로 보고 버림)
-  static const wheelQuiet = Duration(milliseconds: 250);
+  final List<T> values;
+  final T view;
+  final ValueChanged<T> onViewChanged;
+  final Widget Function(T view) pageBuilder;
 
   @override
-  State<_PomoClockPager> createState() => _PomoClockPagerState();
+  State<_ClockPager<T>> createState() => _ClockPagerState<T>();
 }
 
-class _PomoClockPagerState extends State<_PomoClockPager> {
-  late final _ctrl = PageController(initialPage: widget.view.index);
+/// 휠 신호가 이만큼(가로) 쌓이면 한 쪽 넘김
+const _wheelThreshold = 40.0;
+
+/// 신호가 이만큼 끊기면 다음 넘김을 받음(그 전 신호는 관성으로 보고 버림)
+const _wheelQuiet = Duration(milliseconds: 250);
+
+class _ClockPagerState<T> extends State<_ClockPager<T>> {
+  late final _ctrl = PageController(initialPage: _index(widget.view));
+
+  int _index(T v) => widget.values.indexOf(v);
   double _wheelAcc = 0;
   bool _wheelLocked = false;
   Duration? _wheelLast;
 
   @override
-  void didUpdateWidget(_PomoClockPager old) {
+  void didUpdateWidget(_ClockPager<T> old) {
     super.didUpdateWidget(old);
     if (widget.view == old.view || !_ctrl.hasClients) return;
     // 넘겨서 바뀐 경우에는 이미 그 쪽이라 움직이지 않는다
-    if ((_ctrl.page ?? 0).round() == widget.view.index) return;
+    if ((_ctrl.page ?? 0).round() == _index(widget.view)) return;
     _ctrl.animateToPage(
-      widget.view.index,
+      _index(widget.view),
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
     );
@@ -875,19 +955,19 @@ class _PomoClockPagerState extends State<_PomoClockPager> {
   void _onWheel(PointerScrollEvent e) {
     final last = _wheelLast;
     _wheelLast = e.timeStamp;
-    if (last == null || e.timeStamp - last > _PomoClockPager.wheelQuiet) {
+    if (last == null || e.timeStamp - last > _wheelQuiet) {
       _wheelAcc = 0;
       _wheelLocked = false;
     }
     if (_wheelLocked) return;
     _wheelAcc += e.scrollDelta.dx;
-    if (_wheelAcc.abs() < _PomoClockPager.wheelThreshold) return;
+    if (_wheelAcc.abs() < _wheelThreshold) return;
     _wheelLocked = true;
     // 두 손가락을 왼쪽으로 밀면(dx > 0) 다음 쪽
-    final i = widget.view.index + (_wheelAcc > 0 ? 1 : -1);
+    final i = _index(widget.view) + (_wheelAcc > 0 ? 1 : -1);
     _wheelAcc = 0;
-    if (i < 0 || i >= PomoView.values.length) return;
-    widget.onViewChanged(PomoView.values[i]);
+    if (i < 0 || i >= widget.values.length) return;
+    widget.onViewChanged(widget.values[i]);
   }
 
   @override
@@ -898,9 +978,9 @@ class _PomoClockPagerState extends State<_PomoClockPager> {
         dragDevices: PointerDeviceKind.values.toSet(),
         scrollbars: false,
       ),
-      onPageChanged: (i) => widget.onViewChanged(PomoView.values[i]),
+      onPageChanged: (i) => widget.onViewChanged(widget.values[i]),
       children: [
-        for (final v in PomoView.values)
+        for (final v in widget.values)
           // 쪽 안쪽에서 신호를 먼저 가져가야 PageView보다 앞선다
           Listener(
             behavior: HitTestBehavior.opaque,
@@ -955,170 +1035,6 @@ class _CapsuleSwipeState extends State<_CapsuleSwipe> {
         widget.onViewChanged(PomoView.values[i]);
       },
       child: widget.child,
-    );
-  }
-}
-
-enum _LevelStop { thisLevel, all }
-
-/// 계층별 시간: 루트부터 지금 재는 노드까지 들여쓰기. 계층마다 이번 세션에서
-/// 그 노드와 자손을 잰 시간과 멈춤 버튼. 루트의 멈춤은 바로 모두 멈추기.
-class _LevelTimes extends ConsumerWidget {
-  const _LevelTimes();
-
-  static const rowHeight = 40.0;
-  static const indent = 18.0;
-
-  Future<void> _stop(
-    BuildContext context,
-    AppStateNotifier notifier,
-    TreeNode node,
-  ) async {
-    if (node.isRoot) {
-      notifier.stopLevel(node.id);
-      return;
-    }
-    final c = context.colors;
-    Widget choice(String label, String sub, _LevelStop v, BuildContext ctx) =>
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            onPressed: () => Navigator.of(ctx).pop(v),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              alignment: Alignment.centerLeft,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
-                ),
-                Text(
-                  sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: c.mute),
-                ),
-              ],
-            ),
-          ),
-        );
-    final picked = await showDialog<_LevelStop>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          '${node.name} 멈추기',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AllowWrap(child: Text('어디까지 멈출까요?')),
-            const SizedBox(height: 14),
-            choice('이 계층만 멈추기', '위 계층은 계속 재요', .thisLevel, ctx),
-            const SizedBox(height: 8),
-            choice('모두 멈추기', '결과 창으로', .all, ctx),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('취소'),
-          ),
-        ],
-      ),
-    );
-    switch (picked) {
-      case .thisLevel:
-        notifier.stopLevel(node.id);
-      case .all:
-        notifier.stopActiveTimer();
-      case null:
-        break;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final st = ref.watch(appStateProvider);
-    final notifier = ref.read(appStateProvider.notifier);
-    final chain = st.tree.ancestors(st.trackerTarget?.nodeId);
-    if (st.activeRun == null || chain.isEmpty) return const SizedBox.shrink();
-    return Column(
-      key: const ValueKey('level_times'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '계층별 시간',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: c.mute,
-          ),
-        ),
-        const SizedBox(height: 6),
-        for (final (depth, n) in chain.indexed)
-          Container(
-            key: ValueKey('level_row_${n.id}'),
-            height: rowHeight,
-            margin: EdgeInsets.only(left: depth * indent, bottom: 6),
-            padding: const EdgeInsets.only(left: 10, right: 2),
-            decoration: BoxDecoration(
-              color: n.isRoot ? c.surf : null,
-              border: Border.all(color: c.line),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: nodeDotColor(st, n.id) ?? c.line,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    n.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, color: c.ink),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  StudyDateUtils.formatClockSeconds(
-                    notifier.sessionSecondsUnder(n.id),
-                  ),
-                  key: ValueKey('level_time_${n.id}'),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: c.ink,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                IconButton(
-                  tooltip: '${n.name} 멈추기',
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(LucideIcons.square, size: 16, color: c.ink),
-                  onPressed: () => _stop(context, notifier, n),
-                ),
-              ],
-            ),
-          ),
-      ],
     );
   }
 }
@@ -1308,14 +1224,12 @@ class _ControlsRow extends StatelessWidget {
     required this.onPrimary,
     required this.onCancel,
     required this.onStop,
-    this.primaryEnabled = true,
   });
 
   final bool running;
   final IconData primaryIcon;
   final String primaryTooltip;
   final VoidCallback onPrimary;
-  final bool primaryEnabled;
   final VoidCallback onCancel;
   final VoidCallback onStop;
 
@@ -1330,7 +1244,7 @@ class _ControlsRow extends StatelessWidget {
           backgroundColor: c.surf2,
           foregroundColor: c.ink,
           enabled: running,
-          icon: LucideIcons.x,
+          icon: LucideIcons.arrowLeft,
           tooltip: '취소',
           onTap: onCancel,
         ),
@@ -1339,7 +1253,7 @@ class _ControlsRow extends StatelessWidget {
           size: TrackerSkeleton.controlsHeight,
           backgroundColor: c.pri,
           foregroundColor: c.onPri,
-          enabled: primaryEnabled,
+          enabled: true,
           icon: primaryIcon,
           iconSize: 32,
           tooltip: primaryTooltip,
@@ -1421,18 +1335,22 @@ class _CircleActionBtn extends StatelessWidget {
 }
 
 /// 시험 칸. 포모도로·스톱워치와 같은 골격([TrackerSkeleton]).
-/// - 시계: 남은 시간 + 진행 막대
-/// - 대상: 시험 이름 · n/m교시 · 지금 과목. 시작 전에는 눌러서 템플릿 고르기.
+/// - 시작 전: 대상 칸이나 시작 버튼을 누르면 시험 고르기 창(고르면 시작).
+///   첫 템플릿으로 바로 시작하지 않는다.
+/// - 시계: 지금 과목(쉬는 시간이면 그 쉬는 시간)의 남은 시간. 막대 | 원 두
+///   보기를 좌우로 넘긴다(포모도로 보기와 같은 [_ClockPager]).
+/// - 대상: 시험 이름 · n/m교시 · 지금 과목
 /// - 옵션: 과목 진행 칩(한 줄, 넘치면 가로 스크롤) + 랩 찍기·과목 건너뛰기
-/// - 조작: [취소][이 과목 끝내기 · 쉬는 시간엔 다음 시험 시작 · 시작 전엔 시작][정지]
-/// - 아래: 과목별 결과(그 과목의 랩 포함)
+/// - 조작: [취소][이 과목 끝내기 · 쉬는 시간엔 다음 시험 시작 · 시작 전엔 고르기][정지]
+/// - 아래: 복합 시험은 타임라인(과목·쉬는 시간 순서) + 전체 진행 막대, 그 아래
+///   지금 과목의 랩(시간 체크). 단일 시험은 랩만.
 class _ExamTimerView extends ConsumerWidget {
   const _ExamTimerView({required this.onCreateTemplate});
 
   final VoidCallback onCreateTemplate;
 
-  /// 템플릿 고르기: 종합(복합)과 과목별(단일)을 나눠 보인다.
-  /// 머리(제목·만들기)는 고정, 목록만 스크롤.
+  /// 시험 고르기 창: 종합(복합)과 과목별(단일)을 나눠 보인다. 고르면 그 시험을
+  /// 바로 시작한다. 머리(제목·만들기)는 고정, 목록만 스크롤.
   Future<void> _pickTemplate(BuildContext context, WidgetRef ref) {
     return showModalBottomSheet<void>(
       context: context,
@@ -1477,8 +1395,13 @@ class _ExamTimerView extends ConsumerWidget {
               key: ValueKey('exam_tpl_${tpl.id}'),
               borderRadius: BorderRadius.circular(14),
               onTap: () {
-                ref.read(appStateProvider.notifier).selectExamTemplate(tpl.id);
+                final notifier = ref.read(appStateProvider.notifier);
+                notifier.selectExamTemplate(tpl.id);
                 Navigator.of(ctx).pop();
+                final block = notifier.startExam(tpl);
+                if (block != null && context.mounted) {
+                  context.showTrackerBlocked(block);
+                }
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -1596,25 +1519,28 @@ class _ExamTimerView extends ConsumerWidget {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     final ex = st.activeExamRun;
-    final tpl = ex != null ? st.activeExamTemplate : st.selectedExamTemplate;
+    final tpl = ex?.template;
     final running = ex != null && tpl != null;
 
     final tests = tpl?.testOnlyItems ?? const <ExamStepItem>[];
-    final step = running ? tpl.items[ex.stepIndex] : tests.firstOrNull;
+    final step = running ? tpl.items[ex.stepIndex] : null;
     final isTest = step?.isTest ?? true;
     // 지금 몇 번째 과목인지(쉬는 시간이면 막 끝난 과목)
     final currentTestOrder = running ? tpl.testOrderAt(ex.stepIndex) : -1;
     final totalSec = step == null ? 0.0 : step.durationMs / 1000.0;
-    final elapsed = running
-        ? ((st.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(0.0, totalSec)
-        : 0.0;
+    final elapsed = running ? ex.stepElapsedMsAt(st.nowEpochMs) / 1000.0 : 0.0;
     final leftSec = (totalSec - elapsed).clamp(0.0, totalSec);
+    final stepFraction = totalSec > 0
+        ? (elapsed / totalSec).clamp(0.0, 1.0)
+        : 0.0;
+
+    void pickOrCreate() => st.examTemplates.isEmpty
+        ? onCreateTemplate()
+        : _pickTemplate(context, ref);
 
     final String subtitle;
-    if (tpl == null) {
-      subtitle = '눌러서 시험 템플릿 만들기';
-    } else if (!running) {
-      subtitle = '${tests.length}과목 · ${tpl.totalTestMinutes}분 · 눌러서 바꾸기';
+    if (!running) {
+      subtitle = st.examTemplates.isEmpty ? '눌러서 시험 템플릿 만들기' : '눌러서 시험 고르기';
     } else if (isTest) {
       subtitle =
           '${currentTestOrder + 1}/${tests.length}교시 · ${step!.subjectName}';
@@ -1629,45 +1555,40 @@ class _ExamTimerView extends ConsumerWidget {
             tpl == null ? null : st.tree.rootNamed(tpl.area)?.id,
           ) ??
           c.line,
-      title: tpl?.name ?? '시험 템플릿이 없어요',
+      title: tpl?.name ?? '시험 고르기',
       subtitle: subtitle,
       // 시험 중에는 바꾸지 않는다
-      onTap: running
-          ? null
-          : tpl == null
-          ? onCreateTemplate
-          : () => _pickTemplate(context, ref),
+      onTap: running ? null : pickOrCreate,
       paletteTooltip: '숫자 표시 바꾸기',
       onPalette: () =>
           _NormalTimerView._showSkinPicker(context, ref, st.numberSkin),
       fullscreenEnabled: running,
     );
 
-    final clock = _DigitsFit(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DigitalClockDisplay(
-            text: StudyDateUtils.formatCountdownClock(leftSec),
+    final clockText = StudyDateUtils.formatCountdownClock(leftSec);
+    final barColor = isTest ? c.pri : c.rest;
+    final clock = _ClockPager<ExamView>(
+      values: ExamView.values,
+      view: st.examView,
+      onViewChanged: notifier.setExamView,
+      pageBuilder: (v) => switch (v) {
+        .bar => _DigitsFit(
+          child: _ExamBarClock(
+            text: clockText,
             skin: st.numberSkin,
-            large: true,
+            fraction: stepFraction,
+            color: barColor,
+            track: c.surf2,
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            key: const ValueKey('exam_progress'),
-            width: 240,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                minHeight: 6,
-                value: totalSec > 0 ? (elapsed / totalSec).clamp(0.0, 1.0) : 0,
-                backgroundColor: c.surf2,
-                color: isTest ? c.pri : c.rest,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+        .ring => _ExamRingClock(
+          text: clockText,
+          skin: st.numberSkin,
+          fraction: stepFraction,
+          color: barColor,
+          track: c.surf2,
+        ),
+      },
     );
 
     final canLap = running && isTest;
@@ -1717,15 +1638,13 @@ class _ExamTimerView extends ConsumerWidget {
           ? LucideIcons.check
           : LucideIcons.play,
       primaryTooltip: !running
-          ? '시작'
+          ? '시험 고르기'
           : isTest
           ? '이 과목 끝내기'
           : '다음 시험 시작',
-      primaryEnabled: tpl != null && tests.isNotEmpty,
       onPrimary: () {
         if (!running) {
-          final block = tpl == null ? null : notifier.startExam(tpl);
-          if (block != null) context.showTrackerBlocked(block);
+          pickOrCreate();
         } else {
           notifier.advanceExamStep(skipCurrentTest: false);
         }
@@ -1735,53 +1654,60 @@ class _ExamTimerView extends ConsumerWidget {
       onStop: notifier.stopEntireExam,
     );
 
-    // 과목별 결과: 끝난 과목은 쓴 시간, 지금 과목은 진행 중, 남은 과목은 정해진 시간.
-    // 랩은 그 과목 아래.
+    // 아래: 복합 시험은 타임라인 + 전체 진행 막대, 그 아래 지금 과목의 랩
     final laps = ex?.laps ?? const <LapRecord>[];
+    final subject = isTest ? step?.subjectName : null;
     final below = ListView(
-      key: const ValueKey('exam_result_list'),
+      key: const ValueKey('exam_below'),
       padding: EdgeInsets.only(bottom: TrackerSkeleton.bottomPadding(context)),
       children: [
-        for (final (idx, tItem) in tests.indexed) ...[
-          _examOutcomeRow(
-            c,
-            tItem,
-            outcome: running && idx < ex.outcomes.length
-                ? ex.outcomes[idx]
-                : null,
-            now: idx == currentTestOrder && isTest,
+        if (running && tpl.kind == .combined) ...[
+          _ExamTimeline(
+            key: const ValueKey('exam_timeline'),
+            items: tpl.items,
+            current: ex.stepIndex,
           ),
-          for (final (li, lap) in laps.indexed)
-            if (lap.subject == tItem.subjectName)
-              Padding(
-                padding: const EdgeInsets.only(left: 18),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        key: ValueKey('lap_$li'),
-                        initialValue: lap.name,
-                        maxLines: 1,
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          isDense: true,
-                        ),
-                        onChanged: (v) => notifier.renameExamLap(li, v),
-                      ),
-                    ),
-                    Text(
-                      StudyDateUtils.formatClockSeconds(lap.elapsedSeconds),
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: c.mute,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          const SizedBox(height: 6),
+          _ExamProgressBar(
+            key: const ValueKey('exam_overall_progress'),
+            fraction: ex.overallFractionAt(st.nowEpochMs),
+            color: c.pri,
+            track: c.surf2,
+          ),
+          const SizedBox(height: 8),
         ],
+        for (final (li, lap) in laps.indexed)
+          if (subject != null && lap.subject == subject)
+            Container(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: ValueKey('lap_$li'),
+                      initialValue: lap.name,
+                      maxLines: 1,
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                      onChanged: (v) => notifier.renameExamLap(li, v),
+                    ),
+                  ),
+                  Text(
+                    StudyDateUtils.formatClockSeconds(lap.elapsedSeconds),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: c.mute,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
       ],
     );
 
@@ -1822,58 +1748,273 @@ class _ExamTimerView extends ConsumerWidget {
       ),
     ),
   );
+}
 
-  static Widget _examOutcomeRow(
-    AppColors c,
-    ExamStepItem item, {
-    required ExamOutcomeRow? outcome,
-    required bool now,
-  }) {
-    final String status;
-    if (now) {
-      status = '진행 중 · ${item.minutes}분';
-    } else if (outcome?.skipped ?? false) {
-      status = '건너뜀';
-    } else if (outcome?.usedSeconds != null) {
-      status =
-          '${StudyDateUtils.formatDurationSeconds(outcome!.usedSeconds!)} / ${item.minutes}분';
-    } else {
-      status = '${item.minutes}분';
-    }
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.line)),
+/// 시험 진행 막대(높이 6, 둥근 끝). 폭은 부모가 정한다.
+class _ExamProgressBar extends StatelessWidget {
+  const _ExamProgressBar({
+    super.key,
+    required this.fraction,
+    required this.color,
+    required this.track,
+  });
+
+  final double fraction;
+  final Color color;
+  final Color track;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(4),
+    child: Container(
+      height: 6,
+      color: track,
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: fraction.clamp(0.0, 1.0),
+        heightFactor: 1,
+        child: ColoredBox(color: color),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              item.subjectName!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: now ? FontWeight.w600 : FontWeight.w400,
-                color: c.ink,
+    ),
+  );
+}
+
+/// 시험 막대 보기: 남은 시간 숫자, 그 아래 같은 폭의 진행 막대
+class _ExamBarClock extends StatelessWidget {
+  const _ExamBarClock({
+    required this.text,
+    required this.skin,
+    required this.fraction,
+    required this.color,
+    required this.track,
+  });
+
+  final String text;
+  final NumberSkin skin;
+  final double fraction;
+  final Color color;
+  final Color track;
+
+  /// 숫자와 막대 사이 간격
+  static const gap = 12.0;
+
+  // 숫자가 Stack의 크기를 정하고, 막대는 그 폭 전체에 아래로 붙는다
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: gap + 6),
+        child: DigitalClockDisplay(text: text, skin: skin, large: true),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: _ExamProgressBar(
+          key: const ValueKey('exam_progress'),
+          fraction: fraction,
+          color: color,
+          track: track,
+        ),
+      ),
+    ],
+  );
+}
+
+/// 시험 원 보기: 칸의 짧은 변 지름의 진행 원, 안에 남은 시간 숫자
+class _ExamRingClock extends StatelessWidget {
+  const _ExamRingClock({
+    required this.text,
+    required this.skin,
+    required this.fraction,
+    required this.color,
+    required this.track,
+  });
+
+  final String text;
+  final NumberSkin skin;
+  final double fraction;
+  final Color color;
+  final Color track;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, cons) {
+      final side = math.max(0.0, math.min(cons.maxWidth, cons.maxHeight));
+      final stroke = math.max(4.0, side * 0.04);
+      return Center(
+        child: SizedBox.square(
+          key: const ValueKey('exam_ring'),
+          dimension: side,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: fraction.clamp(0.0, 1.0),
+                strokeWidth: stroke,
+                color: color,
+                backgroundColor: track,
+                strokeCap: StrokeCap.round,
+              ),
+              Padding(
+                padding: EdgeInsets.all(side * 0.2),
+                child: FittedBox(
+                  child: DigitalClockDisplay(
+                    text: text,
+                    skin: skin,
+                    large: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// 복합 시험 타임라인: 과목·쉬는 시간 순서를 가로선 위의 점으로, 이름은 점
+/// 위에 한 줄(말줄임). 지난 단계는 채운 점, 지금 단계는 프라임 색에 빛,
+/// 남은 단계는 빈 점. 칸이 [minSlot]보다 좁아지면 가로로 스크롤하고 지금
+/// 단계가 보이게 옮긴다.
+class _ExamTimeline extends StatefulWidget {
+  const _ExamTimeline({super.key, required this.items, required this.current});
+
+  final List<ExamStepItem> items;
+  final int current;
+
+  static const minSlot = 64.0;
+  static const height = 44.0;
+
+  @override
+  State<_ExamTimeline> createState() => _ExamTimelineState();
+}
+
+class _ExamTimelineState extends State<_ExamTimeline> {
+  final _scroll = ScrollController();
+  double _slot = _ExamTimeline.minSlot;
+
+  @override
+  void initState() {
+    super.initState();
+    _revealCurrent();
+  }
+
+  @override
+  void didUpdateWidget(_ExamTimeline old) {
+    super.didUpdateWidget(old);
+    if (old.current != widget.current) _revealCurrent();
+  }
+
+  void _revealCurrent() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final pos = _scroll.position;
+      final target = (widget.current + 0.5) * _slot - pos.viewportDimension / 2;
+      _scroll.jumpTo(target.clamp(0.0, pos.maxScrollExtent));
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final items = widget.items;
+    return SizedBox(
+      height: _ExamTimeline.height,
+      child: LayoutBuilder(
+        builder: (context, cons) {
+          final n = math.max(1, items.length);
+          _slot = math.max(_ExamTimeline.minSlot, cons.maxWidth / n);
+          return SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: _slot * items.length,
+              child: Stack(
+                children: [
+                  // 가로선: 첫 점부터 마지막 점까지
+                  Positioned(
+                    left: _slot / 2,
+                    right: _slot / 2,
+                    bottom: 7,
+                    height: 2,
+                    child: ColoredBox(color: c.line),
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, item) in items.indexed)
+                        SizedBox(
+                          key: ValueKey('exam_timeline_$i'),
+                          width: _slot,
+                          child: _slotFor(c, i, item),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              status,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: now ? c.pri : c.mute,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _slotFor(AppColors c, int i, ExamStepItem item) {
+    final now = i == widget.current;
+    final done = i < widget.current;
+    final dotColor = now
+        ? c.pri
+        : done
+        ? c.priC
+        : c.bg;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            item.isTest ? item.subjectName! : (item.breakLabel ?? '쉬는 시간'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: now ? FontWeight.w700 : FontWeight.w400,
+              color: now
+                  ? c.pri
+                  : item.isTest
+                  ? c.ink
+                  : c.mute,
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          width: now ? 14 : 10,
+          height: now ? 14 : 10,
+          margin: EdgeInsets.only(bottom: now ? 1 : 3),
+          decoration: BoxDecoration(
+            color: dotColor,
+            shape: BoxShape.circle,
+            border: Border.all(color: now || done ? c.pri : c.line, width: 2),
+            boxShadow: now
+                ? [
+                    BoxShadow(
+                      color: c.pri.withValues(alpha: 0.5),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -2979,140 +3120,151 @@ class _FullscreenTimerOverlayState
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, cons) {
-              final box = cons.biggest;
-              return Stack(
-                children: [
-                  // 중앙 타이머 비주얼: 크기는 (돌렸으면 돌린 뒤의) 이 칸에 맞춘다
-                  Center(
-                    child: isExam
-                        ? _buildExamFullscreenCenter(st)
-                        : _buildNormalFullscreenCenter(st, timerSvc, box),
-                  ),
-
-                  // 상단 바 (대상 경로 / 화면 켜짐 유지 / 회전 / 나가기)
-                  AnimatedOpacity(
-                    opacity: _controlsVisible ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 250),
-                    child: IgnorePointer(
-                      ignoring: !_controlsVisible,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 10, 10, 0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                isExam
-                                    ? st.activeExamRun!.template.name
-                                    : st.formatTargetPath(st.trackerTarget),
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color(0xFF9AA1AD),
-                                ),
-                              ),
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (st.keepScreenAwake)
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 8),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          LucideIcons.sun,
-                                          size: 15,
-                                          color: Color(0xFF9AA1AD),
-                                        ),
-                                        SizedBox(width: 4),
-                                        Text(
-                                          '화면 켜짐 유지',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Color(0xFF9AA1AD),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                IconButton(
-                                  tooltip: '화면 회전',
-                                  onPressed: notifier.toggleFullscreenRotation,
-                                  icon: const Icon(
-                                    LucideIcons.rotateCw,
-                                    color: Color(0xFFEEF0F5),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: '전체 화면 나가기',
-                                  onPressed: () =>
-                                      notifier.setTimerFullscreen(false),
-                                  icon: const Icon(
-                                    LucideIcons.minimize2,
-                                    color: Color(0xFFEEF0F5),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+              // 칸 전체 크기로 고정(위 바만 기준으로 줄어들지 않게)
+              return SizedBox.fromSize(
+                size: cons.biggest,
+                child: Stack(
+                  children: [
+                    // 중앙 타이머 비주얼: 위 바·아래 버튼 자리를 뺀 칸을 꽉 채운다
+                    // (돌렸으면 돌린 뒤의 칸). 버튼은 숨어도 자리는 비워 둔다.
+                    Positioned.fill(
+                      left: _clockSidePad,
+                      right: _clockSidePad,
+                      top: _clockTopPad,
+                      bottom: _clockBottomPad,
+                      child: isExam
+                          ? _buildExamFullscreenCenter(st)
+                          : _buildNormalFullscreenCenter(st, timerSvc),
                     ),
-                  ),
 
-                  // 하단 조작 버튼
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 36,
-                    child: AnimatedOpacity(
+                    // 상단 바 (대상 경로 / 화면 켜짐 유지 / 회전 / 나가기)
+                    AnimatedOpacity(
                       opacity: _controlsVisible ? 1.0 : 0.0,
                       duration: const Duration(milliseconds: 250),
                       child: IgnorePointer(
                         ignoring: !_controlsVisible,
-                        child: Center(
-                          child: isExam
-                              ? FilledButton(
-                                  onPressed: () => notifier.advanceExamStep(
-                                    skipCurrentTest: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 10, 10, 0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  isExam
+                                      ? st.activeExamRun!.template.name
+                                      : st.formatTargetPath(st.trackerTarget),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF9AA1AD),
                                   ),
-                                  child: const Text('이 단계 마치고 다음으로'),
-                                )
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _CircleActionBtn(
-                                      size: 56,
-                                      backgroundColor: const Color(0xFF1D212B),
-                                      foregroundColor: Colors.white,
-                                      enabled: st.activeRun != null,
-                                      icon: LucideIcons.square,
-                                      tooltip: '정지',
-                                      onTap: notifier.stopActiveTimer,
-                                    ),
-                                    const SizedBox(width: 24),
-                                    _CircleActionBtn(
-                                      size: 80,
-                                      backgroundColor: AppColors.primaryColor,
-                                      foregroundColor: Colors.white,
-                                      enabled: true,
-                                      icon:
-                                          (st.activeRun == null ||
-                                              st.activeRun!.paused)
-                                          ? LucideIcons.play
-                                          : LucideIcons.pause,
-                                      iconSize: 32,
-                                      tooltip: '시작/일시정지',
-                                      onTap: notifier.startOrTogglePauseTimer,
-                                    ),
-                                  ],
                                 ),
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (st.keepScreenAwake)
+                                    const Padding(
+                                      padding: EdgeInsets.only(right: 8),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            LucideIcons.sun,
+                                            size: 15,
+                                            color: Color(0xFF9AA1AD),
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            '화면 켜짐 유지',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF9AA1AD),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  IconButton(
+                                    tooltip: '화면 회전',
+                                    onPressed:
+                                        notifier.toggleFullscreenRotation,
+                                    icon: const Icon(
+                                      LucideIcons.rotateCw,
+                                      color: Color(0xFFEEF0F5),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: '전체 화면 나가기',
+                                    onPressed: () =>
+                                        notifier.setTimerFullscreen(false),
+                                    icon: const Icon(
+                                      LucideIcons.minimize2,
+                                      color: Color(0xFFEEF0F5),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+
+                    // 하단 조작 버튼
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 36,
+                      child: AnimatedOpacity(
+                        opacity: _controlsVisible ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 250),
+                        child: IgnorePointer(
+                          ignoring: !_controlsVisible,
+                          child: Center(
+                            child: isExam
+                                ? FilledButton(
+                                    onPressed: () => notifier.advanceExamStep(
+                                      skipCurrentTest: false,
+                                    ),
+                                    child: const Text('이 단계 마치고 다음으로'),
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _CircleActionBtn(
+                                        size: 56,
+                                        backgroundColor: const Color(
+                                          0xFF1D212B,
+                                        ),
+                                        foregroundColor: Colors.white,
+                                        enabled: st.activeRun != null,
+                                        icon: LucideIcons.square,
+                                        tooltip: '정지',
+                                        onTap: notifier.stopActiveTimer,
+                                      ),
+                                      const SizedBox(width: 24),
+                                      _CircleActionBtn(
+                                        size: 80,
+                                        backgroundColor: AppColors.primaryColor,
+                                        foregroundColor: Colors.white,
+                                        enabled: true,
+                                        icon:
+                                            (st.activeRun == null ||
+                                                st.activeRun!.paused)
+                                            ? LucideIcons.play
+                                            : LucideIcons.pause,
+                                        iconSize: 32,
+                                        tooltip: '시작/일시정지',
+                                        onTap: notifier.startOrTogglePauseTimer,
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
           ),
@@ -3126,8 +3278,13 @@ class _FullscreenTimerOverlayState
     return Scaffold(backgroundColor: const Color(0xFF0B0D12), body: content);
   }
 
-  /// [box]는 타이머가 놓일 칸(돌렸으면 돌린 뒤의 가로·세로)
-  Widget _buildNormalFullscreenCenter(AppState st, dynamic timerSvc, Size box) {
+  /// 시계 칸: 위 바(높이 약 56) 아래부터 아래 조작 버튼(아래 36 + 80) 위까지
+  static const _clockTopPad = 64.0;
+  static const _clockBottomPad = 132.0;
+  static const _clockSidePad = 24.0;
+
+  /// 시계 칸을 꽉 채운다(원판은 짧은 변, 숫자는 칸에 맞춰 커짐)
+  Widget _buildNormalFullscreenCenter(AppState st, dynamic timerSvc) {
     final (rf, rb, _) = timerSvc.resolveFocusBreak(
       nodeId: st.trackerTarget?.nodeId,
       tree: st.tree,
@@ -3139,32 +3296,31 @@ class _FullscreenTimerOverlayState
     final isStopwatch = st.activeRun?.kind == TimerKind.stopwatch;
     final computed = timerSvc.computeView(
       kind: isStopwatch ? TimerKind.stopwatch : TimerKind.pomo,
-      pomoMode: st.pomoMode,
+      withBreak: st.pomoBreak,
       run: st.activeRun,
       nowMs: st.nowEpochMs,
       effectiveFocusMin: fMin,
       effectiveBreakMin: bMin,
     );
-    // 칸의 짧은 변에 맞추고 300~440 사이(좁으면 더 작게). 화면을 돌리면
-    // 창 크기(MediaQuery)와 칸의 가로·세로가 뒤바뀌므로 칸 제약으로 판정한다.
-    final base = WindowSize.ofWidth(box.width).isCompact ? 300.0 : 440.0;
-    final sz = math
-        .min(base, math.min(box.width - 48, box.height - 260))
-        .clamp(160.0, base);
     if (!isStopwatch && st.pomoView == .dial) {
-      return PomodoroDiscWidget(
-        fraction: computed.fraction,
-        lap: computed.lap,
-        isBreak: computed.isBreak,
-        stars: computed.stars,
-        size: sz,
-        pair: st.pomoPair,
-        auraEnabled: st.pomoAuraEnabled,
-        darkSurfaceOverride: const Color(0xFF1D212B),
+      return LayoutBuilder(
+        builder: (context, cons) => Center(
+          child: PomodoroDiscWidget(
+            fraction: computed.fraction,
+            lap: computed.lap,
+            isBreak: computed.isBreak,
+            stars: computed.stars,
+            size: math.max(0.0, math.min(cons.maxWidth, cons.maxHeight)),
+            pair: st.pomoPair,
+            auraEnabled: st.pomoAuraEnabled,
+            darkSurfaceOverride: const Color(0xFF1D212B),
+            fitTicks: true,
+          ),
+        ),
       );
     }
     return FittedBox(
-      fit: BoxFit.scaleDown,
+      fit: BoxFit.contain,
       child: DigitalClockDisplay(
         text: computed.displayClock,
         skin: st.numberSkin,
@@ -3177,32 +3333,30 @@ class _FullscreenTimerOverlayState
   Widget _buildExamFullscreenCenter(AppState st) {
     final ex = st.activeExamRun!;
     final step = ex.template.items[ex.stepIndex];
-    final totalSec = step.durationMs / 1000.0;
-    final elapsed = ((st.nowEpochMs - ex.stepStartMs) / 1000.0).clamp(
-      0.0,
-      totalSec,
-    );
-    final leftSec = (totalSec - elapsed).clamp(0.0, totalSec);
+    final leftSec =
+        (step.durationMs - ex.stepElapsedMsAt(st.nowEpochMs)) / 1000.0;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          step.isTest ? step.subjectName! : (step.breakLabel ?? '쉬는 시간'),
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFFEEF0F5),
+    return FittedBox(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            step.isTest ? step.subjectName! : (step.breakLabel ?? '쉬는 시간'),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFFEEF0F5),
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        DigitalClockDisplay(
-          text: StudyDateUtils.formatCountdownClock(leftSec),
-          skin: st.numberSkin,
-          large: true,
-          overrideTextColor: const Color(0xFFF3F4F7),
-        ),
-      ],
+          const SizedBox(height: 16),
+          DigitalClockDisplay(
+            text: StudyDateUtils.formatCountdownClock(leftSec),
+            skin: st.numberSkin,
+            large: true,
+            overrideTextColor: const Color(0xFFF3F4F7),
+          ),
+        ],
+      ),
     );
   }
 }

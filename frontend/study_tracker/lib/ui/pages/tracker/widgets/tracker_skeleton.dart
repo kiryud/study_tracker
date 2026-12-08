@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+
 /// 트래커 타이머 칸(포모도로·스톱워치·시험) 공통 골격.
 ///
 /// 칸마다 다른 것은 자리 안의 내용물뿐이고, 자리의 위치·크기는 본문 크기로만
@@ -11,8 +13,10 @@ import 'package:flutter/widgets.dart';
 ///   정사각형 폭. 오른쪽 칸이 [rightMaxWidth]보다 넓어지면 남는 폭은 시계 칸이
 ///   갖는다(시계는 칸 가운데). 오른쪽 칸이 [rightMinWidth]보다 좁아질 때만 시계
 ///   칸을 줄인다. 오른쪽 칸은 위에서부터 대상 → 옵션 → 조작 → 아래 영역.
-/// - 세로: 같은 순서로 시계 → 대상 → 옵션 → 조작 → 아래 영역. 시계는 아래
-///   영역 최소 높이를 남긴 만큼 커진다.
+/// - 세로: 대상 → 시계 → 옵션 → 조작 → 아래 영역. 대상 칸(목차줄·설정 진입)은
+///   가로·세로 모두 본문 맨 위. 시계는 아래 영역 최소 높이를 남긴 만큼 커진다.
+/// - 시계 크기: 폰(창 폭 compact)이나 낮은 창(heightCompact)은 시계 칸을 꽉
+///   채우고, 태블릿 창(medium·expanded)은 칸의 [roomyClockFactor]만 쓴다.
 /// - 아래 영역은 남는 높이 안에서만 스크롤한다. 자리가 모자라면(아주 낮은
 ///   창) 골격 전체를 스크롤한다.
 ///
@@ -53,6 +57,17 @@ class TrackerSkeleton extends StatelessWidget {
   static const minBelowStacked = 100.0;
   static const minClock = 120.0;
 
+  /// medium·expanded(낮은 창 제외)에서 시계가 시계 칸에서 차지하는 비율
+  static const roomyClockFactor = 0.65;
+
+  /// 시계 칸 안에서 시계가 쓰는 비율. 폰(창 폭 compact)·낮은 창은 꽉 채우고
+  /// 태블릿 창(medium·expanded)은 줄인다. 서랍이 있는 세로 태블릿은 본문 폭이
+  /// compact라도 태블릿이므로 본문 폭이 아니라 창 폭 구간으로 정한다.
+  static double clockFactor(BuildContext context) =>
+      context.windowSize.isCompact || context.isHeightCompact
+      ? 1.0
+      : roomyClockFactor;
+
   /// 대상 칸부터 아래 영역 시작까지
   static const slotsHeight =
       targetHeight + gap + optionsHeight + gap + controlsHeight + gap;
@@ -73,13 +88,16 @@ class TrackerSkeleton extends StatelessWidget {
     return math.max(byHeight, w - rightMaxWidth).clamp(0.0, w);
   }
 
-  /// 대상 → 옵션 → 조작, 칸마다 아래 간격 포함. 높이는 [slotsHeight]로 고정.
-  Widget _slotColumn() => Column(
+  /// (대상 →) 옵션 → 조작, 칸마다 아래 간격 포함. 대상까지 넣으면 높이는
+  /// [slotsHeight].
+  Widget _slotColumn({required bool withTarget}) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SizedBox(key: targetKey, height: targetHeight, child: target),
-      const SizedBox(height: gap),
+      if (withTarget) ...[
+        SizedBox(key: targetKey, height: targetHeight, child: target),
+        const SizedBox(height: gap),
+      ],
       SizedBox(key: optionsKey, height: optionsHeight, child: options),
       const SizedBox(height: gap),
       SizedBox(key: controlsKey, height: controlsHeight, child: controls),
@@ -90,6 +108,16 @@ class TrackerSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final right = MediaQuery.paddingOf(context).right;
+    final factor = clockFactor(context);
+    final sizedClock = factor == 1.0
+        ? clock
+        : Center(
+            child: FractionallySizedBox(
+              widthFactor: factor,
+              heightFactor: factor,
+              child: clock,
+            ),
+          );
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth;
@@ -101,7 +129,7 @@ class TrackerSkeleton extends StatelessWidget {
           final column = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _slotColumn(),
+              _slotColumn(withTarget: true),
               if (fits)
                 Expanded(
                   child: KeyedSubtree(key: belowKey, child: below),
@@ -118,7 +146,7 @@ class TrackerSkeleton extends StatelessWidget {
                 width: cw,
                 child: Padding(
                   padding: const EdgeInsets.all(pad),
-                  child: clock,
+                  child: sizedClock,
                 ),
               ),
               Expanded(
@@ -131,7 +159,7 @@ class TrackerSkeleton extends StatelessWidget {
           );
         }
 
-        // 세로: 시계 → 대상 → 옵션 → 조작 → 아래
+        // 세로: 대상 → 시계 → 옵션 → 조작 → 아래
         final barW = math.min(w - 2 * sidePad - right, barMaxWidth);
         final byHeight = h - pad - gap - slotsHeight - minBelowStacked;
         final side = math.min(w - 2 * sidePad, byHeight);
@@ -143,17 +171,20 @@ class TrackerSkeleton extends StatelessWidget {
         );
         final column = Column(
           children: [
+            const SizedBox(height: pad),
+            bar(SizedBox(key: targetKey, height: targetHeight, child: target)),
+            const SizedBox(height: gap),
             SizedBox(
               key: clockCellKey,
               width: w,
-              height: clockSide + pad,
+              height: clockSide,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(sidePad, pad, sidePad, 0),
-                child: clock,
+                padding: const EdgeInsets.symmetric(horizontal: sidePad),
+                child: sizedClock,
               ),
             ),
             const SizedBox(height: gap),
-            bar(_slotColumn()),
+            bar(_slotColumn(withTarget: false)),
             if (fits)
               Expanded(
                 child: bar(KeyedSubtree(key: belowKey, child: below)),

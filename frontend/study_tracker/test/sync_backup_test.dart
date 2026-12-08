@@ -10,6 +10,7 @@ import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/feature/local/service/backup_file_service.dart';
 import 'package:study_tracker/feature/remote/provider/auth_provider.dart';
 import 'package:study_tracker/feature/remote/service/auth_api_service.dart';
+import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
 import 'package:study_tracker/models/sync_outcome.dart';
 
@@ -261,7 +262,7 @@ void main() {
         'lastSyncMs': 123,
       },
     });
-    expect(j['schemaVersion'], 19);
+    expect(j['schemaVersion'], AppState.schemaVersion);
     expect(j['user']['lastSyncMs'], 123);
     expect((j['user'] as Map).containsKey('syncRevision'), isFalse);
   });

@@ -23,13 +23,12 @@ void main() {
     expect(find.text('오늘 공부 시간'), findsOneWidget);
     expect(find.text('일주일 기록'), findsOneWidget);
 
-    // 2) 트래커 이동 (포모도로 사이클 | 무중단 확인)
+    // 2) 트래커 이동 (포모도로 휴식 토글 확인)
     await tester.tap(find.text('트래커').first);
     await tester.pump(const Duration(milliseconds: 100));
     // 왼쪽 메뉴의 포모도로 칸(보기 캡슐은 아이콘만)
     expect(find.text('포모도로'), findsOneWidget);
-    expect(find.text('사이클'), findsOneWidget);
-    expect(find.text('무중단'), findsOneWidget);
+    expect(find.text('휴식'), findsOneWidget);
 
     // 3) 플래너 이동 (수직 ∞ 보기 및 보기 전환 툴바 확인)
     await tester.tap(find.text('플래너').first);

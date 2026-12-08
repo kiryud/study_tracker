@@ -210,6 +210,9 @@ void main() {
     final turned = disc();
     expect(turned, lessThan(upright), reason: '돌린 칸의 높이(390)가 짧은 변');
     expect(turned, lessThanOrEqualTo(390 - 2 * 24));
+    // 2026-12-08: 전체화면은 시계 칸을 꽉 채운다(예전 상한 300·440 없음)
+    expect(upright, 390 - 2 * 24, reason: '세로 폰: 폭에 꽉 참');
+    expect(turned, 390 - 64 - 132, reason: '돌려도 위 바·버튼 자리만 뺌');
     await h.dispose();
   });
 

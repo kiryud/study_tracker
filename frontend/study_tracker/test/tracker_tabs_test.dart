@@ -17,6 +17,7 @@ import 'package:study_tracker/feature/timer/service/timer_service.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/domain_models.dart';
+import 'package:study_tracker/ui/pages/tracker/widgets/tracker_skeleton.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
 import 'package:study_tracker/ui/widget/common/nav_tab_bar.dart';
 
@@ -61,10 +62,10 @@ void main() {
   group('포모도로 칸 계산: 원판과 카운트다운은 같은 규격', () {
     const svc = TimerService();
     const start = 1000000;
-    TimerComputedViewLike v(PomodoroMode mode, double min, TimerKind kind) {
+    TimerComputedViewLike v(bool withBreak, double min, TimerKind kind) {
       final r = svc.computeView(
         kind: kind,
-        pomoMode: mode,
+        withBreak: withBreak,
         run: const ActiveTimerRun(startMs: start),
         nowMs: start + (min * 60 * 1000).round(),
         effectiveFocusMin: 25,
@@ -78,39 +79,39 @@ void main() {
       );
     }
 
-    test('사이클: 집중 중에는 집중 남은 시간', () {
-      final r = v(.cycle, 10, .pomo);
+    test('휴식 켬: 집중 중에는 집중 남은 시간', () {
+      final r = v(true, 10, .pomo);
       expect(r.clock, StudyDateUtils.formatCountdownClock(15 * 60));
       expect(r.brk, isFalse);
       expect(r.frac, closeTo(10 / 25, 1e-9));
     });
 
-    test('사이클: 휴식 중에는 휴식 남은 시간', () {
-      final r = v(.cycle, 27, .pomo);
+    test('휴식 켬: 휴식 중에는 휴식 남은 시간', () {
+      final r = v(true, 27, .pomo);
       expect(r.clock, StudyDateUtils.formatCountdownClock(3 * 60));
       expect(r.brk, isTrue);
     });
 
-    test('사이클: 다음 사이클 집중으로 돌아옴', () {
-      final r = v(.cycle, 31, .pomo);
+    test('휴식 켬: 다음 사이클 집중으로 돌아옴', () {
+      final r = v(true, 31, .pomo);
       expect(r.clock, StudyDateUtils.formatCountdownClock(24 * 60));
       expect(r.brk, isFalse);
     });
 
-    test('무중단: 지금 바퀴(집중+휴식 30분)의 남은 시간', () {
-      final r = v(.nonStop, 35, .pomo);
+    test('휴식 끔: 지금 바퀴(집중+휴식 30분)의 남은 시간', () {
+      final r = v(false, 35, .pomo);
       expect(r.clock, StudyDateUtils.formatCountdownClock(25 * 60));
       expect(r.lap, 2);
     });
 
-    test('시작 전에는 집중 길이(사이클) / 바퀴 길이(무중단)', () {
-      expect(v(.cycle, 0, .pomo).clock, '25:00');
-      expect(v(.nonStop, 0, .pomo).clock, '30:00');
+    test('시작 전에는 집중 길이(휴식 켬) / 바퀴 길이(휴식 끔)', () {
+      expect(v(true, 0, .pomo).clock, '25:00');
+      expect(v(false, 0, .pomo).clock, '30:00');
     });
 
     test('스톱워치는 지난 시간', () {
       expect(
-        v(.cycle, 61, .stopwatch).clock,
+        v(true, 61, .stopwatch).clock,
         StudyDateUtils.formatClockSeconds(61 * 60),
       );
     });
@@ -144,8 +145,8 @@ void main() {
     expect(st().activeRun!.startMs, run.startMs, reason: '같은 측정');
     expect(find.byType(PomodoroDiscWidget), findsNothing);
     expect(find.byType(DigitalClockDisplay), findsOneWidget);
-    // 시간 규격(사이클 | 무중단)은 두 보기 공통이라 카운트다운에서도 보인다
-    expect(find.text(PomodoroMode.cycle.label), findsOneWidget);
+    // 시간 규격(휴식 켬·끔)은 두 보기 공통이라 카운트다운에서도 보인다
+    expect(find.text('휴식'), findsOneWidget);
 
     await t.tap(find.byTooltip('포모도로').last);
     await _settle(t);
@@ -363,9 +364,9 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('스톱워치 세로: 숫자 → 구간 기록 → 버튼 → 구간 목록(남는 높이)', (t) async {
+  testWidgets('스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이)', (t) async {
     final (n, _) = await _launch(t);
-    n.setTrackerTarget(null); // 계층별 시간 없이 구간 칸만
+    n.setTrackerTarget(null);
     n.setTrackerSubTab(.stopwatch);
     n.startOrTogglePauseTimer();
     await _settle(t);
@@ -373,21 +374,25 @@ void main() {
     final list = t.getRect(find.byKey(const ValueKey('sw_lap_list')));
     final lapBtn = t.getRect(find.text('구간 기록'));
     final stop = t.getRect(find.byTooltip('정지'));
-    expect(digits.bottom, lessThanOrEqualTo(lapBtn.top));
-    expect(lapBtn.bottom, lessThanOrEqualTo(stop.top));
-    expect(stop.bottom, lessThanOrEqualTo(list.top));
+    expect(digits.bottom, lessThanOrEqualTo(stop.top));
     expect(
-      list.height,
-      greaterThanOrEqualTo(100),
-      reason: '구간이 없어도 영역은 남는 높이 전부',
+      stop.bottom,
+      lessThanOrEqualTo(lapBtn.top),
+      reason: '구간 기록은 실행 버튼 아래',
     );
+    expect(lapBtn.bottom, lessThanOrEqualTo(list.top));
+    // 아래 영역은 남는 높이 전부, 목록은 그중 구간 기록 버튼 아래 전부
+    final below = t.getRect(find.byKey(TrackerSkeleton.belowKey));
+    expect(below.height, greaterThanOrEqualTo(TrackerSkeleton.minBelowStacked));
+    expect(list.bottom, below.bottom);
+    expect(list.top, closeTo(lapBtn.bottom, 16));
     // 목록은 하단 내비 바로 위까지
     final nav = t.getRect(find.byType(NavTabBar));
     expect(nav.top - list.bottom, lessThan(1));
     await _teardown(t);
   });
 
-  testWidgets('스톱워치 구간 55개: 최신이 맨 위, 목록 안에서만 스크롤, 숫자·버튼 그대로', (t) async {
+  testWidgets('스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로', (t) async {
     final (n, st) = await _launch(t);
     n.setTrackerSubTab(.stopwatch);
     n.startOrTogglePauseTimer();
@@ -409,23 +414,26 @@ void main() {
     expect(st().activeRun!.laps.length, 55);
     expect(fixed(), before);
 
-    // 맨 위 줄이 최신(구간 55)
+    // 새 구간이 맨 아래에 붙고 목록은 맨 아래로 내려가 있음(최신 = 구간 55)
     final rows = find.descendant(
       of: listFinder,
       matching: find.byType(TextFormField),
     );
-    expect(t.widget<TextFormField>(rows.first).initialValue, '구간 55');
-    expect(t.getRect(rows.first).top, closeTo(before['목록']!.top, 6));
+    expect(t.widget<TextFormField>(rows.last).initialValue, '구간 55');
+    expect(
+      t.getRect(rows.last).bottom,
+      lessThanOrEqualTo(before['목록']!.bottom),
+    );
     expect(
       find.widgetWithText(TextFormField, '구간 1'),
       findsNothing,
       reason: '영역 밖은 안 그림',
     );
 
-    // 목록 안에서 끝까지 내리면 구간 1, 숫자·버튼은 그대로
+    // 목록 안에서 끝까지 올리면 구간 1, 숫자·버튼은 그대로
     await t.scrollUntilVisible(
       find.widgetWithText(TextFormField, '구간 1'),
-      300,
+      -300,
       scrollable: find
           .descendant(of: listFinder, matching: find.byType(Scrollable))
           .first,

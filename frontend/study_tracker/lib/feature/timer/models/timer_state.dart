@@ -19,6 +19,6 @@ class TimerComputedView {
   final int effectiveFocusMin;
   final int effectiveBreakMin;
 
-  /// ver.1.0.1: 무중단 한 바퀴 시간 = 집중 + 휴식 합산
+  /// ver.1.0.1: 휴식 끔 한 바퀴 시간 = 집중 + 휴식 합산
   int get nonStopOneLapMinutes => effectiveFocusMin + effectiveBreakMin;
 }

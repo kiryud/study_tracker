@@ -7,7 +7,7 @@ import '../../../../models/pomodoro_color_pair.dart';
 /// ver.1.0.1 포모도로 원판 위젯:
 /// - 숫자 없이 원판으로만 표시
 /// - 남은 시간이 시계 반대 방향으로 감소
-/// - 색: 집중 = 색 쌍 메인, 휴식 = 서브, 무중단 2바퀴째부터 = 메인에 흰색을 섞은 색
+/// - 색: 집중 = 색 쌍 메인, 휴식 = 서브, 휴식 끔 2바퀴째부터 = 메인에 흰색을 섞은 색
 /// - 별 = 메인, 아우라 = 그 순간 원판 색에 흰색을 섞은 색
 /// - 아우라 발광 및 12시 방향부터 시계 방향 30°(1~12번째), 사이 15°(13~24번째) 십자별 최대 24개 표시
 class PomodoroDiscWidget extends StatefulWidget {
@@ -174,7 +174,7 @@ class _PomodoroDiscPainter extends CustomPainter {
       canvas.drawPath(ring, auraPaint);
     }
 
-    // 2) 바탕 원판 (지나간 부분 회색, 무중단 2바퀴 이상은 1바퀴 색 연하게)
+    // 2) 바탕 원판 (지나간 부분 회색, 휴식 끔 2바퀴 이상은 1바퀴 색 연하게)
     final underPaint = Paint()
       ..color = (lap >= 2 && !isBreak)
           ? firstLapColor.withValues(alpha: 0.35)

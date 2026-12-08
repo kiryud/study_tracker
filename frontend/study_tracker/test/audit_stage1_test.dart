@@ -56,7 +56,7 @@ void main() {
       final h = await AppHarness.launch(t);
       h.n.selectMainTab(.tracker);
       h.n.setTrackerSubTab(TrackerSubTab.pomo);
-      h.n.setPomodoroMode(PomodoroMode.cycle);
+      h.n.setPomoBreak(true);
       h.n.startOrTogglePauseTimer();
       final run = h.st.activeRun!;
       final focus = run.focusMin! * _min;
@@ -80,7 +80,7 @@ void main() {
       final h = await AppHarness.launch(t);
       h.n.selectMainTab(.tracker);
       h.n.setTrackerSubTab(TrackerSubTab.pomo);
-      h.n.setPomodoroMode(PomodoroMode.cycle);
+      h.n.setPomoBreak(true);
       h.n.startOrTogglePauseTimer();
       final run = h.st.activeRun!;
       final focus = run.focusMin! * _min;
@@ -97,11 +97,11 @@ void main() {
       await h.dispose();
     });
 
-    testWidgets('무중단은 휴식이 없어 구간 하나', (t) async {
+    testWidgets('휴식 끔은 휴식이 없어 구간 하나', (t) async {
       final h = await AppHarness.launch(t);
       h.n.selectMainTab(.tracker);
       h.n.setTrackerSubTab(TrackerSubTab.pomo);
-      h.n.setPomodoroMode(PomodoroMode.nonStop);
+      h.n.setPomoBreak(false);
       h.n.startOrTogglePauseTimer();
       final start = h.st.activeRun!.startMs;
       h.jumpWallClock(40 * _min);

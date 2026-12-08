@@ -643,4 +643,20 @@ void main() {
     expect((ts[2].startDay == ts[2].endDay, ts[2].note), (true, '아무 글'));
     expect(migrateAppStateJson(Map.of(j)), j);
   });
+
+  test('v19 → v20: 포모도로 모드를 휴식 토글로(무중단 → 끔, 사이클·없음 → 켬)', () {
+    for (final (mode, on) in [('inf', false), ('cycle', true), (null, true)]) {
+      final j = migrateAppStateJson({'schemaVersion': 19, 'pomoMode': ?mode});
+      expect(j.containsKey('pomoMode'), isFalse);
+      expect(j['pomoBreak'], on, reason: '$mode');
+      expect(j['schemaVersion'], AppState.schemaVersion);
+      expect(AppState.initial().mergePersisted(j).pomoBreak, on);
+      expect(migrateAppStateJson(Map.of(j)), j);
+    }
+    // 저장하면 새 키만
+    final saved = AppState.initial().toPersistJson();
+    expect(saved.containsKey('pomoMode'), isFalse);
+    expect(saved['pomoBreak'], isTrue);
+    expect(saved['examView'], ExamView.bar.key);
+  });
 }

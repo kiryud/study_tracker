@@ -22,7 +22,7 @@ class PomodoroColorPair {
   /// 기본 프리셋(지울 수 없음)
   final bool builtIn;
 
-  /// 무중단 2바퀴째부터 칠하는 색: 메인에 흰색을 섞는다.
+  /// 휴식 끔 2바퀴째부터 칠하는 색: 메인에 흰색을 섞는다.
   static const double secondLapWhite = 0.45;
 
   /// 아우라: 그 순간 원판 색에 흰색을 섞는다.

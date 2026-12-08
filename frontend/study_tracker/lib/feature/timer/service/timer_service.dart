@@ -33,12 +33,13 @@ class TimerService {
 
   /// 화면에 그릴 값.
   /// - 스톱워치: 지난 시간을 숫자로.
-  /// - 포모도로 칸: 원판과 카운트다운은 같은 시간 규격(사이클 | 무중단)이다.
+  /// - 포모도로 칸: 원판과 카운트다운은 같은 시간 규격([withBreak])이다.
   ///   원판은 [TimerComputedView.fraction]·바퀴·별로, 카운트다운은 지금 단계
-  ///   (사이클: 집중 또는 휴식, 무중단: 한 바퀴)의 남은 시간을 숫자로 그린다.
+  ///   (휴식 켬: 집중 또는 휴식, 휴식 끔: 한 바퀴)의 남은 시간을 숫자로 그린다.
+  ///   휴식 끔: 쉬지 않고 한 바퀴를 집중+휴식 길이로 돌고 바퀴마다 별 하나.
   TimerComputedView computeView({
     required TimerKind kind,
-    required PomodoroMode pomoMode,
+    required bool withBreak,
     required ActiveTimerRun? run,
     required int nowMs,
     required int effectiveFocusMin,
@@ -62,7 +63,7 @@ class TimerService {
     }
 
     final cycleSec = pomoSec + brkSec;
-    if (pomoMode == .nonStop) {
+    if (!withBreak) {
       final lap = (elapsed / cycleSec).floor() + 1;
       final inLap = elapsed % cycleSec;
       return TimerComputedView(

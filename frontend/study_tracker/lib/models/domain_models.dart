@@ -1287,6 +1287,23 @@ class ActiveExamRun {
   int stepEndMs(ExamTemplate tpl) =>
       stepStartMs + tpl.items[stepIndex].durationMs;
 
+  /// [nowMs]에 지금 단계에서 지난 시간(0 ~ 단계 길이)
+  int stepElapsedMsAt(int nowMs) =>
+      (nowMs - stepStartMs).clamp(0, template.items[stepIndex].durationMs);
+
+  /// [nowMs]에 시험 전체에서 지난 비율(0~1): 앞 단계들의 길이 + 지금 단계에서
+  /// 지난 시간을 모든 단계 길이의 합으로 나눈다(앞 단계를 일찍 끝냈어도 그
+  /// 단계는 다 지난 것으로 본다).
+  double overallFractionAt(int nowMs) {
+    final items = template.items;
+    final total = items.fold<int>(0, (a, i) => a + i.durationMs);
+    if (total <= 0) return 0;
+    final before = items
+        .take(stepIndex)
+        .fold<int>(0, (a, i) => a + i.durationMs);
+    return ((before + stepElapsedMsAt(nowMs)) / total).clamp(0.0, 1.0);
+  }
+
   Map<String, dynamic> toJson() => {
     'template': template.toJson(),
     'stepIndex': stepIndex,

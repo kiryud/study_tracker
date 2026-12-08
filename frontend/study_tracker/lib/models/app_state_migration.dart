@@ -28,6 +28,17 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 17) j = _v16ToV17(j);
   if (version < 18) j = _v17ToV18(j);
   if (version < 19) j = _v18ToV19(j);
+  if (version < 20) j = _v19ToV20(j);
+  return j;
+}
+
+/// 19 → 20: 포모도로 모드(pomoMode: 'cycle' 사이클 | 'inf' 무중단)를 휴식
+/// 토글(pomoBreak)로. 무중단이면 휴식 끔, 그 밖(사이클·없음)은 켬.
+/// 시험 보기(examView)는 없으면 막대.
+Map<String, dynamic> _v19ToV20(Map<String, dynamic> j) {
+  final mode = j.remove('pomoMode');
+  j['pomoBreak'] ??= mode != 'inf';
+  j['schemaVersion'] = 20;
   return j;
 }
 

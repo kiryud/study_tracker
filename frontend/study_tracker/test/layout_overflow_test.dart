@@ -52,6 +52,8 @@ const landscapeScenarios = [
   '트래커/기록 노드별 합계',
   '트래커/시험',
   '트래커/시험 진행 중',
+  '트래커/시험 원 보기 랩',
+  '트래커/전체화면',
   '트래커/측정 결과 시트',
   '트래커/시험 결과 창',
   '플래너/월',
@@ -78,8 +80,6 @@ const Map<String, String> screenMarkers = {
   '트래커/시험 결과 창': '시험 결과',
   '트래커/기록 노드별 합계': '많은 순',
   '트래커/측정 결과 계층별 시간': '계층별 시간',
-  '트래커/포모도로 계층별 시간': '계층별 시간',
-  '트래커/계층 멈춤 창': '어디까지 멈출까요?',
   '트래커/기록 세션 묶음': '구간 2개',
   '시트/재는 대상 옮기기': '여기로 넘어가기',
   '플래너/∞': '2025 ~ 2029',
@@ -245,13 +245,6 @@ final scenarios = <Scenario>[
     }),
   ),
   Scenario(
-    '트래커/포모도로 계층별 시간',
-    _tab(.tracker, (n) {
-      n.setTrackerSubTab(.pomo);
-      n.measureTwoNodes();
-    }),
-  ),
-  Scenario(
     '트래커/측정 결과 계층별 시간',
     _tab(.tracker, (n) {
       n.setTrackerSubTab(.stopwatch);
@@ -272,16 +265,6 @@ final scenarios = <Scenario>[
       n.setTrackerSubTab(.log);
     }),
   ),
-  Scenario('트래커/계층 멈춤 창', (t, n) async {
-    n.selectMainTab(.tracker);
-    n.setTrackerSubTab(.pomo);
-    n.measureTwoNodes();
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    final stop = find.byTooltip('수학 멈추기');
-    await t.ensureVisible(stop);
-    await t.tap(stop, warnIfMissed: false);
-  }),
   Scenario('시트/재는 대상 옮기기', (t, n) async {
     n.selectMainTab(.tracker);
     n.startOrTogglePauseTimer();
@@ -308,6 +291,28 @@ final scenarios = <Scenario>[
       n.setTrackerSubTab(.exam);
       final tpl = n.state.selectedExamTemplate;
       if (tpl != null) n.startExam(tpl);
+    }),
+  ),
+  Scenario(
+    '트래커/시험 원 보기 랩',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.exam);
+      n.setExamView(.ring);
+      final tpl = n.state.selectedExamTemplate;
+      if (tpl == null) return;
+      n.startExam(tpl);
+      for (var i = 0; i < 12; i++) {
+        n.recordExamLap();
+      }
+      n.renameExamLap(0, '아주 긴 이름의 랩: 독서 지문 세 개 끝내고 문학으로 넘어감');
+    }),
+  ),
+  Scenario(
+    '트래커/전체화면',
+    _tab(.tracker, (n) {
+      n.setTrackerSubTab(.pomo);
+      n.startOrTogglePauseTimer();
+      n.setTimerFullscreen(true);
     }),
   ),
   Scenario(

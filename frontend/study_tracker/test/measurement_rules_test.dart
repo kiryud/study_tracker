@@ -65,8 +65,25 @@ Finder _capsuleCell(String label) => find.descendant(
 );
 
 /// [sub] 칸에서 측정을 시작한다(화면의 시작 버튼)
+/// 시험은 시작 버튼이 시험 고르기 창을 열고, 첫 템플릿을 고르면 시작한다.
 Future<void> _startOn(WidgetTester t, TrackerSubTab sub) async {
-  await t.tap(find.byTooltip('시작'));
+  if (sub != TrackerSubTab.exam) {
+    await t.tap(find.byTooltip('시작'));
+    await _settle(t);
+    return;
+  }
+  await t.tap(find.byTooltip('시험 고르기'));
+  await _settle(t);
+  await t.tap(
+    find
+        .byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('exam_tpl_') &&
+              w.key != const ValueKey('exam_tpl_divider'),
+        )
+        .first,
+  );
   await _settle(t);
 }
 

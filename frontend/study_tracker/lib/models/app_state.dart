@@ -67,7 +67,8 @@ class AppState {
     // 트래커 설정 & 데이터
     required this.pomoView,
     required this.numberSkin,
-    required this.pomoMode,
+    required this.pomoBreak,
+    required this.examView,
     required this.pomoColorId,
     required this.customPomoPairs,
     required this.pomoAuraEnabled,
@@ -144,7 +145,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 19;
+  static const schemaVersion = 20;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -262,7 +263,13 @@ class AppState {
   /// 포모도로 칸의 보기(원판 | 카운트다운). 같은 측정의 보기라 측정 중에도 바뀐다.
   final PomoView pomoView;
   final NumberSkin numberSkin;
-  final PomodoroMode pomoMode;
+
+  /// 포모도로 휴식: 켜면 집중 뒤에 휴식(사이클), 끄면 쉬지 않고 한 바퀴를
+  /// 집중+휴식 길이로 돈다(바퀴마다 별).
+  final bool pomoBreak;
+
+  /// 시험 칸 시계 보기(막대 | 원)
+  final ExamView examView;
 
   /// 고른 포모도로 색 쌍 id (기본 프리셋 또는 직접 만든 쌍)
   final String pomoColorId;
@@ -377,7 +384,8 @@ class AppState {
       templates: const [],
       pomoView: .dial,
       numberSkin: .plain,
-      pomoMode: .cycle,
+      pomoBreak: true,
+      examView: .bar,
       pomoColorId: 'tomato',
       customPomoPairs: const [],
       pomoAuraEnabled: true,
@@ -534,7 +542,8 @@ class AppState {
     List<PeriodTemplate>? templates,
     PomoView? pomoView,
     NumberSkin? numberSkin,
-    PomodoroMode? pomoMode,
+    bool? pomoBreak,
+    ExamView? examView,
     String? pomoColorId,
     List<PomodoroColorPair>? customPomoPairs,
     bool? pomoAuraEnabled,
@@ -633,7 +642,8 @@ class AppState {
       templates: templates ?? this.templates,
       pomoView: pomoView ?? this.pomoView,
       numberSkin: numberSkin ?? this.numberSkin,
-      pomoMode: pomoMode ?? this.pomoMode,
+      pomoBreak: pomoBreak ?? this.pomoBreak,
+      examView: examView ?? this.examView,
       pomoColorId: pomoColorId ?? this.pomoColorId,
       customPomoPairs: customPomoPairs ?? this.customPomoPairs,
       pomoAuraEnabled: pomoAuraEnabled ?? this.pomoAuraEnabled,
@@ -712,7 +722,8 @@ class AppState {
     'templates': templates.map((e) => e.toJson()).toList(),
     'pomoView': pomoView.key,
     'numberSkin': numberSkin.key,
-    'pomoMode': pomoMode.key,
+    'pomoBreak': pomoBreak,
+    'examView': examView.key,
     'pomoColorKey': pomoColorId,
     'pomoColorPairs': customPomoPairs.map((p) => p.toJson()).toList(),
     'pomoAuraEnabled': pomoAuraEnabled,
@@ -869,7 +880,8 @@ class AppState {
           templates,
       pomoView: PomoView.fromKey(j['pomoView'] as String?),
       numberSkin: NumberSkin.fromKey(j['numberSkin'] as String?),
-      pomoMode: PomodoroMode.fromKey(j['pomoMode'] as String?),
+      pomoBreak: (j['pomoBreak'] as bool?) ?? true,
+      examView: ExamView.fromKey(j['examView'] as String?),
       pomoColorId: (j['pomoColorKey'] as String?) ?? pomoColorId,
       customPomoPairs:
           (j['pomoColorPairs'] as List<dynamic>?)

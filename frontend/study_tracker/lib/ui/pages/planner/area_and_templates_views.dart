@@ -691,7 +691,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               const SizedBox(height: 6),
               AllowWrap(
                 child: Text(
-                  '무중단 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
+                  '휴식 없이 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
                   style: TextStyle(fontSize: 12, color: ctx.colors.mute),
                 ),
               ),

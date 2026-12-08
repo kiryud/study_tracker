@@ -481,7 +481,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Expanded(
-                                  child: Text('무중단 한 바퀴 (집중 + 휴식)'),
+                                  child: Text(
+                                    '휴식 없이 한 바퀴 (집중 + 휴식)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 Text(
                                   '${st.defaultFocusMin + st.defaultBreakMin}분',
@@ -498,22 +502,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('기본 모드'),
-                                SegmentedButton<PomodoroMode>(
-                                  showSelectedIcon: false,
-                                  style: const ButtonStyle(
-                                    visualDensity: VisualDensity.compact,
+                                const Expanded(
+                                  child: Text(
+                                    '휴식',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  segments: [
-                                    for (final m in PomodoroMode.values)
-                                      ButtonSegment(
-                                        value: m,
-                                        label: Text(m.label),
-                                      ),
-                                  ],
-                                  selected: {st.pomoMode},
-                                  onSelectionChanged: (s) => notifier
-                                      .updateTimerSettings(pomoMode: s.first),
+                                ),
+                                Switch(
+                                  value: st.pomoBreak,
+                                  onChanged: st.activeRun != null
+                                      ? null
+                                      : (v) => notifier.updateTimerSettings(
+                                          pomoBreak: v,
+                                        ),
                                 ),
                               ],
                             ),

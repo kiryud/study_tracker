@@ -224,45 +224,9 @@ void main() {
   });
 
   group('화면', () {
-    testWidgets('계층별 시간: 루트부터 지금 노드까지 들여쓰기, 계층마다 시간·멈춤 버튼', (t) async {
-      final (n, _) = await _launch(t);
-      n.startOrTogglePauseTimer();
-      n.advance(5);
-      n.moveActiveTarget(const TrackerTarget(nodeId: 'mathp'));
-      n.advance(2);
-      await _settle(t);
-      final ids = ['A:수능', 'n28', 'n_math', 'mathp'];
-      // 줄 안 이름 글자의 왼쪽(줄 상자는 margin까지 포함해 재면 같음)
-      double nameLeft(String id) => t
-          .getRect(
-            find
-                .descendant(
-                  of: find.byKey(ValueKey('level_row_$id')),
-                  matching: find.byType(Text),
-                )
-                .first,
-          )
-          .left;
-      final lefts = [for (final id in ids) nameLeft(id)];
-      for (var i = 1; i < lefts.length; i++) {
-        expect(
-          lefts[i] - lefts[i - 1],
-          closeTo(18, 0.5),
-          reason: '한 계층에 18씩 들여씀',
-        );
-      }
-      String time(String id) =>
-          t.widget<Text>(find.byKey(ValueKey('level_time_$id'))).data!;
-      expect(time('A:수능'), '07:00');
-      expect(time('n_math'), '07:00');
-      expect(time('mathp'), '02:00');
-      for (final name in ['수능', '28학년도 수능', '수학', '기출 풀이']) {
-        expect(find.byTooltip('$name 멈추기'), findsOneWidget);
-      }
-      await _teardown(t);
-    });
-
-    testWidgets('계층별 시간이 생겨도 시계·버튼 위치 그대로(몸통 아래, 스크롤로 봄)', (t) async {
+    // 2026-12-08: 트래커 화면의 계층별 시간 표시는 지움(계산은 그대로 —
+    // '상위 합산 = 자손 구간 합' 등 위 테스트, 결과 창 계층별 시간).
+    testWidgets('측정 중에도 트래커에 계층별 시간 표시 없음, 시계·버튼 위치 그대로', (t) async {
       final (n, _) = await _launch(t);
       n.setTrackerTarget(null);
       await _settle(t);
@@ -270,49 +234,12 @@ void main() {
       final play = t.getRect(find.byTooltip('시작'));
       n.setTrackerTarget(const TrackerTarget(nodeId: 'math'));
       n.startOrTogglePauseTimer();
-      await _settle(t);
-      expect(find.byKey(const ValueKey('level_times')), findsOneWidget);
-      expect(t.getRect(find.byType(PageView)), disc);
-      expect(t.getRect(find.byTooltip('일시정지')), play);
-      await _teardown(t);
-    });
-
-    testWidgets('멈춤 창: 이 계층만 멈추기 / 모두 멈추기 / 취소, 루트는 바로 결과 창', (t) async {
-      final (n, st) = await _launch(t);
-      n.startOrTogglePauseTimer();
       n.advance(3);
       await _settle(t);
-      Future<void> tapStop(String name) async {
-        await t.ensureVisible(find.byTooltip('$name 멈추기'));
-        await t.tap(find.byTooltip('$name 멈추기'));
-        await _settle(t);
-      }
-
-      await tapStop('수학');
-      expect(find.text('어디까지 멈출까요?'), findsOneWidget);
-      await t.tap(find.text('취소'));
-      await _settle(t);
-      expect(st().trackerTarget!.nodeId, 'math');
-
-      await tapStop('수학');
-      await t.tap(find.text('이 계층만 멈추기'));
-      await _settle(t);
-      expect(st().trackerTarget!.nodeId, 'n28');
-      expect(st().pendingStopResult, isNull);
-
-      await tapStop('28학년도 수능');
-      await t.tap(find.text('모두 멈추기'));
-      await _settle(t);
-      expect(st().pendingStopResult, isNotNull);
-      n.dismissStopResultWithoutSaving();
-      await _settle(t);
-
-      n.startOrTogglePauseTimer();
-      n.advance(1);
-      await _settle(t);
-      await tapStop('수능');
-      expect(find.text('어디까지 멈출까요?'), findsNothing, reason: '루트는 창 없이');
-      expect(st().pendingStopResult, isNotNull);
+      expect(find.byKey(const ValueKey('level_times')), findsNothing);
+      expect(find.byTooltip('수학 멈추기'), findsNothing);
+      expect(t.getRect(find.byType(PageView)), disc);
+      expect(t.getRect(find.byTooltip('일시정지')), play);
       await _teardown(t);
     });
 

@@ -844,9 +844,17 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void setPomodoroMode(PomodoroMode mode) {
+  /// 포모도로 휴식 켬·끔. 측정 중에는 바꾸지 않는다(구간 계산이 달라짐).
+  void setPomoBreak(bool on) {
     if (state.activeRun != null) return;
-    state = state.copyWith(pomoMode: mode);
+    state = state.copyWith(pomoBreak: on);
+    _persist();
+  }
+
+  /// 시험 칸 시계 보기(막대 | 원). 보기만 바뀌어 시험 중에도 바꾼다.
+  void setExamView(ExamView view) {
+    if (state.examView == view) return;
+    state = state.copyWith(examView: view);
     _persist();
   }
 
@@ -868,7 +876,7 @@ class AppStateNotifier extends Notifier<AppState> {
   void updateTimerSettings({
     int? focusMin,
     int? breakMin,
-    PomodoroMode? pomoMode,
+    bool? pomoBreak,
     String? pomoColorId,
     bool? auraEnabled,
     bool? keepScreenAwake,
@@ -877,7 +885,7 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       defaultFocusMin: focusMin?.clamp(5, 180),
       defaultBreakMin: breakMin?.clamp(1, 60),
-      pomoMode: pomoMode,
+      pomoBreak: pomoBreak,
       pomoColorId: pomoColorId,
       pomoAuraEnabled: auraEnabled,
       keepScreenAwake: keepScreenAwake,
@@ -1021,11 +1029,10 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 지금 재던 노드의 열린 구간을 [atMs]에 닫은 구간 목록.
-  /// 포모도로 사이클이면 휴식 부분은 구간에서 뺀다(측정 중엔 모드를 못 바꿈).
+  /// 포모도로 휴식을 켰으면 휴식 부분은 구간에서 뺀다(측정 중엔 모드를 못 바꿈).
   List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) {
     final f = run.focusMin, b = run.breakMin;
-    final cycle =
-        run.kind == .pomo && state.pomoMode == .cycle && f != null && b != null
+    final cycle = run.kind == .pomo && state.pomoBreak && f != null && b != null
         ? PomodoroCycle(focusMs: f * 60000, breakMs: b * 60000)
         : null;
     return run.segmentsClosedAt(

@@ -156,7 +156,7 @@ enum PlanCheckStatus {
       .firstWhere((e) => e.key == k, orElse: () => .pending);
 }
 
-/// 포모도로 칸의 보기. 같은 측정·같은 시간 규격(사이클 | 무중단)을
+/// 포모도로 칸의 보기. 같은 측정·같은 시간 규격(휴식 켬 | 끔)을
 /// 원판(포모도로)이나 숫자(카운트다운)로 보여 줄 뿐이라 측정 중에도 바꾼다.
 enum PomoView {
   dial('dial', '포모도로'),
@@ -213,16 +213,18 @@ enum NumberSkin {
       NumberSkin.values.firstWhere((e) => e.key == k, orElse: () => .plain);
 }
 
-enum PomodoroMode {
-  cycle('cycle', '사이클'),
-  nonStop('inf', '무중단');
+/// 시험 칸 시계 보기. 같은 시험의 남은 시간을 막대나 원으로 보여 줄 뿐이라
+/// 시험 중에도 바꾼다(포모도로 보기처럼 좌우로 넘김).
+enum ExamView {
+  bar('bar', '막대'),
+  ring('ring', '원');
 
-  const PomodoroMode(this.key, this.label);
+  const ExamView(this.key, this.label);
   final String key;
   final String label;
 
-  static PomodoroMode fromKey(String? k) =>
-      PomodoroMode.values.firstWhere((e) => e.key == k, orElse: () => .cycle);
+  static ExamView fromKey(String? k) =>
+      ExamView.values.firstWhere((e) => e.key == k, orElse: () => .bar);
 }
 
 enum ReminderBranch {
