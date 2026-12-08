@@ -10,14 +10,14 @@ import 'helpers/app_harness.dart';
 
 const _min = 60 * 1000;
 
-/// 날짜 버튼 [key]를 눌러 달력에서 그달의 [day]일을 고른다
+/// 날짜 버튼 [key]를 눌러 일시 고르기 창에서 날 [day](날짜 번호)를 고른다.
+/// 시각은 그대로 둔다.
 Future<void> _pickDate(WidgetTester t, String key, int day) async {
   await t.tap(find.byKey(ValueKey(key)));
   await AppHarness.settle(t);
-  final picker = find.byType(DatePickerDialog);
-  await t.tap(find.descendant(of: picker, matching: find.text('$day')).last);
+  await t.tap(find.byKey(ValueKey('dtp_day_$day')));
   await AppHarness.settle(t);
-  await t.tap(find.descendant(of: picker, matching: find.text('OK')));
+  await t.tap(find.byKey(const ValueKey('dtp_ok')));
   await AppHarness.settle(t);
 }
 
@@ -40,8 +40,7 @@ void main() {
     await t.tap(find.byKey(ValueKey('log_$id')));
     await AppHarness.settle(t);
 
-    final next = StudyDateUtils.dateFromDayIndex(today + 1);
-    await _pickDate(t, 'log_edit_end_date', next.day);
+    await _pickDate(t, 'log_edit_end_date', today + 1);
     await t.enterText(find.byKey(const ValueKey('log_edit_end_time')), '01:30');
     await AppHarness.settle(t);
     expect(find.byKey(const ValueKey('log_edit_note')), findsNothing);
@@ -79,8 +78,7 @@ void main() {
     expect(find.text('끝이 시작보다 뒤여야 해요.'), findsOneWidget);
     expect(save().onPressed, isNull);
     // 다음 날 → 미래
-    final next = StudyDateUtils.dateFromDayIndex(today + 1);
-    await _pickDate(t, 'log_edit_end_date', next.day);
+    await _pickDate(t, 'log_edit_end_date', today + 1);
     expect(find.text('기록은 지금보다 뒤일 수 없어요.'), findsOneWidget);
     expect(save().onPressed, isNull);
     expect(t.takeException(), isNull);
@@ -109,8 +107,7 @@ void main() {
       find.byKey(const ValueKey('record_range_start_time')),
       '22:00',
     );
-    final next = StudyDateUtils.dateFromDayIndex(d + 1);
-    await _pickDate(t, 'record_range_end_date', next.day);
+    await _pickDate(t, 'record_range_end_date', d + 1);
     await t.enterText(
       find.byKey(const ValueKey('record_range_end_time')),
       '06:00',

@@ -6,6 +6,7 @@ import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/node_tree.dart';
 import '../../../widget/common/allow_wrap.dart';
+import '../../../widget/common/app_date_time_picker.dart';
 
 /// 노드 상세의 "기간" 카드 (목업 2026-12-03 PeriodBox).
 ///
@@ -264,16 +265,12 @@ class _DateButton extends StatelessWidget {
           foregroundColor: c.ink,
         ),
         onPressed: () async {
-          final d = StudyDateUtils.dateFromDayIndex(day);
-          final (first, last) = StudyDateUtils.pickerBounds(day);
-          final picked = await showDatePicker(
-            context: context,
-            initialDate: DateTime(d.year, d.month, d.day),
-            firstDate: first,
-            lastDate: last,
-            helpText: label,
+          final picked = await pickAppDate(
+            context,
+            initialDay: day,
+            title: label,
           );
-          if (picked != null) onPicked(StudyDateUtils.dayIndexFromDate(picked));
+          if (picked != null) onPicked(picked);
         },
         child: Text(
           StudyDateUtils.isoFromDayIndex(day),

@@ -19,6 +19,7 @@ import '../../widget/common/node_color.dart';
 import '../../../models/plan_progress.dart';
 import '../../../core/utils/new_id.dart';
 import '../../widget/common/action_sheet.dart';
+import '../../widget/common/app_date_time_picker.dart';
 
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key});
@@ -91,16 +92,8 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     int eDay = st.todayIndex;
     final selectedLanes = <String>{};
 
-    Future<int?> pickDay(BuildContext ctx, int initial) async {
-      final (first, last) = StudyDateUtils.pickerBounds(initial);
-      final d = await showDatePicker(
-        context: ctx,
-        initialDate: StudyDateUtils.dateFromDayIndex(initial),
-        firstDate: first,
-        lastDate: last,
-      );
-      return d == null ? null : StudyDateUtils.dayIndexFromDate(d);
-    }
+    Future<int?> pickDay(BuildContext ctx, int initial) =>
+        pickAppDate(ctx, initialDay: initial);
 
     await showActionSheet<void>(
       context,
@@ -1500,19 +1493,12 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
             children: [
               OutlinedButton.icon(
                 onPressed: () async {
-                  final (first, last) = StudyDateUtils.pickerBounds(draft.date);
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: StudyDateUtils.dateFromDayIndex(draft.date),
-                    firstDate: first,
-                    lastDate: last,
+                  final picked = await pickAppDate(
+                    context,
+                    initialDay: draft.date,
                   );
                   if (picked != null) {
-                    notifier.updateRetroDraft(
-                      draft.copyWith(
-                        date: StudyDateUtils.dayIndexFromDate(picked),
-                      ),
-                    );
+                    notifier.updateRetroDraft(draft.copyWith(date: picked));
                   }
                 },
                 icon: const Icon(LucideIcons.calendar, size: 16),

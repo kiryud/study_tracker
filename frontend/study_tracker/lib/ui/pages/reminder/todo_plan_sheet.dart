@@ -10,6 +10,7 @@ import '../../../models/domain_models.dart';
 import '../../../models/plan_progress.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/node_picker_sheet.dart';
+import '../../widget/common/app_date_time_picker.dart';
 
 Future<void> showTodoPlanSheet(BuildContext context, TodoEntry todo) =>
     showActionSheet<void>(context, builder: (_) => _TodoPlanSheet(todo: todo));
@@ -46,16 +47,8 @@ class _TodoPlanSheetState extends ConsumerState<_TodoPlanSheet> {
     super.dispose();
   }
 
-  Future<int?> _pickDay(int initial) async {
-    final (first, last) = StudyDateUtils.pickerBounds(initial);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: StudyDateUtils.dateFromDayIndex(initial),
-      firstDate: first,
-      lastDate: last,
-    );
-    return picked == null ? null : StudyDateUtils.dayIndexFromDate(picked);
-  }
+  Future<int?> _pickDay(int initial) =>
+      pickAppDate(context, initialDay: initial);
 
   Widget _dayButton(String label, int day, ValueChanged<int> onPicked) =>
       OutlinedButton.icon(

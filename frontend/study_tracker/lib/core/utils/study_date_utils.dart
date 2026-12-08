@@ -7,19 +7,6 @@ class StudyDateUtils {
   /// 그 앞은 음수, 뒤는 양수 번호로 끝없이 이어진다.
   static final DateTime epochMondayUtc = DateTime.utc(2024, 12, 30);
 
-  /// 날짜 고르기 창이 [dayIndex] 앞뒤로 보여 주는 햇수. 창은 끝이 있어야
-  /// 하므로 고르던 날을 가운데 두고 넉넉히 연다(앱 데이터 범위 제한 아님).
-  static const int pickerSpanYears = 100;
-
-  /// [dayIndex]를 가운데 둔 날짜 고르기 범위 (firstDate, lastDate)
-  static (DateTime, DateTime) pickerBounds(int dayIndex) {
-    final d = dateFromDayIndex(dayIndex);
-    return (
-      DateTime(d.year - pickerSpanYears, 1, 1),
-      DateTime(d.year + pickerSpanYears, 12, 31),
-    );
-  }
-
   static const List<String> weekdaysKo = ['월', '화', '수', '목', '금', '토', '일'];
 
   static int dayIndexFromDate(DateTime date) {

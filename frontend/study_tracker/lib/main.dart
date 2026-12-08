@@ -2,6 +2,7 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'app/router/app_router.dart';
@@ -52,7 +53,11 @@ class StudyTrackerApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'study_tracker',
       debugShowCheckedModeBanner: false,
-      locale: DevicePreview.locale(context),
+      // 한국어만(기본 위젯 문구도 한국어). DevicePreview가 고른 언어가 있어도
+      // 지원 언어가 한국어뿐이라 한국어로 맞춰진다.
+      locale: DevicePreview.locale(context) ?? const Locale('ko', 'KR'),
+      supportedLocales: const [Locale('ko', 'KR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => DevicePreview.appBuilder(
         context,
         MinWidthFrame(

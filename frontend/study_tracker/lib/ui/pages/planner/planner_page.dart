@@ -11,6 +11,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/date_time_range_fields.dart';
 import '../../../models/day_window.dart';
 import 'area_and_templates_views.dart';
@@ -678,20 +679,12 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   }
 
   Future<void> _pickDay({required bool isStart}) async {
-    final initDate = StudyDateUtils.dateFromDayIndex(
-      isStart ? _startDay : _endDay,
+    final idx = await pickAppDate(
+      context,
+      initialDay: isStart ? _startDay : _endDay,
+      title: isStart ? '시작 날짜' : '끝 날짜',
     );
-    final (first, last) = StudyDateUtils.pickerBounds(
-      isStart ? _startDay : _endDay,
-    );
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initDate,
-      firstDate: first,
-      lastDate: last,
-    );
-    if (picked == null) return;
-    final idx = StudyDateUtils.dayIndexFromDate(picked);
+    if (idx == null || !mounted) return;
     setState(() {
       if (isStart) {
         _startDay = idx;

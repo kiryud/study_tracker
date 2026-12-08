@@ -13,6 +13,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/calendar_marks.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
+import '../../widget/common/app_date_time_picker.dart';
 
 /// 반복 규칙을 한 줄 글로
 String recurringRuleText(RecurringEvent e) {
@@ -236,17 +237,8 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
   }
 
   Future<void> _pickBase() async {
-    final d = StudyDateUtils.dateFromDayIndex(_base);
-    final (first, last) = StudyDateUtils.pickerBounds(_base);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(d.year, d.month, d.day),
-      firstDate: first,
-      lastDate: last,
-    );
-    if (picked != null) {
-      setState(() => _base = StudyDateUtils.dayIndexFromDate(picked));
-    }
+    final picked = await pickAppDate(context, initialDay: _base, title: '기준일');
+    if (picked != null) setState(() => _base = picked);
   }
 
   @override
