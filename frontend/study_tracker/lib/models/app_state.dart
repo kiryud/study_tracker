@@ -613,7 +613,8 @@ class AppState {
       pinnedPlannerMain: 'planner',
       settingsAnchor: null,
       showMotivationBand: true,
-      motivationQuote: '"천천히 가도 멈추지만 않으면 된다." — 공자\n왜 공부하는지 여기에 적어 주세요.',
+      // 비어 있으면 대시보드 띠가 보이지 않는다(issues_1208b AP)
+      motivationQuote: '',
       dashboardWidgets: const [
         'study',
         'today',

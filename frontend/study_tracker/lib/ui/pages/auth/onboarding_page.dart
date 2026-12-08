@@ -583,7 +583,10 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                 padding: const EdgeInsets.all(12),
                 child: Align(
                   alignment: Alignment.topCenter,
-                  child: MotivationBand(quote: _quote),
+                  // 비우면 안 보임(대시보드와 같은 규칙)
+                  child: _quote.isEmpty
+                      ? const SizedBox.shrink()
+                      : MotivationBand(quote: _quote),
                 ),
               ),
             ),
@@ -600,6 +603,8 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                 style: motivationLineStyle(context, i),
                 decoration: InputDecoration(
                   labelText: '${i + 1}줄',
+                  hintText: motivationQuoteHints.elementAtOrNull(i),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   filled: true,
                   fillColor: context.colors.priC,
                   border: const OutlineInputBorder(),

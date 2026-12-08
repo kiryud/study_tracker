@@ -20,6 +20,13 @@ const Map<String, String> onboardingStepHelp = {
   'band': '대시보드 맨 위에 보일 문장을 최대 3줄까지 정합니다.',
 };
 
+/// 동기부여 문구 입력칸의 '예: …' 힌트(줄마다). 기본 문구는 비어 있고 이
+/// 힌트로만 보인다(issues_1208b AP).
+const List<String> motivationQuoteHints = [
+  '예: "천천히 가도 멈추지만 않으면 된다." — 공자',
+  '예: 왜 공부하는지 적어 보세요',
+];
+
 /// 나에게 맞추기 첫 영역 단계의 하위 노드 설명(issues_1208 O-6)
 const String onboardingAreaKidsHelp =
     '영역 아래에는 원하는 만큼 단계를 나눠 추가할 수 있어요. 나중에 플래너 › 영역 관리에서도 바꿀 수 있어요.';

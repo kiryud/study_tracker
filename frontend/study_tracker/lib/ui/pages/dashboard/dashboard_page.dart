@@ -213,7 +213,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (st.showMotivationBand)
+                // 문구가 비어 있으면 띠가 없다(issues_1208b AP)
+                if (st.showMotivationBand &&
+                    st.motivationQuote.trim().isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: MotivationBand(

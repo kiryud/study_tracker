@@ -20,6 +20,7 @@ import '../../../feature/local/service/backup_file_service.dart';
 import '../../../feature/local/provider/local_db_provider.dart';
 import '../../widget/common/app_text_controller.dart';
 import '../../widget/common/app_select.dart';
+import '../../widget/common/help_texts.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
 /// 상단 칩(앱 전체, 대시보드, 플래너, 타이머, 리마인더)과 진입 앵커 자동 스크롤·강조 지원
@@ -274,16 +275,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 notifier.updateMotivationBand(visible: v),
                           ),
                           const SizedBox(height: 6),
-                          TextField(
-                            controller: _quoteCtrl,
-                            minLines: 1,
-                            maxLines: kMotivationMaxLines,
-                            inputFormatters: const [MaxLinesInputFormatter()],
-                            decoration: const InputDecoration(
-                              labelText: '동기부여 문구',
-                              border: OutlineInputBorder(),
+                          // 여러 줄 입력칸(힌트 두 줄 포함)은 줄바꿈 허용 구역
+                          AllowWrap(
+                            child: TextField(
+                              controller: _quoteCtrl,
+                              minLines: 1,
+                              maxLines: kMotivationMaxLines,
+                              inputFormatters: const [MaxLinesInputFormatter()],
+                              decoration: InputDecoration(
+                                labelText: '동기부여 문구',
+                                hintText: motivationQuoteHints.join('\n'),
+                                hintMaxLines: kMotivationMaxLines,
+                                // 비어 있어도 힌트가 보이게 이름은 늘 위에
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.always,
+                                border: const OutlineInputBorder(),
+                              ),
+                              onChanged: (_) => setState(() {}),
                             ),
-                            onChanged: (_) => setState(() {}),
                           ),
                           _SaveButtonRow(
                             enabled: _quoteCtrl.text != st.motivationQuote,

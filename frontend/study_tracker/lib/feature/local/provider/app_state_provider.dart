@@ -362,10 +362,10 @@ class AppStateNotifier extends Notifier<AppState> {
       reviewIntervals: (reviewIntervals != null && reviewIntervals.isNotEmpty)
           ? reviewIntervals
           : state.reviewIntervals,
-      motivationQuote:
-          (motivationQuote != null && motivationQuote.trim().isNotEmpty)
-          ? limitLines(motivationQuote.trim())
-          : state.motivationQuote,
+      // 줄을 모두 비우면 빈 문구(띠가 보이지 않음, issues_1208b AP)
+      motivationQuote: motivationQuote == null
+          ? null
+          : limitLines(motivationQuote.trim()),
       // 시험 중이면 트래커에 머문다(J-5)
       mainTab: state.mainNavBlock(.dash) == null ? .dash : null,
     );
