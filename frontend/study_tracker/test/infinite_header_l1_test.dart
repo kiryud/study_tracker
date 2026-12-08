@@ -64,9 +64,10 @@ void main() {
       unitsTop,
       reason: '윗줄은 행 수와 관계없이 맨 위',
     );
-    // 아랫줄(달력 접기 등)은 남은 행을 모두 차지
-    final fold = find.byTooltip('가로 접힘 초기화');
-    expect(t.getSize(fold).height, closeTo((before + 1 - 1) * _cell, 1));
+    // 가운데 줄(연·월·요일 글자)은 맨 위·맨 아래 줄을 뺀 남은 행을 모두
+    // 차지한다(issues_1208b AQ)
+    final label = find.byKey(const ValueKey('inf_head_year'));
+    expect(t.getSize(label).height, closeTo((before + 1 - 2) * _cell, 1));
     // 끄면 다시 줄어든다
     final id = h.st.tree.nodes.firstWhere((n) => n.name == '새 하위').id;
     h.n.setNodeInHeader(id, false);
@@ -76,7 +77,7 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('접기 버튼: 누르면 하위가 한 열로 접히고 저장, 가로 접힘 초기화로 풀림', (t) async {
+  testWidgets('접기 버튼: 누르면 하위가 한 열로 접히고 저장, 다시 누르면 풀림', (t) async {
     final h = await _openInfinite(t);
     final root = h.st.tree.roots.first;
     final btn = find.byKey(ValueKey('inf_fold_${root.id}'));
@@ -88,9 +89,10 @@ void main() {
     // 저장 후 다시 열어도 접힘
     final h2 = await h.relaunch();
     expect(h2.st.collapsedColumns[key], isTrue);
-    h2.n.resetCollapsedColumnsAndReturnPrevious();
+    // 초기화 버튼은 없다(issues_1208b AQ). 같은 접기를 다시 누르면 풀린다.
+    h2.n.toggleHeaderFold(key);
     await AppHarness.settle(t);
-    expect(h2.st.collapsedColumns, isEmpty);
+    expect(h2.st.collapsedColumns[key] ?? false, isFalse);
     await h2.dispose();
   });
 }

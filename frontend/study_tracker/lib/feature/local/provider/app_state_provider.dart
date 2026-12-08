@@ -2028,7 +2028,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// ∞ 보기 머리 접기 키([InfiniteHeader.foldKey]·[InfiniteHeader.lineKey])를
-  /// 접거나 편다. 접힘은 저장되고 '가로 접힘 초기화'로 모두 풀린다.
+  /// 접거나 편다. 접힘은 저장된다.
   void toggleHeaderFold(String key) {
     final cols = {...state.collapsedColumns};
     if (cols[key] == true) {
@@ -2110,21 +2110,6 @@ class AppStateNotifier extends Notifier<AppState> {
       infiniteLaneCells: _nextLaneStep(state.infiniteLaneCells),
       laneCells: const {},
     );
-    _persist();
-  }
-
-  Map<String, bool> resetCollapsedColumnsAndReturnPrevious() {
-    final prev = {...state.collapsedColumns};
-    state = state.copyWith(
-      collapsedColumns: const {},
-      clearSelectedHeader: true,
-    );
-    _persist();
-    return prev;
-  }
-
-  void restoreCollapsedColumns(Map<String, bool> previous) {
-    state = state.copyWith(collapsedColumns: previous);
     _persist();
   }
 

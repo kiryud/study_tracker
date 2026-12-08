@@ -295,41 +295,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     super.dispose();
   }
 
-  void _confirmResetCollapsedColumns(BuildContext context, AppState st) {
-    if (st.collapsedColumns.isEmpty) {
-      context.showAppSnackBar('접혀 있는 열이 없어요.');
-      return;
-    }
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('가로 접힘 초기화'),
-        content: const AllowWrap(
-          child: Text('접어 둔 영역, 분류, 대상을 모두 펼쳐요. 분류 줄 수와 달력 접기는 그대로예요.'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('취소'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              final notifier = ref.read(appStateProvider.notifier);
-              final prev = notifier.resetCollapsedColumnsAndReturnPrevious();
-              context.showAppSnackBar(
-                '가로 접힘을 초기화했어요.',
-                actionLabel: '되돌리기',
-                onAction: () => notifier.restoreCollapsedColumns(prev),
-              );
-            },
-            child: const Text('초기화'),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// 잘린 머리 제목 끝에 '.' 점 찍기
   /// 목업 fitLabel: 실제 글꼴로 폭을 재서 [avail]에 들어가면 그대로, 아니면
   /// 들어가는 만큼 남기고 끝에 말줄임(…).
@@ -692,6 +657,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     );
   }
 
+  /// 왼쪽 위 달력 머리(issues_1208b AQ). 세로 세 줄:
+  /// 1줄 = [1·3·7](연 열 위) … 빈칸 … [달력 접기·펴기](특이사항 열 위),
+  /// 2줄 = 연 | 월 | 요일(요일 칸 병합) | 특이사항 아이콘(글자 없음),
+  /// 3줄 = 빈칸 | 빈칸 | 요일 이름(접으면 시작·끝 요일) | 빈칸.
+  /// 1줄은 맨 위, 3줄은 본문 바로 위에 붙고, 분류 머리가 3줄보다 높으면 2줄이
+  /// 남는 높이를 차지한다. 분류 머리가 2줄이면 2줄 자리가 없다. 주가 아닌
+  /// 단위는 2줄에 그 단위의 열 이름을 두고 3줄은 빈칸.
   Widget _buildLeftCalendarHeader(
     BuildContext context,
     AppColors c,
@@ -705,6 +677,155 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     const steps = AppState.laneCellSteps;
     final nextCells =
         steps[(steps.indexOf(st.infiniteLaneCells) + 1) % steps.length];
+    final dayCols = st.infiniteCalExpanded ? 7 : 2;
+
+    // 머리 칸 하나: 오른쪽·아래 격자선
+    Widget cell(double width, {Key? key, Widget? child, bool bottom = true}) =>
+        Container(
+          key: key,
+          width: width,
+          height: double.infinity,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: c.surf,
+            border: Border(
+              right: BorderSide(color: c.line),
+              bottom: bottom ? BorderSide(color: c.line) : BorderSide.none,
+            ),
+          ),
+          child: child,
+        );
+    Widget label(String text, {bool red = false}) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.clip,
+      softWrap: false,
+      style: TextStyle(fontSize: 11.5, color: red ? c.redDay : c.mute),
+    );
+
+    // 1줄: [1·3·7] 빈칸 [달력 접기·펴기]
+    final row1 = Row(
+      children: [
+        CoachTarget(
+          id: 'inf_lane_cells',
+          child: _HeaderGridButton(
+            key: const ValueKey('inf_lane_cells'),
+            width: cellSize,
+            tooltip: '모든 계획 칸 $nextCells칸으로',
+            onTap: notifier.cycleAllLaneCells,
+            child: Text(
+              '${st.infiniteLaneCells}',
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: c.mute,
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: cell(double.infinity)),
+        _HeaderGridButton(
+          key: const ValueKey('inf_cal_fold'),
+          width: cellSize,
+          enabled: isWeekUnit,
+          tooltip: isWeekUnit
+              ? (st.infiniteCalExpanded ? '달력 접기' : '달력 펼치기')
+              : '주 단위에서만 접어요',
+          onTap: notifier.toggleInfiniteCalendarFold,
+          child: Icon(
+            st.infiniteCalExpanded || !isWeekUnit
+                ? LucideIcons.chevronLeft
+                : LucideIcons.chevronRight,
+            size: 15,
+            color: isWeekUnit ? c.mute : c.line,
+          ),
+        ),
+      ],
+    );
+
+    // 특이사항 열 머리 -> 특이사항 목록. 아이콘(처리할 것이 있으면 옆에 개수)
+    final special = _HeaderGridButton(
+      key: const ValueKey('inf_special_head'),
+      width: cellSize,
+      tooltip: '특이사항 목록',
+      onTap: () => context.push(AppPage.specialList.path),
+      child: _IconWithCount(
+        icon: LucideIcons.listChecks,
+        count: st.openChecksSorted.length,
+        color: c.mute,
+      ),
+    );
+
+    // 주 단위가 아니면 1줄 아래 남은 행 전체가 한 줄이다. 칸 수와 글자는
+    // 예전 그대로이고, 옮겨 간 두 버튼 자리는 빈칸으로 둔다(issues_1208b AQ).
+    if (!isWeekUnit) {
+      final rest = Row(
+        children: [
+          cell(cellSize * 2, bottom: false),
+          if (st.infiniteUnit == .day) ...[
+            cell(cellSize, bottom: false, child: label('일')),
+            cell(cellSize, bottom: false, child: label('요일')),
+          ] else if (st.infiniteUnit == .month)
+            cell(cellSize * 2, bottom: false, child: label('월'))
+          else
+            cell(cellSize * 2, bottom: false, child: label('연')),
+          special,
+        ],
+      );
+      return Container(
+        width: calWidth,
+        decoration: BoxDecoration(
+          color: c.surf,
+          border: Border(bottom: BorderSide(color: c.line)),
+        ),
+        child: Column(
+          children: [
+            SizedBox(height: cellSize, child: row1),
+            Expanded(child: rest),
+          ],
+        ),
+      );
+    }
+
+    // 주 단위 2줄: 연 | 월 | 요일(요일 칸 병합) | 특이사항 아이콘
+    final row2 = Row(
+      children: [
+        cell(cellSize, key: const ValueKey('inf_head_year'), child: label('연')),
+        cell(
+          cellSize,
+          key: const ValueKey('inf_head_month'),
+          child: label('월'),
+        ),
+        cell(
+          cellSize * dayCols,
+          key: const ValueKey('inf_head_weekday'),
+          child: label('요일'),
+        ),
+        special,
+      ],
+    );
+
+    // 주 단위 3줄: 연·월·특이사항 아래는 빈칸, 요일 열은 요일 이름. 본문과
+    // 맞닿는 줄이라 아래 선은 머리 전체의 아래 선이 맡는다.
+    final row3 = Row(
+      children: [
+        cell(cellSize * 2, bottom: false),
+        for (final (k, wd) in StudyDateUtils.weekdaysFrom(
+          st.weekStartDay,
+        ).indexed.where((e) => st.infiniteCalExpanded || e.$1 % 6 == 0))
+          cell(
+            cellSize,
+            key: ValueKey('inf_wd_$k'),
+            bottom: false,
+            child: label(
+              wd,
+              red: st.redDays.redWeekday((st.weekStartDay + k) % 7),
+            ),
+          ),
+        cell(cellSize, bottom: false),
+      ],
+    );
 
     return Container(
       width: calWidth,
@@ -714,108 +835,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
       child: Column(
         children: [
-          // 윗줄(행 수와 관계없이 맨 위 행, K-1): [모든 계획 칸 1·3·7칸] +
-          // 남은 빈칸. 연·월·주·일 단위는 플래너 툴바(issues_1208 P).
-          SizedBox(
-            height: cellSize,
-            child: Row(
-              children: [
-                CoachTarget(
-                  id: 'inf_lane_cells',
-                  child: _HeaderGridButton(
-                    key: const ValueKey('inf_lane_cells'),
-                    width: cellSize,
-                    tooltip: '모든 계획 칸 $nextCells칸으로',
-                    onTap: notifier.cycleAllLaneCells,
-                    child: Text(
-                      '${st.infiniteLaneCells}',
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: c.mute,
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        right: BorderSide(color: c.line),
-                        bottom: BorderSide(color: c.line),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // 아랫줄: [달력 접기] [가로 접힘 초기화] [요일/날짜 헤더들] [특이사항 벨 아이콘].
-          // 남은 행을 모두 세로로 차지하고, 행이 늘면 같이 길어진다(K-1).
-          Expanded(
-            child: Row(
-              children: [
-                _HeaderGridButton(
-                  width: cellSize,
-                  hasBottomBorder: false,
-                  enabled: isWeekUnit,
-                  tooltip: isWeekUnit
-                      ? (st.infiniteCalExpanded ? '달력 접기' : '달력 펼치기')
-                      : '주 단위에서만 접어요',
-                  onTap: notifier.toggleInfiniteCalendarFold,
-                  child: Icon(
-                    st.infiniteCalExpanded || !isWeekUnit
-                        ? LucideIcons.chevronLeft
-                        : LucideIcons.chevronRight,
-                    size: 15,
-                    color: isWeekUnit ? c.mute : c.line,
-                  ),
-                ),
-                _HeaderGridButton(
-                  width: cellSize,
-                  hasBottomBorder: false,
-                  tooltip: '가로 접힘 초기화',
-                  onTap: () => _confirmResetCollapsedColumns(context, st),
-                  child: Icon(LucideIcons.rotateCcw, size: 14, color: c.mute),
-                ),
-                if (isWeekUnit)
-                  for (final (k, wd)
-                      in StudyDateUtils.weekdaysFrom(
-                        st.weekStartDay,
-                      ).indexed.where(
-                        (e) => st.infiniteCalExpanded || e.$1 % 6 == 0,
-                      ))
-                    _HeaderStaticCell(
-                      key: ValueKey('inf_wd_$k'),
-                      width: cellSize,
-                      label: wd,
-                      red: st.redDays.redWeekday((st.weekStartDay + k) % 7),
-                    )
-                else if (st.infiniteUnit == .day) ...[
-                  const _HeaderStaticCell(width: cellSize, label: '일'),
-                  const _HeaderStaticCell(width: cellSize, label: '요일'),
-                ] else if (st.infiniteUnit == .month)
-                  const _HeaderStaticCell(width: cellSize * 2, label: '월')
-                else
-                  const _HeaderStaticCell(width: cellSize * 2, label: '연'),
-                // 특이사항 열 머리 -> 특이사항 목록. 처리할 것 개수를 옆 아이콘과
-                // 같은 진한 회색 숫자로 붙인다(0이면 아이콘만).
-                _HeaderGridButton(
-                  width: cellSize,
-                  hasBottomBorder: false,
-                  tooltip: '특이사항 목록',
-                  onTap: () => context.push(AppPage.specialList.path),
-                  child: _IconWithCount(
-                    icon: LucideIcons.listChecks,
-                    count: st.openChecksSorted.length,
-                    color: c.mute,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          SizedBox(height: cellSize, child: row1),
+          if (headerRows >= 3) ...[
+            Expanded(child: row2),
+            SizedBox(height: cellSize, child: row3),
+          ] else
+            Expanded(child: row3),
         ],
       ),
     );
@@ -2088,7 +2113,6 @@ class _HeaderGridButton extends StatelessWidget {
     super.key,
     required this.width,
     this.enabled = true,
-    this.hasBottomBorder = true,
     this.tooltip,
     required this.onTap,
     required this.child,
@@ -2096,7 +2120,6 @@ class _HeaderGridButton extends StatelessWidget {
 
   final double width;
   final bool enabled;
-  final bool hasBottomBorder;
   final String? tooltip;
   final VoidCallback onTap;
   final Widget child;
@@ -2114,9 +2137,7 @@ class _HeaderGridButton extends StatelessWidget {
           color: c.surf,
           border: Border(
             right: BorderSide(color: c.line),
-            bottom: hasBottomBorder
-                ? BorderSide(color: c.line)
-                : BorderSide.none,
+            bottom: BorderSide(color: c.line),
           ),
         ),
         child: child,
@@ -2126,40 +2147,6 @@ class _HeaderGridButton extends StatelessWidget {
       return Tooltip(message: tooltip!, child: box);
     }
     return box;
-  }
-}
-
-class _HeaderStaticCell extends StatelessWidget {
-  const _HeaderStaticCell({
-    super.key,
-    required this.width,
-    required this.label,
-    this.red = false,
-  });
-
-  final double width;
-  final String label;
-
-  /// 빨간 요일(플래너 디자인 설정)
-  final bool red;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: width,
-      height: double.infinity,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.surf,
-        border: Border(right: BorderSide(color: c.line)),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        style: TextStyle(fontSize: 11.5, color: red ? c.redDay : c.mute),
-      ),
-    );
   }
 }
 

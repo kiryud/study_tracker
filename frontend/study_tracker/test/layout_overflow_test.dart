@@ -813,13 +813,6 @@ final scenarios = <Scenario>[
     await _settle(t);
     await _tapVisible(t, find.text('미적분 인강 31~33강').first);
   }),
-  Scenario('플래너/∞ 접기 초기화 창', (t, n) async {
-    n.selectMainTab(.planner);
-    n.setPlannerSubTab(.planner);
-    n.setCalendarViewMode(.infinite);
-    await _settle(t);
-    await _tapVisible(t, find.byTooltip('가로 접힘 초기화'));
-  }),
   Scenario('시트/대상 고르기 계획 단계', (t, n) async {
     n.selectMainTab(.tracker);
     await t.pump();
