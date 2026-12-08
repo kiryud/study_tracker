@@ -1,6 +1,7 @@
 import '../core/utils/app_clock.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
+import 'domain_models.dart';
 import 'node_tree.dart';
 import 'red_days.dart';
 
@@ -42,6 +43,44 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 30) j = _v29ToV30(j);
   if (version < 31) j = _v30ToV31(j);
   if (version < 32) j = _v31ToV32(j);
+  if (version < 33) j = _v32ToV33(j);
+  return j;
+}
+
+/// 32 → 33: 줄 색을 따로 정했는지(issues_1208b AG). 영역(루트) 색과 같으면
+/// 영역 색을 따라가는 줄, 다르면 따로 정한 줄. 영역 색이 없으면 줄 기본 색과
+/// 비교한다.
+Map<String, dynamic> _v32ToV33(Map<String, dynamic> j) {
+  final parentOf = <String, String?>{};
+  final colorOf = <String, String?>{};
+  final nodes = j['nodes'];
+  if (nodes is List) {
+    for (final n in nodes) {
+      if (n is! Map<String, dynamic>) continue;
+      final id = n['id'] as String;
+      parentOf[id] = n['parentId'] as String?;
+      colorOf[id] = n['colorHex'] as String?;
+    }
+  }
+  String? rootColor(String id) {
+    var cur = id;
+    final seen = <String>{};
+    while (parentOf[cur] != null && seen.add(cur)) {
+      cur = parentOf[cur]!;
+    }
+    return colorOf[cur];
+  }
+
+  final lanes = j['lanes'];
+  if (lanes is List) {
+    for (final l in lanes) {
+      if (l is! Map<String, dynamic> || l.containsKey('ownColor')) continue;
+      final area = rootColor(l['id'] as String) ?? LaneTarget.fallbackColorHex;
+      l['ownColor'] =
+          (l['colorHex'] as String?)?.toUpperCase() != area.toUpperCase();
+    }
+  }
+  j['schemaVersion'] = 33;
   return j;
 }
 

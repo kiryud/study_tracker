@@ -11,6 +11,7 @@ class LaneTarget {
     required this.id,
     required this.shortLabel,
     required this.colorHex,
+    this.ownColor = false,
     this.isHidden = false,
     this.tree,
   });
@@ -23,6 +24,10 @@ class LaneTarget {
   final String shortLabel;
 
   final String colorHex;
+
+  /// 색을 따로 정했는지(issues_1208b AG). false면 영역 색을 따라간다: 영역
+  /// 색이 바뀌면 이 줄 색도 같이 바뀐다.
+  final bool ownColor;
   final bool isHidden;
 
   /// 영역·경로를 계산할 트리. 저장하지 않고 AppState가 붙여 준다.
@@ -40,15 +45,22 @@ class LaneTarget {
           id: id,
           shortLabel: shortLabel,
           colorHex: colorHex,
+          ownColor: ownColor,
           isHidden: isHidden,
           tree: t,
         );
 
-  LaneTarget copyWith({String? shortLabel, String? colorHex, bool? isHidden}) {
+  LaneTarget copyWith({
+    String? shortLabel,
+    String? colorHex,
+    bool? ownColor,
+    bool? isHidden,
+  }) {
     return LaneTarget(
       id: id,
       shortLabel: shortLabel ?? this.shortLabel,
       colorHex: colorHex ?? this.colorHex,
+      ownColor: ownColor ?? this.ownColor,
       isHidden: isHidden ?? this.isHidden,
       tree: tree,
     );
@@ -59,6 +71,7 @@ class LaneTarget {
     'id': id,
     'shortLabel': shortLabel,
     'colorHex': colorHex,
+    'ownColor': ownColor,
     'isHidden': isHidden,
   };
 
@@ -66,6 +79,7 @@ class LaneTarget {
     id: j['id'] as String,
     shortLabel: j['shortLabel'] as String,
     colorHex: j['colorHex'] as String,
+    ownColor: (j['ownColor'] as bool?) ?? false,
     isHidden: (j['isHidden'] as bool?) ?? false,
   );
 }

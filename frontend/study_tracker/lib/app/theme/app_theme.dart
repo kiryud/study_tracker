@@ -121,6 +121,23 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 영역 루트에 색이 없을 때 쓰는 기본 영역 색
   static const areaFallback = Color(0xFF556070);
 
+  /// 영역·노드 색 팔레트(#RRGGBB, issues_1208b AG). 색 고르기 줄은 이 순서로
+  /// 보이고, 고르지 않은 새 영역은 이 중 다른 영역과 겹치지 않는 색을 받는다.
+  static const areaPaletteHex = <String>[
+    '#CF4A3F',
+    '#D6790F',
+    '#C9A227',
+    '#43A047',
+    '#00897B',
+    '#00838F',
+    '#2F63D8',
+    '#4A5A80',
+    '#5E35B1',
+    '#AD1457',
+    '#6D4C41',
+    '#546E7A',
+  ];
+
   static Color parseHex(String hex) {
     final cleaned = hex.replaceFirst('#', '');
     if (cleaned.length == 6) {

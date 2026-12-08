@@ -328,7 +328,8 @@ class AppStateNotifier extends Notifier<AppState> {
     int? weekStart,
     String? dayStart,
     String? firstAreaName,
-    List<String> firstAreaChildren = const [],
+    String? firstAreaColorHex,
+    List<({String name, String? colorHex})> firstAreaChildren = const [],
     int? focusMin,
     int? breakMin,
     List<int>? reviewIntervals,
@@ -342,9 +343,12 @@ class AppStateNotifier extends Notifier<AppState> {
     // 노드·줄은 자동으로 넣지 않는다(issues_1208 O-1·O-6).
     final area = firstAreaName?.trim() ?? '';
     if (area.isNotEmpty) {
-      final rootId = addNode(name: area);
+      final rootId = addNode(name: area, colorHex: firstAreaColorHex);
+      // 색을 따로 정하지 않은 하위는 영역 색을 따른다
       for (final kid in firstAreaChildren) {
-        if (kid.trim().isNotEmpty) addNode(parentId: rootId, name: kid);
+        if (kid.name.trim().isNotEmpty) {
+          addNode(parentId: rootId, name: kid.name, colorHex: kid.colorHex);
+        }
       }
     }
 
@@ -834,8 +838,9 @@ class AppStateNotifier extends Notifier<AppState> {
   /// [parentId] 바로 아래에 [name] 노드를 만들고 id를 돌려준다(깊이 상관없음).
   /// [parentId]가 null이면 영역(루트). 같은 부모 아래 같은 이름이 있으면 그
   /// 노드를 돌려준다. 루트가 아니면 플래너 줄도 만든다(색은 가장 가까운 위
-  /// 줄의 색, 없으면 영역 색).
-  String addNode({String? parentId, required String name}) {
+  /// 줄의 색, 없으면 영역 색). [colorHex]를 주면 영역은 그 색, 줄은 따로 정한
+  /// 색(영역 색을 따라가지 않음)이 된다.
+  String addNode({String? parentId, required String name, String? colorHex}) {
     final n = name.trim();
     assert(n.isNotEmpty, '노드 이름이 비어 있음');
     final tree = state.tree;
@@ -855,18 +860,31 @@ class AppStateNotifier extends Notifier<AppState> {
       createdAtMs: _actionNow(),
       order: order + 1,
       inHeader: parentId != null,
+      colorHex: parentId == null ? colorHex : null,
     );
     var lanes = state.lanes;
     if (parentId != null) {
       final up = tree.ancestors(parentId);
       final laneById = {for (final l in state.lanes) l.id: l};
+      // 따로 정하지 않으면 가장 가까운 위 줄을 따른다(위 줄이 따로 정한
+      // 색이면 그 색을 물려받은 것도 따로 정한 색)
+      final upLane = [
+        for (final a in up.reversed) laneById[a.id],
+      ].nonNulls.firstOrNull;
       final color =
-          [
-            for (final a in up.reversed) laneById[a.id]?.colorHex,
-          ].nonNulls.firstOrNull ??
+          colorHex ??
+          upLane?.colorHex ??
           up.first.colorHex ??
           LaneTarget.fallbackColorHex;
-      lanes = [...lanes, LaneTarget(id: id, shortLabel: n, colorHex: color)];
+      lanes = [
+        ...lanes,
+        LaneTarget(
+          id: id,
+          shortLabel: n,
+          colorHex: color,
+          ownColor: colorHex != null || (upLane?.ownColor ?? false),
+        ),
+      ];
     }
     state = state.copyWith(nodes: [...state.nodes, node], lanes: lanes);
     _syncExpiry(); // 만료된 상위 아래면 함께 만료

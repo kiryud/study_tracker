@@ -12,7 +12,7 @@ const String measureCommonHelp =
 const Map<String, String> onboardingStepHelp = {
   'theme': '앱 전체 색을 정합니다.',
   'week': '주 시작 요일과 하루가 바뀌는 시각을 정합니다. 하루 시작 전의 기록은 전날로 들어가요.',
-  'area': '기록을 나눌 가장 큰 묶음을 만듭니다.',
+  'area': '기록을 나눌 가장 큰 묶음인 영역의 이름과 색을 정합니다.',
   'measure': measureCommonHelp,
   'pomo': '포모도로 한 번의 집중·휴식 시간을 정합니다. 노드마다 따로 바꿀 수도 있어요.',
   'rev': '복습할 것을 등록한 뒤 다시 알려 줄 간격을 정합니다.',

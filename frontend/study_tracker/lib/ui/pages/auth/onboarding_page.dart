@@ -13,9 +13,13 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
+import '../../../models/area_color.dart';
+import '../../../models/node_tree.dart';
+import '../../../models/pomodoro_color_pair.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/app_date_time_picker.dart';
-import '../../widget/common/chip_row.dart';
+import '../../widget/common/color_choice.dart';
+import '../../widget/common/node_color.dart';
 import '../../widget/common/help_texts.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/motivation_band.dart';
@@ -83,7 +87,16 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   late String _dayStart;
   final _areaCtrl = AppTextEditingController();
   final _kidCtrl = AppTextEditingController();
-  final List<String> _kids = [];
+
+  /// 지금 만드는 영역의 하위: 이름과 따로 정한 색(null이면 영역 색을 따름)
+  final List<({String name, String? colorHex})> _kids = [];
+
+  /// 고른 영역 색(null이면 다른 영역과 겹치지 않게 자동)
+  String? _areaHex;
+
+  /// 미리보기에서 펼친 기존 노드
+  final Set<String> _openExisting = {};
+  final _previewScroll = ScrollController();
   late final TextEditingController _focusCtrl;
   late final TextEditingController _breakCtrl;
   late final TextEditingController _revCtrl;
@@ -118,6 +131,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     ]) {
       ctl.dispose();
     }
+    _previewScroll.dispose();
     super.dispose();
   }
 
@@ -145,9 +159,52 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     final name = _kidCtrl.text.trim();
     if (name.isEmpty) return;
     setState(() {
-      if (!_kids.contains(name)) _kids.add(name);
+      if (!_kids.any((k) => k.name == name)) {
+        _kids.add((name: name, colorHex: null));
+      }
       _kidCtrl.clear();
     });
+    // 새로 넣은 줄이 보이게 미리보기를 아래로
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_previewScroll.hasClients) return;
+      _previewScroll.animateTo(
+        _previewScroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  /// 같은 이름의 기존 영역(있으면 새로 만들지 않고 그 영역에 하위를 붙인다)
+  TreeNode? _sameRoot(AppState st) {
+    final area = _areaCtrl.text.trim();
+    return st.tree.roots
+        .where((r) => !r.isExpired && r.name == area)
+        .firstOrNull;
+  }
+
+  /// 지금 만드는 영역의 색: 같은 이름의 기존 영역이면 그 색, 아니면 고른 색,
+  /// 안 골랐으면 다른 영역 색과 겹치지 않는 팔레트 색
+  String _areaColorHex(AppState st) {
+    final same = _sameRoot(st);
+    if (same != null) {
+      return same.colorHex ?? colorToHex(AppColors.areaFallback);
+    }
+    return _areaHex ??
+        autoAreaColorHex(AppColors.areaPaletteHex, [
+          for (final r in st.tree.roots) r.colorHex,
+        ]);
+  }
+
+  Future<void> _pickKidColor(int i, String areaHex) async {
+    final k = _kids[i];
+    final h = await showColorChoiceDialog(
+      context,
+      title: '${k.name} 색',
+      selectedHex: k.colorHex ?? areaHex,
+    );
+    if (h == null || !mounted) return;
+    setState(() => _kids[i] = (name: k.name, colorHex: h));
   }
 
   void _skipTour() => setState(() => _tour = onboardingTourPages.length - 1);
@@ -163,6 +220,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     }
     // 아직 칩으로 넣지 않은 하위 이름도 함께
     _addKid();
+    final areaHex = _areaColorHex(ref.read(appStateProvider));
     await ref
         .read(appStateProvider.notifier)
         .applyOnboardingSettings(
@@ -170,6 +228,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           weekStart: _weekStart,
           dayStart: _dayStart,
           firstAreaName: _areaCtrl.text,
+          firstAreaColorHex: areaHex,
           firstAreaChildren: _kids,
           focusMin: _focusMin,
           breakMin: _breakMin,
@@ -426,7 +485,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           ),
         ];
       case _Step.area:
-        return _areaBody(st, preview);
+        return _areaBody(st, previewH);
       case _Step.measure:
         return _measureBody(st, preview);
       case _Step.pomo:
@@ -622,41 +681,93 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     ];
   }
 
-  List<Widget> _areaBody(AppState st, Widget Function(Widget) preview) {
+  /// 첫 영역 단계(issues_1208b AG). 미리보기는 입력과 바로 연동하고, 기존
+  /// 영역은 흐린 글자로 펼쳐 볼 수만 있다. 미리보기 높이는 화면 비율로 고정이라
+  /// 하위가 늘어도 아래 입력칸 자리는 그대로이고, 넘치면 미리보기 안에서만
+  /// 스크롤한다.
+  List<Widget> _areaBody(AppState st, double previewH) {
+    final c = context.colors;
     final area = _areaCtrl.text.trim();
-    final existing = [
-      for (final r in st.tree.roots)
-        if (!r.isExpired && r.name != area) r,
-    ];
+    final areaHex = _areaColorHex(st);
+    final areaColor = AppColors.parseHex(areaHex);
+    final same = _sameRoot(st);
+
+    Iterable<Widget> existing(TreeNode n, int depth) sync* {
+      final kids = [
+        for (final k in st.tree.kidsOf(n.id))
+          if (!k.isExpired) k,
+      ];
+      final open = _openExisting.contains(n.id);
+      yield TreeRow(
+        key: ValueKey('onb_exist_${n.id}'),
+        depth: depth,
+        color: n.isRoot
+            ? areaColorOf(st, n.name)
+            : nodeDotColor(st, n.id) ?? AppColors.areaFallback,
+        title: n.name,
+        strong: n.isRoot,
+        dimmed: true,
+        expanded: kids.isEmpty ? null : open,
+        onToggle: () => setState(() {
+          if (!_openExisting.remove(n.id)) _openExisting.add(n.id);
+        }),
+      );
+      if (open) {
+        for (final k in kids) {
+          yield* existing(k, depth + 1);
+        }
+      }
+    }
+
     final rows = <Widget>[
-      for (final r in existing)
-        TreeRow(
-          depth: 0,
-          color: AppColors.areaFallback,
-          title: r.name,
-          strong: true,
-          expanded: st.tree.kidsOf(r.id).isEmpty ? null : false,
-        ),
+      for (final r in st.tree.roots)
+        if (!r.isExpired && r.id != same?.id) ...existing(r, 0),
       if (area.isNotEmpty) ...[
         TreeRow(
+          key: const ValueKey('onb_new_area'),
           depth: 0,
-          color: AppColors.areaFallback,
+          color: areaColor,
           title: area,
           strong: true,
           expanded: _kids.isEmpty ? null : true,
         ),
-        for (final k in _kids)
-          TreeRow(depth: 1, color: AppColors.areaFallback, title: k),
+        for (final (i, k) in _kids.indexed)
+          TreeRow(
+            key: ValueKey('onb_kid_row_$i'),
+            depth: 1,
+            color: k.colorHex == null
+                ? areaColor
+                : AppColors.parseHex(k.colorHex!),
+            title: k.name,
+            dotKey: ValueKey('onb_kid_dot_$i'),
+            onTapDot: () => _pickKidColor(i, areaHex),
+            trailing: [
+              IconButton(
+                key: ValueKey('onb_kid_del_$i'),
+                tooltip: '빼기',
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                onPressed: () => setState(() => _kids.removeAt(i)),
+                icon: Icon(LucideIcons.x, size: 16, color: c.mute),
+              ),
+            ],
+          ),
       ],
     ];
     return [
-      preview(
-        PreviewFrame(
-          width: 390,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-          ),
+      Container(
+        key: const ValueKey('onb_preview'),
+        height: previewH,
+        decoration: BoxDecoration(
+          color: c.surf,
+          border: Border.all(color: c.line),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListView(
+          key: const ValueKey('onb_area_preview_list'),
+          controller: _previewScroll,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: rows,
         ),
       ),
       _Purpose(onboardingStepHelp['area']!),
@@ -670,15 +781,19 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           border: OutlineInputBorder(),
         ),
       ),
+      const SizedBox(height: 8),
+      ColorChoiceRow(
+        key: const ValueKey('onb_area_color'),
+        keyPrefix: 'onb_area_color',
+        selectedHex: areaHex,
+        // 같은 이름의 기존 영역에 붙일 때는 그 영역 색 그대로
+        onPick: same != null ? null : (h) => setState(() => _areaHex = h),
+      ),
       const SizedBox(height: 12),
       AllowWrap(
         child: Text(
           onboardingAreaKidsHelp,
-          style: TextStyle(
-            fontSize: 13,
-            height: 1.5,
-            color: context.colors.mute,
-          ),
+          style: TextStyle(fontSize: 13, height: 1.5, color: c.mute),
         ),
       ),
       const SizedBox(height: 8),
@@ -706,19 +821,6 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           ),
         ],
       ),
-      if (_kids.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        ChipRow(
-          children: [
-            for (final k in _kids)
-              InputChip(
-                key: ValueKey('onb_kid_$k'),
-                label: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis),
-                onDeleted: () => setState(() => _kids.remove(k)),
-              ),
-          ],
-        ),
-      ],
     ];
   }
 

@@ -82,6 +82,7 @@ const sheetScenarios = [
   '온보딩/다음 9',
   '온보딩/다음 10',
   '온보딩/첫 영역 하위 노드',
+  '온보딩/하위 노드 색 창',
   '트래커/숫자 표시 시트',
   '트래커/포모도로 색 시트',
   '리마인더/투두 기한 시트',
@@ -142,6 +143,7 @@ const Map<String, String> screenMarkers = {
   '온보딩/다음 9': '복습 간격',
   '온보딩/다음 10': '공부하는 이유',
   '온보딩/첫 영역 하위 노드': '첫 영역 만들기',
+  '온보딩/하위 노드 색 창': '닫기',
   '분석/보기 만들기 시트': '보기 만들기',
   '트래커/기록 고치기 시트': '기록 고치기',
   '트래커/숫자 표시 시트': '숫자 표시',
@@ -899,6 +901,27 @@ final scenarios = <Scenario>[
       await _settle(t);
     }
   }),
+  // issues_1208b AG: 하위 노드 색 점을 눌러 여는 색 고르기 창
+  Scenario('온보딩/하위 노드 색 창', (t, n) async {
+    appRouter.go(AppPage.onboarding.path);
+    await _settle(t);
+    for (var k = 0; k < 6; k++) {
+      await t.tap(find.byKey(const ValueKey('onb_next')));
+      await _settle(t);
+    }
+    final area = find.byKey(const ValueKey('onb_area_name'));
+    await t.ensureVisible(area);
+    await _settle(t);
+    await t.enterText(area, '건강');
+    await _settle(t);
+    final kid = find.byKey(const ValueKey('onb_kid_input'));
+    await t.ensureVisible(kid);
+    await _settle(t);
+    await t.enterText(kid, '아주 긴 하위 노드 이름이 들어가도 창 제목이 깨지지 않아야 한다');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await _settle(t);
+    await _tapVisible(t, find.byKey(const ValueKey('onb_kid_dot_0')));
+  }),
 ];
 
 Future<void> _loadFonts() async {
@@ -992,6 +1015,7 @@ const emptyScenarios = {
   '온보딩/다음 9',
   '온보딩/다음 10',
   '온보딩/첫 영역 하위 노드',
+  '온보딩/하위 노드 색 창',
   '대시보드',
   '대시보드/모든 위젯',
   '페이지/플래너 디자인 설정',

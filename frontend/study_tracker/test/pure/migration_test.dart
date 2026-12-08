@@ -741,6 +741,57 @@ void main() {
     );
   });
 
+  test('v32 → v33: 줄 색이 영역 색과 같으면 따라가는 줄, 다르면 따로 정한 줄', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 32,
+      'nodes': [
+        <String, dynamic>{
+          'id': 'A:x',
+          'name': 'x',
+          'createdAtMs': 0,
+          'colorHex': '#112233',
+        },
+        <String, dynamic>{
+          'id': 'a',
+          'parentId': 'A:x',
+          'name': 'a',
+          'createdAtMs': 0,
+        },
+        <String, dynamic>{
+          'id': 'b',
+          'parentId': 'a',
+          'name': 'b',
+          'createdAtMs': 0,
+        },
+        <String, dynamic>{'id': 'A:y', 'name': 'y', 'createdAtMs': 0},
+        <String, dynamic>{
+          'id': 'c',
+          'parentId': 'A:y',
+          'name': 'c',
+          'createdAtMs': 0,
+        },
+      ],
+      'lanes': [
+        <String, dynamic>{'id': 'a', 'shortLabel': 'a', 'colorHex': '#112233'},
+        <String, dynamic>{'id': 'b', 'shortLabel': 'b', 'colorHex': '#445566'},
+        <String, dynamic>{
+          'id': 'c',
+          'shortLabel': 'c',
+          'colorHex': LaneTarget.fallbackColorHex.toLowerCase(),
+        },
+      ],
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(migrateAppStateJson(Map.of(j)), j);
+    expect(
+      [for (final l in j['lanes'] as List) l['ownColor']],
+      [false, true, false],
+    );
+    final st = AppState.initial().mergePersisted(j);
+    final back = AppState.initial().mergePersisted(st.toPersistJson());
+    expect([for (final l in back.lanes) l.ownColor], [false, true, false]);
+  });
+
   test('v31 → v32: 루틴 요일 규칙을 요일 집합으로, 저장·불러오기 그대로', () {
     final j = migrateAppStateJson({
       'schemaVersion': 31,

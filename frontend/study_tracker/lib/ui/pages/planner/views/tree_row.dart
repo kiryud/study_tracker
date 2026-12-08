@@ -17,6 +17,8 @@ class TreeRow extends StatelessWidget {
     this.onToggle,
     this.meta,
     this.onTapTitle,
+    this.onTapDot,
+    this.dotKey,
     this.trailing = const [],
     this.strong = false,
     this.dimmed = false,
@@ -47,6 +49,10 @@ class TreeRow extends StatelessWidget {
   /// 이름 옆 흐린 글자(우선순위 n, 하위 n, 적용 중 …)
   final String? meta;
   final VoidCallback? onTapTitle;
+
+  /// 색 점을 누르면(색 바꾸기). 없으면 점은 누를 수 없다.
+  final VoidCallback? onTapDot;
+  final Key? dotKey;
 
   /// 오른쪽 버튼들. 글자 버튼은 Flexible로 감싸 넘기면 말줄임된다.
   final List<Widget> trailing;
@@ -94,13 +100,30 @@ class TreeRow extends StatelessWidget {
                       ),
                     ),
             ),
-            const SizedBox(width: 6),
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            // 색 점 자리(왼쪽 6 + 점 10 + 오른쪽 8). 누를 수 있으면 이 자리
+            // 전체가 누르는 곳이다.
+            InkResponse(
+              key: dotKey,
+              onTap: onTapDot,
+              radius: 18,
+              child: SizedBox(
+                width: 24,
+                height: 36,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 6, right: 8),
+                  child: Center(
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(width: 8),
             Expanded(
               flex: 3,
               child: onTapTitle == null
