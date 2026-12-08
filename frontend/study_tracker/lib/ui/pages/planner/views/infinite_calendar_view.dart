@@ -811,6 +811,15 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     );
   }
 
+  /// 줄 머리의 색 점(누르면 그 열 칸 수 1·3·7 순환). 펼친 줄에만 둔다.
+  /// 1칸 폭이면 그 머리를 골랐을 때만 보인다(issues_1208 H-5: 전체를 1칸으로
+  /// 바꾼 뒤에도 열마다 다시 넓힐 수 있게).
+  bool _showsLeafDot(AppState st, _HeaderBoxSpec box) =>
+      box.leafColor != null &&
+      box.laneId != null &&
+      st.collapsedColumns[box.key] != true &&
+      (box.width > cellSize || st.selectedHeaderKey == box.key);
+
   Widget _buildClassificationHeader(
     AppColors c,
     AppState st,
@@ -828,132 +837,142 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       child: Stack(
         children: [
           for (final box in layout.buildHeaderBoxes(headerRows, cellSize))
-            Positioned(
-              left: box.x,
-              top: box.row * cellSize,
-              width: box.width,
-              height: box.rowSpan * cellSize,
-              child: GestureDetector(
-                onTap: box.selectable
-                    ? () => notifier.tapInfiniteHeaderCell(box.key)
-                    : null,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: box.width <= cellSize ? 2 : 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: box.isArea
-                        ? c.surf
-                        : (box.isLeaf ? c.surf : c.surf2),
-                    border: Border(
-                      right: BorderSide(color: c.line),
-                      bottom: BorderSide(color: c.line),
-                    ),
-                  ),
-                  foregroundDecoration: st.selectedHeaderKey == box.key
-                      ? BoxDecoration(
-                          border: Border.all(color: c.sel, width: 2),
-                        )
+            if (_showsLeafDot(st, box) case final leafDot)
+              Positioned(
+                left: box.x,
+                top: box.row * cellSize,
+                width: box.width,
+                height: box.rowSpan * cellSize,
+                child: GestureDetector(
+                  onTap: box.selectable
+                      ? () => notifier.tapInfiniteHeaderCell(box.key)
                       : null,
-                  child: Row(
-                    mainAxisAlignment: box.width <= cellSize
-                        ? MainAxisAlignment.center
-                        : MainAxisAlignment.start,
-                    children: [
-                      if (box.areaDotColor != null)
-                        GestureDetector(
-                          onTap: () => notifier.cycleAreaColumnWidth(box.title),
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            alignment: Alignment.center,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: box.width <= cellSize ? 2 : 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: box.isArea
+                          ? c.surf
+                          : (box.isLeaf ? c.surf : c.surf2),
+                      border: Border(
+                        right: BorderSide(color: c.line),
+                        bottom: BorderSide(color: c.line),
+                      ),
+                    ),
+                    foregroundDecoration: st.selectedHeaderKey == box.key
+                        ? BoxDecoration(
+                            border: Border.all(color: c.sel, width: 2),
+                          )
+                        : null,
+                    child: Row(
+                      mainAxisAlignment: box.width <= cellSize
+                          ? MainAxisAlignment.center
+                          : MainAxisAlignment.start,
+                      children: [
+                        if (box.areaDotColor != null)
+                          GestureDetector(
+                            onTap: () =>
+                                notifier.cycleAreaColumnWidth(box.title),
                             child: Container(
-                              width: 9,
-                              height: 9,
-                              decoration: BoxDecoration(
-                                color: box.areaDotColor,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: c.sel.withValues(alpha: 0.6),
-                                    spreadRadius: 2.5,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        )
-                      else if (box.leafColor != null && box.width > cellSize)
-                        GestureDetector(
-                          onTap:
-                              (st.selectedHeaderKey == box.key &&
-                                  box.laneId != null)
-                              ? () => notifier.cycleLaneCells(box.laneId!)
-                              : null,
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            alignment: Alignment.center,
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: box.leafColor,
-                                shape: BoxShape.circle,
-                                boxShadow: st.selectedHeaderKey == box.key
-                                    ? [
-                                        BoxShadow(
-                                          color: c.sel.withValues(alpha: 0.65),
-                                          spreadRadius: 2.5,
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (box.title.isNotEmpty &&
-                          !(box.areaDotColor != null && box.width <= cellSize))
-                        Flexible(
-                          child: Builder(
-                            builder: (context) {
-                              // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
-                              // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
-                              final narrow = box.width <= cellSize;
-                              final hasDot =
-                                  box.areaDotColor != null ||
-                                  (box.leafColor != null && !narrow);
-                              final avail =
-                                  box.width -
-                                  (narrow ? 6 : 16) -
-                                  (hasDot ? 14 : 0);
-                              final style = TextStyle(
-                                fontSize: box.isArea ? 12.5 : 12,
-                                fontWeight: box.isArea
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: box.isLeaf || box.isArea
-                                    ? c.ink
-                                    : c.mute,
-                              );
-                              return Padding(
-                                padding: EdgeInsets.only(left: narrow ? 0 : 3),
-                                child: Text(
-                                  fitLabel(context, box.title, avail, style),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.clip,
-                                  style: style,
+                              width: 18,
+                              height: 18,
+                              alignment: Alignment.center,
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: box.areaDotColor,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: c.sel.withValues(alpha: 0.6),
+                                      spreadRadius: 2.5,
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
+                              ),
+                            ),
+                          )
+                        else if (leafDot)
+                          GestureDetector(
+                            key: ValueKey('inf_leaf_dot_${box.laneId}'),
+                            onTap:
+                                (st.selectedHeaderKey == box.key &&
+                                    box.laneId != null)
+                                ? () => notifier.cycleLaneCells(box.laneId!)
+                                : null,
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              alignment: Alignment.center,
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: box.leafColor,
+                                  shape: BoxShape.circle,
+                                  boxShadow: st.selectedHeaderKey == box.key
+                                      ? [
+                                          BoxShadow(
+                                            color: c.sel.withValues(
+                                              alpha: 0.65,
+                                            ),
+                                            spreadRadius: 2.5,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                    ],
+                        // 1칸 폭에서는 점과 이름 중 하나만(점이 보이면 이름 숨김)
+                        if (box.title.isNotEmpty &&
+                            !(box.areaDotColor != null &&
+                                box.width <= cellSize) &&
+                            !(leafDot && box.width <= cellSize))
+                          Flexible(
+                            child: Builder(
+                              builder: (context) {
+                                // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
+                                // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
+                                final narrow = box.width <= cellSize;
+                                final hasDot =
+                                    box.areaDotColor != null ||
+                                    (box.leafColor != null && !narrow);
+                                final avail =
+                                    box.width -
+                                    (narrow ? 6 : 16) -
+                                    (hasDot ? 14 : 0);
+                                final style = TextStyle(
+                                  fontSize: box.isArea ? 12.5 : 12,
+                                  fontWeight: box.isArea
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: box.isLeaf || box.isArea
+                                      ? c.ink
+                                      : c.mute,
+                                );
+                                return Padding(
+                                  padding: EdgeInsets.only(
+                                    left: narrow ? 0 : 3,
+                                  ),
+                                  child: Text(
+                                    fitLabel(context, box.title, avail, style),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.clip,
+                                    style: style,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
         ],
       ),
     );
