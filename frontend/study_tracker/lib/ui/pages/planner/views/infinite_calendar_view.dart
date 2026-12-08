@@ -76,6 +76,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   /// 끄는 중인 기준점 자리(놓으면 저장)
   int? _dragLine;
   int _dragStartLine = 0;
+  int? _dragPointer;
+  double _dragOriginY = 0;
 
   /// 지난 빌드의 행 나눔(단위·주 시작 요일). 바뀌면 기준점 날을 다시 맞춘다.
   (InfiniteRowUnit, int)? _lastUnit;
@@ -566,8 +568,23 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     );
   }
 
+  /// 점 끌기를 마친다([commit]이면 놓은 줄을 저장)
+  void _endAnchorDrag(
+    int pointer,
+    AppStateNotifier notifier, {
+    required bool commit,
+  }) {
+    if (pointer != _dragPointer) return;
+    final v = _dragLine;
+    setState(() {
+      _dragPointer = null;
+      _dragLine = null;
+    });
+    if (commit && v != null) notifier.setInfiniteAnchorLine(v);
+  }
+
   /// 목차 기준점(노란 점): 왼쪽 고정 영역의 가장 오른쪽 세로줄 위, 가로 격자선과
-  /// 만나는 점. 세로로만 움직이고, 꾹 눌러 끌면 다른 격자선으로 옮긴다(놓으면
+  /// 만나는 점. 세로로만 움직이고, 눌러 끌면 다른 격자선으로 옮긴다(놓으면
   /// 저장). 내용을 스크롤해도 화면의 같은 줄에 머문다.
   Widget _buildAnchorDot(
     AppColors c,
@@ -584,43 +601,58 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       top: headerHeight + line * cellSize - half,
       width: anchorDotHit,
       height: anchorDotHit,
-      child: GestureDetector(
+      // 점 위에서 누른 포인터는 바로 점이 가진다(issues_1208 H-1): 즉시 이기는
+      // 인식기로 스크롤·핀치 같은 다른 제스처를 물리고, 움직임은 Listener로
+      // 따라간다. 마우스·터치 모두 누르자마자 끈다.
+      child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,
-        onLongPressStart: (_) => setState(() {
-          _dragStartLine = line;
-          _dragLine = line;
-        }),
-        onLongPressMoveUpdate: (d) {
-          final next =
-              (_dragStartLine + (d.offsetFromOrigin.dy / cellSize).round())
-                  .clamp(0, _maxAnchorLine);
-          if (next != _dragLine) {
-            setState(() => _dragLine = next);
-            _updateFromScroll(_vCalCtrl.hasClients ? _vCalCtrl.offset : 0);
-          }
+        gestures: {
+          EagerGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                EagerGestureRecognizer.new,
+                (_) {},
+              ),
         },
-        onLongPressEnd: (_) {
-          final v = _dragLine;
-          setState(() => _dragLine = null);
-          if (v != null) notifier.setInfiniteAnchorLine(v);
-        },
-        child: Center(
-          child: Container(
-            width: anchorDotSize,
-            height: anchorDotSize,
-            decoration: BoxDecoration(
-              color: anchorDotColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: c.ink.withValues(alpha: 0.55)),
-              boxShadow: _dragLine != null
-                  ? [
-                      BoxShadow(
-                        color: anchorDotColor.withValues(alpha: 0.6),
-                        blurRadius: 8,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : null,
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (e) => setState(() {
+            _dragPointer = e.pointer;
+            _dragOriginY = e.position.dy;
+            _dragStartLine = line;
+            _dragLine = line;
+          }),
+          onPointerMove: (e) {
+            if (e.pointer != _dragPointer) return;
+            final next =
+                (_dragStartLine +
+                        ((e.position.dy - _dragOriginY) / cellSize).round())
+                    .clamp(0, _maxAnchorLine);
+            if (next != _dragLine) {
+              setState(() => _dragLine = next);
+              _updateFromScroll(_vCalCtrl.hasClients ? _vCalCtrl.offset : 0);
+            }
+          },
+          onPointerUp: (e) => _endAnchorDrag(e.pointer, notifier, commit: true),
+          onPointerCancel: (e) =>
+              _endAnchorDrag(e.pointer, notifier, commit: false),
+          child: Center(
+            child: Container(
+              width: anchorDotSize,
+              height: anchorDotSize,
+              decoration: BoxDecoration(
+                color: anchorDotColor,
+                shape: BoxShape.circle,
+                border: Border.all(color: c.ink.withValues(alpha: 0.55)),
+                boxShadow: _dragLine != null
+                    ? [
+                        BoxShadow(
+                          color: anchorDotColor.withValues(alpha: 0.6),
+                          blurRadius: 8,
+                          spreadRadius: 2,
+                        ),
+                      ]
+                    : null,
+              ),
             ),
           ),
         ),

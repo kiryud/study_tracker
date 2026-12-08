@@ -60,6 +60,38 @@ void main() {
     await h.dispose();
   });
 
+  // H-1: 점 위에서 시작한 제스처는 스크롤보다 우선한다(기다리지 않고 바로 끔)
+  for (final kind in const [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+    testWidgets('노란 점: 스크롤 영역 위에서 바로 끌어도 점만 움직임(${kind.name})', (t) async {
+      final h = await _openInfinite(t);
+      final today = h.st.todayIndex;
+      final rowY0 = t.getTopLeft(_dayCell(today)).dy;
+      final y0 = _dotY(t);
+      final g = await t.startGesture(t.getCenter(_dot), kind: kind);
+      for (var i = 0; i < 6; i++) {
+        await g.moveBy(const Offset(0, 0.5 * _cell));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await g.up();
+      await AppHarness.settle(t);
+      expect(h.st.infiniteAnchorLine, 3);
+      expect(_dotY(t), closeTo(y0 + 3 * _cell, 0.5));
+      expect(
+        t.getTopLeft(_dayCell(today)).dy,
+        closeTo(rowY0, 0.5),
+        reason: '본문은 스크롤되지 않음',
+      );
+      // 다시 위로 끌어 올리기
+      final g2 = await t.startGesture(t.getCenter(_dot), kind: kind);
+      await g2.moveBy(const Offset(0, -2 * _cell));
+      await t.pump();
+      await g2.up();
+      await AppHarness.settle(t);
+      expect(h.st.infiniteAnchorLine, 1);
+      await h.dispose();
+    });
+  }
+
   testWidgets('노란 점은 스크롤해도 같은 자리, 스크롤은 격자선에 맞춰 멈춘다', (t) async {
     final h = await _openInfinite(t);
     h.n.setInfiniteAnchorLine(3);
