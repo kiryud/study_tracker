@@ -18,6 +18,7 @@ import '../../widget/common/chip_row.dart';
 import '../../../models/sync_outcome.dart';
 import '../../../feature/local/service/backup_file_service.dart';
 import '../../../feature/local/provider/local_db_provider.dart';
+import '../../widget/common/app_text_controller.dart';
 
 /// ver.1.0.1 단일 통합 설정 화면:
 /// 상단 칩(앱 전체, 대시보드, 플래너, 타이머, 리마인더)과 진입 앵커 자동 스크롤·강조 지원
@@ -42,7 +43,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   void initState() {
     super.initState();
-    _quoteCtrl = TextEditingController(
+    _quoteCtrl = AppTextEditingController(
       text: ref.read(appStateProvider).motivationQuote,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1352,7 +1353,7 @@ class _NumberSaveField extends StatefulWidget {
 }
 
 class _NumberSaveFieldState extends State<_NumberSaveField> {
-  final _ctrl = TextEditingController();
+  final _ctrl = AppTextEditingController();
   String? _error;
 
   @override
@@ -1458,7 +1459,7 @@ class _NumberInputDialog extends StatefulWidget {
 }
 
 class _NumberInputDialogState extends State<_NumberInputDialog> {
-  late final _ctrl = TextEditingController.fromValue(
+  late final _ctrl = AppTextEditingController.fromValue(
     TextEditingValue(
       text: '${widget.initial}',
       selection: TextSelection.collapsed(offset: '${widget.initial}'.length),

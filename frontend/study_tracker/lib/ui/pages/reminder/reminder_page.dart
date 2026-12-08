@@ -20,6 +20,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../models/day_window.dart';
 import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/node_picker_sheet.dart';
+import '../../widget/common/app_text_controller.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -514,9 +515,9 @@ class _ReminderInputScreen extends ConsumerStatefulWidget {
 }
 
 class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
-  final _titleCtrl = TextEditingController();
-  final _goalCtrl = TextEditingController();
-  final _unitCtrl = TextEditingController();
+  final _titleCtrl = AppTextEditingController();
+  final _goalCtrl = AppTextEditingController();
+  final _unitCtrl = AppTextEditingController();
 
   /// 루틴이 하는 요일(0=월 … 6=일)
   Set<int> _days = RoutineEntry.everyDay;

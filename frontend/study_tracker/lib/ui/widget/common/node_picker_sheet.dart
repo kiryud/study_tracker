@@ -9,6 +9,7 @@ import '../../../models/domain_models.dart';
 import '../../../models/node_tree.dart';
 import 'chip_row.dart';
 import 'node_color.dart';
+import 'app_text_controller.dart';
 
 /// 트래커·플래너 공용 고르기 창 (rework_plan 3장 6번 뼈대).
 /// 위 줄은 고른 경로 칩, 아래 줄은 하위 칩(하위 개수), 맨 아래는 경로와 확정
@@ -70,7 +71,7 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
 
   /// + 를 눌러 지금 노드 아래(없으면 영역)에 만들 이름을 쓰는 중
   bool _adding = false;
-  final _nameCtrl = TextEditingController();
+  final _nameCtrl = AppTextEditingController();
 
   @override
   void dispose() {

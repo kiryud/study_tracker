@@ -25,6 +25,7 @@ import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../../models/plan_progress.dart';
+import '../../widget/common/app_text_controller.dart';
 
 class _ActivePlannerInput {
   const _ActivePlannerInput({
@@ -437,7 +438,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
         : _startDay;
     _selectedBarId = widget.spec.barId;
 
-    _titleCtrl = TextEditingController();
+    _titleCtrl = AppTextEditingController();
     final at = widget.spec.at;
     // 처음 값: 끈 범위, 없으면 그날(하루 창)의 지금 시각부터, 끝 시각은 빈칸
     final now = st.nowEpochMs;
@@ -451,15 +452,15 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
       endMs: at?.endMs,
     )..addListener(_onRangeChanged);
     _timed = at != null;
-    _hoursCtrl = TextEditingController();
-    _repeatCtrl = TextEditingController();
-    _amountCtrl = TextEditingController();
-    _totalCtrl = TextEditingController();
-    _unitCtrl = TextEditingController();
-    _reasonCtrl = TextEditingController();
-    _tplNameCtrl = TextEditingController();
-    _tplDayCtrls = [for (var k = 0; k < 7; k++) TextEditingController()];
-    _tplNoteCtrl = TextEditingController();
+    _hoursCtrl = AppTextEditingController();
+    _repeatCtrl = AppTextEditingController();
+    _amountCtrl = AppTextEditingController();
+    _totalCtrl = AppTextEditingController();
+    _unitCtrl = AppTextEditingController();
+    _reasonCtrl = AppTextEditingController();
+    _tplNameCtrl = AppTextEditingController();
+    _tplDayCtrls = [for (var k = 0; k < 7; k++) AppTextEditingController()];
+    _tplNoteCtrl = AppTextEditingController();
   }
 
   @override

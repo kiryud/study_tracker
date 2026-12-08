@@ -9,6 +9,7 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../models/domain_models.dart';
 import 'app_date_time_picker.dart';
+import 'app_text_controller.dart';
 
 /// 시작·끝 일시 입력 값. 날짜는 달력 날짜(하루 번호), 시각은 글자.
 class DateTimeRangeController extends ChangeNotifier {
@@ -16,10 +17,10 @@ class DateTimeRangeController extends ChangeNotifier {
   DateTimeRangeController({required int startMs, int? endMs})
     : startDate = _dateOf(startMs),
       endDate = _dateOf(endMs ?? startMs),
-      startTime = TextEditingController(
+      startTime = AppTextEditingController(
         text: StudyDateUtils.formatHmFromEpochMs(startMs),
       ),
-      endTime = TextEditingController(
+      endTime = AppTextEditingController(
         text: endMs == null ? '' : StudyDateUtils.formatHmFromEpochMs(endMs),
       ) {
     startTime.addListener(notifyListeners);

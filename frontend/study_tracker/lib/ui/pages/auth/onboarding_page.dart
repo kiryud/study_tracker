@@ -30,6 +30,7 @@ import '../planner/views/tree_row.dart';
 import '../reminder/reminder_page.dart';
 import '../tracker/tracker_page.dart';
 import '../tracker/widgets/tracker_visuals.dart';
+import '../../widget/common/app_text_controller.dart';
 
 /// '이 앱은 이렇게 써요' 페이지 하나: 탭 아이콘·이름, 한 줄, 실제 화면 미리보기
 typedef TourPage = ({MainNavTab tab, String text, Widget Function() preview});
@@ -80,8 +81,8 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   late ThemeSetting _theme;
   late int _weekStart;
   late String _dayStart;
-  final _areaCtrl = TextEditingController();
-  final _kidCtrl = TextEditingController();
+  final _areaCtrl = AppTextEditingController();
+  final _kidCtrl = AppTextEditingController();
   final List<String> _kids = [];
   late final TextEditingController _focusCtrl;
   late final TextEditingController _breakCtrl;
@@ -95,13 +96,13 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     _theme = st.themeSetting;
     _weekStart = st.weekStartDay;
     _dayStart = st.dayStartTime;
-    _focusCtrl = TextEditingController(text: '${st.defaultFocusMin}');
-    _breakCtrl = TextEditingController(text: '${st.defaultBreakMin}');
-    _revCtrl = TextEditingController(text: st.reviewIntervals.join(', '));
+    _focusCtrl = AppTextEditingController(text: '${st.defaultFocusMin}');
+    _breakCtrl = AppTextEditingController(text: '${st.defaultBreakMin}');
+    _revCtrl = AppTextEditingController(text: st.reviewIntervals.join(', '));
     final lines = limitLines(st.motivationQuote).split('\n');
     _bandCtrls = [
       for (var i = 0; i < kMotivationMaxLines; i++)
-        TextEditingController(text: lines.elementAtOrNull(i)),
+        AppTextEditingController(text: lines.elementAtOrNull(i)),
     ];
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/pomodoro_color_pair.dart';
+import 'app_text_controller.dart';
 
 /// 색 쌍 미리보기 원판: 집중(메인) [mainFraction] + 휴식(서브) 나머지
 /// 부채꼴(기본 5/6 : 1/6).
@@ -112,11 +113,11 @@ class _PomodoroPairEditor extends ConsumerStatefulWidget {
 }
 
 class _PomodoroPairEditorState extends ConsumerState<_PomodoroPairEditor> {
-  late final _nameCtrl = TextEditingController(text: widget.editing?.name);
-  late final _mainCtrl = TextEditingController(
+  late final _nameCtrl = AppTextEditingController(text: widget.editing?.name);
+  late final _mainCtrl = AppTextEditingController(
     text: colorToHex(widget.editing?.main ?? pomodoroSwatches[0]),
   );
-  late final _subCtrl = TextEditingController(
+  late final _subCtrl = AppTextEditingController(
     text: colorToHex(widget.editing?.sub ?? pomodoroSwatches[9]),
   );
   String? _nameError;

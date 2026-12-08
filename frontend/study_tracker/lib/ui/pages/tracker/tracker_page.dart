@@ -31,6 +31,7 @@ import '../../widget/common/clipped_column.dart';
 import '../../widget/common/tracker_block_message.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/date_time_range_fields.dart';
+import '../../widget/common/app_text_controller.dart';
 
 class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
@@ -1114,15 +1115,18 @@ class _StopwatchLapRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: TextFormField(
+            child: AppTextControllerHost(
               initialValue: lap.name,
-              maxLines: 1,
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                isDense: true,
-                hintText: '구간 ${index + 1}에 한 것',
+              builder: (context, ctrl) => TextFormField(
+                controller: ctrl,
+                maxLines: 1,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  isDense: true,
+                  hintText: '구간 ${index + 1}에 한 것',
+                ),
+                onChanged: onRename,
               ),
-              onChanged: onRename,
             ),
           ),
           const SizedBox(width: 8),
@@ -1738,15 +1742,18 @@ class _ExamTimerView extends ConsumerWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
+                    child: AppTextControllerHost(
                       key: ValueKey('lap_$li'),
                       initialValue: lap.name,
-                      maxLines: 1,
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        isDense: true,
+                      builder: (context, ctrl) => TextFormField(
+                        controller: ctrl,
+                        maxLines: 1,
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                        onChanged: (v) => notifier.renameExamLap(li, v),
                       ),
-                      onChanged: (v) => notifier.renameExamLap(li, v),
                     ),
                   ),
                   Text(
@@ -2088,8 +2095,8 @@ class _CreateExamTemplateScreen extends ConsumerStatefulWidget {
 
 class _CreateExamTemplateScreenState
     extends ConsumerState<_CreateExamTemplateScreen> {
-  final _nameCtrl = TextEditingController();
-  final _minsCtrl = TextEditingController(text: '80');
+  final _nameCtrl = AppTextEditingController();
+  final _minsCtrl = AppTextEditingController(text: '80');
   String? _selectedLaneId;
 
   @override

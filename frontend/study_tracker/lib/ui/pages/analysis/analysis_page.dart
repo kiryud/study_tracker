@@ -20,6 +20,7 @@ import '../../../models/plan_progress.dart';
 import '../../../core/utils/new_id.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/app_date_time_picker.dart';
+import '../../widget/common/app_text_controller.dart';
 
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key});
@@ -87,7 +88,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
   }
 
   Future<void> _openCreateCustomViewSheet(AppState st) async {
-    final nameCtrl = TextEditingController();
+    final nameCtrl = AppTextEditingController();
     int sDay = st.todayIndex - 29;
     int eDay = st.todayIndex;
     final selectedLanes = <String>{};
@@ -1455,7 +1456,7 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
     super.initState();
     final draft = ref.read(appStateProvider).editingRetroDraft!;
     _initialJson = jsonEncode(draft.toJson());
-    _titleCtrl = TextEditingController(text: draft.title);
+    _titleCtrl = AppTextEditingController(text: draft.title);
   }
 
   @override
@@ -1616,21 +1617,24 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  TextFormField(
+                  AppTextControllerHost(
                     key: ValueKey('retro_u_$idx'),
                     initialValue: u.thought,
-                    maxLines: 3,
-                    decoration: const InputDecoration(
-                      hintText: '생각을 적어요',
-                      border: OutlineInputBorder(),
+                    builder: (context, ctrl) => TextFormField(
+                      controller: ctrl,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        hintText: '생각을 적어요',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (val) {
+                        final nextUnits = [...draft.units];
+                        nextUnits[idx] = u.copyWith(thought: val);
+                        notifier.updateRetroDraft(
+                          draft.copyWith(units: nextUnits),
+                        );
+                      },
                     ),
-                    onChanged: (val) {
-                      final nextUnits = [...draft.units];
-                      nextUnits[idx] = u.copyWith(thought: val);
-                      notifier.updateRetroDraft(
-                        draft.copyWith(units: nextUnits),
-                      );
-                    },
                   ),
                   Align(
                     alignment: Alignment.centerRight,

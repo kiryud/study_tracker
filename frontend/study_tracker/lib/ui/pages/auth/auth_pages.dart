@@ -8,6 +8,7 @@ import '../../../core/models/result.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/app_text_controller.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -17,8 +18,8 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _idCtrl = TextEditingController();
-  final _pwCtrl = TextEditingController();
+  final _idCtrl = AppTextEditingController();
+  final _pwCtrl = AppTextEditingController();
   bool _busy = false;
 
   @override
@@ -239,11 +240,11 @@ class SignupPage extends ConsumerStatefulWidget {
 }
 
 class _SignupPageState extends ConsumerState<SignupPage> {
-  final _idCtrl = TextEditingController();
-  final _nickCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  final _pwCtrl = TextEditingController();
-  final _pwConfirmCtrl = TextEditingController();
+  final _idCtrl = AppTextEditingController();
+  final _nickCtrl = AppTextEditingController();
+  final _emailCtrl = AppTextEditingController();
+  final _pwCtrl = AppTextEditingController();
+  final _pwConfirmCtrl = AppTextEditingController();
 
   @override
   void dispose() {
@@ -382,7 +383,7 @@ class FindAccountPage extends StatefulWidget {
 }
 
 class _FindAccountPageState extends State<FindAccountPage> {
-  final _emailCtrl = TextEditingController();
+  final _emailCtrl = AppTextEditingController();
 
   @override
   void dispose() {

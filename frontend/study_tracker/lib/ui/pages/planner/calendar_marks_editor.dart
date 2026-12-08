@@ -14,6 +14,7 @@ import '../../../models/calendar_marks.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/app_date_time_picker.dart';
+import '../../widget/common/app_text_controller.dart';
 
 /// 반복 규칙을 한 줄 글로
 String recurringRuleText(RecurringEvent e) {
@@ -222,8 +223,10 @@ class _DDayDialog extends ConsumerStatefulWidget {
 }
 
 class _DDayDialogState extends ConsumerState<_DDayDialog> {
-  late final _name = TextEditingController(text: widget.existing?.name ?? '');
-  late final _step = TextEditingController(
+  late final _name = AppTextEditingController(
+    text: widget.existing?.name ?? '',
+  );
+  late final _step = AppTextEditingController(
     text: widget.existing?.step.toString() ?? '',
   );
   late int _base =
@@ -355,7 +358,9 @@ class _EventDialogState extends ConsumerState<_EventDialog> {
   late final DateTime _today = StudyDateUtils.dateFromDayIndex(
     ref.read(appStateProvider).todayIndex,
   );
-  late final _name = TextEditingController(text: widget.existing?.name ?? '');
+  late final _name = AppTextEditingController(
+    text: widget.existing?.name ?? '',
+  );
   late RepeatMonths _repeat = widget.existing?.repeat ?? RepeatMonths.yearly;
 
   /// 고른 달들(고른 달 반복). 처음엔 저장값, 없으면 이번 달.

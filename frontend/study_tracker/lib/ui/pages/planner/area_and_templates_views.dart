@@ -21,6 +21,7 @@ import '../../widget/common/check_resolve_dialog.dart';
 import '../../widget/common/node_color.dart';
 import '../../widget/common/node_lifecycle_actions.dart';
 import 'views/tree_row.dart';
+import '../../widget/common/app_text_controller.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -34,13 +35,13 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   String _mode = 'graph'; // 'graph' | 'tree'
   String? _zoomedNodeId;
   String? _selectedNodeOrGateId;
-  final _explainCtrl = TextEditingController();
+  final _explainCtrl = AppTextEditingController();
 
   /// 구조 편집에서 이름을 적고 있는 새 노드 자리(issues_1208 O-5):
   /// [_addingUnder] 아래 하위, [_addingArea]면 새 영역
   String? _addingUnder;
   bool _addingArea = false;
-  final _addCtrl = TextEditingController();
+  final _addCtrl = AppTextEditingController();
 
   final _addFocus = FocusNode();
   final _treeScroll = ScrollController();

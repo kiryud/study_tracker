@@ -11,6 +11,7 @@ import '../../../models/plan_progress.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/app_date_time_picker.dart';
+import '../../widget/common/app_text_controller.dart';
 
 Future<void> showTodoPlanSheet(BuildContext context, TodoEntry todo) =>
     showActionSheet<void>(context, builder: (_) => _TodoPlanSheet(todo: todo));
@@ -35,7 +36,7 @@ class _TodoPlanSheetState extends ConsumerState<_TodoPlanSheet> {
     super.initState();
     final st = ref.read(appStateProvider);
     final plan = st.todoPlanOf(widget.todo.id);
-    _name = TextEditingController(text: plan?.title ?? widget.todo.title);
+    _name = AppTextEditingController(text: plan?.title ?? widget.todo.title);
     _start = plan?.startDay ?? st.todayIndex;
     _end = plan?.endDay ?? _start;
     _laneId = plan?.laneId;
