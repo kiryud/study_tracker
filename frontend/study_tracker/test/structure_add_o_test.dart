@@ -36,6 +36,13 @@ Future<void> _tapKey(WidgetTester t, String key) async {
 Future<void> _typeName(WidgetTester t, String name) async {
   final f = find.byKey(const ValueKey('tree_add_input'));
   expect(f, findsOneWidget);
+  // 열리자마자 바로 적을 수 있다(두 번째 추가에서도)
+  expect(
+    FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<TextField>()
+        ?.key,
+    const ValueKey('tree_add_input'),
+  );
   await t.enterText(f, name);
   await t.testTextInput.receiveAction(TextInputAction.done);
   await AppHarness.settle(t);

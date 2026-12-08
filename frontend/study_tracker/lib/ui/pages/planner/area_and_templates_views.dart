@@ -42,10 +42,13 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   bool _addingArea = false;
   final _addCtrl = TextEditingController();
 
+  final _addFocus = FocusNode();
+
   @override
   void dispose() {
     _explainCtrl.dispose();
     _addCtrl.dispose();
+    _addFocus.dispose();
     super.dispose();
   }
 
@@ -573,14 +576,20 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
 
   /// 새 노드 이름 적기를 그 자리에서 연다. [parentId]가 null이면 새 영역.
   /// 부모가 접혀 있으면 펼쳐서 적는 칸이 하위 맨 끝에 보이게 한다.
-  void _startAdd(String? parentId, {int depth = 0}) => setState(() {
-    _addCtrl.clear();
-    _addingArea = parentId == null;
-    _addingUnder = parentId;
-    if (parentId != null && !_isOpen(parentId, depth)) {
-      if (!_flipped.remove(parentId)) _flipped.add(parentId);
-    }
-  });
+  void _startAdd(String? parentId, {int depth = 0}) {
+    setState(() {
+      _addCtrl.clear();
+      _addingArea = parentId == null;
+      _addingUnder = parentId;
+      if (parentId != null && !_isOpen(parentId, depth)) {
+        if (!_flipped.remove(parentId)) _flipped.add(parentId);
+      }
+    });
+    // 칸이 그려진 뒤 바로 적을 수 있게(웹은 autofocus만으로는 못 받는다)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _addFocus.requestFocus();
+    });
+  }
 
   void _endAdd() => setState(() {
     _addingArea = false;
@@ -617,7 +626,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             child: TextField(
               key: const ValueKey('tree_add_input'),
               controller: _addCtrl,
-              autofocus: true,
+              focusNode: _addFocus,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submitAdd(parentId),
               decoration: InputDecoration(
