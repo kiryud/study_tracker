@@ -2,6 +2,7 @@ import '../core/utils/app_clock.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
 import 'node_tree.dart';
+import 'red_days.dart';
 
 /// 저장된 앱 상태 JSON을 지금 형식([AppState.schemaVersion])으로 옮긴다.
 ///
@@ -33,6 +34,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 22) j = _v21ToV22(j);
   if (version < 23) j = _v22ToV23(j);
   if (version < 24) j = _v23ToV24(j);
+  if (version < 25) j = _v24ToV25(j);
+  return j;
+}
+
+/// 24 → 25: 빨간 날 표시 설정(issues_1208 L-2). 기본값으로 시작한다(일요일·
+/// 공휴일·대체공휴일 켬, 토요일 끔).
+Map<String, dynamic> _v24ToV25(Map<String, dynamic> j) {
+  j['redDays'] ??= const RedDaySettings().toJson();
+  j['schemaVersion'] = 25;
   return j;
 }
 

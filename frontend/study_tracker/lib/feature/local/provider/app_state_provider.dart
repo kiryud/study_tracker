@@ -12,6 +12,7 @@ import '../../../models/infinite_header.dart';
 import '../../../models/node_lifecycle.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/plan_checks.dart';
+import '../../../models/red_days.dart';
 import '../../../models/plan_progress.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
@@ -657,6 +658,13 @@ class AppStateNotifier extends Notifier<AppState> {
       pushReviewEnabled: pushReview,
       pushRoutineEnabled: pushRoutine,
     );
+    _persist();
+  }
+
+  /// 빨간 날 표시(플래너 디자인 설정)
+  void setRedDays(RedDaySettings value) {
+    if (value == state.redDays) return;
+    state = state.copyWith(redDays: value);
     _persist();
   }
 

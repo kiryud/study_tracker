@@ -61,12 +61,21 @@ class YearCalendarView extends ConsumerWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                for (final wd in StudyDateUtils.weekdaysFrom(st.weekStartDay))
+                for (final (k, wd) in StudyDateUtils.weekdaysFrom(
+                  st.weekStartDay,
+                ).indexed)
                   Expanded(
                     child: Center(
                       child: Text(
                         wd,
-                        style: TextStyle(fontSize: 9.5, color: c.mute),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          color:
+                              st.redDays.redWeekday((st.weekStartDay + k) % 7)
+                              ? c.redDay
+                              : c.mute,
+                        ),
                       ),
                     ),
                   ),
@@ -106,9 +115,15 @@ class YearCalendarView extends ConsumerWidget {
                             ),
                             child: Text(
                               '${k + 1}',
+                              maxLines: 1,
                               style: TextStyle(
                                 fontSize: 9,
-                                color: lv >= 3 ? c.onPri : c.ink,
+                                fontWeight: st.isRedDay(d)
+                                    ? FontWeight.w700
+                                    : null,
+                                color: lv >= 3
+                                    ? c.onPri
+                                    : (st.isRedDay(d) ? c.redDay : c.ink),
                               ),
                             ),
                           ),

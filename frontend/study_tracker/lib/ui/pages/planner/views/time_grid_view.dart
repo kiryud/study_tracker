@@ -319,7 +319,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: d == st.todayIndex ? c.priText : c.mute,
+                          color: d == st.todayIndex
+                              ? c.priText
+                              : (st.isRedDay(d) ? c.redDay : c.mute),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -341,7 +343,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: d == st.todayIndex ? c.onPri : c.ink,
+                              color: d == st.todayIndex
+                                  ? c.onPri
+                                  : (st.isRedDay(d) ? c.redDay : c.ink),
                             ),
                           ),
                         ),

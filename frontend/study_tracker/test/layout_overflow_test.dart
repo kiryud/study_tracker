@@ -97,6 +97,7 @@ const Map<String, String> screenMarkers = {
   '페이지/알림': '처리할 것',
   '페이지/알림 비어 있음': '알림이 없어요.',
   '페이지/설정': '∞ 보기 반 칸 모양',
+  '페이지/플래너 디자인 설정': '대체공휴일',
   '설정/분 입력 창': '취소',
   '설정/미루기 입력 창': '취소',
   '설정/리마인더 간격 없음': '복습 알림이 작동하지 않아요',
@@ -395,6 +396,7 @@ final scenarios = <Scenario>[
 
   // ── 설정 등 별도 페이지 ──
   Scenario('페이지/설정', _route(.settings)),
+  Scenario('페이지/플래너 디자인 설정', _route(.plannerDesign)),
   Scenario('페이지/알림', (t, n) async {
     n.updateGeneralPlannerSettings(pushRoutine: true);
     appRouter.go(AppPage.notifications.path);
@@ -807,6 +809,7 @@ List<String> _multiLineTexts() {
 /// 빈 상태로도 돌리는 시나리오: 데이터를 고르는 준비 없이 화면만 여는 것
 const emptyScenarios = {
   '대시보드',
+  '페이지/플래너 디자인 설정',
   '트래커/포모도로',
   '트래커/카운트다운',
   '트래커/스톱워치',

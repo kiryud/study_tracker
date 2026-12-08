@@ -140,7 +140,7 @@ void main() {
         {'id': 'p1', 'laneId': 'z', 'day': 1, 'startMin': 60},
       ],
     });
-    expect(out['schemaVersion'], 24);
+    expect(out['schemaVersion'], greaterThanOrEqualTo(24));
     final t = NodeTree([
       for (final e in out['nodes'] as List)
         TreeNode.fromJson(Map<String, dynamic>.from(e as Map)),

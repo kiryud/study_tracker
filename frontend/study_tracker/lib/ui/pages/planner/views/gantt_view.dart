@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -191,6 +192,11 @@ class _GanttViewState extends ConsumerState<GanttView> {
                       onToday: c.onPri,
                       line: c.line,
                       textScaler: scaler,
+                      red: c.redDay,
+                      redDays: {
+                        for (var d = from; d <= to; d++)
+                          if (st.isRedDay(d)) d,
+                      },
                     ),
                   ),
                 ),
@@ -399,6 +405,8 @@ class _DateHeaderPainter extends CustomPainter {
     required this.onToday,
     required this.line,
     required this.textScaler,
+    required this.red,
+    required this.redDays,
   }) : super(repaint: scroll);
 
   /// 본문 가로 스크롤(달 이름을 보이는 왼쪽 끝에 붙이려고)
@@ -413,6 +421,10 @@ class _DateHeaderPainter extends CustomPainter {
   final Color onToday;
   final Color line;
   final TextScaler textScaler;
+
+  /// 빨간 날 글자 색과 그 날들(플래너 디자인 설정)
+  final Color red;
+  final Set<int> redDays;
 
   TextPainter _tp(String s, double size, Color color, {bool bold = false}) =>
       TextPainter(
@@ -478,7 +490,7 @@ class _DateHeaderPainter extends CustomPainter {
       final tp = _tp(
         '${date.day}',
         10,
-        isToday ? onToday : (date.weekday >= 6 ? mute : ink),
+        isToday ? onToday : (redDays.contains(d) ? red : ink),
         bold: isToday,
       );
       tp.paint(
@@ -497,6 +509,8 @@ class _DateHeaderPainter extends CustomPainter {
       old.to != to ||
       old.today != today ||
       old.ink != ink ||
+      old.red != red ||
+      !setEquals(old.redDays, redDays) ||
       old.textScaler != textScaler;
 }
 

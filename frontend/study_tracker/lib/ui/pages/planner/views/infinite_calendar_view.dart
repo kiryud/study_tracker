@@ -749,6 +749,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       key: ValueKey('inf_wd_$k'),
                       width: cellSize,
                       label: wd,
+                      red: st.redDays.redWeekday((st.weekStartDay + k) % 7),
                     )
                 else if (st.infiniteUnit == .day) ...[
                   const _HeaderStaticCell(width: cellSize, label: '일'),
@@ -1256,8 +1257,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               c,
               width: cellSize,
               text: StudyDateUtils.weekdayOf(rowStart),
-              muted: rowStart % 7 < 5,
-              accentWeekend: rowStart % 7 >= 5,
+              muted: !st.isRedDay(rowStart),
+              red: st.isRedDay(rowStart),
             ),
             specialCell,
           ],
@@ -1387,7 +1388,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     required double width,
     required String text,
     required bool muted,
-    bool accentWeekend = false,
+    bool red = false,
   }) {
     return Container(
       width: width,
@@ -1405,7 +1406,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: muted ? FontWeight.w400 : FontWeight.w600,
-          color: accentWeekend ? c.priText : (muted ? c.mute : c.ink),
+          color: red ? c.redDay : (muted ? c.mute : c.ink),
         ),
       ),
     );
@@ -1494,7 +1495,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   fontWeight: isToday || isSelected
                       ? FontWeight.w700
                       : FontWeight.w400,
-                  color: c.ink,
+                  color: st.isRedDay(dayIdx) ? c.redDay : c.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -1946,10 +1947,14 @@ class _HeaderStaticCell extends StatelessWidget {
     super.key,
     required this.width,
     required this.label,
+    this.red = false,
   });
 
   final double width;
   final String label;
+
+  /// 빨간 요일(플래너 디자인 설정)
+  final bool red;
 
   @override
   Widget build(BuildContext context) {
@@ -1962,7 +1967,11 @@ class _HeaderStaticCell extends StatelessWidget {
         color: c.surf,
         border: Border(right: BorderSide(color: c.line)),
       ),
-      child: Text(label, style: TextStyle(fontSize: 11.5, color: c.mute)),
+      child: Text(
+        label,
+        maxLines: 1,
+        style: TextStyle(fontSize: 11.5, color: red ? c.redDay : c.mute),
+      ),
     );
   }
 }

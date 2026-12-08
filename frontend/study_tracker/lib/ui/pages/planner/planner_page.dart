@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../app/router/app_page.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
@@ -336,6 +338,26 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                   ],
                 ),
               ),
+              // 디자인 설정(트래커의 비주얼 설정 버튼과 같은 팔레트 아이콘)
+              Tooltip(
+                message: '디자인 설정',
+                child: InkWell(
+                  key: const ValueKey('planner_design'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => context.push(AppPage.plannerDesign.path),
+                  child: Container(
+                    width: 42,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: c.line, width: 1.5),
+                    ),
+                    child: Icon(LucideIcons.palette, size: 19, color: c.mute),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
               // 오늘 버튼
               InkWell(
                 borderRadius: BorderRadius.circular(12),

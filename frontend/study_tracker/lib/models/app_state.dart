@@ -9,6 +9,7 @@ import 'day_window.dart';
 import 'node_lifecycle.dart';
 import 'node_tree.dart';
 import 'pomodoro_color_pair.dart';
+import 'red_days.dart';
 
 class AppState {
   AppState({
@@ -39,6 +40,7 @@ class AppState {
     required this.weekStartDay,
     required this.dayStartTime,
     this.pastDayStarts = const [],
+    this.redDays = const RedDaySettings(),
     required this.pushReviewEnabled,
     required this.pushRoutineEnabled,
     required this.calendarViewMode,
@@ -163,7 +165,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 24;
+  static const schemaVersion = 25;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -216,6 +218,12 @@ class AppState {
 
   /// 예전 하루 시작 시각들(바꾼 순서대로). [dayOf]가 기록마다 그때 값을 쓴다.
   final List<DayStartSpan> pastDayStarts;
+
+  /// 빨간 날 표시(플래너 디자인 설정)
+  final RedDaySettings redDays;
+
+  /// 하루 [day]를 빨간 날로 칠하는가(∞ 보기·모든 캘린더 공통)
+  bool isRedDay(int day) => redDays.isRed(day, null);
 
   /// [epochMs] 순간에 쓰던 하루 시작 시각
   String dayStartAt(int epochMs) {
@@ -624,6 +632,7 @@ class AppState {
     int? weekStartDay,
     String? dayStartTime,
     List<DayStartSpan>? pastDayStarts,
+    RedDaySettings? redDays,
     bool? pushReviewEnabled,
     bool? pushRoutineEnabled,
     CalendarViewMode? calendarViewMode,
@@ -726,6 +735,7 @@ class AppState {
       weekStartDay: weekStartDay ?? this.weekStartDay,
       dayStartTime: dayStartTime ?? this.dayStartTime,
       pastDayStarts: pastDayStarts ?? this.pastDayStarts,
+      redDays: redDays ?? this.redDays,
       pushReviewEnabled: pushReviewEnabled ?? this.pushReviewEnabled,
       pushRoutineEnabled: pushRoutineEnabled ?? this.pushRoutineEnabled,
       calendarViewMode: calendarViewMode ?? this.calendarViewMode,
@@ -822,6 +832,7 @@ class AppState {
     'weekStartDay': weekStartDay,
     'dayStartTime': dayStartTime,
     'pastDayStarts': [for (final s in pastDayStarts) s.toJson()],
+    'redDays': redDays.toJson(),
     'pushReviewEnabled': pushReviewEnabled,
     'pushRoutineEnabled': pushRoutineEnabled,
     'infiniteUnit': infiniteUnit.key,
@@ -923,6 +934,11 @@ class AppState {
         for (final s in (j['pastDayStarts'] as List?) ?? const [])
           DayStartSpan.fromJson(Map<String, dynamic>.from(s as Map)),
       ],
+      redDays: j['redDays'] is Map
+          ? RedDaySettings.fromJson(
+              Map<String, dynamic>.from(j['redDays'] as Map),
+            )
+          : redDays,
       pushReviewEnabled: (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
       pushRoutineEnabled:
           (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,

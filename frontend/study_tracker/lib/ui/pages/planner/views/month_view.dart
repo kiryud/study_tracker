@@ -62,14 +62,21 @@ class MonthGridView extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              for (final wd in StudyDateUtils.weekdaysFrom(st.weekStartDay))
+              for (final (k, wd) in StudyDateUtils.weekdaysFrom(
+                st.weekStartDay,
+              ).indexed)
                 Expanded(
                   child: Text(
                     wd,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: c.mute),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: st.redDays.redWeekday((st.weekStartDay + k) % 7)
+                          ? c.redDay
+                          : c.mute,
+                    ),
                   ),
                 ),
             ],
@@ -196,7 +203,11 @@ class MonthGridView extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: isToday ? FontWeight.w700 : null,
-                        color: isToday ? c.onPri : (inMonth ? c.ink : c.mute),
+                        color: isToday
+                            ? c.onPri
+                            : st.isRedDay(d)
+                            ? c.redDay.withValues(alpha: inMonth ? 1 : 0.5)
+                            : (inMonth ? c.ink : c.mute),
                       ),
                     ),
                   ),
