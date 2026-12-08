@@ -1,6 +1,7 @@
 // 감사(spec/audit_gemini_1207.md) 5단계: 데이터 정합성 재현 테스트
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/inbox.dart';
@@ -20,6 +21,17 @@ void main() {
       await AppHarness.settle(t);
       await t.tap(find.text('구조 편집').first);
       await AppHarness.settle(t);
+      // 트리는 영역만 펼쳐 열린다: 중간 노드까지 경로를 펼친다
+      for (final a in h.st.tree.ancestors(mid).skip(1)) {
+        if (a.id == mid) break;
+        await t.tap(
+          find.descendant(
+            of: find.byKey(ValueKey('timer_row_${a.id}')),
+            matching: find.byIcon(LucideIcons.chevronRight),
+          ),
+        );
+        await AppHarness.settle(t);
+      }
       expect(find.byKey(ValueKey('timer_row_$mid')), findsOneWidget);
 
       h.n.setNodeTimer(nodeId: mid, focusMin: 45, breakMin: 9);

@@ -17,6 +17,7 @@ import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../widget/common/node_color.dart';
+import 'views/tree_row.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -56,110 +57,97 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
-    final isPhone = context.bodyWindowSize.isCompact;
 
-    if (isPhone && _selectedNodeOrGateId != null && _mode == 'graph') {
-      return _buildNodeDetailPanel(c, st, isPhone: true);
+    // 노드 상세는 모든 크기에서 본문 자리에 열고 '그래프로 돌아가기'로 닫는다
+    // (오른쪽에 늘 붙어 있던 상세 영역은 issues_1208 C로 삭제).
+    if (_selectedNodeOrGateId != null && _mode == 'graph') {
+      return _buildNodeDetailPanel(c, st);
     }
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-                // 보기 전환 + 경로는 한 줄. 좁으면 경로 글자가 말줄임.
-                child: LayoutBuilder(
-                  builder: (context, cons) => Row(
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: cons.maxWidth * 0.6,
-                        ),
-                        child: SegmentedButton<String>(
-                          showSelectedIcon: false,
-                          style: const ButtonStyle(
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          segments: const [
-                            ButtonSegment(
-                              value: 'graph',
-                              label: Text(
-                                '목표 그래프',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            ButtonSegment(
-                              value: 'tree',
-                              label: Text(
-                                '구조 편집',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                          selected: {_mode},
-                          onSelectionChanged: (s) => setState(() {
-                            _mode = s.first;
-                            _selectedNodeOrGateId = null;
-                          }),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+          // 보기 전환 + 경로는 한 줄. 좁으면 경로 글자가 말줄임.
+          child: LayoutBuilder(
+            builder: (context, cons) => Row(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: cons.maxWidth * 0.6),
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    style: const ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    segments: const [
+                      ButtonSegment(
+                        value: 'graph',
+                        label: Text(
+                          '목표 그래프',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (_mode == 'graph') ...[
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: TextButton(
-                                  onPressed: () => setState(() {
-                                    _zoomedNodeId = null;
-                                    _selectedNodeOrGateId = null;
-                                  }),
-                                  child: Text(
-                                    _graphRootName(st),
-                                    key: const ValueKey('goal_crumb_root'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  _zoomedNodeId != null
-                                      ? '${_zoomCrumb(st)} (2층 해야 할 일)'
-                                      : '› 1층 학습 대상',
-                                  key: const ValueKey('goal_crumb_rest'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 13, color: c.mute),
-                                ),
-                              ),
-                            ],
+                      ButtonSegment(
+                        value: 'tree',
+                        label: Text(
+                          '구조 편집',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                    selected: {_mode},
+                    onSelectionChanged: (s) => setState(() {
+                      _mode = s.first;
+                      _selectedNodeOrGateId = null;
+                    }),
+                  ),
+                ),
+                if (_mode == 'graph') ...[
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: TextButton(
+                            onPressed: () => setState(() {
+                              _zoomedNodeId = null;
+                              _selectedNodeOrGateId = null;
+                            }),
+                            child: Text(
+                              _graphRootName(st),
+                              key: const ValueKey('goal_crumb_root'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        Flexible(
+                          child: Text(
+                            _zoomedNodeId != null
+                                ? '${_zoomCrumb(st)} (2층 해야 할 일)'
+                                : '› 1층 학습 대상',
+                            key: const ValueKey('goal_crumb_rest'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13, color: c.mute),
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              Expanded(
-                child: _mode == 'graph'
-                    ? _buildGoalGraphCanvas(c, st)
-                    : _buildStructureEditor(c, st),
-              ),
-            ],
+                ],
+              ],
+            ),
           ),
         ),
-        if (!isPhone && _mode == 'graph')
-          SizedBox(
-            // 본문 폭의 40%, 260~330
-            width: (context.bodyWidth * 0.4).clamp(260.0, 330.0),
-            child: _buildNodeDetailPanel(c, st, isPhone: false),
-          ),
+        Expanded(
+          child: _mode == 'graph'
+              ? _buildGoalGraphCanvas(c, st)
+              : _buildStructureEditor(c, st),
+        ),
       ],
     );
   }
@@ -392,8 +380,6 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
 
   /// 구조 편집 + 영역 드래그 우선순위 + 노드별 타이머 집중·휴식 시간 상속 설정
   Widget _buildStructureEditor(AppColors c, AppState st) {
-    final notifier = ref.read(appStateProvider.notifier);
-    final timerSvc = ref.watch(timerServiceProvider);
     final curPeriod = st.priorityAtDay(st.todayIndex);
     // 트리 루트 전부(새로 만든 영역 포함), 그날 우선순위 순서
     final roots = st.areaRootsAt(st.todayIndex);
@@ -439,178 +425,209 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           ),
         ),
         const SizedBox(height: 10),
-        ReorderableListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: roots.length,
-          onReorder: notifier.reorderAreaPriorityInCurrentPeriod,
-          itemBuilder: (ctx, idx) {
-            final root = roots[idx];
-            final areaName = root.name;
-            final areaTimer = root.timer;
-            // 영역 아래 모든 노드(중간 노드 포함, 트리 순서)
-            final below = <TreeNode>[];
-            void walk(String pid) {
-              for (final k in st.tree.kidsOf(pid)) {
-                below.add(k);
-                walk(k.id);
-              }
-            }
-
-            walk(root.id);
-
-            return Container(
-              key: ValueKey('area_${root.id}'),
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: c.bg,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: c.line),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.surf,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(13),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(LucideIcons.gripVertical, size: 18, color: c.mute),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: areaColorOf(st, areaName),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            areaName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: c.ink,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '우선순위 ${idx + 1}',
-                          maxLines: 1,
-                          style: TextStyle(fontSize: 12, color: c.mute),
-                        ),
-                        const Spacer(),
-                        Flexible(
-                          child: TextButton(
-                            onPressed: () => _openTimerOverrideDialog(
-                              context,
-                              title: '$areaName 영역 타이머 기본값',
-                              initialFocus:
-                                  areaTimer?.focusMin ?? st.defaultFocusMin,
-                              initialBreak:
-                                  areaTimer?.breakMin ?? st.defaultBreakMin,
-                              isOverridden: areaTimer != null,
-                              resetLabel: '전체 설정 기본값 따르기',
-                              onSave: (f, b) => notifier.setNodeTimer(
-                                nodeId: root.id,
-                                focusMin: f,
-                                breakMin: b,
-                              ),
-                              onReset: () => notifier.resetNodeTimer(root.id),
-                            ),
-                            child: Text(
-                              areaTimer != null
-                                  ? '${areaTimer.focusMin}/${areaTimer.breakMin}분 (직접)'
-                                  : '타이머 기본값 상속',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  for (final node in below)
-                    Builder(
-                      builder: (_) {
-                        final (effF, effB, src) = timerSvc.resolveFocusBreak(
-                          nodeId: node.id,
-                          tree: st.tree,
-                          defaultFocusMin: st.defaultFocusMin,
-                          defaultBreakMin: st.defaultBreakMin,
-                        );
-                        final own = node.timer != null;
-                        return Container(
-                          key: ValueKey('timer_row_${node.id}'),
-                          padding: const EdgeInsets.fromLTRB(34, 6, 12, 6),
-                          decoration: BoxDecoration(
-                            border: Border(top: BorderSide(color: c.line)),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  st.tree.pathOf(node.id, from: root.id),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    color: c.ink,
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                child: TextButton(
-                                  onPressed: () => _openTimerOverrideDialog(
-                                    context,
-                                    title: '${st.tree.pathOf(node.id)} 타이머 시간',
-                                    initialFocus: effF,
-                                    initialBreak: effB,
-                                    isOverridden: own,
-                                    resetLabel: '부모 값 따르기',
-                                    onSave: (f, b) => notifier.setNodeTimer(
-                                      nodeId: node.id,
-                                      focusMin: f,
-                                      breakMin: b,
-                                    ),
-                                    onReset: () =>
-                                        notifier.resetNodeTimer(node.id),
-                                  ),
-                                  child: Text(
-                                    '$effF/$effB분 · ${own ? '직접 고침' : src}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: own ? c.priText : c.mute,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
+        _treeLevel(c, st, null, 0, roots),
       ],
     );
+  }
+
+  /// 펼침 상태: 영역(깊이 0)은 처음에 펼침, 그 아래는 접힘. 누르면 뒤집는다.
+  final Set<String> _flipped = {};
+  bool _isOpen(String id, int depth) => (depth == 0) != _flipped.contains(id);
+
+  /// 같은 부모 아래 하위 묶음. 손잡이로 끌면 이 묶음 안에서만 순서가 바뀌고,
+  /// 펼친 하위는 부모와 함께 움직인다.
+  Widget _treeLevel(
+    AppColors c,
+    AppState st,
+    String? parentId,
+    int depth,
+    List<TreeNode> kids,
+  ) {
+    final notifier = ref.read(appStateProvider.notifier);
+    return ReorderableListView(
+      key: ValueKey('tree_level_${parentId ?? 'root'}'),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      onReorder: (o, n) => parentId == null
+          ? notifier.reorderAreaPriorityInCurrentPeriod(o, n)
+          : notifier.reorderTreeKids(parentId, o, n),
+      children: [
+        for (final (i, k) in kids.indexed)
+          Column(
+            key: ValueKey('tree_${k.id}'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _treeRow(c, st, k, i, depth),
+              if (st.tree.kidsOf(k.id) case final sub
+                  when sub.isNotEmpty && _isOpen(k.id, depth))
+                _treeLevel(c, st, k.id, depth + 1, sub),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _treeRow(
+    AppColors c,
+    AppState st,
+    TreeNode node,
+    int index,
+    int depth,
+  ) {
+    final notifier = ref.read(appStateProvider.notifier);
+    final timerSvc = ref.watch(timerServiceProvider);
+    final kids = st.tree.kidsOf(node.id);
+    final isArea = node.isRoot;
+    final (effF, effB, src) = timerSvc.resolveFocusBreak(
+      nodeId: node.id,
+      tree: st.tree,
+      defaultFocusMin: st.defaultFocusMin,
+      defaultBreakMin: st.defaultBreakMin,
+    );
+    final own = node.timer != null;
+    final timerText = isArea
+        ? (own ? '$effF/$effB분 (직접)' : '타이머 기본값 상속')
+        : '$effF/$effB분 · ${own ? '직접 고침' : src}';
+
+    return Container(
+      key: ValueKey('timer_row_${node.id}'),
+      margin: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        color: isArea ? c.surf : c.bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: TreeRow(
+        depth: depth,
+        strong: isArea,
+        color: nodeDotColor(st, node.id) ?? AppColors.areaFallback,
+        title: node.name,
+        handle: ReorderableDragStartListener(
+          index: index,
+          child: TreeRow.grip(context),
+        ),
+        expanded: kids.isEmpty ? null : _isOpen(node.id, depth),
+        onToggle: () => setState(() {
+          if (!_flipped.remove(node.id)) _flipped.add(node.id);
+        }),
+        meta: isArea
+            ? '우선순위 ${index + 1}'
+            : (kids.isEmpty ? null : '하위 ${kids.length}'),
+        trailing: [
+          Flexible(
+            flex: 2,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(0, 36),
+              ),
+              onPressed: () => _openTimerOverrideDialog(
+                context,
+                title: isArea
+                    ? '${node.name} 영역 타이머 기본값'
+                    : '${st.tree.pathOf(node.id)} 타이머 시간',
+                initialFocus: effF,
+                initialBreak: effB,
+                isOverridden: own,
+                resetLabel: isArea ? '전체 설정 기본값 따르기' : '부모 값 따르기',
+                onSave: (f, b) => notifier.setNodeTimer(
+                  nodeId: node.id,
+                  focusMin: f,
+                  breakMin: b,
+                ),
+                onReset: () => notifier.resetNodeTimer(node.id),
+              ),
+              child: Text(
+                timerText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: own ? c.priText : c.mute,
+                ),
+              ),
+            ),
+          ),
+          if (!isArea)
+            PopupMenuButton<String>(
+              key: ValueKey('tree_more_${node.id}'),
+              icon: Icon(LucideIcons.ellipsis, size: 16, color: c.mute),
+              padding: EdgeInsets.zero,
+              onSelected: (_) => _moveNode(st, node),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'move',
+                  child: Text(
+                    '옮기기',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            )
+          else
+            const SizedBox(width: 40),
+        ],
+      ),
+    );
+  }
+
+  /// ⋯ → 옮기기: 고르기 창에서 새 부모를 고르고, 재분류할지 묻는다
+  /// (목업 TreeEdit). 기록은 노드를 가리키므로 지난 기록도 새 경로로 보인다.
+  Future<void> _moveNode(AppState st, TreeNode node) async {
+    final notifier = ref.read(appStateProvider.notifier);
+    final picked = await showNodePickerSheet(
+      context,
+      title: '${node.name} 옮길 곳',
+      verb: '이 아래로 옮기기',
+      allowPlanLink: false,
+    );
+    final to = picked?.nodeId;
+    if (to == null || !mounted) return;
+    final tree = ref.read(appStateProvider).tree;
+    if (to == node.id || tree.isDescendant(to, node.id)) {
+      context.showAppSnackBar('자기 자신이나 자기 하위로는 옮길 수 없어요.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          '${node.name} → ${tree.pathOf(to)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 17),
+        ),
+        content: const AllowWrap(child: Text('지난 기록까지 새 경로로')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(
+              '취소',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(
+              '재분류',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final r = notifier.moveTreeNode(node.id, to);
+    context.showAppSnackBar(switch (r) {
+      NodeMoved() => '재분류했어요. 지난 기록도 새 경로로 바뀌었어요.',
+      NodeMoveBlocked(reason: .outsideParentPeriod) => '옮길 곳의 기간 밖이라 옮길 수 없어요.',
+      NodeMoveBlocked(reason: .intoItself) => '자기 자신이나 자기 하위로는 옮길 수 없어요.',
+      NodeMoveBlocked() => '옮기지 않았어요.',
+    });
   }
 
   Future<void> _openTimerOverrideDialog(
@@ -735,58 +752,34 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     );
   }
 
-  Widget _buildNodeDetailPanel(
-    AppColors c,
-    AppState st, {
-    required bool isPhone,
-  }) {
+  Widget _buildNodeDetailPanel(AppColors c, AppState st) {
     final notifier = ref.read(appStateProvider.notifier);
-    final id = _selectedNodeOrGateId;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surf,
-        border: isPhone ? null : Border(left: BorderSide(color: c.line)),
-      ),
-      child: id == null
-          ? Padding(
-              padding: const EdgeInsets.all(20),
-              child: AllowWrap(
-                child: Text(
-                  '노드나 "n개 중 k개" 문을 누르면 상세가 열려요. 완료 표시는 노드 상세에서만 할 수 있어요.',
-                  style: TextStyle(fontSize: 13.5, color: c.mute, height: 1.5),
-                ),
-              ),
-            )
-          : st.goalGates.containsKey(id)
-          ? _buildGateDetail(c, st, st.goalGates[id]!, isPhone)
-          : _buildGoalNodeDetail(c, st, st.goalNodes[id]!, notifier, isPhone),
+    final id = _selectedNodeOrGateId!;
+    return ColoredBox(
+      color: c.surf,
+      child: st.goalGates.containsKey(id)
+          ? _buildGateDetail(c, st, st.goalGates[id]!)
+          : _buildGoalNodeDetail(c, st, st.goalNodes[id]!, notifier),
     );
   }
 
-  Widget _buildGateDetail(
-    AppColors c,
-    AppState st,
-    SequenceGate g,
-    bool isPhone,
-  ) {
+  Widget _buildGateDetail(AppColors c, AppState st, SequenceGate g) {
     final cnt = gateFulfilledCount(st, g);
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 56),
       children: [
-        if (isPhone)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _selectedNodeOrGateId = null),
-              icon: const Icon(LucideIcons.chevronLeft, size: 16),
-              label: const Text(
-                '그래프로 돌아가기',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _selectedNodeOrGateId = null),
+            icon: const Icon(LucideIcons.chevronLeft, size: 16),
+            label: const Text(
+              '그래프로 돌아가기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+        ),
         Text(
           '선행 조건',
           style: TextStyle(fontSize: 12, color: c.mute),
@@ -827,25 +820,23 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     AppState st,
     GoalNode node,
     AppStateNotifier notifier,
-    bool isPhone,
   ) {
     final full = node.isProgressFull;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 56),
       children: [
-        if (isPhone)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _selectedNodeOrGateId = null),
-              icon: const Icon(LucideIcons.chevronLeft, size: 16),
-              label: const Text(
-                '그래프로 돌아가기',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _selectedNodeOrGateId = null),
+            icon: const Icon(LucideIcons.chevronLeft, size: 16),
+            label: const Text(
+              '그래프로 돌아가기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+        ),
         Text(
           '${node.layer}층 · ${node.path}',
           style: TextStyle(fontSize: 12, color: c.mute),
@@ -1130,115 +1121,67 @@ class _GoalGraphEdgesPainter extends CustomPainter {
 }
 
 /// 플래너 서브: 기간 템플릿 뷰
-class PeriodTemplatesView extends ConsumerWidget {
+class PeriodTemplatesView extends ConsumerStatefulWidget {
   const PeriodTemplatesView({super.key, required this.onAddTemplate});
 
   final VoidCallback onAddTemplate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PeriodTemplatesView> createState() =>
+      _PeriodTemplatesViewState();
+}
+
+/// 기간 템플릿 목록: 구조 편집과 같은 줄([TreeRow])에 템플릿마다 한 줄,
+/// 펼치면 기간·요일별 한 주·경고가 색 점 자리에 맞춰 들여 나온다.
+class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
+  final Set<String> _folded = {};
+
+  /// 펼친 내용은 색 점 자리에서 시작(TreeRow 왼쪽 여백 + 손잡이 + 화살표)
+  static const double _bodyInset =
+      6 + TreeRow.handleWidth + TreeRow.toggleWidth;
+
+  static String _status(PeriodTemplate t, int today) =>
+      t.endDay < today ? '끝남' : (t.startDay > today ? '시작 전' : '적용 중');
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
 
     return Stack(
       children: [
         ListView(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 88),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
           children: [
             for (final t in st.templates)
-              Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: c.bg,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: c.line),
-                ),
+              Padding(
+                key: ValueKey('tpl_${t.id}'),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      t.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: c.ink,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.surf,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      t.periodText,
-                      style: TextStyle(fontSize: 13, color: c.mute),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        for (int k = 0; k < 7; k++) ...[
-                          if (k > 0) const SizedBox(width: 4),
-                          Expanded(
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 54),
-                              padding: const EdgeInsets.all(5),
-                              decoration: BoxDecoration(
-                                color: c.surf,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    StudyDateUtils.weekdaysKo[k],
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: c.ink,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  if (k < t.days.length && t.days[k].isNotEmpty)
-                                    Container(
-                                      margin: const EdgeInsets.only(top: 4),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.parseHex(
-                                          t.colorHex,
-                                        ).withValues(alpha: 0.2),
-                                        borderRadius: BorderRadius.circular(3),
-                                      ),
-                                      child: Text(
-                                        t.days[k],
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 9.5,
-                                          color: c.ink,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (t.warning.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        t.warning,
-                        style: TextStyle(fontSize: 12.5, color: c.amber),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: TreeRow(
+                        depth: 0,
+                        strong: true,
+                        color: AppColors.parseHex(t.colorHex),
+                        title: t.name,
+                        meta: _status(t, st.todayIndex),
+                        expanded: !_folded.contains(t.id),
+                        onToggle: () => setState(() {
+                          if (!_folded.remove(t.id)) _folded.add(t.id);
+                        }),
                       ),
-                    ],
+                    ),
+                    if (!_folded.contains(t.id))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(_bodyInset, 6, 8, 4),
+                        child: _templateBody(c, t),
+                      ),
                   ],
                 ),
               ),
@@ -1255,7 +1198,7 @@ class PeriodTemplatesView extends ConsumerWidget {
           right: 18,
           bottom: 56,
           child: FloatingActionButton.extended(
-            onPressed: onAddTemplate,
+            onPressed: widget.onAddTemplate,
             backgroundColor: c.priC,
             foregroundColor: c.priText,
             icon: const Icon(LucideIcons.plus, size: 18),
@@ -1266,6 +1209,83 @@ class PeriodTemplatesView extends ConsumerWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  /// 펼친 템플릿: 기간 · 요일별 한 주 · 경고
+  Widget _templateBody(AppColors c, PeriodTemplate t) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          t.periodText,
+          style: TextStyle(fontSize: 13, color: c.mute),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (int k = 0; k < 7; k++) ...[
+              if (k > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 54),
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: c.surf,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        StudyDateUtils.weekdaysKo[k],
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: c.ink,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (k < t.days.length && t.days[k].isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.parseHex(
+                              t.colorHex,
+                            ).withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            t.days[k],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 9.5, color: c.ink),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (t.warning.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            t.warning,
+            style: TextStyle(fontSize: 12.5, color: c.amber),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ],
     );
   }

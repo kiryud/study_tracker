@@ -12,7 +12,7 @@ Future<void> _openStructure(AppHarness h) async {
   await AppHarness.settle(h.t);
 }
 
-Finder _areaRow(TreeNode root) => find.byKey(ValueKey('area_${root.id}'));
+Finder _areaRow(TreeNode root) => find.byKey(ValueKey('timer_row_${root.id}'));
 
 void main() {
   group('#9 구조 편집은 트리 루트를 그린다', () {

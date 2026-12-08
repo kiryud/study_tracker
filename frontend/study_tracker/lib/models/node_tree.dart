@@ -190,6 +190,40 @@ class PeriodExceedsParent extends PeriodChange {
   final InheritedPeriod parent;
 }
 
+/// 노드 옮기기(부모 바꾸기) 결과
+sealed class NodeMove {
+  const NodeMove();
+}
+
+/// 옮겨짐
+class NodeMoved extends NodeMove {
+  const NodeMoved(this.nodes);
+  final List<TreeNode> nodes;
+}
+
+/// 옮길 수 없는 까닭
+enum NodeMoveBlock {
+  /// 영역(루트)은 부모 아래로 옮기지 않는다. 영역 순서는 끌어서 바꾼다.
+  isArea,
+
+  /// 자기 자신이나 자기 하위 아래로
+  intoItself,
+
+  /// 이미 그 부모 아래
+  sameParent,
+
+  /// 옮길 노드나 새 부모가 없음
+  missing,
+
+  /// 노드(또는 하위)의 기간이 새 부모가 따르는 기간 밖
+  outsideParentPeriod,
+}
+
+class NodeMoveBlocked extends NodeMove {
+  const NodeMoveBlocked(this.reason);
+  final NodeMoveBlock reason;
+}
+
 /// 트리 조회·기간 계산. 노드 목록에서 만들고 바꾸지 않는다.
 class NodeTree {
   NodeTree(this.nodes)
@@ -336,6 +370,48 @@ class NodeTree {
       for (final k in kidsOf(r.id))
         if (k.ownPeriod case final p?) (s: p.s, e: p.e, id: k.id),
     ]..sort((a, b) => a.s.compareTo(b.s));
+  }
+
+  // ── 구조 바꾸기 ──
+
+  /// [parentId] 아래 하위(숨기지 않은 것) 중 [oldIndex]를 [newIndex] 자리로
+  /// (ReorderableListView 규칙: 뒤로 옮기면 [newIndex]는 빼기 전 기준).
+  List<TreeNode> reorderKids(String? parentId, int oldIndex, int newIndex) {
+    final ids = [for (final k in kidsOf(parentId)) k.id];
+    if (oldIndex < 0 || oldIndex >= ids.length) return nodes;
+    final to = (newIndex > oldIndex ? newIndex - 1 : newIndex).clamp(
+      0,
+      ids.length - 1,
+    );
+    ids.insert(to, ids.removeAt(oldIndex));
+    return withKidsOrder(parentId, ids);
+  }
+
+  /// [id]를 [newParentId] 아래 맨 끝으로 옮긴다(재분류: 기록은 노드 id를
+  /// 가리키므로 지난 기록도 새 경로로 보인다).
+  NodeMove moveUnder(String id, String newParentId) {
+    final n = nodeOf(id);
+    if (n == null || !contains(newParentId)) {
+      return const NodeMoveBlocked(.missing);
+    }
+    if (n.isRoot) return const NodeMoveBlocked(.isArea);
+    if (isDescendant(newParentId, id)) {
+      return const NodeMoveBlocked(.intoItself);
+    }
+    if (n.parentId == newParentId) return const NodeMoveBlocked(.sameParent);
+    final pp = effectivePeriod(newParentId);
+    if (pp != null) {
+      for (final x in [n, ...descendants(id)]) {
+        if (x.ownPeriod case final p? when p.s < pp.s || p.e > pp.e) {
+          return const NodeMoveBlocked(.outsideParentPeriod);
+        }
+      }
+    }
+    final order =
+        allKidsOf(newParentId).fold(-1, (m, k) => math.max(m, k.order)) + 1;
+    return NodeMoved(
+      _replace({id: n.copyWith(parentId: newParentId, order: order)}),
+    );
   }
 
   // ── 기간 바꾸기 (목업 PeriodBox의 apply / widen / clamp) ──

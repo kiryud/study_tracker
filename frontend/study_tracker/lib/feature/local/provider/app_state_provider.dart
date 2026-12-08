@@ -808,6 +808,25 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 구조 편집: [parentId] 아래 하위 순서 바꾸기(영역 루트는
+  /// [reorderAreaPriorityInCurrentPeriod])
+  void reorderTreeKids(String parentId, int oldIndex, int newIndex) {
+    state = state.copyWith(
+      nodes: state.tree.reorderKids(parentId, oldIndex, newIndex),
+    );
+    _persist();
+  }
+
+  /// 구조 편집: [nodeId]를 [newParentId] 아래로 옮긴다(재분류)
+  NodeMove moveTreeNode(String nodeId, String newParentId) {
+    final r = state.tree.moveUnder(nodeId, newParentId);
+    if (r case NodeMoved(:final nodes)) {
+      state = state.copyWith(nodes: nodes);
+      _persist();
+    }
+    return r;
+  }
+
   /// 노드 [nodeId]의 타이머 시간을 직접 정함(직접 고치지 않은 자손은 이 값을 따름)
   void setNodeTimer({
     required String nodeId,

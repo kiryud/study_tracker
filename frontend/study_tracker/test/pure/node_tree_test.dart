@@ -157,6 +157,61 @@ void main() {
     });
   });
 
+  group('구조 바꾸기(구조 편집)', () {
+    test('같은 부모 안 순서 바꾸기: 뒤로·앞으로, 다른 부모는 그대로', () {
+      final t = _tree();
+      final back = NodeTree(t.reorderKids('y', 0, 2));
+      expect(back.kidsOf('y').map((n) => n.id), ['sub2', 'sub']);
+      final front = NodeTree(back.reorderKids('y', 1, 0));
+      expect(front.kidsOf('y').map((n) => n.id), ['sub', 'sub2']);
+      expect(back.kidsOf('sub').map((n) => n.id), ['leaf']);
+      expect(back.roots.map((n) => n.id), ['A:수능', 'A:운동']);
+      // 범위 밖 번호는 그대로
+      expect(t.reorderKids('y', 5, 0), same(t.nodes));
+    });
+
+    test('중간 노드를 다른 부모 아래 끝으로: 하위도 따라온다', () {
+      final t = _tree();
+      final r = t.moveUnder('sub', 'sub2');
+      expect(r, isA<NodeMoved>());
+      final m = NodeTree((r as NodeMoved).nodes);
+      expect(m.kidsOf('y').map((n) => n.id), ['sub2']);
+      expect(m.kidsOf('sub2').map((n) => n.id), ['sub']);
+      expect(m.pathOf('leaf'), '수능 › 28학년도 › 국어 › 수학 › 개념');
+    });
+
+    test('옮길 수 없는 까닭', () {
+      final t = _tree();
+      NodeMoveBlock? why(String id, String to) => switch (t.moveUnder(id, to)) {
+        NodeMoveBlocked(:final reason) => reason,
+        NodeMoved() => null,
+      };
+      expect(why('A:수능', 'gym'), NodeMoveBlock.isArea);
+      expect(why('y', 'leaf'), NodeMoveBlock.intoItself);
+      expect(why('sub', 'sub'), NodeMoveBlock.intoItself);
+      expect(why('sub', 'y'), NodeMoveBlock.sameParent);
+      expect(why('sub', '없음'), NodeMoveBlock.missing);
+      // 자기 기간(120~150)이 있는 노드를 기간 없는 영역으로는 옮길 수 있고,
+      expect(why('sub2', 'A:운동'), isNull);
+      // 기간이 좁은 곳(120~150) 아래로 기간 넓은(100~199) 노드는 못 옮긴다
+      final narrow = NodeTree([
+        ...t.nodes,
+        const TreeNode(
+          id: 'z',
+          parentId: 'A:운동',
+          name: '넓음',
+          order: 5,
+          startDay: 100,
+          endDay: 199,
+        ),
+      ]);
+      expect(
+        (narrow.moveUnder('z', 'sub2') as NodeMoveBlocked).reason,
+        NodeMoveBlock.outsideParentPeriod,
+      );
+    });
+  });
+
   group('하위 밖 경고', () {
     test('자기 기간 밖의 하위 노드를 알려 줌', () {
       final r = _tree().setPeriod('y', (s: 100, e: 140)) as PeriodApplied;
