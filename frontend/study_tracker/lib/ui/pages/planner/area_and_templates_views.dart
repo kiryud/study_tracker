@@ -15,6 +15,7 @@ import '../../../models/node_tree.dart';
 import '../../../models/inbox.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../widget/common/node_color.dart';
 import 'views/tree_row.dart';
@@ -255,106 +256,131 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                           final pr = n.total > 0
                               ? (n.done / n.total).clamp(0.0, 1.0)
                               : 0.0;
+                          final selected = _selectedNodeOrGateId == n.id;
+                          // 선행 미충족은 끊은 선, 다른 1층의 2층은 점선 테두리(목업)
+                          final borderStyle = selected
+                              ? null
+                              : locked
+                              ? _GoalBorder.dashed
+                              : n.isExternal
+                              ? _GoalBorder.dotted
+                              : null;
                           return Opacity(
-                            opacity: (locked || n.isExternal) ? 0.6 : 1.0,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () =>
-                                  setState(() => _selectedNodeOrGateId = n.id),
-                              child: Container(
-                                padding: const EdgeInsets.all(9),
-                                decoration: BoxDecoration(
-                                  color: c.bg,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: _selectedNodeOrGateId == n.id
-                                        ? c.ink
-                                        : (n.completed ? c.ok : c.line),
-                                    width: _selectedNodeOrGateId == n.id
-                                        ? 2
-                                        : 1.5,
-                                  ),
+                            opacity: locked
+                                ? 0.55
+                                : n.isExternal
+                                ? 0.6
+                                : 1.0,
+                            child: CustomPaint(
+                              foregroundPainter: borderStyle == null
+                                  ? null
+                                  : _GoalBorderPainter(
+                                      borderStyle,
+                                      n.completed ? c.ok : c.mute,
+                                    ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => setState(
+                                  () => _selectedNodeOrGateId = n.id,
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      n.path,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        color: c.faint,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${n.completed ? '✓ ' : ''}${n.title}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: c.ink,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(2),
-                                      child: LinearProgressIndicator(
-                                        minHeight: 4,
-                                        value: pr,
-                                        backgroundColor: c.surf2,
-                                        color: n.completed ? c.ok : c.pri,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          '${n.done}/${n.total}${n.unit}',
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            color: c.mute,
+                                child: Container(
+                                  padding: const EdgeInsets.all(9),
+                                  decoration: BoxDecoration(
+                                    color: c.bg,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: borderStyle != null
+                                        ? null
+                                        : Border.all(
+                                            color: selected
+                                                ? c.ink
+                                                : (n.completed ? c.ok : c.line),
+                                            width: selected ? 2 : 1.5,
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        n.path,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          color: c.faint,
                                         ),
-                                        Text(
-                                          locked
-                                              ? '선행 미충족'
-                                              : '${(pr * 100).round()}%',
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            color: c.mute,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        '${n.completed ? '✓ ' : ''}${n.title}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: c.ink,
                                         ),
-                                      ],
-                                    ),
-                                    if (n.zoom)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: GestureDetector(
-                                          onTap: () => setState(() {
-                                            _zoomedNodeId = n.id;
-                                            _selectedNodeOrGateId = null;
-                                          }),
-                                          child: Text(
-                                            '2층 해야 할 일 보기 →',
+                                      ),
+                                      const SizedBox(height: 5),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(2),
+                                        child: LinearProgressIndicator(
+                                          minHeight: 4,
+                                          value: pr,
+                                          backgroundColor: c.surf2,
+                                          color: n.completed ? c.ok : c.pri,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            '${n.done}/${n.total}${n.unit}',
                                             style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: c.priText,
+                                              fontSize: 10.5,
+                                              color: c.mute,
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                        ),
+                                          Text(
+                                            locked
+                                                ? '선행 미충족'
+                                                : '${(pr * 100).round()}%',
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              color: c.mute,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
                                       ),
-                                  ],
+                                      if (n.zoom)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 4,
+                                          ),
+                                          child: GestureDetector(
+                                            onTap: () => setState(() {
+                                              _zoomedNodeId = n.id;
+                                              _selectedNodeOrGateId = null;
+                                            }),
+                                            child: Text(
+                                              '2층 해야 할 일 보기 →',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: c.priText,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -366,6 +392,65 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               ),
             ),
           ),
+          _goalLegend(c, st, layer, nodes, edges),
+        ],
+      ),
+    );
+  }
+
+  /// 그래프 범례(목업 .gl): 지금 그래프에 있는 것만 보인다. 없으면 줄도 없다.
+  Widget _goalLegend(
+    AppColors c,
+    AppState st,
+    int layer,
+    List<GoalNode> nodes,
+    List<GoalEdge> edges,
+  ) {
+    final hasSeq = edges.any((e) => e.isSequence);
+    final hasRel = edges.any((e) => !e.isSequence);
+    final borderKinds = [
+      if (nodes.any((n) => isGoalNodeLocked(st, n.id, layer))) '선행 미충족',
+      if (nodes.any((n) => n.isExternal)) '다른 1층의 2층',
+    ];
+    if (!hasSeq && !hasRel && borderKinds.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final style = TextStyle(fontSize: 12, color: c.mute);
+    Widget item(String text, {Widget? sample, Key? key}) => Row(
+      key: key,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (sample != null) ...[sample, const SizedBox(width: 5)],
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+      ],
+    );
+    Widget line(Color color, bool dotted) => CustomPaint(
+      size: const Size(22, 2),
+      painter: _LegendLinePainter(color, dotted),
+    );
+    return Padding(
+      key: const ValueKey('goal_legend'),
+      padding: const EdgeInsets.only(top: 10),
+      child: ChipRow(
+        spacing: 14,
+        children: [
+          if (hasSeq)
+            item(
+              '시퀀스 (선행 조건)',
+              key: const ValueKey('goal_legend_seq'),
+              sample: line(c.ink, false),
+            ),
+          if (hasRel)
+            item(
+              '다대다 연결',
+              key: const ValueKey('goal_legend_rel'),
+              sample: line(c.mute, true),
+            ),
+          if (borderKinds.isNotEmpty)
+            item(
+              '점선 테두리: ${borderKinds.join(' / ')}',
+              key: const ValueKey('goal_legend_border'),
+            ),
         ],
       ),
     );
@@ -1413,4 +1498,68 @@ class SpecialListPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 목표 그래프 노드 테두리 모양(선행 미충족: 끊은 선, 다른 1층의 2층: 점선)
+enum _GoalBorder { dashed, dotted }
+
+class _GoalBorderPainter extends CustomPainter {
+  _GoalBorderPainter(this.style, this.color);
+
+  final _GoalBorder style;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const w = 1.5;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(w / 2),
+          const Radius.circular(12),
+        ),
+      );
+    final (dash, gap) = style == _GoalBorder.dashed ? (6.0, 4.0) : (1.5, 3.0);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += dash + gap) {
+        canvas.drawPath(m.extractPath(d, d + dash), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GoalBorderPainter old) =>
+      old.style != style || old.color != color;
+}
+
+/// 범례의 선 견본(실선 또는 점선)
+class _LegendLinePainter extends CustomPainter {
+  _LegendLinePainter(this.color, this.dotted);
+
+  final Color color;
+  final bool dotted;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    final y = size.height / 2;
+    if (!dotted) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      return;
+    }
+    for (var x = 0.0; x < size.width; x += 4) {
+      canvas.drawLine(Offset(x, y), Offset(x + 2, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LegendLinePainter old) =>
+      old.color != color || old.dotted != dotted;
 }

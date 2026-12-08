@@ -13,6 +13,17 @@ void main() {
     h.n.navigateTo(mainTab: .planner, plannerSub: .areas);
     await AppHarness.settle(t);
     expect(find.textContaining('실선 화살표'), findsNothing);
+    // 범례: 그래프에 있는 것만(목업 .gl)
+    final st = h.st;
+    final edges1 = st.goalEdges.where((e) => e.layer == 1);
+    expect(
+      find.byKey(const ValueKey('goal_legend_seq')),
+      edges1.any((e) => e.isSequence) ? findsOneWidget : findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('goal_legend_rel')),
+      edges1.any((e) => !e.isSequence) ? findsOneWidget : findsNothing,
+    );
     final zoom = find.text('2층 해야 할 일 보기 →');
     expect(zoom, findsWidgets, reason: '예시 데이터에 2층이 있는 노드');
     await t.tap(zoom.first);
