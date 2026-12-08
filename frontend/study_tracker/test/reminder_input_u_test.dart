@@ -262,6 +262,19 @@ void main() {
       expect(u.top, g.top);
     });
 
+    testWidgets('요일 7칸은 좁은 폰에서도 한 줄에 모두, 폭이 같음', (t) async {
+      await _open(t, '루틴', size: const Size(320, 700));
+      final rects = [
+        for (var d = 0; d < 7; d++)
+          t.getRect(find.byKey(ValueKey('routine_day_$d'))),
+      ];
+      for (final r in rects) {
+        expect(r.left, greaterThanOrEqualTo(0));
+        expect(r.right, lessThanOrEqualTo(320));
+        expect(r.width, closeTo(rects.first.width, 0.5));
+      }
+    });
+
     testWidgets('요일: 프리셋은 요일을 한 번에, 직접 바꾸면 프리셋 선택이 풀림', (t) async {
       final h = await _open(t, '루틴');
       bool chip(String key) =>

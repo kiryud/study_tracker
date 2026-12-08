@@ -661,26 +661,40 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        ChipRow(
-          spacing: 6,
+        // 요일 7칸은 폭을 똑같이 나눠 한 줄에 모두 보인다(좁은 폰에서도)
+        Row(
           children: [
             for (var k = 0; k < 7; k++)
-              if ((st.weekStartDay + k) % 7 case final d)
-                FilterChip(
-                  key: ValueKey('routine_day_$d'),
-                  showCheckmark: false,
-                  label: Text(StudyDateUtils.weekdaysKo[d], maxLines: 1),
-                  selected: _days.contains(d),
-                  // 요일이 하나도 없으면 루틴이 아니라 마지막 하나는 못 끈다
-                  onSelected: (on) {
-                    if (!on && _days.length == 1) return;
-                    setState(
-                      () => _days = on
-                          ? {..._days, d}
-                          : ({..._days}..remove(d)),
-                    );
-                  },
+              if ((st.weekStartDay + k) % 7 case final d) ...[
+                if (k > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: FilterChip(
+                    key: ValueKey('routine_day_$d'),
+                    showCheckmark: false,
+                    padding: EdgeInsets.zero,
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    label: Center(
+                      child: Text(
+                        StudyDateUtils.weekdaysKo[d],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    selected: _days.contains(d),
+                    // 요일이 하나도 없으면 루틴이 아니라 마지막 하나는 못 끈다
+                    onSelected: (on) {
+                      if (!on && _days.length == 1) return;
+                      setState(
+                        () => _days = on
+                            ? {..._days, d}
+                            : ({..._days}..remove(d)),
+                      );
+                    },
+                  ),
                 ),
+              ],
           ],
         ),
       ],
