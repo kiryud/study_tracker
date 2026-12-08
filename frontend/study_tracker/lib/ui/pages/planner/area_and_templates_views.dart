@@ -18,6 +18,7 @@ import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../widget/common/node_color.dart';
+import '../../widget/common/node_lifecycle_actions.dart';
 import 'views/tree_row.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
@@ -579,6 +580,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
       child: TreeRow(
         depth: depth,
         strong: isArea,
+        dimmed: node.isExpired,
         color: nodeDotColor(st, node.id) ?? AppColors.areaFallback,
         title: node.name,
         handle: ReorderableDragStartListener(
@@ -589,7 +591,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         onToggle: () => setState(() {
           if (!_flipped.remove(node.id)) _flipped.add(node.id);
         }),
-        meta: isArea
+        meta: node.isExpired
+            ? '만료'
+            : isArea
             ? '우선순위 ${index + 1}'
             : (kids.isEmpty ? null : '하위 ${kids.length}'),
         trailing: [
@@ -627,29 +631,35 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               ),
             ),
           ),
-          if (!isArea)
-            PopupMenuButton<String>(
-              key: ValueKey('tree_more_${node.id}'),
-              icon: Icon(LucideIcons.ellipsis, size: 16, color: c.mute),
-              padding: EdgeInsets.zero,
-              onSelected: (_) => _moveNode(st, node),
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'move',
-                  child: Text(
-                    '옮기기',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            )
-          else
-            const SizedBox(width: 40),
+          PopupMenuButton<String>(
+            key: ValueKey('tree_more_${node.id}'),
+            icon: Icon(LucideIcons.ellipsis, size: 16, color: c.mute),
+            padding: EdgeInsets.zero,
+            onSelected: (v) => switch (v) {
+              'move' => _moveNode(st, node),
+              'expire' => expireNodeWithMessage(context, ref, node),
+              'restore' => restoreNodeWithMessage(context, ref, node),
+              _ => confirmDeleteNode(context, ref, node),
+            },
+            itemBuilder: (_) => [
+              if (!isArea && !node.isExpired) _menuItem('move', '옮기기'),
+              node.isExpired
+                  ? _menuItem('restore', '만료 되돌리기')
+                  : _menuItem('expire', '만료'),
+              _menuItem('delete', '삭제'),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  static PopupMenuItem<String> _menuItem(String value, String label) =>
+      PopupMenuItem(
+        key: ValueKey('tree_menu_$value'),
+        value: value,
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      );
 
   /// ⋯ → 옮기기: 고르기 창에서 새 부모를 고르고, 재분류할지 묻는다
   /// (목업 TreeEdit). 기록은 노드를 가리키므로 지난 기록도 새 경로로 보인다.

@@ -52,6 +52,7 @@ void main() {
       final st = _base().copyWith(
         nodes: const [
           TreeNode(
+            createdAtMs: 0,
             id: 'A:영역A',
             parentId: null,
             name: '영역A',
@@ -106,8 +107,14 @@ void main() {
     test('영역 색: 루트 노드의 색, 없으면 기본 색', () {
       final st = _base().copyWith(
         nodes: const [
-          TreeNode(id: 'A:가', parentId: null, name: '가', colorHex: '#AA0000'),
-          TreeNode(id: 'A:나', parentId: null, name: '나'),
+          TreeNode(
+            createdAtMs: 0,
+            id: 'A:가',
+            parentId: null,
+            name: '가',
+            colorHex: '#AA0000',
+          ),
+          TreeNode(createdAtMs: 0, id: 'A:나', parentId: null, name: '나'),
         ],
       );
       expect(areaColorOf(st, '가'), AppColors.parseHex('#AA0000'));

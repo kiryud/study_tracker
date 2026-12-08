@@ -2095,8 +2095,12 @@ class _CreateExamTemplateScreenState
   @override
   Widget build(BuildContext context) {
     final st = ref.watch(appStateProvider);
-    final laneId = _selectedLaneId ?? st.lanes.firstOrNull?.id;
-    final lane = st.laneById(laneId) ?? st.lanes.firstOrNull;
+    final lanes = [
+      for (final l in st.lanes)
+        if (st.isPickableNode(l.id)) l,
+    ];
+    final lane = st.laneById(_selectedLaneId) ?? lanes.firstOrNull;
+    final laneId = lane?.id;
 
     return CustomInputScaffold(
       title: '시험 템플릿 만들기',
@@ -2131,7 +2135,7 @@ class _CreateExamTemplateScreenState
               border: OutlineInputBorder(),
             ),
             items: [
-              for (final l in st.lanes)
+              for (final l in lanes)
                 DropdownMenuItem(value: l.id, child: Text(l.path)),
             ],
             onChanged: (v) => setState(() => _selectedLaneId = v),

@@ -482,7 +482,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       case 'today':
         final todayBars = st.bars
             .where(
-              (b) => b.startDay <= st.todayIndex && b.endDay >= st.todayIndex,
+              (b) =>
+                  b.startDay <= st.todayIndex &&
+                  b.endDay >= st.todayIndex &&
+                  st.shownOn(b.laneId, st.todayIndex),
             )
             .take(2)
             .toList();

@@ -12,11 +12,11 @@ const _day = 700;
 AppState _state() => AppState.initial().copyWith(
   dayStartTime: '04:00',
   nodes: const [
-    TreeNode(id: 'A:a', parentId: null, name: 'a'),
-    TreeNode(id: 'm', parentId: 'A:a', name: 'm', order: 0),
-    TreeNode(id: 'x', parentId: 'm', name: 'x', order: 0),
-    TreeNode(id: 'y', parentId: 'A:a', name: 'y', order: 1),
-    TreeNode(id: 'A:b', parentId: null, name: 'b', order: 1),
+    TreeNode(createdAtMs: 0, id: 'A:a', parentId: null, name: 'a'),
+    TreeNode(createdAtMs: 0, id: 'm', parentId: 'A:a', name: 'm', order: 0),
+    TreeNode(createdAtMs: 0, id: 'x', parentId: 'm', name: 'x', order: 0),
+    TreeNode(createdAtMs: 0, id: 'y', parentId: 'A:a', name: 'y', order: 1),
+    TreeNode(createdAtMs: 0, id: 'A:b', parentId: null, name: 'b', order: 1),
   ],
   bars: const [
     PlanBar(

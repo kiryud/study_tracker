@@ -48,7 +48,7 @@ void main() {
         .dy;
     // 가장 깊은 경로의 줄 아래에 보이는 노드를 하나 더 만든다
     final deepest = h.st.tree.nodes
-        .where((n) => n.inHeader)
+        .where((n) => n.inHeader && !n.isExpired)
         .reduce(
           (a, b) =>
               h.st.tree.ancestors(a.id).length >=

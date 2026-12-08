@@ -19,6 +19,7 @@ class TreeRow extends StatelessWidget {
     this.onTapTitle,
     this.trailing = const [],
     this.strong = false,
+    this.dimmed = false,
   });
 
   /// 한 단계 들여쓰기(목업 22px)
@@ -53,6 +54,9 @@ class TreeRow extends StatelessWidget {
   /// 영역(루트)처럼 굵게
   final bool strong;
 
+  /// 흐리게(만료된 노드)
+  final bool dimmed;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -63,7 +67,7 @@ class TreeRow extends StatelessWidget {
       style: TextStyle(
         fontSize: 14.5,
         fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
-        color: c.ink,
+        color: dimmed ? c.faint : c.ink,
       ),
     );
     return ConstrainedBox(

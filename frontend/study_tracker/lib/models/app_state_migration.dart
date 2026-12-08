@@ -32,6 +32,73 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 21) j = _v20ToV21(j);
   if (version < 22) j = _v21ToV22(j);
   if (version < 23) j = _v22ToV23(j);
+  if (version < 24) j = _v23ToV24(j);
+  return j;
+}
+
+/// v24 전 저장본에는 노드 생성 시각이 없다. 그 전 단계에서 노드를 읽고 만들 때
+/// 넣는 자리값이고, [_v23ToV24]가 모든 노드에 추정값을 다시 채운다.
+const _legacyCreatedAtMs = 0;
+
+TreeNode _legacyNode(Map e) => TreeNode.fromJson({
+  'createdAtMs': _legacyCreatedAtMs,
+  ...Map<String, dynamic>.from(e),
+});
+
+/// 23 → 24: 노드 생성·만료 시각(issues_1208 N-1).
+/// - 생성 시각은 그 전에 저장한 적이 없으므로 모든 노드에 추정값을 넣고
+///   createdAtEstimated를 켠다. 추정값 = 그 노드(자손 포함)의 가장 이른 기록
+///   시각(타이머 기록 시작, 플래너 기록 시작), 노드 자기 기간 시작일의 하루
+///   시작 시각, 마이그레이션 시각 중 가장 이른 값.
+/// - 만료 시각은 비워 둔다(숨긴 노드도 그대로: 숨김과 만료는 다른 뜻). 기간이
+///   지난 노드의 자동 만료는 앱이 켜질 때 계산해 기록한다.
+Map<String, dynamic> _v23ToV24(Map<String, dynamic> j) {
+  final now = AppClock.nowMs();
+  final rawNodes = [
+    for (final e in (j['nodes'] as List?) ?? const [])
+      Map<String, dynamic>.from(e as Map),
+  ];
+  final parentOf = {
+    for (final n in rawNodes) n['id'] as String: n['parentId'] as String?,
+  };
+  // 기록 하나를 그 노드와 모든 조상에 반영
+  final earliest = <String, int>{};
+  void touch(String? id, int ms) {
+    final seen = <String>{};
+    for (var x = id; x != null && seen.add(x); x = parentOf[x]) {
+      final cur = earliest[x];
+      if (cur == null || ms < cur) earliest[x] = ms;
+    }
+  }
+
+  for (final e in (j['trackerLogs'] as List?) ?? const []) {
+    final m = e as Map;
+    if (m['startMs'] case final int ms) touch(m['nodeId'] as String?, ms);
+  }
+  for (final e in (j['plannerRecords'] as List?) ?? const []) {
+    final m = e as Map;
+    if (m['day'] case final int day) {
+      final min = (m['startMin'] as int?) ?? 0;
+      touch(m['laneId'] as String?, StudyDateUtils.epochMsAt(day, min));
+    }
+  }
+  final dayStartMin = StudyDateUtils.parseMinutesOfDay(
+    (j['dayStartTime'] as String?) ?? '00:00',
+  );
+  j['nodes'] = [
+    for (final n in rawNodes)
+      {
+        ...n,
+        'createdAtMs': [
+          now,
+          ?earliest[n['id']],
+          if (n['startDay'] case final int d)
+            StudyDateUtils.epochMsAt(d, dayStartMin),
+        ].reduce((a, b) => a < b ? a : b),
+        'createdAtEstimated': true,
+      }..remove('expiredAtMs'),
+  ];
+  j['schemaVersion'] = 24;
   return j;
 }
 
@@ -529,8 +596,7 @@ Map<String, dynamic> _v3ToV4(Map<String, dynamic> j) {
   final raw = j['nodes'];
   final tree = NodeTree([
     if (raw is List)
-      for (final e in raw)
-        TreeNode.fromJson(Map<String, dynamic>.from(e as Map)),
+      for (final e in raw) _legacyNode(e as Map),
   ]);
 
   String? nodeFor(Map m) {
@@ -640,7 +706,7 @@ Map<String, dynamic> _v1ToV2(Map<String, dynamic> j) {
     final existing = j['nodes'];
     var tree = NodeTree([
       if (existing is List)
-        for (final e in existing) TreeNode.fromJson(e as Map<String, dynamic>),
+        for (final e in existing) _legacyNode(e as Map),
     ]);
     final lanes = <Map<String, dynamic>>[];
     for (final e in rawLanes) {
@@ -668,6 +734,7 @@ Map<String, dynamic> _v1ToV2(Map<String, dynamic> j) {
       if (!tree.contains(id)) {
         final (nodes, _) = tree.ensurePath(
           names,
+          nowMs: _legacyCreatedAtMs,
           leafId: id,
           newId: migratedNodeId,
         );

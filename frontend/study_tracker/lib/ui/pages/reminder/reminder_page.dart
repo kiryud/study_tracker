@@ -624,7 +624,8 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
               items: [
                 const DropdownMenuItem(value: null, child: Text('연결 없음')),
                 for (final l in st.lanes)
-                  DropdownMenuItem(value: l.id, child: Text(l.path)),
+                  if (st.isPickableNode(l.id) || l.id == _laneId)
+                    DropdownMenuItem(value: l.id, child: Text(l.path)),
               ],
               onChanged: (v) => setState(() => _laneId = v),
             ),

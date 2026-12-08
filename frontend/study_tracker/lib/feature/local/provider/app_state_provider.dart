@@ -8,6 +8,8 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../models/day_window.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
+import '../../../models/infinite_header.dart';
+import '../../../models/node_lifecycle.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/plan_checks.dart';
 import '../../../models/plan_progress.dart';
@@ -89,7 +91,10 @@ class AppStateNotifier extends Notifier<AppState> {
     final minuteTurned = now ~/ 60000 != state.nowEpochMs ~/ 60000;
     state = state.copyWith(nowEpochMs: now, todayIndex: today);
     _catchUpExam(now);
-    if (force || minuteTurned) _addMissingChecks();
+    if (force || minuteTurned) {
+      _syncExpiry();
+      _addMissingChecks();
+    }
   }
 
   /// 시간이 지났는데 기록이 없는 계획을 확인 필요로(한 계획에 한 번)
@@ -109,6 +114,7 @@ class AppStateNotifier extends Notifier<AppState> {
     await db.seedIfFresh(await ref.read(appSeedLoaderProvider)());
     state = _profileState(await db.loadCollection('app_state_v1'), user);
     _recoverDeadMeasurement();
+    _syncExpiry();
     _addMissingChecks();
   }
 
@@ -337,7 +343,11 @@ class AppStateNotifier extends Notifier<AppState> {
       final exists = updatedLanes.any((l) => l.area == area);
       if (!exists) {
         final id = newId('lane');
-        final (nodes, _) = state.tree.ensurePath([area, '기본 학습'], leafId: id);
+        final (nodes, _) = state.tree.ensurePath(
+          [area, '기본 학습'],
+          nowMs: _actionNow(),
+          leafId: id,
+        );
         updatedNodes = [
           for (final n in nodes) n.id == id ? n.copyWith(inHeader: true) : n,
         ];
@@ -751,6 +761,7 @@ class AppStateNotifier extends Notifier<AppState> {
       id: id,
       parentId: parentId,
       name: n,
+      createdAtMs: _actionNow(),
       order: order + 1,
       inHeader: parentId != null,
     );
@@ -767,8 +778,219 @@ class AppStateNotifier extends Notifier<AppState> {
       lanes = [...lanes, LaneTarget(id: id, shortLabel: n, colorHex: color)];
     }
     state = state.copyWith(nodes: [...state.nodes, node], lanes: lanes);
+    _syncExpiry(); // 만료된 상위 아래면 함께 만료
     _persist();
     return id;
+  }
+
+  // ── 노드 만료·삭제 (issues_1208 N) ──
+
+  /// 기간이 끝난 노드를 자동 만료로, 기간을 늘린 노드는 다시 살린다. 측정
+  /// 중인 노드가 만료되면 그 시각에 측정을 멈추고 저장한다. 고른 대상이
+  /// 만료되면 비운다.
+  void _syncExpiry() {
+    final nodes = syncAutoExpiry(
+      state.tree,
+      state.nowEpochMs,
+      state.dayStartMsOf,
+    );
+    if (identical(nodes, state.nodes)) return;
+    _applyNodeLifecycle(nodes);
+  }
+
+  void _applyNodeLifecycle(List<TreeNode> nodes) {
+    state = state.copyWith(nodes: nodes);
+    final tree = state.tree;
+    final target = tree.nodeOf(state.trackerTarget?.nodeId);
+    if (target != null && target.isExpired) {
+      if (state.activeRun != null && state.pendingStopResult == null) {
+        _stopRunAt(target.expiredAtMs!);
+      }
+      if (state.activeRun == null) {
+        state = state.copyWith(clearTrackerTarget: true);
+      }
+    }
+    _persist();
+  }
+
+  /// 측정을 [atMs]에 멈추고 결과 창 없이 기록으로 저장한다(재던 노드가
+  /// 만료됨). 그 시각보다 늦게 연 구간은 연 때 닫는다(길이 0, 저장 안 됨).
+  void _stopRunAt(int atMs) {
+    final run = state.activeRun;
+    if (run == null) return;
+    final open = run.openSegStart;
+    final endMs = run.paused
+        ? (run.pausedAtMs ?? atMs)
+        : math.max(atMs, open ?? atMs);
+    final segments = _closedSegments(run, endMs);
+    final shift = state.measureClock?.shiftToWallAt(AppClock.read()) ?? 0;
+    state = state.copyWith(
+      isTimerFullscreen: false,
+      isFullscreenRotated: false,
+      clearMeasureClock: true,
+      pendingStopResult: StopResultPayload(
+        startMs: run.startMs,
+        endMs: endMs,
+        totalSeconds: segments.fold<double>(0, (a, s) => a + s.seconds),
+        pauses: run.pauses,
+        target: state.trackerTarget,
+        laps: run.laps,
+        sessionId: run.sessionId,
+        segments: segments,
+      ).shifted(shift),
+    );
+    finalizeStopResult(registerToPlanner: false);
+  }
+
+  /// 직접 만료: 지금 시각으로 [nodeId]와 살아 있는 하위를 만료한다.
+  ExpireBlock? expireNodeNow(String nodeId) {
+    final (nodes, block) = expireNode(state.tree, nodeId, _actionNow());
+    if (nodes == null) return block;
+    _applyNodeLifecycle(nodes);
+    return null;
+  }
+
+  /// 만료 되돌리기. 되돌린 뒤에도 기간이 지난 하위는 다시 자동 만료된다.
+  RestoreBlock? restoreExpiredNode(String nodeId) {
+    final (nodes, block) = restoreNode(state.tree, nodeId);
+    if (nodes == null) return block;
+    state = state.copyWith(nodes: nodes);
+    _syncExpiry();
+    _persist();
+    return null;
+  }
+
+  /// 노드 삭제: [nodeId]와 하위, 그 노드들의 계획(계획 막대·일정 블록과 거기
+  /// 달린 확인 필요)과 기록(타이머·플래너 기록)을 모두 지운다. 그 노드를
+  /// 가리키던 다른 데이터(복습·시험 과목의 대상, 줄, 접힘·칸 수, 우선순위
+  /// 순서, 노드 연결)는 연결만 끊는다. 측정이 그 노드를 쟀으면 막는다.
+  NodeDeleteBlock? deleteNode(String nodeId) {
+    final st = state;
+    final root = st.tree.nodeOf(nodeId);
+    if (root == null) return .missing;
+    final ids = st.subtreeIds(nodeId);
+    if (st.measuresAny(ids)) return .measuring;
+    final areaKey = root.isRoot ? InfiniteHeader.foldKey(root) : null;
+    // 머리줄 키('N:<id>', 'L:<id>' …)와 줄 id 키
+    bool keyGone(String k) =>
+        ids.contains(k) ||
+        k == areaKey ||
+        (k.length > 2 && k[1] == ':' && ids.contains(k.substring(2)));
+    final plans = {
+      for (final b in st.bars)
+        if (ids.contains(b.laneId)) b.id,
+      for (final b in st.schedules)
+        if (ids.contains(b.laneId)) b.id,
+    };
+    final logs = {
+      for (final l in st.trackerLogs)
+        if (ids.contains(l.nodeId)) l.id,
+    };
+    String? keep(String? id) => ids.contains(id) ? null : id;
+    state = st.copyWith(
+      nodes: [
+        for (final n in st.nodes)
+          if (!ids.contains(n.id)) n,
+      ],
+      lanes: [
+        for (final l in st.lanes)
+          if (!ids.contains(l.id)) l,
+      ],
+      bars: [
+        for (final b in st.bars)
+          if (!plans.contains(b.id)) b,
+      ],
+      schedules: [
+        for (final b in st.schedules)
+          if (!plans.contains(b.id)) b,
+      ],
+      plannerRecords: [
+        for (final r in st.plannerRecords)
+          if (!ids.contains(r.laneId)) r,
+      ],
+      checks: [
+        for (final c in st.checks)
+          if (!ids.contains(c.laneId) && !plans.contains(c.planId)) c,
+      ],
+      trackerLogs: [
+        for (final l in st.trackerLogs)
+          if (!logs.contains(l.id)) l,
+      ],
+      reviews: [
+        for (final r in st.reviews)
+          ids.contains(r.laneId)
+              ? ReviewEntry(
+                  id: r.id,
+                  title: r.title,
+                  stage: r.stage,
+                  dueDay: r.dueDay,
+                  postponements: r.postponements,
+                  status: r.status,
+                  customIntervals: r.customIntervals,
+                )
+              : r,
+      ],
+      examTemplates: [
+        for (final t in st.examTemplates)
+          t.items.any((i) => ids.contains(i.laneId))
+              ? ExamTemplate(
+                  id: t.id,
+                  name: t.name,
+                  kind: t.kind,
+                  area: t.area,
+                  items: [
+                    for (final i in t.items)
+                      ExamStepItem(
+                        subjectName: i.subjectName,
+                        minutes: i.minutes,
+                        laneId: keep(i.laneId),
+                        breakMinutes: i.breakMinutes,
+                        breakLabel: i.breakLabel,
+                      ),
+                  ],
+                )
+              : t,
+      ],
+      nodeLinks: [
+        for (final l in st.nodeLinks)
+          if (!ids.contains(l.a) && !ids.contains(l.b)) l,
+      ],
+      periodPriorities: [
+        for (final p in st.periodPriorities)
+          p.copyWith(
+            areaOrder: [
+              for (final a in p.areaOrder)
+                if (!ids.contains(a)) a,
+            ],
+            innerLaneOrder: {
+              for (final e in p.innerLaneOrder.entries)
+                if (!ids.contains(e.key))
+                  e.key: [
+                    for (final x in e.value)
+                      if (!ids.contains(x)) x,
+                  ],
+            },
+          ),
+      ],
+      collapsedColumns: {
+        for (final e in st.collapsedColumns.entries)
+          if (!keyGone(e.key)) e.key: e.value,
+      },
+      laneCells: {
+        for (final e in st.laneCells.entries)
+          if (!keyGone(e.key)) e.key: e.value,
+      },
+      ganttOpen: {
+        for (final g in st.ganttOpen)
+          if (!ids.contains(g)) g,
+      },
+      clearTrackerTarget: ids.contains(st.trackerTarget?.nodeId),
+      clearSelectedBar: plans.contains(st.selectedBarId),
+      clearSelectedHeader:
+          st.selectedHeaderKey != null && keyGone(st.selectedHeaderKey!),
+    );
+    _persist();
+    return null;
   }
 
   /// ∞ 보기 머리줄에 노드 보이기(issues_1208 L-1). 영역(루트)은 늘 1행이라
@@ -794,6 +1016,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final r = state.tree.setPeriod(nodeId, wanted);
     if (r is PeriodApplied) {
       state = state.copyWith(nodes: r.nodes);
+      _syncExpiry();
       _persist();
     }
     return r;
@@ -802,12 +1025,14 @@ class AppStateNotifier extends Notifier<AppState> {
   /// 상위까지 늘리기
   void widenNodePeriodToFit(String nodeId, NodePeriod wanted) {
     state = state.copyWith(nodes: state.tree.widenAncestors(nodeId, wanted));
+    _syncExpiry();
     _persist();
   }
 
   /// 상위 기간 안으로 맞추기
   void clampNodePeriodToParent(String nodeId, NodePeriod wanted) {
     state = state.copyWith(nodes: state.tree.clampToParent(nodeId, wanted));
+    _syncExpiry();
     _persist();
   }
 
@@ -847,6 +1072,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final r = state.tree.moveUnder(nodeId, newParentId);
     if (r case NodeMoved(:final nodes)) {
       state = state.copyWith(nodes: nodes);
+      _syncExpiry();
       _persist();
     }
     return r;
@@ -909,6 +1135,11 @@ class AppStateNotifier extends Notifier<AppState> {
 
   void setTrackerTarget(TrackerTarget? target) {
     if (state.activeRun != null) return;
+    // 만료된 노드는 측정 대상이 될 수 없다(issues_1208 N-2)
+    if (target?.nodeId case final id?
+        when id.isNotEmpty && !state.isPickableNode(id)) {
+      return;
+    }
     if (target == null) {
       state = state.copyWith(clearTrackerTarget: true);
     } else {
@@ -1124,6 +1355,10 @@ class AppStateNotifier extends Notifier<AppState> {
   /// 측정 중 재는 노드 바꾸기: 지금 구간을 닫고 [next]로 새 구간을 연다.
   /// 측정 중이 아니면 대상만 바꾼다.
   void moveActiveTarget(TrackerTarget next) {
+    if (next.nodeId case final id?
+        when id.isNotEmpty && !state.isPickableNode(id)) {
+      return;
+    }
     final run = state.activeRun;
     if (run == null) {
       setTrackerTarget(next);

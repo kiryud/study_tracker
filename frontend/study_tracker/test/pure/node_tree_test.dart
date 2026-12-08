@@ -6,17 +6,19 @@ import '../helpers/test_data.dart';
 /// 영역(기간 없음) › 학년도(100~199) › 과목(기간 없음) › 세부(기간 없음)
 ///                                 › 과목2(120~150)
 NodeTree _tree() => NodeTree(const [
-  TreeNode(id: 'A:수능', parentId: null, name: '수능'),
+  TreeNode(createdAtMs: 0, id: 'A:수능', parentId: null, name: '수능'),
   TreeNode(
+    createdAtMs: 0,
     id: 'y',
     parentId: 'A:수능',
     name: '28학년도',
     startDay: 100,
     endDay: 199,
   ),
-  TreeNode(id: 'sub', parentId: 'y', name: '수학', order: 0),
-  TreeNode(id: 'leaf', parentId: 'sub', name: '개념'),
+  TreeNode(createdAtMs: 0, id: 'sub', parentId: 'y', name: '수학', order: 0),
+  TreeNode(createdAtMs: 0, id: 'leaf', parentId: 'sub', name: '개념'),
   TreeNode(
+    createdAtMs: 0,
     id: 'sub2',
     parentId: 'y',
     name: '국어',
@@ -24,8 +26,8 @@ NodeTree _tree() => NodeTree(const [
     startDay: 120,
     endDay: 150,
   ),
-  TreeNode(id: 'A:운동', parentId: null, name: '운동', order: 1),
-  TreeNode(id: 'gym', parentId: 'A:운동', name: '근력'),
+  TreeNode(createdAtMs: 0, id: 'A:운동', parentId: null, name: '운동', order: 1),
+  TreeNode(createdAtMs: 0, id: 'gym', parentId: 'A:운동', name: '근력'),
 ]);
 
 void main() {
@@ -34,6 +36,7 @@ void main() {
       final t = NodeTree([
         ..._tree().nodes,
         const TreeNode(
+          createdAtMs: 0,
           id: 'h',
           parentId: 'y',
           name: '숨김',
@@ -59,9 +62,11 @@ void main() {
 
     test('깊이 제한 없음', () {
       var nodes = <TreeNode>[];
-      final (out, leaf) = NodeTree(
-        nodes,
-      ).ensurePath(['영역', '1', '2', '3', '4', '5', '6'], leafId: 'deep');
+      final (out, leaf) = NodeTree(nodes).ensurePath(
+        ['영역', '1', '2', '3', '4', '5', '6'],
+        nowMs: 0,
+        leafId: 'deep',
+      );
       nodes = out;
       final t = NodeTree(nodes);
       expect(t.ancestors(leaf).length, 7);
@@ -197,6 +202,7 @@ void main() {
       final narrow = NodeTree([
         ...t.nodes,
         const TreeNode(
+          createdAtMs: 0,
           id: 'z',
           parentId: 'A:운동',
           name: '넓음',
@@ -246,9 +252,9 @@ void main() {
 
   test('부모가 서로를 가리키는(고리) 저장본에서도 하위 찾기가 끝남', () {
     final t = NodeTree(const [
-      TreeNode(id: 'a', parentId: 'b', name: 'A'),
-      TreeNode(id: 'b', parentId: 'a', name: 'B'),
-      TreeNode(id: 'c', parentId: 'b', name: 'C'),
+      TreeNode(createdAtMs: 0, id: 'a', parentId: 'b', name: 'A'),
+      TreeNode(createdAtMs: 0, id: 'b', parentId: 'a', name: 'B'),
+      TreeNode(createdAtMs: 0, id: 'c', parentId: 'b', name: 'C'),
     ]);
     expect({for (final n in t.descendants('a')) n.id}, {'b', 'c'});
     expect(t.ancestors('c').length, lessThanOrEqualTo(3));

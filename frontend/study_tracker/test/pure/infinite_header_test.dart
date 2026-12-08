@@ -4,7 +4,14 @@ import 'package:study_tracker/models/infinite_header.dart';
 import 'package:study_tracker/models/node_tree.dart';
 
 TreeNode _n(String id, String? p, String name, {bool show = true, int o = 0}) =>
-    TreeNode(id: id, parentId: p, name: name, inHeader: show, order: o);
+    TreeNode(
+      createdAtMs: 0,
+      id: id,
+      parentId: p,
+      name: name,
+      inHeader: show,
+      order: o,
+    );
 
 void main() {
   // 수학 › 개념 › 극한, 영어 › 문법 › 개념 › 시제(같은 이름 '개념'이 다른 행)

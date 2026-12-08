@@ -113,6 +113,7 @@ const Map<String, String> screenMarkers = {
   '플래너/시간 블록 상세 시트': '·',
   '플래너/이월 묻기 창': '밀린 계획 이월',
   '대시보드/빠른 등록 시트': '영역이나 계획 붙이기',
+  '영역 관리/노드 삭제 창': '대신 만료하기',
   '영역 관리/기간 카드 물려받음': '28학년도 수능의 기간',
   '영역 관리/기간 카드 자기 기간': '상위 기간 따르기',
   '기간 카드/하위 밖 경고': '이 기간 밖에 있어요',
@@ -532,7 +533,12 @@ final scenarios = <Scenario>[
     final laneOrder = [for (final l in st.lanes) l.id];
     final candidates =
         st.bars
-            .where((b) => b.done < b.total && b.endDay - b.startDay < 30)
+            .where(
+              (b) =>
+                  b.done < b.total &&
+                  b.endDay - b.startDay < 30 &&
+                  st.isPickableNode(b.laneId),
+            )
             .toList()
           ..sort(
             (a, b) => laneOrder
@@ -550,8 +556,12 @@ final scenarios = <Scenario>[
       of: find.text(late.title),
       matching: find.byType(GestureDetector),
     );
-    await t.ensureVisible(bar.first);
-    await _settle(t);
+    // 위로 스크롤하면 만료 전 날이 보여 만료된 노드 열이 다시 생길 수 있어
+    // 열이 자리 잡은 뒤 한 번 더 맞춘다.
+    for (var k = 0; k < 2; k++) {
+      await t.ensureVisible(bar.first);
+      await _settle(t);
+    }
     // 막대가 화면 오른쪽에 걸쳐 있을 수 있어 화면 안에 보이는 부분을 누른다.
     final r = t.getRect(bar.first);
     final viewW = t.view.physicalSize.width / t.view.devicePixelRatio;
@@ -569,6 +579,20 @@ final scenarios = <Scenario>[
     await _tapVisible(t, log.first);
   }),
   // ── 1층 노드 기간 카드 (3장 1번) ──
+  Scenario('영역 관리/노드 삭제 창', (t, n) async {
+    n.selectMainTab(.planner);
+    n.setPlannerSubTab(.areas);
+    await _settle(t);
+    await t.tap(find.text('구조 편집').first);
+    await _settle(t);
+    final st = ProviderScope.containerOf(
+      t.element(find.byType(StudyTrackerApp)),
+    ).read(appStateProvider);
+    final root = st.tree.roots.firstWhere((r) => !r.isExpired);
+    await t.tap(find.byKey(ValueKey('tree_more_${root.id}')));
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('tree_menu_delete')));
+  }),
   Scenario('영역 관리/기간 카드 물려받음', (t, n) async {
     await _openMathDetail(t, n);
   }),

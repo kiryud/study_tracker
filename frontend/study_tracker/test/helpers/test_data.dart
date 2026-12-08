@@ -27,10 +27,7 @@ class TestData {
   static AppState seedState() => AppState.initial().mergePersisted(seedJson());
 
   /// 시드의 노드 트리
-  static List<TreeNode> seedNodes() => [
-    for (final n in seedJson()['nodes'] as List)
-      TreeNode.fromJson(n as Map<String, dynamic>),
-  ];
+  static List<TreeNode> seedNodes() => seedState().nodes;
 
   /// 시드의 줄(영역·경로 계산 전)
   static List<LaneTarget> seedLanesRaw() => [

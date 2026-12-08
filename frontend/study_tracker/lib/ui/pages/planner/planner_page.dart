@@ -508,7 +508,9 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   void initState() {
     super.initState();
     final st = ref.read(appStateProvider);
-    _laneId = widget.spec.laneId ?? st.lanes.firstOrNull?.id;
+    _laneId =
+        widget.spec.laneId ??
+        st.lanes.where((l) => st.isPickableNode(l.id)).firstOrNull?.id;
     _kind = widget.spec.defaultKind ?? '해야 하는 것';
     _startDay = widget.spec.day ?? st.todayIndex;
     _endDay = widget.spec.type == 'plan' && _kind != '일정식'
@@ -778,7 +780,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
               ),
               items: [
                 for (final l in st.lanes)
-                  DropdownMenuItem(value: l.id, child: Text(l.path)),
+                  if (st.isPickableNode(l.id) || l.id == _laneId)
+                    DropdownMenuItem(value: l.id, child: Text(l.path)),
               ],
               onChanged: (v) {
                 if (v != null) setState(() => _laneId = v);
@@ -924,7 +927,12 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
 
     if (widget.spec.type == 'record') {
       final candidateBars = st.bars
-          .where((b) => _startDay >= b.startDay && _startDay <= b.endDay)
+          .where(
+            (b) =>
+                _startDay >= b.startDay &&
+                _startDay <= b.endDay &&
+                st.isPickableNode(b.laneId),
+          )
           .toList();
       return CustomInputScaffold(
         title: '기록 입력',
@@ -969,7 +977,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                 ),
                 items: [
                   for (final l in st.lanes)
-                    DropdownMenuItem(value: l.id, child: Text(l.path)),
+                    if (st.isPickableNode(l.id) || l.id == _laneId)
+                      DropdownMenuItem(value: l.id, child: Text(l.path)),
                 ],
                 onChanged: (v) {
                   if (v != null) setState(() => _laneId = v);

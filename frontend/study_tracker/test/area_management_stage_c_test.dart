@@ -32,7 +32,7 @@ Future<AppHarness> _open(WidgetTester t, Size size, PlannerSubTab tab) async {
 List<TreeNode>? _deepPath(NodeTree tree) {
   for (final n in tree.nodes) {
     final a = tree.ancestors(n.id);
-    if (a.length == 4 && a.every((x) => !x.hidden)) return a;
+    if (a.length == 4 && a.every((x) => !x.hidden && !x.isExpired)) return a;
   }
   return null;
 }

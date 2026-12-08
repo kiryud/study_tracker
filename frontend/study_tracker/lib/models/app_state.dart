@@ -5,6 +5,8 @@ import '../core/utils/app_clock.dart';
 import '../core/utils/study_date_utils.dart';
 import 'domain_models.dart';
 import 'app_state_migration.dart';
+import 'day_window.dart';
+import 'node_lifecycle.dart';
 import 'node_tree.dart';
 import 'pomodoro_color_pair.dart';
 
@@ -161,7 +163,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 23;
+  static const schemaVersion = 24;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -285,6 +287,72 @@ class AppState {
 
   /// [nodes]로 만든 트리
   NodeTree get tree => treeOf(nodes);
+
+  // ── 노드 만료·삭제 (issues_1208 N) ──
+
+  /// 하루 [day]의 하루 시작 순간(그날 쓰던 하루 시작 시각)
+  int dayStartMsOf(int day) => DayWindow.of(this, day).fromMs;
+
+  /// [id]와 그 자손 id
+  Set<String> subtreeIds(String id) => {
+    if (tree.contains(id)) id,
+    for (final d in tree.descendants(id)) d.id,
+  };
+
+  /// 진행 중이거나 결과를 기다리는 측정이 [ids] 중 하나를 쟀는가(재는 중인
+  /// 대상, 이번 측정의 닫힌 구간, 시험 과목, 결과 창 대상)
+  bool measuresAny(Set<String> ids) {
+    bool has(String? id) => id != null && ids.contains(id);
+    final run = activeRun;
+    if (run != null) {
+      if (has(trackerTarget?.nodeId)) return true;
+      if (run.segments.any((s) => has(s.nodeId))) return true;
+    }
+    final ex = activeExamRun;
+    if (ex != null && ex.template.items.any((i) => has(i.laneId))) return true;
+    final res = pendingStopResult;
+    if (res != null) {
+      if (has(res.target?.nodeId)) return true;
+      if (res.segments.any((s) => has(s.nodeId))) return true;
+      if (res.examOutcomes?.any((r) => has(r.laneId)) ?? false) return true;
+    }
+    return false;
+  }
+
+  /// [id]를 지우면 함께 지워지는 것의 개수
+  NodeDeletionCounts deletionCountsOf(String id) {
+    final ids = subtreeIds(id);
+    return NodeDeletionCounts(
+      descendants: ids.length - (ids.contains(id) ? 1 : 0),
+      plans:
+          bars.where((b) => ids.contains(b.laneId)).length +
+          schedules.where((b) => ids.contains(b.laneId)).length,
+      records:
+          trackerLogs.where((l) => ids.contains(l.nodeId)).length +
+          plannerRecords.where((r) => ids.contains(r.laneId)).length,
+    );
+  }
+
+  /// [nodeId] 노드의 계획·기록이 캘린더와 ∞ 보기에 보이는 마지막 날. 만료
+  /// 시각 뒤에 시작하는 날부터는 보이지 않는다. 만료되지 않았으면 null.
+  int? lastShownDayOf(String? nodeId) {
+    final at = tree.nodeOf(nodeId)?.expiredAtMs;
+    if (at == null) return null;
+    final d = dayOf(at);
+    return dayStartMsOf(d) < at ? d : d - 1;
+  }
+
+  /// [nodeId] 노드의 항목이 [day]에 보이는가
+  bool shownOn(String? nodeId, int day) {
+    final last = lastShownDayOf(nodeId);
+    return last == null || day <= last;
+  }
+
+  /// 새 계획·측정 대상으로 고를 수 있는 노드인가(있고 만료되지 않음)
+  bool isPickableNode(String? id) {
+    final n = tree.nodeOf(id);
+    return n != null && !n.isExpired;
+  }
 
   final List<LaneTarget> lanes;
   final Map<String, GoalNode> goalNodes;

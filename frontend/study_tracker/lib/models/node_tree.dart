@@ -44,6 +44,10 @@ class TreeNode {
     required this.id,
     required this.parentId,
     required this.name,
+    required this.createdAtMs,
+    this.createdAtEstimated = false,
+    this.expiredAtMs,
+    this.expiredAuto = false,
     this.startDay,
     this.endDay,
     this.order = 0,
@@ -55,7 +59,8 @@ class TreeNode {
   }) : assert(
          (startDay == null) == (endDay == null),
          '기간은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
-       );
+       ),
+       assert(!expiredAuto || expiredAtMs != null, '자동 만료는 만료 시각이 있어야 한다');
 
   /// 영역 루트는 'A:<이름>' (목업과 같음)
   final String id;
@@ -63,6 +68,25 @@ class TreeNode {
   /// 루트면 null
   final String? parentId;
   final String name;
+
+  /// 노드를 만든 실제 시각(AppClock, epoch ms). 기간(계획)과 따로인 이력.
+  final int createdAtMs;
+
+  /// [createdAtMs]가 마이그레이션에서 추정한 값인지(issues_1208 N-1)
+  final bool createdAtEstimated;
+
+  /// 만료한 실제 시각. null이면 살아 있다. 숨김([hidden])과 다른 뜻이다.
+  final int? expiredAtMs;
+
+  /// 기간이 끝나 자동으로 만료됐는지(기간을 늘리면 풀린다). false면 직접
+  /// 만료했거나 상위를 직접 만료해 함께 만료된 것.
+  final bool expiredAuto;
+
+  bool get isExpired => expiredAtMs != null;
+
+  /// [ms] 순간에 이미 만료됐는가
+  bool expiredBy(int ms) => expiredAtMs != null && ms >= expiredAtMs!;
+
   final int? startDay;
   final int? endDay;
 
@@ -107,6 +131,10 @@ class TreeNode {
     id: id,
     parentId: parentId ?? this.parentId,
     name: name ?? this.name,
+    createdAtMs: createdAtMs,
+    createdAtEstimated: createdAtEstimated,
+    expiredAtMs: expiredAtMs,
+    expiredAuto: expiredAuto,
     startDay: startDay,
     endDay: endDay,
     order: order ?? this.order,
@@ -122,8 +150,31 @@ class TreeNode {
     id: id,
     parentId: parentId,
     name: name,
+    createdAtMs: createdAtMs,
+    createdAtEstimated: createdAtEstimated,
+    expiredAtMs: expiredAtMs,
+    expiredAuto: expiredAuto,
     startDay: p?.s,
     endDay: p?.e,
+    order: order,
+    hidden: hidden,
+    colorHex: colorHex,
+    timer: timer,
+    shortName: shortName,
+    inHeader: inHeader,
+  );
+
+  /// 만료 바꾸기. [at]이 null이면 되돌리기(살림).
+  TreeNode withExpiry(int? at, {bool auto = false}) => TreeNode(
+    id: id,
+    parentId: parentId,
+    name: name,
+    createdAtMs: createdAtMs,
+    createdAtEstimated: createdAtEstimated,
+    expiredAtMs: at,
+    expiredAuto: at != null && auto,
+    startDay: startDay,
+    endDay: endDay,
     order: order,
     hidden: hidden,
     colorHex: colorHex,
@@ -136,6 +187,10 @@ class TreeNode {
     'id': id,
     'parentId': parentId,
     'name': name,
+    'createdAtMs': createdAtMs,
+    if (createdAtEstimated) 'createdAtEstimated': true,
+    if (expiredAtMs != null) 'expiredAtMs': expiredAtMs,
+    if (expiredAuto) 'expiredAuto': true,
     if (startDay != null) 'startDay': startDay,
     if (endDay != null) 'endDay': endDay,
     'order': order,
@@ -150,6 +205,10 @@ class TreeNode {
     id: j['id'] as String,
     parentId: j['parentId'] as String?,
     name: j['name'] as String,
+    createdAtMs: j['createdAtMs'] as int,
+    createdAtEstimated: (j['createdAtEstimated'] as bool?) ?? false,
+    expiredAtMs: j['expiredAtMs'] as int?,
+    expiredAuto: (j['expiredAuto'] as bool?) ?? false,
     startDay: j['startDay'] as int?,
     endDay: j['endDay'] as int?,
     order: (j['order'] as int?) ?? 0,
@@ -168,6 +227,10 @@ class TreeNode {
       other.id == id &&
       other.parentId == parentId &&
       other.name == name &&
+      other.createdAtMs == createdAtMs &&
+      other.createdAtEstimated == createdAtEstimated &&
+      other.expiredAtMs == expiredAtMs &&
+      other.expiredAuto == expiredAuto &&
       other.startDay == startDay &&
       other.endDay == endDay &&
       other.order == order &&
@@ -182,6 +245,10 @@ class TreeNode {
     id,
     parentId,
     name,
+    createdAtMs,
+    createdAtEstimated,
+    expiredAtMs,
+    expiredAuto,
     startDay,
     endDay,
     order,
@@ -496,6 +563,7 @@ class NodeTree {
   /// id는 [leafId](없으면 새로 만든 id). 반환: (새 노드 목록, 마지막 노드 id)
   (List<TreeNode>, String) ensurePath(
     List<String> names, {
+    required int nowMs,
     String? leafId,
     String Function(String? parentId, String name)? newId,
   }) {
@@ -521,6 +589,7 @@ class NodeTree {
             id: rid,
             parentId: null,
             name: name,
+            createdAtMs: nowMs,
             order: nextOrder(null),
           );
           out.add(r);
@@ -536,6 +605,7 @@ class NodeTree {
             id: leafId,
             parentId: parent,
             name: name,
+            createdAtMs: nowMs,
             order: nextOrder(parent),
           );
           out.add(n);
@@ -554,6 +624,7 @@ class NodeTree {
         id: id,
         parentId: parent,
         name: name,
+        createdAtMs: nowMs,
         order: nextOrder(parent),
       );
       out.add(n);

@@ -1742,6 +1742,14 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   }) {
     final lane = st.laneById(bar.laneId);
     if (lane == null) return const SizedBox.shrink();
+    // 만료된 노드의 계획은 만료 뒤 날을 그리지 않는다(issues_1208 N-2). 누르면
+    // 원래 계획을 넘긴다.
+    final tapped = bar;
+    final last = st.lastShownDayOf(bar.laneId);
+    if (last != null) {
+      if (last < bar.startDay) return const SizedBox.shrink();
+      if (last < bar.endDay) bar = bar.copyWith(endDay: last);
+    }
     final trackWidth = cellsInTrack * cellSize;
 
     final startRow = rowModel.rowOfDay(bar.startDay);
@@ -1768,7 +1776,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       width: trackWidth,
       height: rowsCount * cellSize,
       child: GestureDetector(
-        onTap: () => widget.onTapBar(bar),
+        onTap: () => widget.onTapBar(tapped),
         child: Stack(
           children: [
             Positioned.fill(
@@ -2210,10 +2218,19 @@ class _InfiniteGridLayout {
             .areaRankAt(anchorDay, a.name)
             .compareTo(st.areaRankAt(anchorDay, b.name)),
       );
-    final header = InfiniteHeader.build(st.tree, roots, st.collapsedColumns);
+    // 보이는 첫 날 전에 만료된 노드는 머리줄에서 뺀다(issues_1208 N-2)
+    final firstDay = rowModel.rowStartDay(math.max(0, topRow));
+    final header = InfiniteHeader.build(
+      st.tree,
+      roots,
+      st.collapsedColumns,
+      gone: (n) => !st.shownOn(n.id, firstDay),
+    );
 
-    final sortedBars = [...st.bars]
-      ..sort((a, b) => a.startDay.compareTo(b.startDay));
+    final sortedBars = [
+      for (final b in st.bars)
+        if (st.shownOn(b.laneId, b.startDay)) b,
+    ]..sort((a, b) => a.startDay.compareTo(b.startDay));
     final trackPos = <String, int>{};
     final groups = <_AreaGroupLayout>[];
     double curX = 0;

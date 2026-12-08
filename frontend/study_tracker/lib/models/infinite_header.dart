@@ -119,35 +119,51 @@ class InfiniteHeader {
   static String lineKey(String nodeId) => 'L:$nodeId';
 
   /// 머리줄에 보이는 하위: 숨긴 하위는 건너뛰고 그 아래에서 찾는다(트리 순서).
-  static List<TreeNode> visibleKids(NodeTree t, String id) => [
+  /// [gone]인 노드(보이는 범위 전에 만료)는 하위까지 뺀다.
+  static List<TreeNode> visibleKids(
+    NodeTree t,
+    String id, {
+    bool Function(TreeNode n)? gone,
+  }) => [
     for (final k in t.kidsOf(id))
-      if (k.inHeader) k else ...visibleKids(t, k.id),
+      if (gone?.call(k) ?? false)
+        ...const <TreeNode>[]
+      else if (k.inHeader)
+        k
+      else
+        ...visibleKids(t, k.id, gone: gone),
   ];
 
   /// [n]부터 아래로 보이는 노드가 가장 많은 경로의 행 수
-  static int _depth(NodeTree t, TreeNode n) {
+  static int _depth(NodeTree t, TreeNode n, bool Function(TreeNode)? gone) {
     var d = 0;
-    for (final k in visibleKids(t, n.id)) {
-      final kd = _depth(t, k);
+    for (final k in visibleKids(t, n.id, gone: gone)) {
+      final kd = _depth(t, k, gone);
       if (kd > d) d = kd;
     }
     return d + 1;
   }
 
   /// [roots] 순서로 영역 머리줄을 만든다. [collapsed]는 접힘 키(true면 접힘).
+  /// [gone]인 노드는 하위까지 빼고, 영역이 [gone]이면 그 영역을 뺀다.
   static InfiniteHeader build(
     NodeTree t,
     List<TreeNode> roots,
-    Map<String, bool> collapsed,
-  ) {
+    Map<String, bool> collapsed, {
+    bool Function(TreeNode n)? gone,
+  }) {
+    final live = [
+      for (final r in roots)
+        if (!(gone?.call(r) ?? false)) r,
+    ];
     var rows = 2;
-    for (final r in roots) {
-      final d = _depth(t, r);
+    for (final r in live) {
+      final d = _depth(t, r, gone);
       if (d > rows) rows = d;
     }
     return InfiniteHeader(
       rows: rows,
-      areas: [for (final r in roots) _buildArea(t, r, rows, collapsed)],
+      areas: [for (final r in live) _buildArea(t, r, rows, collapsed, gone)],
     );
   }
 
@@ -156,6 +172,7 @@ class InfiniteHeader {
     TreeNode root,
     int rows,
     Map<String, bool> collapsed,
+    bool Function(TreeNode)? gone,
   ) {
     final cols = <HeaderCol>[];
     final boxes = <HeaderBox>[];
@@ -169,7 +186,7 @@ class InfiniteHeader {
     }
 
     void place(TreeNode n, int row) {
-      final kids = visibleKids(t, n.id);
+      final kids = visibleKids(t, n.id, gone: gone);
       final first = cols.length;
       if (kids.isEmpty) {
         // 줄. 영역 혼자면 영역 칸 아래(2행부터)에 이름 없는 줄 칸.

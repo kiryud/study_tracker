@@ -6,6 +6,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/node_tree.dart';
 import 'chip_row.dart';
 import 'node_color.dart';
 
@@ -292,7 +293,12 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
     final base = lim == null
         ? 0
         : trail.indexWhere((n) => n.id == lim).clamp(0, trail.length);
-    final kids = tree.kidsOf(cur);
+    // 만료된 노드는 새 계획·측정 대상으로 고를 수 없다(issues_1208 N-2)
+    List<TreeNode> live(String? id) => [
+      for (final k in tree.kidsOf(id))
+        if (!k.isExpired) k,
+    ];
+    final kids = live(cur);
     final shownTrail = trail.skip(base).toList();
 
     return Column(
@@ -327,9 +333,7 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
               key: ValueKey('picker_kid_${n.id}'),
               label: n.name,
               dot: nodeDotColor(st, n.id),
-              count: tree.kidsOf(n.id).isEmpty
-                  ? null
-                  : tree.kidsOf(n.id).length,
+              count: live(n.id).isEmpty ? null : live(n.id).length,
               onTap: () => setState(() => _cur = n.id),
             ),
           if (_adding)

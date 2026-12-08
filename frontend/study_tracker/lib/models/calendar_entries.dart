@@ -66,6 +66,7 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
   if (show.showsPlans) {
     for (final b in st.bars) {
       if (b.startDay > day || b.endDay < day) continue;
+      if (!st.shownOn(b.laneId, day)) continue;
       out.add(
         CalEntry(
           id: b.id,
@@ -78,7 +79,7 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
       );
     }
     for (final sc in st.schedules) {
-      if (sc.day != day) continue;
+      if (sc.day != day || !st.shownOn(sc.laneId, day)) continue;
       out.add(
         CalEntry(
           id: sc.id,
@@ -93,7 +94,7 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
   }
   if (show.showsRecords) {
     for (final r in st.plannerRecords) {
-      if (r.day != day) continue;
+      if (r.day != day || !st.shownOn(r.laneId, day)) continue;
       out.add(
         CalEntry(
           id: r.id,
@@ -110,7 +111,7 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
       final end = log.endMs;
       if (end == null) continue;
       final span = w.spanOfEpoch(log.startMs, end);
-      if (span == null) continue;
+      if (span == null || !st.shownOn(log.nodeId, day)) continue;
       out.add(
         CalEntry(
           id: log.id,
@@ -243,20 +244,22 @@ typedef GanttBar = ({
     if (!row.open)
       for (final d in st.tree.descendants(row.node.id)) d.id,
   };
+  // 만료된 노드의 것은 만료 뒤 날을 잘라 낸다(issues_1208 N-2)
+  int lastOf(String id) => st.lastShownDayOf(id) ?? 1 << 30;
   final bars = <GanttBar>[
     if (show.showsPlans) ...[
       for (final b in st.bars)
-        if (ids.contains(b.laneId))
+        if (ids.contains(b.laneId) && b.startDay <= lastOf(b.laneId))
           (
             id: b.id,
             source: CalSource.bar,
             title: b.title,
             nodeId: b.laneId,
             s: b.startDay,
-            e: b.endDay,
+            e: math.min(b.endDay, lastOf(b.laneId)),
           ),
       for (final sc in st.schedules)
-        if (ids.contains(sc.laneId))
+        if (ids.contains(sc.laneId) && sc.day <= lastOf(sc.laneId))
           (
             id: sc.id,
             source: CalSource.schedule,
@@ -270,9 +273,12 @@ typedef GanttBar = ({
   final days = <int>{
     if (show.showsRecords) ...[
       for (final r in st.plannerRecords)
-        if (ids.contains(r.laneId)) r.day,
+        if (ids.contains(r.laneId) && st.shownOn(r.laneId, r.day)) r.day,
       for (final l in st.trackerLogs)
-        if (l.endMs != null && ids.contains(l.nodeId)) st.dayOf(l.startMs),
+        if (l.endMs != null &&
+            ids.contains(l.nodeId) &&
+            st.shownOn(l.nodeId, st.dayOf(l.startMs)))
+          st.dayOf(l.startMs),
     ],
   };
   return (bars: bars, recordDays: days);
