@@ -164,9 +164,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           final cols = WindowSize.ofWidth(constraints.maxWidth).atLeastMedium
               ? 4
               : 2;
-          final availW = (constraints.maxWidth - 28).clamp(240.0, 2000.0);
           const gap = 10.0;
-          final cellSize = (availW - gap * (cols - 1)) / cols;
           final rows = _packDenseGrid(st.dashboardWidgets, cols);
 
           return SingleChildScrollView(
@@ -213,32 +211,43 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       ),
                     ),
                   ),
-                for (int r = 0; r < rows.length; r++) ...[
-                  SizedBox(
-                    height: cellSize,
-                    child: Row(
+                // 칸 크기: 여백 안쪽에서 잰 폭을 열 수로 나눈다(고정 px를 빼지 않음)
+                LayoutBuilder(
+                  builder: (context, grid) {
+                    final cellSize = (grid.maxWidth - gap * (cols - 1)) / cols;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (int i = 0; i < rows[r].length; i++) ...[
-                          if (i > 0) const SizedBox(width: gap),
+                        for (int r = 0; r < rows.length; r++) ...[
                           SizedBox(
-                            width:
-                                rows[r][i].span * cellSize +
-                                (rows[r][i].span - 1) * gap,
                             height: cellSize,
-                            child: rows[r][i].widgetId == null
-                                ? const SizedBox.shrink()
-                                : _buildWidgetCard(
-                                    context,
-                                    rows[r][i].widgetId!,
-                                    st,
+                            child: Row(
+                              children: [
+                                for (int i = 0; i < rows[r].length; i++) ...[
+                                  if (i > 0) const SizedBox(width: gap),
+                                  SizedBox(
+                                    width:
+                                        rows[r][i].span * cellSize +
+                                        (rows[r][i].span - 1) * gap,
+                                    height: cellSize,
+                                    child: rows[r][i].widgetId == null
+                                        ? const SizedBox.shrink()
+                                        : _buildWidgetCard(
+                                            context,
+                                            rows[r][i].widgetId!,
+                                            st,
+                                          ),
                                   ),
+                                ],
+                              ],
+                            ),
                           ),
+                          if (r < rows.length - 1) const SizedBox(height: gap),
                         ],
                       ],
-                    ),
-                  ),
-                  if (r < rows.length - 1) const SizedBox(height: gap),
-                ],
+                    );
+                  },
+                ),
                 const SizedBox(height: 14),
                 Center(
                   child: TextButton.icon(

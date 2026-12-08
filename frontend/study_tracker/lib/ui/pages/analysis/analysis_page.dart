@@ -950,14 +950,24 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final st = ref.watch(appStateProvider);
+    // 좌우 여백을 밖에 두고 남은 폭을 재서 캔버스 폭으로 쓴다(고정 px를 빼지 않음)
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: LayoutBuilder(
+        builder: (context, cons) => _buildAt(context, st, cons.maxWidth),
+      ),
+    );
+  }
+
+  Widget _buildAt(BuildContext context, AppState st, double avail) {
+    final c = context.colors;
     final notifier = ref.read(appStateProvider.notifier);
-    // 본문 폭(좌우 여백 14씩 제외)에 맞춰 캔버스 폭을 정한다. 최대 720.
-    final w = (context.bodyWidth - 28).clamp(280.0, 720.0);
+    // 캔버스 폭: 남은 폭(최대 720)
+    final w = avail.clamp(280.0, 720.0);
     // 처음 자리는 방사형(고리 두 개). 힘 기반 배치가 여기서 출발한다.
     const h0 = h0Seed;
-    final r2 = math.min(235.0, w / 2 - 14);
+    final r2 = w * 0.45;
     final r1 = r2 * 0.575;
     final cx = w / 2;
     const cy = h0 / 2;
@@ -1062,7 +1072,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     final selectedNode = nodes.where((n) => n.id == _selectedId).firstOrNull;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 48),
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 48),
       children: [
         ChipRow(
           spacing: 8,

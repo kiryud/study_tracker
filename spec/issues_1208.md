@@ -115,6 +115,7 @@
 | D-1 공용 주간 시간 그래프(묶음형·얇은 막대·낮은 높이·영역 colorHex·밖 범례·요일 누르면 그날·기본 오늘) | 처리 | ui/widget/chart/grouped_bar_chart.dart, study_time_chart.dart, models/app_stats.dart, dashboard_page.dart, analysis_page.dart | 6107233 |
 | D-2 그래프 뷰(점·선, 힘 기반 배치로 점·글자 안 겹침, 진도 막대 없음) | 처리(분석 그래프 뷰만) | models/force_layout.dart, analysis_page.dart | 6107233 |
 | E 리마인더 '오늘 할 일 있음' 점(아이콘만·아이콘+이름 둘 다) | 처리(NavTabItem.dotColor까지 삭제, 도움말 문장 수정) | reminder_page.dart, nav_tab_bar.dart, help_texts.dart | e749c1b |
+| G 전체화면 시계 비율 통일·고정 px 여백 제거 | 처리: `_clockTopPad/_clockBottomPad/_clockSidePad` 삭제. 원판·LED 숫자·시험 모두 짧은 변 × `FullscreenTimerOverlay.clockRatio`(0.85) 정사각 칸, 화면 가운데(안전 영역 무관). 위 바·아래 버튼은 SafeArea 안 오버레이(반투명 배경, 기존 자동 숨김). 회전해도 같은 비율. CLAUDE.md 규칙 추가. 같은 패턴 2곳도 고침(아래) | CLAUDE.md, tracker_page.dart, analysis_page.dart, dashboard_page.dart | (G 커밋) |
 
 ### B-1 연도 하드코딩 grep (`grep -rnE "totalWeeks|baseOffsetDay|20(2[4-9]|3[0-9])|firstDate|lastDate" lib`, 처리 전)
 
@@ -148,3 +149,16 @@ lib/core/utils/study_date_utils.dart:6-9: '2024-12-30 ~ 2029-12-31 (총 262주)'
 - D-1 분석에서 기간이 1주보다 길면 같은 그래프를 날마다 그리고, 묶음이 좁아 영역 막대를 다 놓을 수 없으면 전체 막대만 그림. 15일 이상이면 요일 글자를 숨김. '전체' 막대 색은 글자색(ink).
 - D-2 영역 관리 '목표 그래프'(시퀀스 편집용)도 같은 방식으로 바꿀지.
 - E "글자 쪽"을 아이콘 옆 이름이 보이는 넓은 미니 탭으로 해석함. 위 날짜 줄의 '오늘 남은 것 N'은 점이 아니라 남겨 둠.
+
+### G 고정 px를 빼서 크기를 정하던 곳 (lib 전체 grep)
+
+고친 곳
+- `tracker_page.dart` 전체화면 시계: 화면 − 위 64 − 아래 132 − 옆 24×2 → 짧은 변 × 0.85.
+- `analysis_page.dart` 그래프 뷰 캔버스 폭: `bodyWidth − 28`(목록 좌우 여백) → 여백을 밖에 두고 LayoutBuilder로 잰 폭. 처음 자리 반지름 `min(235, w/2 − 14)` → `w × 0.45`.
+- `dashboard_page.dart` 위젯 칸 크기: `maxWidth − 28`(스크롤 좌우 여백) → 여백 안쪽에서 LayoutBuilder로 잰 폭 ÷ 열 수.
+
+고치지 않은 곳
+- `tracker_skeleton.dart` 일반 트래커 시계 칸(세로 `h − 여백 − 대상·옵션·조작 칸 높이 − 아래 최소 높이`, 가로 `w − 오른쪽 최소 폭`): 빼는 값은 여백이 아니라 TrackerSkeleton의 고정 높이 칸(모드끼리 같은 자리·같은 크기 규칙)이다. Flex로 바꾸면 남는 높이가 시계와 아래 영역 중 어디로 가는지가 바뀌어 배치 구조가 달라진다. 지시(일반 화면 배치는 바꾸지 마라)에 따라 둠. 시계 자체는 칸의 비율(compact 1.0, 그 밖 0.65)로 정한다. 확인 필요.
+- `tracker_visuals.dart` PomodoroDiscWidget 원판 반지름 = 칸/2 − 26(또는 14): 빼는 값은 바깥 여백이 아니라 원판이 그리는 눈금·별 띠의 굵기(px)라 시계의 일부. 칸 크기는 비율로 정해짐.
+- `nav_tab_bar.dart:109` 캡슐 폭(`maxWidth − 24`), `truncated_text_reveal.dart:150` 말풍선 폭, `standard_calendar_views.dart` 칸 페인터의 글자 자리, `grouped_bar_chart.dart`의 바닥선(`h − 0.5`·`h − 1`): 시계·원판·차트 크기가 아니라 내비·말풍선·그리기 위치라서 둠.
+- `tracker_page.dart` 일반 화면 시계·시험 원형(`min(cons.maxWidth, cons.maxHeight)`): 이미 칸 비율이라 해당 없음.

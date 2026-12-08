@@ -15,6 +15,7 @@ import 'package:study_tracker/ui/widget/common/help_sheet.dart';
 import 'package:study_tracker/ui/widget/common/node_picker_sheet.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
 
+import 'package:study_tracker/ui/pages/tracker/tracker_page.dart';
 import 'helpers/app_harness.dart';
 import 'helpers/test_data.dart';
 
@@ -208,11 +209,11 @@ void main() {
     h.n.toggleFullscreenRotation();
     await AppHarness.settle(t);
     final turned = disc();
-    expect(turned, lessThan(upright), reason: '돌린 칸의 높이(390)가 짧은 변');
-    expect(turned, lessThanOrEqualTo(390 - 2 * 24));
-    // 2026-12-08: 전체화면은 시계 칸을 꽉 채운다(예전 상한 300·440 없음)
-    expect(upright, 390 - 2 * 24, reason: '세로 폰: 폭에 꽉 참');
-    expect(turned, 390 - 64 - 132, reason: '돌려도 위 바·버튼 자리만 뺌');
+    // issues_1208 G: 원판은 짧은 변 × 비율 하나로만(버튼 자리를 빼지 않음).
+    // 돌려도 짧은 변은 390이라 같은 크기.
+    const want = 390 * FullscreenTimerOverlay.clockRatio;
+    expect(upright, closeTo(want, 0.01));
+    expect(turned, closeTo(want, 0.01));
     await h.dispose();
   });
 

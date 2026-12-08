@@ -10,6 +10,7 @@
 - 이미 정해진 화면(∞ 보기 1행=1주 그리드 등)을 임의로 바꾸지 않는다.
 - 창 크기 구간은 `lib/core/extensions/context_extensions.dart` 한 곳에서만 정의한다(compact <600, medium 600–839, expanded ≥840). 화면 안 배치는 LayoutBuilder 제약으로 판정한다.
 - 고정 높이 상자 안 글자는 maxLines + ellipsis, Row 안 글자는 Flexible/Expanded로 감싼다. 글자 배율 1.3에서도 overflow가 없어야 한다.
+- 시계·원판·차트 등 화면 비율로 크기가 정해지는 요소는 고정 px 여백을 빼서 크기를 정하지 않는다. 크기는 가용 영역의 비율로 정하고, 다른 위젯이 차지하는 자리는 상수가 아니라 레이아웃(Flex, LayoutBuilder 측정 등)으로 나눈다.
 - 작업 단위가 끝날 때마다 `flutter analyze`를 통과시키고, 320/600/840/1280 폭에서 overflow가 없는지 위젯 테스트로 확인한다.
 - 단계가 끝날 때 `flutter build web`도 통과시키고, 순수 로직 테스트(`test/pure/`: 시계·마이그레이션·통계 등)는 `flutter test --platform chrome test/pure`로도 돌린다. 웹(JS)은 비트 연산이 32비트, 정수는 2^53까지만 정확하므로 `1 << 32` 이상 시프트·큰 정수 상수·int 오버플로우에 기대는 코드를 쓰지 않는다.
   - `test/pure/`의 테스트는 `dart:io`를 쓰지 않는다. 시드 파일이 필요하면 `skip: needsSeedFile`로 웹에서 건너뛴다.
