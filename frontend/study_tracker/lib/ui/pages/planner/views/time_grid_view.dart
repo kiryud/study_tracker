@@ -14,14 +14,13 @@ import '../../../../models/day_window.dart';
 import '../../../../models/domain_models.dart';
 import '../../../../models/occupancy.dart';
 import '../../../widget/common/action_sheet.dart';
-import '../../../widget/common/chip_row.dart';
-import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/node_color.dart';
 import 'calendar_card.dart';
 import '../../../widget/common/day_color.dart';
 import '../../../widget/common/calendar_marks_ui.dart';
 
-/// 주·일 보기(issues_1208 F-1·F-2): 세로 시간축 × 날짜 열, 맨 위 종일 줄.
+/// 주·일 보기(issues_1208 F-1·F-2): 세로 시간축 × 날짜 열. 종일 줄은 없다(issues_1208b
+/// AT-4): 시각 없는 계획·한 일은 ∞·월 보기에서 본다.
 /// 하루는 하루 시작 시각부터 다음 날 같은 시각까지([DayWindow]). 계획과
 /// 기록은 같은 카드 모양(제목·시각·노드 색)이고, 계획은 테두리, 기록은
 /// 채움이다. [AppState.calendarOverlay]가 false면 칸을 계획 | 기록으로
@@ -52,9 +51,6 @@ class TimeGridView extends ConsumerStatefulWidget {
 
   /// 왼쪽 시간축 폭
   static const double axisWidth = 48;
-
-  /// 주 보기 종일 줄의 칸마다 놓는 줄 수(넘치면 마지막 줄이 '+N')
-  static const int allDayLines = 2;
 
   /// 시각 카드 최소 높이
   static const double minCardHeight = 14;
@@ -203,7 +199,6 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     return Column(
       children: [
         _buildHeader(c, st, days),
-        _buildAllDayRow(context, c, st, days, entries),
         Expanded(
           child: SingleChildScrollView(
             key: const ValueKey('time_grid_scroll'),
@@ -393,122 +388,6 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// 종일 줄: 시각 없는 계획·한 일. 주 보기는 칸마다 [allDayLines]줄(넘치면
-  /// '+N' → 그날 일 보기), 일 보기는 한 줄 칩(가로 스크롤).
-  Widget _buildAllDayRow(
-    BuildContext context,
-    AppColors c,
-    AppState st,
-    List<int> days,
-    Map<int, List<CalEntry>> entries,
-  ) {
-    final chipH = CalendarChip.heightOf(context);
-    const gap = 2.0;
-    Widget chip(int d, CalEntry e) => CalendarChip(
-      key: ValueKey('allday_${e.id}_$d'),
-      title: calendarCardTitle(st, e),
-      color: _colorOf(st, c, e.nodeId),
-      isPlan: e.isPlan,
-      onTap: () => _onTapEntry(st, d, e),
-    );
-    final label = SizedBox(
-      width: TimeGridView.axisWidth,
-      child: Padding(
-        padding: const EdgeInsets.only(right: 6, top: 3),
-        child: Text(
-          '종일',
-          textAlign: TextAlign.right,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10, color: c.mute),
-        ),
-      ),
-    );
-
-    if (_isDay) {
-      final d = days.single;
-      final list = entries[d]!.where((e) => !e.isTimed).toList();
-      return Container(
-        key: const ValueKey('allday_row'),
-        height: chipH + 2 * gap + 2,
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.line)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            label,
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: gap),
-                child: ChipRow(
-                  spacing: 4,
-                  children: [
-                    for (final e in list)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 220),
-                        child: chip(d, e),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    const lines = TimeGridView.allDayLines;
-    return Container(
-      key: const ValueKey('allday_row'),
-      height: lines * (chipH + gap) + gap + 1,
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          label,
-          for (final d in days)
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(1, gap, 1, 0),
-                decoration: BoxDecoration(
-                  color: d == st.todayIndex
-                      ? c.pri.withValues(alpha: 0.04)
-                      : null,
-                  border: Border(left: BorderSide(color: c.line)),
-                ),
-                child: Builder(
-                  builder: (_) {
-                    final list = entries[d]!.where((e) => !e.isTimed).toList();
-                    final over = list.length > lines;
-                    final shown = over ? list.take(lines - 1) : list;
-                    return ClippedColumn(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final e in shown)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: gap),
-                            child: chip(d, e),
-                          ),
-                        if (over)
-                          CalendarMoreChip(
-                            key: ValueKey('allday_more_$d'),
-                            count: list.length - (lines - 1),
-                            onTap: () => widget.onJumpDayView(d),
-                          ),
-                      ],
-                    );
-                  },
                 ),
               ),
             ),

@@ -61,7 +61,7 @@ Future<AppHarness> _open(
 
 void main() {
   group('F-1 주 보기', () {
-    testWidgets('시각 있는 계획은 그 일시의 날에 카드, 시각 없는 계획은 종일 줄', (t) async {
+    testWidgets('시각 있는 계획은 그 일시의 날에 카드, 종일 줄은 없다(AT-4)', (t) async {
       final h = await _open(t, .week);
       final ids = _seed(h);
       await AppHarness.settle(t);
@@ -70,26 +70,18 @@ void main() {
       for (final d in [today - 1, today + 1]) {
         expect(find.byKey(ValueKey('card_${ids.timed}_$d')), findsNothing);
       }
-      // 주 보기 종일 칸은 두 줄(넘치면 '+N'): 칩이나 '+N' 중 하나
-      expect(
-        find
-                .byKey(ValueKey('allday_${ids.untimed}_$today'))
-                .evaluate()
-                .isNotEmpty ||
-            find.byKey(ValueKey('allday_more_$today')).evaluate().isNotEmpty,
-        isTrue,
-      );
+      // 시각 없는 계획은 주·일 보기에 보이지 않는다(∞·월 보기에서 본다)
+      expect(find.byKey(const ValueKey('allday_row')), findsNothing);
+      expect(find.text('종일'), findsNothing);
+      expect(find.byKey(ValueKey('card_${ids.untimed}_$today')), findsNothing);
       expect(find.byKey(const ValueKey('now_badge')), findsOneWidget);
-      // 일 보기 종일 줄은 한 줄 칩(모두)
       h.n.setCalendarViewMode(.day);
       await AppHarness.settle(t);
       expect(
-        find.byKey(
-          ValueKey('allday_${ids.untimed}_$today'),
-          skipOffstage: false,
-        ),
-        findsOneWidget,
+        find.byKey(const ValueKey('allday_row'), skipOffstage: false),
+        findsNothing,
       );
+      expect(find.text('종일'), findsNothing);
       expect(find.byKey(const ValueKey('now_line')), findsOneWidget);
       await h.dispose();
     });
