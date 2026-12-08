@@ -1,4 +1,5 @@
-// 플래너 디자인 설정(issues_1208 L-2, L-4 반복 일정·D-day). 여기 설정은 ∞ 보기와 연·월·주·일·간트
+// 플래너 디자인 설정(issues_1208 L-2; 반복 일정·D-day는 issues_1208b AT-2에서
+// 템플릿 탭으로 옮김). 여기 설정은 ∞ 보기와 연·월·주·일·간트
 // 캘린더에 똑같이 적용된다. 주 시작 요일·하루 시작 시각은 앱 설정과 같은 값.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,8 +17,8 @@ import '../../../models/red_days.dart';
 import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/color_choice.dart';
 import '../../widget/common/day_color.dart';
+import '../../widget/common/segment_choice.dart';
 import '../../widget/common/node_color.dart';
-import 'calendar_marks_editor.dart';
 import 'views/tree_row.dart';
 
 class PlannerDesignPage extends ConsumerStatefulWidget {
@@ -144,41 +145,6 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
                 ],
               ),
               _Section(
-                title: 'D-day',
-                children: [
-                  for (final d in st.ddays)
-                    CalendarMarkRow(
-                      key: ValueKey('dday_row_${d.id}'),
-                      title: d.name,
-                      detail: ddayRuleText(d),
-                      onTap: () => editDDay(context, ref, existing: d),
-                    ),
-                  CalendarMarkAddButton(
-                    key: const ValueKey('dday_add'),
-                    label: 'D-day 추가',
-                    onPressed: () => editDDay(context, ref),
-                  ),
-                ],
-              ),
-              _Section(
-                title: '반복 일정',
-                children: [
-                  for (final e in st.recurringEvents)
-                    CalendarMarkRow(
-                      key: ValueKey('event_row_${e.id}'),
-                      title: e.name,
-                      detail: recurringRuleText(e),
-                      onTap: () =>
-                          editRecurringEvent(context, ref, existing: e),
-                    ),
-                  CalendarMarkAddButton(
-                    key: const ValueKey('event_add'),
-                    label: '반복 일정 추가',
-                    onPressed: () => editRecurringEvent(context, ref),
-                  ),
-                ],
-              ),
-              _Section(
                 title: '머리줄에 보일 노드',
                 children: [
                   for (final r in st.areaRootsAt(st.todayIndex))
@@ -283,47 +249,15 @@ class _DayMarkRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             flex: 5,
-            child: Container(
-              height: 34,
-              decoration: BoxDecoration(
-                border: Border.all(color: c.line),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Row(
-                children: [
-                  for (final (mode, text) in _choices)
-                    Expanded(
-                      child: Material(
-                        color: mark.mode == mode ? c.pri : Colors.transparent,
-                        child: InkWell(
-                          key: ValueKey('red_${slot.name}_${mode.name}'),
-                          onTap: () => switch (mode) {
-                            DayMarkMode.custom => _pickCustom(context, c),
-                            DayMarkMode.basic => onChanged(DayMark.basic),
-                            DayMarkMode.none => onChanged(DayMark.none),
-                          },
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              child: Text(
-                                text,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: mark.mode == mode ? c.onPri : c.ink,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+            child: SegmentChoice<DayMarkMode>(
+              choices: _choices,
+              value: mark.mode,
+              keyOf: (m) => ValueKey('red_${slot.name}_${m.name}'),
+              onTap: (m) => switch (m) {
+                DayMarkMode.custom => _pickCustom(context, c),
+                DayMarkMode.basic => onChanged(DayMark.basic),
+                DayMarkMode.none => onChanged(DayMark.none),
+              },
             ),
           ),
         ],

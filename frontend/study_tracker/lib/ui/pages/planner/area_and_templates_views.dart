@@ -23,6 +23,7 @@ import '../../widget/common/node_color.dart';
 import '../../widget/common/node_lifecycle_actions.dart';
 import 'views/tree_row.dart';
 import '../../widget/common/app_text_controller.dart';
+import 'calendar_marks_editor.dart';
 
 /// 플래너 서브: 영역 관리 (목표 그래프 + 구조 편집 + 노드 상세 + 노드별 타이머 상속 설정)
 class AreaManagementView extends ConsumerStatefulWidget {
@@ -1392,7 +1393,7 @@ class _GoalGraphEdgesPainter extends CustomPainter {
       oldDelegate.gates != gates;
 }
 
-/// 플래너 서브: 기간 템플릿 뷰
+/// 플래너 서브: 템플릿 뷰(기간 템플릿·날짜 항목·D-day, issues_1208b AT-2)
 class PeriodTemplatesView extends ConsumerStatefulWidget {
   const PeriodTemplatesView({super.key, required this.onAddTemplate});
 
@@ -1423,6 +1424,7 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
     return Stack(
       children: [
         ListView(
+          key: const ValueKey('templates_list'),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
           children: [
             for (final t in st.templates)
@@ -1464,6 +1466,33 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
                 style: TextStyle(fontSize: 12.5, color: c.mute),
               ),
             ),
+            _sectionTitle(c, '날짜 항목'),
+            for (final e in st.dateItems)
+              CalendarMarkRow(
+                key: ValueKey('item_row_${e.id}'),
+                color: AppColors.parseHex(e.colorHex),
+                title: e.name,
+                detail: dateItemWhenText(e),
+                onTap: () => editDateItem(context, ref, existing: e),
+              ),
+            CalendarMarkAddButton(
+              key: const ValueKey('item_add'),
+              label: '날짜 항목 추가',
+              onPressed: () => editDateItem(context, ref),
+            ),
+            _sectionTitle(c, 'D-day'),
+            for (final d in st.ddays)
+              CalendarMarkRow(
+                key: ValueKey('dday_row_${d.id}'),
+                title: d.name,
+                detail: ddayRuleText(d),
+                onTap: () => editDDay(context, ref, existing: d),
+              ),
+            CalendarMarkAddButton(
+              key: const ValueKey('dday_add'),
+              label: 'D-day 추가',
+              onPressed: () => editDDay(context, ref),
+            ),
           ],
         ),
         Positioned(
@@ -1475,7 +1504,7 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
             foregroundColor: c.priText,
             icon: const Icon(LucideIcons.plus, size: 18),
             label: const Text(
-              '템플릿 추가',
+              '기간 템플릿 추가',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1484,6 +1513,21 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
       ],
     );
   }
+
+  /// 구역 제목(날짜 항목·D-day)
+  Widget _sectionTitle(AppColors c, String text) => Padding(
+    padding: const EdgeInsets.only(top: 20, bottom: 2),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: c.priText,
+      ),
+    ),
+  );
 
   /// 펼친 템플릿: 기간 · 요일별 한 주 · 경고
   Widget _templateBody(AppColors c, PeriodTemplate t) {

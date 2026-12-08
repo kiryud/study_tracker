@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'domain_models.dart';
 import 'node_tree.dart';
 import 'red_days.dart';
+import 'area_color.dart';
 
 /// 저장된 앱 상태 JSON을 지금 형식([AppState.schemaVersion])으로 옮긴다.
 ///
@@ -45,6 +46,47 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 32) j = _v31ToV32(j);
   if (version < 33) j = _v32ToV33(j);
   if (version < 34) j = _v33ToV34(j);
+  if (version < 35) j = _v34ToV35(j);
+  return j;
+}
+
+/// 34 → 35: 반복 일정 → 템플릿 탭의 반복 있는 날짜 항목(하루, 색 자동 배정),
+/// D-day는 두 방향 그대로(issues_1208b AT-2).
+Map<String, dynamic> _v34ToV35(Map<String, dynamic> j) {
+  final items = <Map<String, dynamic>>[
+    for (final e in (j['dateItems'] as List?) ?? const [])
+      Map<String, dynamic>.from(e as Map),
+  ];
+  for (final raw in (j.remove('recurringEvents') as List?) ?? const []) {
+    final e = Map<String, dynamic>.from(raw as Map);
+    final used = [for (final x in items) x['colorHex'] as String?];
+    items.add({
+      'id': e['id'],
+      'name': e['name'],
+      'colorHex': autoAreaColorHex(colorPaletteHex, used),
+      'when': {
+        'kind': 'repeat',
+        'rule': {
+          for (final k in const [
+            'repeat',
+            'monthList',
+            'step',
+            'startMonth',
+            'day',
+            'fromEnd',
+          ])
+            if (e.containsKey(k)) k: e[k],
+        },
+        'spanDays': 1,
+      },
+    });
+  }
+  j['dateItems'] = items;
+  j['ddays'] = [
+    for (final d in (j['ddays'] as List?) ?? const [])
+      {...Map<String, dynamic>.from(d as Map), 'count': 'both'},
+  ];
+  j['schemaVersion'] = 35;
   return j;
 }
 

@@ -1,110 +1,193 @@
-// issues_1208 L-4: 디자인 설정에서 D-day·반복 일정을 넣고 고치고 지우면
-// 캘린더 날짜 칸에 한 줄로 보인다.
+// issues_1208 L-4 → issues_1208b AT-2: 템플릿 탭에서 날짜 항목·D-day를 넣고
+// 고치고 지운다. 플래너 디자인 설정에는 더 없다.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/app/router/app_page.dart';
+import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
+import 'package:study_tracker/models/calendar_marks.dart';
 
 import 'helpers/app_harness.dart';
 
-Future<void> _scrollTo(WidgetTester t, Finder f) async {
-  if (f.evaluate().isNotEmpty) return t.ensureVisible(f);
-  final list = find.descendant(
-    of: find.byKey(const ValueKey('planner_design_list')),
-    matching: find.byType(Scrollable),
-  );
-  // 위에서부터 내려가며 찾는다(지나간 항목은 목록이 치워 둠)
-  t.state<ScrollableState>(list.first).position.jumpTo(0);
-  await t.pump();
-  await t.scrollUntilVisible(f, 200, scrollable: list.first);
+Future<AppHarness> _open(
+  WidgetTester t, {
+  Size size = const Size(1280, 900),
+}) async {
+  final h = await AppHarness.launch(t, size: size);
+  h.n.selectMainTab(.planner);
+  h.n.setPlannerSubTab(.templates);
+  await AppHarness.settle(t);
+  return h;
 }
 
-Future<void> _tapIn(WidgetTester t, String key) async {
+Future<void> _tap(WidgetTester t, String key) async {
   final f = find.byKey(ValueKey(key));
-  await _scrollTo(t, f);
+  final list = find.descendant(
+    of: find.byKey(const ValueKey('templates_list')),
+    matching: find.byType(Scrollable),
+  );
+  if (f.evaluate().isEmpty && list.evaluate().isNotEmpty) {
+    await t.scrollUntilVisible(f, 200, scrollable: list.first);
+  }
+  // 떠 있는 추가 버튼에 가리지 않게 가운데로
+  await Scrollable.ensureVisible(t.element(f), alignment: 0.5);
+  await AppHarness.settle(t);
+  // 추가 줄은 왼쪽 버튼을 누른다
   final btn = find.descendant(of: f, matching: find.byType(TextButton));
   await t.tap(btn.evaluate().isEmpty ? f : btn);
   await AppHarness.settle(t);
 }
 
-void main() {
-  testWidgets('넣기 → 월·주 보기 표시 → 고치기 → 지우기', (t) async {
-    final h = await AppHarness.launch(t, size: const Size(1280, 900));
-    final today = h.st.todayIndex;
-    h.n.selectMainTab(.planner);
-    h.n.setPlannerSubTab(.planner);
-    await AppHarness.settle(t);
-    await t.tap(find.byKey(const ValueKey('planner_design')));
-    await AppHarness.settle(t);
+Future<void> _name(WidgetTester t, String key, String text) async {
+  await t.enterText(find.byKey(ValueKey(key)), text);
+  await AppHarness.settle(t);
+}
 
-    // D-day: 기준일 기본값 오늘, 간격 비우면 저장 못 함
-    await _tapIn(t, 'dday_add');
-    await t.enterText(find.byKey(const ValueKey('dday_name')), '시험');
+void main() {
+  testWidgets('탭 이름은 템플릿, 플래너 디자인 설정에는 D-day·반복 일정이 없다', (t) async {
+    final h = await _open(t);
+    expect(find.text('템플릿'), findsWidgets);
+    expect(find.byKey(const ValueKey('item_add')), findsOneWidget);
+    appRouter.go(AppPage.plannerDesign.path);
     await AppHarness.settle(t);
+    expect(find.text('반복 일정'), findsNothing);
+    expect(find.text('D-day 추가'), findsNothing);
+    await h.dispose();
+  });
+
+  testWidgets('D-day: 기본은 남은 날, 지난 날·둘 다로 바꿀 수 있다', (t) async {
+    final h = await _open(t);
+    final today = h.st.todayIndex;
+    await _tap(t, 'dday_add');
+    await _name(t, 'dday_name', '시험');
     final save = find.byKey(const ValueKey('dday_save'));
     expect(t.widget<FilledButton>(save).onPressed, isNull);
-    await t.enterText(find.byKey(const ValueKey('dday_step')), '7');
+    await _name(t, 'dday_step', '7');
+    await t.tap(save);
+    await AppHarness.settle(t);
+    final d = h.st.ddays.single;
+    expect((d.baseDay, d.step, d.count), (today, 7, DDayCount.before));
+    expect(h.st.marksOn(today - 7), ['D-7 시험']);
+    expect(h.st.marksOn(today + 7), isEmpty);
+    await _tap(t, 'dday_row_${d.id}');
+    await t.tap(find.byKey(const ValueKey('dday_count_after')));
     await AppHarness.settle(t);
     await t.tap(save);
     await AppHarness.settle(t);
-    expect(h.st.ddays.single.baseDay, today);
-    expect(h.st.ddays.single.step, 7);
-
-    // 반복 일정: 기본값 매년 오늘의 월·일
-    await _tapIn(t, 'event_add');
-    await t.enterText(find.byKey(const ValueKey('event_name')), '기념일');
+    expect(h.st.marksOn(today + 7), ['D+7 시험']);
+    expect(h.st.marksOn(today - 7), isEmpty);
+    await _tap(t, 'dday_row_${d.id}');
+    await t.tap(find.byKey(const ValueKey('dday_count_both')));
     await AppHarness.settle(t);
-    await t.tap(find.byKey(const ValueKey('event_save')));
+    await t.tap(save);
+    await AppHarness.settle(t);
+    expect(h.st.marksOn(today - 7), ['D-7 시험']);
+    expect(h.st.marksOn(today + 7), ['D+7 시험']);
+    await h.dispose();
+  });
+
+  testWidgets('날짜 항목: 하루(색 자동) → 기간 → 반복 → 시각, 지우기는 확인 뒤', (t) async {
+    final h = await _open(t);
+    final today = h.st.todayIndex;
+    // 하루: 기본은 반복 안 함, 오늘 하루, 색은 자동
+    await _tap(t, 'item_add');
+    await _name(t, 'item_name', '가족 기념일');
+    await t.tap(find.byKey(const ValueKey('item_save')));
+    await AppHarness.settle(t);
+    final a = h.st.dateItems.single;
+    expect(a.when, OnceDays(today, today));
+    expect(a.colorHex, isNotEmpty);
+    expect(h.st.dateItemsOn(today), [a]);
+    // 두 번째 항목은 자동 색이 다르다
+    await _tap(t, 'item_add');
+    await _name(t, 'item_name', '축제');
+    await t.tap(find.byKey(const ValueKey('item_save')));
+    await AppHarness.settle(t);
+    expect(h.st.dateItems[1].colorHex, isNot(a.colorHex));
+
+    // 기간: 끝일을 사흘 뒤로(고르기 창 대신 상태로 확인하기 위해 고쳐 저장)
+    h.n.saveDateItem(
+      h.st.dateItems[1].copyWith(when: OnceDays(today, today + 2)),
+    );
+    await AppHarness.settle(t);
+    expect(h.st.dateItemsOn(today + 2).map((e) => e.name), ['축제']);
+    expect(h.st.dateItemsOn(today + 3), isEmpty);
+
+    // 반복: 매년(오늘의 월·일), 기간 2일
+    await _tap(t, 'item_row_${a.id}');
+    await t.tap(find.byKey(const ValueKey('item_repeat')));
+    await AppHarness.settle(t);
+    await t.tap(find.text('매년').last);
+    await AppHarness.settle(t);
+    await t.tap(find.byKey(const ValueKey('item_span')));
+    await AppHarness.settle(t);
+    await t.tap(find.text('2일').last);
+    await AppHarness.settle(t);
+    await t.tap(find.byKey(const ValueKey('item_save')));
     await AppHarness.settle(t);
     final date = StudyDateUtils.dateFromDayIndex(today);
-    expect(h.st.recurringEvents.single.monthList, [date.month]);
-    expect(h.st.recurringEvents.single.day, date.day);
-    expect(h.st.marksOn(today), ['D-day 시험', '기념일']);
-    expect(h.st.marksOn(today - 7), ['D-7 시험']);
-    expect(h.st.marksOn(today + 7), ['+7 시험']);
+    expect(
+      h.st.dateItems.first.when,
+      Repeating(
+        RepeatRule(repeat: .yearly, monthList: [date.month], day: date.day),
+        2,
+      ),
+    );
+    expect(h.st.dateItems.first.colorHex, a.colorHex);
 
-    // 월 보기: 오늘 칸 한 줄
-    await t.tap(
-      find
-          .descendant(
-            of: find.byType(AppBar),
-            matching: find.byType(IconButton),
-          )
-          .first,
+    // 시각: 켜면 시작·끝 일시, 끝이 시작보다 앞이면 저장 못 함
+    await _tap(t, 'item_add');
+    await _name(t, 'item_name', '면접');
+    await t.tap(find.byKey(const ValueKey('item_timed')));
+    await AppHarness.settle(t);
+    final save = find.byKey(const ValueKey('item_save'));
+    expect(t.widget<FilledButton>(save).onPressed, isNull); // 끝 시각 없음
+    await t.enterText(
+      find.byKey(const ValueKey('item_range_end_time')),
+      '08:00',
     );
     await AppHarness.settle(t);
-    h.n.setCalendarViewMode(.month);
+    expect(t.widget<FilledButton>(save).onPressed, isNull); // 09:00보다 앞
+    await t.enterText(
+      find.byKey(const ValueKey('item_range_end_time')),
+      '10:30',
+    );
     await AppHarness.settle(t);
-    final m = t.widget<Text>(find.byKey(ValueKey('month_marks_$today')));
-    expect(m.data, 'D-day 시험 · 기념일');
-    expect(m.maxLines, 1);
-    h.n.setCalendarViewMode(.week);
+    await t.tap(save);
     await AppHarness.settle(t);
     expect(
-      t.widget<Text>(find.byKey(ValueKey('grid_marks_$today'))).data,
-      'D-day 시험 · 기념일',
+      h.st.dateItems.last.when,
+      OnceTimed(
+        StudyDateUtils.epochMsAt(today, 9 * 60),
+        StudyDateUtils.epochMsAt(today, 10 * 60 + 30),
+      ),
     );
-    h.n.setCalendarViewMode(.year);
-    await AppHarness.settle(t);
-    expect(find.byKey(ValueKey('year_mark_$today')), findsOneWidget);
-    expect(find.byKey(ValueKey('year_mark_${today + 1}')), findsNothing);
 
-    // 고치기: 이름 바꾸기, 지우기는 확인 뒤
-    await t.tap(find.byKey(const ValueKey('planner_design')));
+    // 지우기
+    final last = h.st.dateItems.last;
+    await _tap(t, 'item_row_${last.id}');
+    await t.tap(find.byKey(const ValueKey('item_delete')));
     await AppHarness.settle(t);
-    await _tapIn(t, 'event_row_${h.st.recurringEvents.single.id}');
-    await t.enterText(find.byKey(const ValueKey('event_name')), '결혼기념일');
-    await AppHarness.settle(t);
-    await t.tap(find.byKey(const ValueKey('event_save')));
-    await AppHarness.settle(t);
-    expect(h.st.recurringEvents.single.name, '결혼기념일');
-    await _tapIn(t, 'dday_row_${h.st.ddays.single.id}');
-    await t.tap(find.byKey(const ValueKey('dday_delete')));
-    await AppHarness.settle(t);
-    expect(h.st.ddays, hasLength(1)); // 아직 확인 전
+    expect(h.st.dateItems, hasLength(3)); // 아직 확인 전
     await t.tap(find.byKey(const ValueKey('mark_delete_confirm')));
     await AppHarness.settle(t);
-    expect(h.st.ddays, isEmpty);
-    expect(h.st.marksOn(today), ['결혼기념일']);
+    expect(h.st.dateItems, hasLength(2));
+
+    final h2 = await h.relaunch();
+    expect(h2.st.dateItems.map((e) => e.name), ['가족 기념일', '축제']);
+    expect(t.takeException(), isNull);
+    await h2.dispose();
+  });
+
+  testWidgets('색을 고르면 그 색', (t) async {
+    final h = await _open(t, size: const Size(390, 844));
+    await _tap(t, 'item_add');
+    await _name(t, 'item_name', '이벤트');
+    await t.tap(find.byKey(const ValueKey('item_color_4')));
+    await AppHarness.settle(t);
+    await t.tap(find.byKey(const ValueKey('item_save')));
+    await AppHarness.settle(t);
+    expect(h.st.dateItems.single.colorHex, '#00897B');
     expect(t.takeException(), isNull);
     await h.dispose();
   });

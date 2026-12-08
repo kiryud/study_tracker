@@ -1,8 +1,9 @@
-// 반복 일정과 D-day(issues_1208 L-4). 사용자가 직접 넣고, 캘린더 날짜 칸에
-// 한 줄 표시로 보인다. 주말·공휴일이라고 날짜를 미루지 않는다.
+// 템플릿 탭의 날짜 항목과 D-day(issues_1208 L-4, issues_1208b AT-2). 사용자가
+// 직접 넣고, 달력에 색 점(날짜 항목)과 한 줄 글(D-day)로 보인다. 주말·공휴일
+// 이라고 날짜를 미루지 않는다.
 import '../core/utils/study_date_utils.dart';
 
-/// 반복 일정이 드는 달
+/// 반복이 드는 달
 enum RepeatMonths {
   /// 매년: 고른 달 하나
   yearly('yearly'),
@@ -23,19 +24,16 @@ enum RepeatMonths {
       values.firstWhere((v) => v.key == k, orElse: () => yearly);
 }
 
-/// 반복 일정 하나
-class RecurringEvent {
-  RecurringEvent({
-    required this.id,
-    required this.name,
+/// 반복 규칙(issues_1208 L-4 반복 일정의 규칙 그대로). 어느 달의 며칠에 드는지.
+class RepeatRule {
+  RepeatRule({
     required this.repeat,
     this.monthList = const [],
     this.step = 1,
     this.startMonth = 1,
     required this.day,
     this.fromEnd = false,
-  }) : assert(name.trim().isNotEmpty),
-       assert(monthList.every((m) => m >= 1 && m <= 12)),
+  }) : assert(monthList.every((m) => m >= 1 && m <= 12)),
        assert(
          repeat != RepeatMonths.yearly || monthList.length == 1,
          '매년은 달 하나',
@@ -45,8 +43,6 @@ class RecurringEvent {
        assert(startMonth >= 1 && startMonth <= 12),
        assert(fromEnd ? day >= 0 && day <= 27 : day >= 1 && day <= 31);
 
-  final String id;
-  final String name;
   final RepeatMonths repeat;
 
   /// yearly·months에서 고른 달(1–12)
@@ -78,28 +74,7 @@ class RecurringEvent {
     return d.day == last - day;
   }
 
-  RecurringEvent copyWith({
-    String? name,
-    RepeatMonths? repeat,
-    List<int>? monthList,
-    int? step,
-    int? startMonth,
-    int? day,
-    bool? fromEnd,
-  }) => RecurringEvent(
-    id: id,
-    name: name ?? this.name,
-    repeat: repeat ?? this.repeat,
-    monthList: monthList ?? this.monthList,
-    step: step ?? this.step,
-    startMonth: startMonth ?? this.startMonth,
-    day: day ?? this.day,
-    fromEnd: fromEnd ?? this.fromEnd,
-  );
-
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
     'repeat': repeat.key,
     'monthList': monthList,
     'step': step,
@@ -108,9 +83,7 @@ class RecurringEvent {
     'fromEnd': fromEnd,
   };
 
-  factory RecurringEvent.fromJson(Map<String, dynamic> j) => RecurringEvent(
-    id: j['id'] as String,
-    name: j['name'] as String,
+  factory RepeatRule.fromJson(Map<String, dynamic> j) => RepeatRule(
     repeat: RepeatMonths.fromKey(j['repeat'] as String?),
     monthList: [
       for (final m in (j['monthList'] as List?) ?? const []) m as int,
@@ -123,9 +96,7 @@ class RecurringEvent {
 
   @override
   bool operator ==(Object other) =>
-      other is RecurringEvent &&
-      other.id == id &&
-      other.name == name &&
+      other is RepeatRule &&
       other.repeat == repeat &&
       _listEq(other.monthList, monthList) &&
       other.step == step &&
@@ -135,8 +106,6 @@ class RecurringEvent {
 
   @override
   int get hashCode => Object.hash(
-    id,
-    name,
     repeat,
     Object.hashAll(monthList),
     step,
@@ -146,13 +115,184 @@ class RecurringEvent {
   );
 }
 
-/// D-day 하나. 기준일 전후로 [step]일마다 표시한다.
+/// 날짜 항목이 드는 때. 반복 안 함(하루·기간, 또는 시각 있는 일시 범위)
+/// 또는 반복(규칙 + 길이).
+sealed class DateItemWhen {
+  const DateItemWhen();
+
+  Map<String, dynamic> toJson();
+
+  static DateItemWhen fromJson(Map<String, dynamic> j) => switch (j['kind']) {
+    'days' => OnceDays(j['startDay'] as int, j['endDay'] as int),
+    'timed' => OnceTimed(j['startMs'] as int, j['endMs'] as int),
+    'repeat' => Repeating(
+      RepeatRule.fromJson(Map<String, dynamic>.from(j['rule'] as Map)),
+      (j['spanDays'] as int?) ?? 1,
+    ),
+    final k => throw FormatException('날짜 항목 때 종류: $k'),
+  };
+}
+
+/// 반복 안 함, 시각 없음: [startDay]~[endDay](하루면 같음)
+final class OnceDays extends DateItemWhen {
+  const OnceDays(this.startDay, this.endDay)
+    : assert(endDay >= startDay, '끝날이 시작일보다 앞');
+
+  final int startDay;
+  final int endDay;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'kind': 'days',
+    'startDay': startDay,
+    'endDay': endDay,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is OnceDays && other.startDay == startDay && other.endDay == endDay;
+
+  @override
+  int get hashCode => Object.hash(startDay, endDay);
+}
+
+/// 반복 안 함, 시각 있음: [startMs]~[endMs](epoch ms)
+final class OnceTimed extends DateItemWhen {
+  const OnceTimed(this.startMs, this.endMs)
+    : assert(endMs > startMs, '끝이 시작보다 뒤여야 함');
+
+  final int startMs;
+  final int endMs;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'kind': 'timed',
+    'startMs': startMs,
+    'endMs': endMs,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is OnceTimed && other.startMs == startMs && other.endMs == endMs;
+
+  @override
+  int get hashCode => Object.hash(startMs, endMs);
+}
+
+/// 반복: [rule]이 드는 날부터 [spanDays]일(1이면 하루)
+final class Repeating extends DateItemWhen {
+  const Repeating(this.rule, this.spanDays)
+    : assert(spanDays >= 1, '길이는 하루 이상');
+
+  final RepeatRule rule;
+  final int spanDays;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'kind': 'repeat',
+    'rule': rule.toJson(),
+    'spanDays': spanDays,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is Repeating && other.rule == rule && other.spanDays == spanDays;
+
+  @override
+  int get hashCode => Object.hash(rule, spanDays);
+}
+
+/// 날짜 항목 하나(기념일·이벤트·일정을 종류로 나누지 않음)
+class DateItem {
+  DateItem({
+    required this.id,
+    required this.name,
+    required this.colorHex,
+    required this.when,
+  }) : assert(name.trim().isNotEmpty);
+
+  final String id;
+  final String name;
+
+  /// '#RRGGBB'(항목마다 다름, 안 고르면 자동 배정)
+  final String colorHex;
+  final DateItemWhen when;
+
+  /// 하루 [day]에 드는가. [dayOf]는 일시 → 하루 번호(AppState.dayOf).
+  /// 시각 있는 범위는 끝 순간이 아니라 그 바로 앞까지의 날에 든다.
+  bool occursOn(int day, int Function(int epochMs) dayOf) => switch (when) {
+    OnceDays(:final startDay, :final endDay) =>
+      day >= startDay && day <= endDay,
+    OnceTimed(:final startMs, :final endMs) =>
+      day >= dayOf(startMs) && day <= dayOf(endMs - 1),
+    Repeating(:final rule, :final spanDays) => [
+      for (var k = 0; k < spanDays; k++) day - k,
+    ].any(rule.occursOn),
+  };
+
+  DateItem copyWith({String? name, String? colorHex, DateItemWhen? when}) =>
+      DateItem(
+        id: id,
+        name: name ?? this.name,
+        colorHex: colorHex ?? this.colorHex,
+        when: when ?? this.when,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'colorHex': colorHex,
+    'when': when.toJson(),
+  };
+
+  factory DateItem.fromJson(Map<String, dynamic> j) => DateItem(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    colorHex: j['colorHex'] as String,
+    when: DateItemWhen.fromJson(Map<String, dynamic>.from(j['when'] as Map)),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is DateItem &&
+      other.id == id &&
+      other.name == name &&
+      other.colorHex == colorHex &&
+      other.when == when;
+
+  @override
+  int get hashCode => Object.hash(id, name, colorHex, when);
+}
+
+/// D-day가 세는 방향
+enum DDayCount {
+  /// 그날까지 남은 날(D-n)
+  before('before'),
+
+  /// 그날부터 지난 날(D+n)
+  after('after'),
+
+  /// 두 방향 모두
+  both('both');
+
+  const DDayCount(this.key);
+  final String key;
+
+  bool get showsBefore => this != after;
+  bool get showsAfter => this != before;
+
+  static DDayCount fromKey(String? k) =>
+      values.firstWhere((v) => v.key == k, orElse: () => both);
+}
+
+/// D-day 하나. 기준일 [count] 방향으로 [step]일마다 표시한다.
 class DDay {
   DDay({
     required this.id,
     required this.name,
     required this.baseDay,
     required this.step,
+    this.count = DDayCount.both,
   }) : assert(name.trim().isNotEmpty),
        assert(step >= 1);
 
@@ -162,29 +302,27 @@ class DDay {
   /// 기준 날짜(하루 번호)
   final int baseDay;
 
-  /// 표시 간격 n(일): 전에는 D-n, D-2n …, 후에는 +n, +2n …
+  /// 표시 간격 n(일): 전에는 D-n, D-2n …, 후에는 D+n, D+2n …
   final int step;
+
+  /// 세는 방향
+  final DDayCount count;
 
   /// 하루 [dayIndex]의 표시 글자(기준일은 'D-day'). 표시할 날이 아니면 null.
   String? countOn(int dayIndex) {
     final diff = dayIndex - baseDay;
     if (diff == 0) return 'D-day';
     if (diff % step != 0) return null;
-    return diff < 0 ? 'D-${-diff}' : '+$diff';
+    if (diff < 0) return count.showsBefore ? 'D-${-diff}' : null;
+    return count.showsAfter ? 'D+$diff' : null;
   }
-
-  DDay copyWith({String? name, int? baseDay, int? step}) => DDay(
-    id: id,
-    name: name ?? this.name,
-    baseDay: baseDay ?? this.baseDay,
-    step: step ?? this.step,
-  );
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'baseDay': baseDay,
     'step': step,
+    'count': count.key,
   };
 
   factory DDay.fromJson(Map<String, dynamic> j) => DDay(
@@ -192,6 +330,7 @@ class DDay {
     name: j['name'] as String,
     baseDay: j['baseDay'] as int,
     step: j['step'] as int,
+    count: DDayCount.fromKey(j['count'] as String?),
   );
 
   @override
@@ -200,10 +339,11 @@ class DDay {
       other.id == id &&
       other.name == name &&
       other.baseDay == baseDay &&
-      other.step == step;
+      other.step == step &&
+      other.count == count;
 
   @override
-  int get hashCode => Object.hash(id, name, baseDay, step);
+  int get hashCode => Object.hash(id, name, baseDay, step, count);
 }
 
 bool _listEq(List<int> a, List<int> b) {
@@ -213,15 +353,3 @@ bool _listEq(List<int> a, List<int> b) {
   }
   return true;
 }
-
-/// 하루의 표시 글자 목록: D-day 먼저('D-30 수능'), 그다음 반복 일정 이름
-List<String> calendarMarksOn(
-  int day,
-  List<DDay> ddays,
-  List<RecurringEvent> events,
-) => [
-  for (final d in ddays)
-    if (d.countOn(day) case final count?) '$count ${d.name}',
-  for (final e in events)
-    if (e.occursOn(day)) e.name,
-];

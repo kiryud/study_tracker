@@ -1,4 +1,4 @@
-// issues_1208 L-4: 반복 일정·D-day 규칙(순수)
+// issues_1208 L-4, issues_1208b AT-2: 반복 규칙·날짜 항목·D-day(순수)
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
@@ -7,7 +7,7 @@ import 'package:study_tracker/models/calendar_marks.dart';
 int _d(String iso) => StudyDateUtils.dayIndexFromIso(iso);
 
 /// [from]~[to] 사이 일정이 드는 날('MM-DD')
-List<String> _hits(RecurringEvent e, String from, String to) => [
+List<String> _hits(RepeatRule e, String from, String to) => [
   for (var d = _d(from); d <= _d(to); d++)
     if (e.occursOn(d)) StudyDateUtils.isoFromDayIndex(d).substring(5),
 ];
@@ -15,37 +15,23 @@ List<String> _hits(RecurringEvent e, String from, String to) => [
 void main() {
   group('반복 일정', () {
     test('매년(월·일)', () {
-      final e = RecurringEvent(
-        id: 'a',
-        name: '기념일',
-        repeat: .yearly,
-        monthList: [3],
-        day: 15,
-      );
+      final e = RepeatRule(repeat: .yearly, monthList: [3], day: 15);
       expect(_hits(e, '2026-01-01', '2027-12-31'), ['03-15', '03-15']);
     });
 
     test('매월(일): 31일은 31일이 있는 달에만, 미루지 않음', () {
-      final e = RecurringEvent(id: 'a', name: 'x', repeat: .monthly, day: 31);
+      final e = RepeatRule(repeat: .monthly, day: 31);
       expect(_hits(e, '2026-01-01', '2026-06-30'), ['01-31', '03-31', '05-31']);
     });
 
     test('특정 달들(1·7월 25일), 주말이어도 그대로', () {
-      final e = RecurringEvent(
-        id: 'a',
-        name: '부가세',
-        repeat: .months,
-        monthList: [1, 7],
-        day: 25,
-      );
+      final e = RepeatRule(repeat: .months, monthList: [1, 7], day: 25);
       // 2026-07-25는 토요일
       expect(_hits(e, '2026-01-01', '2026-12-31'), ['01-25', '07-25']);
     });
 
     test('규칙형: 3월부터 3개월마다 = 분기 마지막 달', () {
-      final e = RecurringEvent(
-        id: 'a',
-        name: 'x',
+      final e = RepeatRule(
         repeat: .everyN,
         step: 3,
         startMonth: 3,
@@ -61,76 +47,165 @@ void main() {
     });
 
     test('상대 날짜: 매월 마지막 날·마지막 날 2일 전(윤년 2월)', () {
-      final last = RecurringEvent(
-        id: 'a',
-        name: 'x',
-        repeat: .monthly,
-        day: 0,
-        fromEnd: true,
-      );
+      final last = RepeatRule(repeat: .monthly, day: 0, fromEnd: true);
       expect(_hits(last, '2028-02-01', '2028-04-30'), [
         '02-29',
         '03-31',
         '04-30',
       ]);
-      final before = last.copyWith(day: 2);
+      final before = RepeatRule(repeat: .monthly, day: 2, fromEnd: true);
       expect(_hits(before, '2027-02-01', '2027-03-31'), ['02-26', '03-29']);
     });
 
     test('매년 2월 29일은 윤년에만', () {
-      final e = RecurringEvent(
-        id: 'a',
-        name: 'x',
-        repeat: .yearly,
-        monthList: [2],
-        day: 29,
-      );
+      final e = RepeatRule(repeat: .yearly, monthList: [2], day: 29);
       expect(_hits(e, '2027-01-01', '2028-12-31'), ['02-29']);
     });
   });
 
-  group('D-day', () {
-    final dd = DDay(id: 'd', name: '수능', baseDay: _d('2027-11-18'), step: 50);
+  group('날짜 항목', () {
+    int dayOf(int ms) => StudyDateUtils.dayIndexFromEpochMs(ms, dayStart: '04:00');
+    DateItem item(DateItemWhen w) =>
+        DateItem(id: 'i', name: '항목', colorHex: '#2F63D8', when: w);
 
-    test('기준일 D-day, 전 D-n·D-2n, 후 +n·+2n, 그 사이는 없음', () {
-      expect(dd.countOn(_d('2027-11-18')), 'D-day');
-      expect(dd.countOn(_d('2027-11-18') - 50), 'D-50');
-      expect(dd.countOn(_d('2027-11-18') - 100), 'D-100');
-      expect(dd.countOn(_d('2027-11-18') + 50), '+50');
-      expect(dd.countOn(_d('2027-11-18') + 100), '+100');
-      expect(dd.countOn(_d('2027-11-18') - 49), isNull);
-      expect(dd.countOn(_d('2027-11-18') + 1), isNull);
+    test('하루·기간', () {
+      final one = item(OnceDays(_d('2026-12-08'), _d('2026-12-08')));
+      expect(one.occursOn(_d('2026-12-08'), dayOf), isTrue);
+      expect(one.occursOn(_d('2026-12-09'), dayOf), isFalse);
+      final span = item(OnceDays(_d('2026-12-08'), _d('2026-12-10')));
+      expect(
+        [
+          for (var d = _d('2026-12-07'); d <= _d('2026-12-11'); d++)
+            span.occursOn(d, dayOf),
+        ],
+        [false, true, true, true, false],
+      );
     });
 
-    test('날짜 칸 글자: D-day 먼저, 그다음 반복 일정', () {
-      final e = RecurringEvent(
-        id: 'a',
-        name: '월말',
-        repeat: .monthly,
-        day: 0,
-        fromEnd: true,
+    test('반복 + 기간: 매년 5월 20일부터 3일', () {
+      final e = item(
+        Repeating(RepeatRule(repeat: .yearly, monthList: [5], day: 20), 3),
       );
-      final day = _d('2027-11-30');
-      final d2 = dd.copyWith(baseDay: day + 10, step: 10);
-      expect(calendarMarksOn(day, [d2], [e]), ['D-10 수능', '월말']);
-      expect(calendarMarksOn(day + 1, [d2], [e]), isEmpty);
+      final hits = [
+        for (var d = _d('2026-05-18'); d <= _d('2026-05-24'); d++)
+          if (e.occursOn(d, dayOf))
+            StudyDateUtils.isoFromDayIndex(d).substring(5),
+      ];
+      expect(hits, ['05-20', '05-21', '05-22']);
+    });
+
+    test('시각: 하루 시작 시각(04:00) 앞의 새벽은 전날, 끝 순간은 들지 않음', () {
+      final d = _d('2026-12-08');
+      final e = item(
+        OnceTimed(
+          StudyDateUtils.epochMsAt(d, 22 * 60),
+          StudyDateUtils.epochMsAt(d + 1, 3 * 60),
+        ),
+      );
+      expect(e.occursOn(d, dayOf), isTrue);
+      expect(e.occursOn(d + 1, dayOf), isFalse);
+      final toNext = item(
+        OnceTimed(
+          StudyDateUtils.epochMsAt(d, 9 * 60),
+          StudyDateUtils.epochMsAt(d + 1, 4 * 60),
+        ),
+      );
+      expect(toNext.occursOn(d + 1, dayOf), isFalse);
+    });
+
+    test('저장·불러오기(세 가지 때)', () {
+      for (final w in <DateItemWhen>[
+        const OnceDays(10, 12),
+        const OnceTimed(1000, 2000),
+        Repeating(RepeatRule(repeat: .months, monthList: [1, 7], day: 25), 2),
+      ]) {
+        expect(DateItem.fromJson(item(w).toJson()), item(w));
+      }
     });
   });
 
-  test('저장·불러오기, v25 → v26은 빈 목록', () {
-    final e = RecurringEvent(
-      id: 'a',
-      name: 'x',
-      repeat: .months,
-      monthList: [1, 7],
-      day: 25,
-    );
-    expect(RecurringEvent.fromJson(e.toJson()), e);
-    final dd = DDay(id: 'd', name: 'y', baseDay: 700, step: 7);
-    expect(DDay.fromJson(dd.toJson()), dd);
+  group('D-day', () {
+    final base = _d('2027-11-18');
+    DDay dd(DDayCount c) =>
+        DDay(id: 'd', name: '수능', baseDay: base, step: 50, count: c);
+
+    test('남은 날: 기준일 D-day, 전 D-n·D-2n, 후는 없음', () {
+      final d = dd(DDayCount.before);
+      expect(d.countOn(base), 'D-day');
+      expect(d.countOn(base - 50), 'D-50');
+      expect(d.countOn(base - 100), 'D-100');
+      expect(d.countOn(base - 49), isNull);
+      expect(d.countOn(base + 50), isNull);
+    });
+
+    test('지난 날: 후 D+n만', () {
+      final d = dd(DDayCount.after);
+      expect(d.countOn(base), 'D-day');
+      expect(d.countOn(base + 50), 'D+50');
+      expect(d.countOn(base + 100), 'D+100');
+      expect(d.countOn(base - 50), isNull);
+      expect(d.countOn(base + 1), isNull);
+    });
+
+    test('둘 다', () {
+      final d = dd(DDayCount.both);
+      expect(d.countOn(base - 50), 'D-50');
+      expect(d.countOn(base + 50), 'D+50');
+      expect(DDay.fromJson(d.toJson()), d);
+    });
+  });
+
+  test('v25 → 지금은 빈 목록', () {
     final out = migrateAppStateJson({'schemaVersion': 25});
-    expect(out['schemaVersion'], greaterThanOrEqualTo(26));
-    expect(out['recurringEvents'], isEmpty);
+    expect(out['dateItems'], isEmpty);
     expect(out['ddays'], isEmpty);
+    expect(out.containsKey('recurringEvents'), isFalse);
+  });
+
+  test('v34 → v35: 반복 일정 → 반복 날짜 항목(색 자동, 서로 다름), D-day 두 방향', () {
+    final out = migrateAppStateJson({
+      'schemaVersion': 34,
+      'recurringEvents': [
+        {
+          'id': 'a',
+          'name': '부가세',
+          'repeat': 'months',
+          'monthList': [1, 7],
+          'step': 1,
+          'startMonth': 1,
+          'day': 25,
+          'fromEnd': false,
+        },
+        {
+          'id': 'b',
+          'name': '월말',
+          'repeat': 'monthly',
+          'monthList': <int>[],
+          'step': 1,
+          'startMonth': 1,
+          'day': 0,
+          'fromEnd': true,
+        },
+      ],
+      'ddays': [
+        {'id': 'd', 'name': '수능', 'baseDay': 700, 'step': 7},
+      ],
+    });
+    expect(out['schemaVersion'], greaterThanOrEqualTo(35));
+    expect(out.containsKey('recurringEvents'), isFalse);
+    final items = [
+      for (final e in out['dateItems'] as List)
+        DateItem.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+    expect(items.map((e) => e.name), ['부가세', '월말']);
+    expect(
+      items.first.when,
+      Repeating(RepeatRule(repeat: .months, monthList: [1, 7], day: 25), 1),
+    );
+    expect(items[0].colorHex, isNot(items[1].colorHex));
+    final d = DDay.fromJson(
+      Map<String, dynamic>.from((out['ddays'] as List).single as Map),
+    );
+    expect(d.count, DDayCount.both);
   });
 }

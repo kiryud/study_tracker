@@ -662,22 +662,23 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 반복 일정 넣기·고치기(같은 id면 그 자리에서 바꿈)
-  void saveRecurringEvent(RecurringEvent e) {
-    final list = [...state.recurringEvents];
+  /// 날짜 항목 넣기·고치기(같은 id면 그 자리에서 바꿈)
+  void saveDateItem(DateItem e) {
+    final list = [...state.dateItems];
     final i = list.indexWhere((x) => x.id == e.id);
     if (i < 0) {
       list.add(e);
     } else {
       list[i] = e;
     }
-    state = state.copyWith(recurringEvents: list);
+    state = state.copyWith(dateItems: list);
     _persist();
   }
 
-  void deleteRecurringEvent(String id) {
+  void deleteDateItem(String id) {
     state = state.copyWith(
-      recurringEvents: [
-        for (final x in state.recurringEvents)
+      dateItems: [
+        for (final x in state.dateItems)
           if (x.id != id) x,
       ],
     );

@@ -123,7 +123,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     .planner => switch (st.plannerSubTab) {
       .planner => '플래너',
       .areas => '영역 관리',
-      .templates => '기간 템플릿',
+      .templates => '템플릿',
     },
     .reminder => '리마인더',
     .analysis => switch (st.analysisSubTab) {

@@ -45,7 +45,7 @@ class AppState {
     required this.dayStartTime,
     this.pastDayStarts = const [],
     this.redDays = const RedDaySettings(),
-    this.recurringEvents = const [],
+    this.dateItems = const [],
     this.ddays = const [],
     required this.pushReviewEnabled,
     required this.pushRoutineEnabled,
@@ -175,7 +175,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 34;
+  static const schemaVersion = 35;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -245,14 +245,24 @@ class AppState {
   DayMarkOf? dayMarkOf(int day) =>
       redDays.markOf(day, KoreanHolidays.kindOf(day));
 
-  /// 반복 일정(사용자 입력, issues_1208 L-4)
-  final List<RecurringEvent> recurringEvents;
+  /// 템플릿 탭의 날짜 항목(사용자 입력, issues_1208b AT-2)
+  final List<DateItem> dateItems;
 
   /// D-day(사용자 입력, issues_1208 L-4)
   final List<DDay> ddays;
 
-  /// 하루 [day] 날짜 칸에 보일 글자(D-day 먼저, 그다음 반복 일정)
-  List<String> marksOn(int day) => calendarMarksOn(day, ddays, recurringEvents);
+  /// 하루 [day]에 드는 날짜 항목(넣은 순서)
+  List<DateItem> dateItemsOn(int day) => [
+    for (final e in dateItems)
+      if (e.occursOn(day, dayOf)) e,
+  ];
+
+  /// 하루 [day] 날짜 칸에 보일 글자(D-day 먼저, 그다음 날짜 항목 이름)
+  List<String> marksOn(int day) => [
+    for (final d in ddays)
+      if (d.countOn(day) case final count?) '$count ${d.name}',
+    for (final e in dateItemsOn(day)) e.name,
+  ];
 
   /// [epochMs] 순간에 쓰던 하루 시작 시각
   String dayStartAt(int epochMs) {
@@ -747,7 +757,7 @@ class AppState {
     String? dayStartTime,
     List<DayStartSpan>? pastDayStarts,
     RedDaySettings? redDays,
-    List<RecurringEvent>? recurringEvents,
+    List<DateItem>? dateItems,
     List<DDay>? ddays,
     bool? pushReviewEnabled,
     bool? pushRoutineEnabled,
@@ -860,7 +870,7 @@ class AppState {
       dayStartTime: dayStartTime ?? this.dayStartTime,
       pastDayStarts: pastDayStarts ?? this.pastDayStarts,
       redDays: redDays ?? this.redDays,
-      recurringEvents: recurringEvents ?? this.recurringEvents,
+      dateItems: dateItems ?? this.dateItems,
       ddays: ddays ?? this.ddays,
       pushReviewEnabled: pushReviewEnabled ?? this.pushReviewEnabled,
       pushRoutineEnabled: pushRoutineEnabled ?? this.pushRoutineEnabled,
@@ -964,7 +974,7 @@ class AppState {
     'dayStartTime': dayStartTime,
     'pastDayStarts': [for (final s in pastDayStarts) s.toJson()],
     'redDays': redDays.toJson(),
-    'recurringEvents': [for (final e in recurringEvents) e.toJson()],
+    'dateItems': [for (final e in dateItems) e.toJson()],
     'ddays': [for (final d in ddays) d.toJson()],
     'pushReviewEnabled': pushReviewEnabled,
     'pushRoutineEnabled': pushRoutineEnabled,
@@ -1087,9 +1097,9 @@ class AppState {
               Map<String, dynamic>.from(j['redDays'] as Map),
             )
           : redDays,
-      recurringEvents: [
-        for (final e in (j['recurringEvents'] as List?) ?? const [])
-          RecurringEvent.fromJson(Map<String, dynamic>.from(e as Map)),
+      dateItems: [
+        for (final e in (j['dateItems'] as List?) ?? const [])
+          DateItem.fromJson(Map<String, dynamic>.from(e as Map)),
       ],
       ddays: [
         for (final d in (j['ddays'] as List?) ?? const [])

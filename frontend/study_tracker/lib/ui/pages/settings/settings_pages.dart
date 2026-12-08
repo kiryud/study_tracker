@@ -229,8 +229,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('기간 템플릿'),
-                            subtitle: const Text('학기·방학 같은 한 주의 틀'),
+                            title: const Text('템플릿'),
+                            subtitle: const Text(
+                              '기간 템플릿·날짜 항목·D-day',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             trailing: const Icon(
                               LucideIcons.chevronRight,
                               size: 18,

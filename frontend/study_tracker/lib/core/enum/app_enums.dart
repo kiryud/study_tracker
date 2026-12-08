@@ -28,7 +28,7 @@ enum MainNavTab {
 enum PlannerSubTab {
   planner('planner', '플래너'),
   areas('areas', '영역 관리'),
-  templates('templates', '기간 템플릿');
+  templates('templates', '템플릿');
 
   const PlannerSubTab(this.key, this.label);
   final String key;
