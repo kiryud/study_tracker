@@ -237,10 +237,15 @@ void main() {
         h.n.navigateTo(mainTab: .analysis, analysisSub: .views);
         await AppHarness.settle(t);
         final browse = find.byKey(ValueKey('browse_${log.id}'));
+        // 세로 본문 스크롤(범례 ChipRow 같은 가로 스크롤 말고)
         await t.scrollUntilVisible(
           browse,
           300,
-          scrollable: find.byType(Scrollable).last,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .last,
         );
         expect(browse, findsOneWidget);
         await h.dispose();

@@ -10,6 +10,8 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/force_layout.dart';
+import '../../widget/chart/study_time_chart.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
@@ -344,7 +346,6 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     final chartDays = _preset == 'week'
         ? List.generate(7, (k) => s + k)
         : List.generate(daysCount, (k) => s + k);
-    final chartMax = dayTotals.fold<double>(60, math.max);
 
     final curPriority = st.priorityAtDay(e);
     final areaMins = <String, double>{};
@@ -529,87 +530,11 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
-              SizedBox(
-                height: 150,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (final d in chartDays)
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: chartDays.length > 14 ? 1.0 : 3.0,
-                          ),
-                          child: Builder(
-                            builder: (_) {
-                              final isFuture = d > e;
-                              final val = isFuture ? 0.0 : (dayTotals[d - s]);
-                              final dtObj = StudyDateUtils.dateFromDayIndex(d);
-                              return Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Expanded(
-                                    child: Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: isFuture
-                                          ? Container(height: 1, color: c.line)
-                                          : FractionallySizedBox(
-                                              heightFactor: (val / chartMax)
-                                                  .clamp(0.03, 1.0),
-                                              widthFactor: 1,
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: d == st.todayIndex
-                                                      ? c.pri
-                                                      : c.pri.withValues(
-                                                          alpha: 0.55,
-                                                        ),
-                                                  borderRadius:
-                                                      const BorderRadius.vertical(
-                                                        top: Radius.circular(4),
-                                                      ),
-                                                ),
-                                              ),
-                                            ),
-                                    ),
-                                  ),
-                                  if (chartDays.length <= 14) ...[
-                                    const SizedBox(height: 4),
-                                    // 7일 이하면 날짜와 요일을 한 줄짜리 글자 두 개로 쌓는다.
-                                    for (final line
-                                        in chartDays.length <= 7
-                                            ? [
-                                                '${dtObj.month}/${dtObj.day}',
-                                                StudyDateUtils.weekdayOf(d),
-                                              ]
-                                            : ['${dtObj.day}'])
-                                      Text(
-                                        line,
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          height: 1.2,
-                                          fontWeight: d == st.todayIndex
-                                              ? FontWeight.w700
-                                              : FontWeight.w400,
-                                          color: isFuture
-                                              ? c.mute.withValues(alpha: 0.5)
-                                              : (d == st.todayIndex
-                                                    ? c.pri
-                                                    : c.mute),
-                                        ),
-                                      ),
-                                  ],
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+              StudyTimeChart(
+                days: chartDays,
+                filterNodes: lanes,
+                showDayLabels: chartDays.length <= 14,
+                chartHeight: 72,
               ),
             ],
 
@@ -869,7 +794,22 @@ class _SummaryStatCard extends StatelessWidget {
   }
 }
 
-/// 분석 서브: 읽기 전용 방사형 계층 마인드맵 그래프 뷰
+/// 그래프 뷰 점 하나: 자리(점 가운데)·크기([r])·색과 보여 줄 값
+typedef _GraphNode = ({
+  String id,
+  String label,
+  String fullPath,
+  double x,
+  double y,
+  double r,
+  Color color,
+  double completion,
+  double minutes,
+  int ring,
+});
+
+/// 분석 서브: 읽기 전용 그래프 뷰(옵시디언처럼 점과 선, 힘 기반 배치로 점·이름이
+/// 겹치지 않게. 정보는 점 크기와 색으로만)
 class _AnalysisGraphScreen extends ConsumerStatefulWidget {
   const _AnalysisGraphScreen();
 
@@ -904,6 +844,110 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     return total <= 0 ? 0 : (done / total).clamp(0.0, 1.0);
   }
 
+  /// 이름 글자 최대 폭·크기
+  static const double _maxLabelW = 96;
+  static const double _labelFont = 11;
+
+  /// 그래프 캔버스 최소 높이
+  static const double _minH = 500;
+
+  /// 점 아래 이름 한 줄의 크기(지금 글자 배율)
+  Size _labelSize(BuildContext context, String label) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(
+          context,
+        ).style.merge(const TextStyle(fontSize: _labelFont)),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: _maxLabelW);
+    return tp.size;
+  }
+
+  /// 점과 이름을 함께 감싼 상자 폭
+  double _boxW(BuildContext context, _GraphNode n) =>
+      math.max(n.r * 2, _labelSize(context, n.label).width) + 4;
+
+  /// 점과 이름 상자 높이(점 + 3 + 이름)
+  double _boxH(BuildContext context, _GraphNode n) =>
+      n.r * 2 + 3 + _labelSize(context, n.label).height;
+
+  List<({double x, double y})>? _layout;
+  Object? _layoutKey;
+
+  /// 힘 기반 배치로 점·이름이 겹치지 않는 자리와 캔버스 높이. 같은 노드·폭·
+  /// 글자 크기면 다시 계산하지 않는다.
+  (List<_GraphNode>, double) _placed(
+    BuildContext context,
+    List<_GraphNode> seeds,
+    List<(String, String)> edges,
+    List<NodeLink> links,
+    double w,
+  ) {
+    final boxes = [
+      for (final n in seeds) (w: _boxW(context, n), h: _boxH(context, n)),
+    ];
+    final area = boxes.fold(0.0, (a, b) => a + b.w * b.h);
+    final h = math.max(_minH, area * 3 / w);
+    final at = {for (final (i, n) in seeds.indexed) n.id: i};
+    final lines = [
+      for (final (a, b) in edges)
+        if ((at[a], at[b]) case (final i?, final j?)) (i, j),
+      for (final l in links)
+        if ((at[l.a], at[l.b]) case (final i?, final j?)) (i, j),
+    ];
+    final key = Object.hashAll([
+      w,
+      h,
+      for (final (i, n) in seeds.indexed) ...[n.id, boxes[i].w, boxes[i].h],
+      for (final (i, j) in lines) i * 100003 + j,
+    ]);
+    if (_layoutKey != key) {
+      _layoutKey = key;
+      _layout = forceLayout(
+        boxes: [
+          for (final (i, n) in seeds.indexed)
+            (
+              w: boxes[i].w,
+              h: boxes[i].h,
+              x: n.x,
+              // 상자 가운데 = 점 위끝 + 상자 높이 반
+              y: n.y + (h - h0Seed) / 2 - n.r + boxes[i].h / 2,
+            ),
+        ],
+        edges: lines,
+        width: w,
+        height: h,
+      );
+    }
+    final pos = _layout!;
+    return (
+      [
+        for (final (i, n) in seeds.indexed)
+          (
+            id: n.id,
+            label: n.label,
+            fullPath: n.fullPath,
+            x: pos[i].x,
+            y: pos[i].y - boxes[i].h / 2 + n.r,
+            r: n.r,
+            color: n.color,
+            completion: n.completion,
+            minutes: n.minutes,
+            ring: n.ring,
+          ),
+      ],
+      h,
+    );
+  }
+
+  /// 방사형 처음 자리를 잡을 때 쓴 높이
+  static const double h0Seed = 500;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -911,12 +955,12 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     final notifier = ref.read(appStateProvider.notifier);
     // 본문 폭(좌우 여백 14씩 제외)에 맞춰 캔버스 폭을 정한다. 최대 720.
     final w = (context.bodyWidth - 28).clamp(280.0, 720.0);
-    const h = 500.0;
-    // 바깥 고리 반지름: 라벨 반폭(36)이 캔버스 밖으로 나가지 않게, 최대 235.
+    // 처음 자리는 방사형(고리 두 개). 힘 기반 배치가 여기서 출발한다.
+    const h0 = h0Seed;
     final r2 = math.min(235.0, w / 2 - 14);
     final r1 = r2 * 0.575;
     final cx = w / 2;
-    final cy = h / 2;
+    const cy = h0 / 2;
 
     final areaGroups = <String, List<LaneTarget>>{};
     for (final l in st.lanes.where((x) => !x.isHidden)) {
@@ -932,41 +976,26 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
     double areaMin(List<LaneTarget> ls) =>
         ls.fold(0.0, (a, l) => a + laneMin(l));
 
-    final nodes =
-        <
-          ({
-            String id,
-            String label,
-            String fullPath,
-            double x,
-            double y,
-            double r,
-            Color color,
-            double completion,
-            double minutes,
-            int ring,
-          })
-        >[
-          (
-            id: 'root',
-            label: '나',
-            fullPath: '나',
-            x: cx,
-            y: cy,
-            r: 22,
-            color: c.ink,
-            completion: _completionOf(
-              st,
-              st.bars.where(
-                (b) => areaGroups.values.any(
-                  (ls) => ls.any((l) => l.id == b.laneId),
-                ),
-              ),
-            ),
-            minutes: areas.fold(0.0, (a, e) => a + areaMin(e.value)),
-            ring: 0,
+    final seeds = <_GraphNode>[
+      (
+        id: 'root',
+        label: '나',
+        fullPath: '나',
+        x: cx,
+        y: cy,
+        r: 22,
+        color: c.ink,
+        completion: _completionOf(
+          st,
+          st.bars.where(
+            (b) =>
+                areaGroups.values.any((ls) => ls.any((l) => l.id == b.laneId)),
           ),
-        ];
+        ),
+        minutes: areas.fold(0.0, (a, e) => a + areaMin(e.value)),
+        ring: 0,
+      ),
+    ];
     final edges = <(String, String)>[];
 
     for (int i = 0; i < areas.length; i++) {
@@ -974,7 +1003,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
       final ax = cx + r1 * math.cos(ang);
       final ay = cy + r1 * math.sin(ang) * 0.9;
       final areaId = 'A_${areas[i].key}';
-      nodes.add((
+      seeds.add((
         id: areaId,
         label: areas[i].key,
         fullPath: areas[i].key,
@@ -997,7 +1026,7 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
         final ang2 = ang + spread;
         final lx = cx + r2 * math.cos(ang2);
         final ly = cy + r2 * math.sin(ang2) * 0.9;
-        nodes.add((
+        seeds.add((
           id: ls[j].id,
           label: ls[j].shortLabel,
           fullPath: ls[j].path,
@@ -1015,6 +1044,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
         edges.add((areaId, ls[j].id));
       }
     }
+
+    final (nodes, h) = _placed(context, seeds, edges, st.nodeLinks, w);
 
     // 활동 진하기: 같은 고리(0 나·1 영역·2 레인)에서 가장 많이 한 노드가 1
     final ringMax = <int, double>{};
@@ -1086,9 +1117,9 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                   ),
                   for (final n in nodes)
                     Positioned(
-                      left: n.x - 36,
-                      top: n.y - n.r - 4,
-                      width: 72,
+                      left: n.x - _boxW(context, n) / 2,
+                      top: n.y - n.r,
+                      width: _boxW(context, n),
                       child: GestureDetector(
                         onTap: n.id == 'root'
                             ? null

@@ -76,6 +76,28 @@ Map<int, Map<String, double>> minutesByDayAndNode(
   return out;
 }
 
+/// 날짜별·영역별 공부 시간(분). 영역은 기록한 노드의 루트 id, 영역이 없는
+/// 기록(노드 없음·트리에 없는 노드)은 null 키. [filterNodes]는
+/// [minutesByDayAndNode]와 같다.
+Map<int, Map<String?, double>> minutesByDayAndArea(
+  AppState st,
+  int startDay,
+  int endDay, [
+  List<String>? filterNodes,
+]) => {
+  for (final MapEntry(key: day, value: byNode) in minutesByDayAndNode(
+    st,
+    startDay,
+    endDay,
+    filterNodes,
+  ).entries)
+    day: byNode.entries.fold(<String?, double>{}, (m, e) {
+      final area = st.tree.rootOf(e.key)?.id;
+      m[area] = (m[area] ?? 0) + e.value;
+      return m;
+    }),
+};
+
 /// 기간 전체 공부 시간(분). [filterNodes]가 있으면 그 노드(와 아래)만.
 double totalMinutes(
   AppState st,

@@ -6,6 +6,7 @@ import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
+import '../../widget/chart/study_time_chart.dart';
 import '../../widget/common/clipped_column.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../../core/utils/study_date_utils.dart';
@@ -569,11 +570,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           final first = st.weekStartOf(st.todayIndex) + _weekWidgetOffset * 7;
           days = List.generate(7, (k) => first + k);
         }
-        final vals = days
-            .map((d) => d > st.todayIndex ? null : _dayMinutes(st, d))
-            .toList();
-        final mx = vals.whereType<int>().fold<int>(60, (a, b) => a > b ? a : b);
-        final tot = vals.whereType<int>().fold<int>(0, (a, b) => a + b);
+        final tot = days
+            .where((d) => d <= st.todayIndex)
+            .fold<int>(0, (a, d) => a + _dayMinutes(st, d));
         final isPast = days.last < st.todayIndex;
 
         onTap = () {
@@ -626,49 +625,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ),
             const SizedBox(height: 6),
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (int k = 0; k < days.length; k++)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: per == 'month' ? 1.0 : 2.5,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: FractionallySizedBox(
-                                  heightFactor: vals[k] == null
-                                      ? 0.0
-                                      : (vals[k]! / mx).clamp(0.04, 1.0),
-                                  widthFactor: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: days[k] == st.todayIndex
-                                          ? c.pri
-                                          : c.pri.withValues(alpha: 0.45),
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (per != 'month') ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                StudyDateUtils.weekdayOf(days[k]),
-                                style: TextStyle(fontSize: 10, color: c.mute),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
+              child: StudyTimeChart(
+                days: days,
+                showDayLabels: per != 'month',
+                expand: true,
               ),
             ),
             const SizedBox(height: 4),
