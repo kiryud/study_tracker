@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
@@ -89,38 +87,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: ListView(
-                padding: const EdgeInsets.only(bottom: 56),
+                padding: const EdgeInsets.only(top: 8, bottom: 56),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            // 오늘 남은 것은 대시보드 '오늘의 루틴' 카드로(issues_1208 J-2)
-                            StudyDateUtils.formatMonthDayWeek(st.todayIndex),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, color: c.mute),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: '리마인더 설정',
-                          onPressed: () {
-                            notifier.setSettingsAnchor('reminder');
-                            context.push(AppPage.settings.path);
-                          },
-                          icon: Icon(
-                            LucideIcons.settings,
-                            size: 19,
-                            color: c.mute,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
                   // 1) 루틴 구역
                   if (st.reminderBranch == .all ||
                       st.reminderBranch == .routine) ...[
