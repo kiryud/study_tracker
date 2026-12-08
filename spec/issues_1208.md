@@ -312,12 +312,18 @@ J-6 issues_1208 "확인 필요" 확정 처리 (코드 변경 없음, 문서만 �
 | H-3 툴바 줄 날짜 글자 | 처리: ‹ 날짜·기간 ›을 툴바 아래 보기 줄로(연·월·주·일). 4크기 위젯 테스트 | planner_page.dart, views/calendar_view_bar.dart, app_enums.dart | 1a76603 |
 | H-4 단일 과목 시험 타임라인 | 처리: 과목(isTest)이 둘 이상일 때만 타임라인 | tracker_page.dart | 1fb5738 |
 | H-5 열 칸 수 | 처리: 원인은 1칸 폭 줄 머리에 색 점이 안 보여 열마다 다시 넓힐 수 없던 것. 1칸 폭이면 골랐을 때 점을 보인다. 기본 3칸(예시 데이터에도 칸 수 값 없음). 네 단위 테스트 | infinite_calendar_view.dart | 20eac90 |
-| F-0 계획 시각 | 처리: `PlanBar.startMin/endMin`(둘 다 있거나 없음), v22 마이그레이션(기존 null). 투두·해야 하는 것 입력에 '시작 시각 (선택)'·'끝 시각 (선택)' 칸(일정식·시간식 칸 자리 그대로). 보기 설정 `calendarShow`·`calendarOverlay`·`ganttOpen`도 v22 | domain_models.dart, app_state.dart, app_state_migration.dart, planner_page.dart | (F 커밋) |
-| F-1 주 | 처리: 세로 시간축 × 요일 열, 종일 줄(칸마다 2줄, 넘치면 '+N' → 그날 일 보기), 오늘 열 강조, 지금 선 + 축의 시각 배지. 카드는 제목·시각·노드 색만, 계획은 테두리·기록은 채움. 보기 줄 오른쪽 토글: 계획·기록(보이기), 나란히·겹쳐(둘 다 볼 때만) — SQLite 저장 | views/time_grid_view.dart, calendar_card.dart, calendar_view_bar.dart, models/calendar_entries.dart | (F 커밋) |
-| F-2 일 | 처리: 같은 TimeGridView(1열), 종일 줄은 한 줄 칩(가로 스크롤) | time_grid_view.dart | (F 커밋) |
-| F-3 월 | 처리: 요일 × 주 격자, '시각 제목' 칩 + 왼쪽 색 띠, 넘치면 '+N'(→ 그날 일 보기), 오늘 강조. 이은 기록은 계획 칩에 체크로 합침, 계획 없는 기록은 따로 칩. 보기 토글만 | views/month_view.dart | (F 커밋) |
-| F-4 간트 | 처리: 영역 머리줄 → 하위 노드 줄(모든 단계 접기, 처음은 영역 단위로 접힘, 접힘 상태 SQLite). 가로 날짜축, 오늘 열 강조, 달 이름은 왼쪽 끝에 붙음. 보기 토글 | views/gantt_view.dart | (F 커밋) |
-| F-5 크기 | 처리: 360·700·1280·844×390, 배율 1·1.3, 나란히·겹쳐 위젯 테스트 | test/calendar_redesign_f_test.dart | (F 커밋) |
+| F-0 계획 시각 | 처리: `PlanBar.startMin/endMin`(둘 다 있거나 없음), v22 마이그레이션(기존 null). 투두·해야 하는 것 입력에 '시작 시각 (선택)'·'끝 시각 (선택)' 칸(일정식·시간식 칸 자리 그대로). 보기 설정 `calendarShow`·`calendarOverlay`·`ganttOpen`도 v22 | domain_models.dart, app_state.dart, app_state_migration.dart, planner_page.dart | ec21058 |
+| F-1 주 | 처리: 세로 시간축 × 요일 열, 종일 줄(칸마다 2줄, 넘치면 '+N' → 그날 일 보기), 오늘 열 강조, 지금 선 + 축의 시각 배지. 카드는 제목·시각·노드 색만, 계획은 테두리·기록은 채움. 보기 줄 오른쪽 토글: 계획·기록(보이기), 나란히·겹쳐(둘 다 볼 때만) — SQLite 저장 | views/time_grid_view.dart, calendar_card.dart, calendar_view_bar.dart, models/calendar_entries.dart | ec21058 |
+| F-2 일 | 처리: 같은 TimeGridView(1열), 종일 줄은 한 줄 칩(가로 스크롤) | time_grid_view.dart | ec21058 |
+| F-3 월 | 처리: 요일 × 주 격자, '시각 제목' 칩 + 왼쪽 색 띠, 넘치면 '+N'(→ 그날 일 보기), 오늘 강조. 이은 기록은 계획 칩에 체크로 합침, 계획 없는 기록은 따로 칩. 보기 토글만 | views/month_view.dart | ec21058 |
+| F-4 간트 | 처리: 영역 머리줄 → 하위 노드 줄(모든 단계 접기, 처음은 영역 단위로 접힘, 접힘 상태 SQLite). 가로 날짜축, 오늘 열 강조, 달 이름은 왼쪽 끝에 붙음. 보기 토글 | views/gantt_view.dart | ec21058 |
+| F-5 크기 | 처리: 360·700·1280·844×390, 배율 1·1.3, 나란히·겹쳐 위젯 테스트 | test/calendar_redesign_f_test.dart | ec21058 |
+| J-1 목표 그래프 | 처리: 그래프 아래 안내 문장(실선 화살표·점선·완료 표시) 삭제, 2층 경로 글자 '(2층 해야 할 일)' → 목업대로 '(2층)'. 확인 필요: 목업의 범례(시퀀스(선행 조건)·다대다 연결·점선 테두리: 선행 미충족·다른 1층의 2층)는 아직 없음 | area_and_templates_views.dart, test/cleanup_j_test.dart | (J 커밋) |
+| J-2 오늘 남은 것 | 처리: 리마인더 화면 날짜 줄에서 빼고 대시보드 리마인더 카드 아래 한 줄로('오늘 남은 것 N', 0이면 '오늘 할 것을 다 했어요'). 계산은 `models/reminder_today.dart` 한 곳(루틴·복습·투두) | reminder_today.dart, reminder_page.dart, dashboard_page.dart | (J 커밋) |
+| J-3 넘기기 확인 창 | 처리: ⏭ → "'수학'을 여기서 끝내고 '휴식'으로 넘길까요?" [취소][넘기기]. 조사는 받침으로 고름(`core/utils/korean_particle.dart`). 창이 떠 있어도 시험 시간은 흐르고, 넘기는 순간 그사이 단계가 바뀌었으면 넘기지 않음. 전체화면 하단에도 같은 ⏭(같은 창). 확인 필요: 마지막 과목이면 "'국어'를 여기서 끝내고 시험을 마칠까요?" | tracker_page.dart, domain_models.dart(ExamStepItem.label), test/exam_skip_j3_test.dart | (J 커밋) |
+| J-4 가운데 버튼 아이콘 | 처리: 과목 중 가운데 큰 버튼 ✓ → 일시정지 모양(동작은 이 과목 끝내기). 전체화면은 글자 버튼 '이 단계 마치고 다음으로' 대신 [⏭][일시정지 모양] 원형 버튼(쉬는 시간이면 ▶ 다음 시험 시작) | tracker_page.dart | (J 커밋) |
+| J-5 측정 중 이동 | 처리: 판단은 `AppState.leaveBlock`·`mainNavBlock` 한 곳(`LeaveBlock.examRunning`). 시험 중 하단 내비·레일·서랍·전체 메뉴·설정·알림·프로필·기록→플래너 이동은 막고 스낵바. 안드로이드·웹 뒤로가기는 홈의 `PopScope`, 딥링크·브라우저 주소 이동은 라우터 `redirect`가 홈(트래커)으로 돌림(로그인 화면은 둠). 포모도로·스톱워치는 막지 않고, 트래커로 돌아오면 측정 칸이 열림 | app_state.dart, app_enums.dart, app_state_provider.dart, app_shell_scaffold.dart, app_router.dart, tracker_block_message.dart, test/leave_block_j5_test.dart | (J 커밋) |
+| J-6 확정 | 문서만: 시험 시간 체크 = 지금 과목 안의 랩, 폰 가로 시계 꽉 채움, ∞ 기본 3칸, 오늘 남은 것은 J-2, 노드 이동은 재분류만('지금부터 바꾸기' 구현 안 함) | spec/issues_1208.md | (J 커밋) |
 
 ### F-4 간트 줄에 그리는 것
 - 노드 기간(TreeNode.startDay~endDay): 줄 바탕의 옅은 띠(노드 색).

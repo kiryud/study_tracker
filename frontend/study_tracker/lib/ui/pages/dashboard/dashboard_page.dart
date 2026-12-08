@@ -11,6 +11,7 @@ import '../../widget/common/clipped_column.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/reminder_today.dart';
 import '../../../models/app_state.dart';
 import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
@@ -802,44 +803,64 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             .where((r) => r.isActiveOnDay(st.todayIndex))
             .take(3)
             .toList();
-        body = ClippedColumn(
+        final left = st.reminderLeftToday;
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final r in activeRoutines)
-              InkWell(
-                onTap: () =>
-                    notifier.toggleRoutine(r.id, !r.doneOn(st.todayIndex)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: Checkbox(
-                          value: r.doneOn(st.todayIndex),
-                          onChanged: (v) =>
-                              notifier.toggleRoutine(r.id, v ?? false),
+            Expanded(
+              child: ClippedColumn(
+                children: [
+                  for (final r in activeRoutines)
+                    InkWell(
+                      onTap: () => notifier.toggleRoutine(
+                        r.id,
+                        !r.doneOn(st.todayIndex),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: Checkbox(
+                                value: r.doneOn(st.todayIndex),
+                                onChanged: (v) =>
+                                    notifier.toggleRoutine(r.id, v ?? false),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                r.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: r.doneOn(st.todayIndex)
+                                      ? c.mute
+                                      : c.ink,
+                                  decoration: r.doneOn(st.todayIndex)
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          r.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: r.doneOn(st.todayIndex) ? c.mute : c.ink,
-                            decoration: r.doneOn(st.todayIndex)
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                ],
               ),
+            ),
+            // 리마인더 오늘 남은 것(루틴·복습·투두, issues_1208 J-2)
+            Text(
+              left > 0 ? '오늘 남은 것 $left' : '오늘 할 것을 다 했어요',
+              key: const ValueKey('dash_reminder_left'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, color: c.mute),
+            ),
           ],
         );
       case 'stat':

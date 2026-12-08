@@ -127,7 +127,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                         Flexible(
                           child: Text(
                             _zoomedNodeId != null
-                                ? '${_zoomCrumb(st)} (2층 해야 할 일)'
+                                ? '${_zoomCrumb(st)} (2층)'
                                 : '› 1층 학습 대상',
                             key: const ValueKey('goal_crumb_rest'),
                             maxLines: 1,
@@ -364,13 +364,6 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                     ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          AllowWrap(
-            child: Text(
-              '실선 화살표: 시퀀스(선행 조건) · 점선: 다대다 연결 · 노드의 완료 표시는 상세 창에서 수동으로 해요.',
-              style: TextStyle(fontSize: 12, color: c.mute),
             ),
           ),
         ],

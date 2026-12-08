@@ -92,6 +92,18 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // 시험 중에는 뒤로가기(안드로이드·웹)로도 트래커를 벗어나지 않는다(J-5)
+    final block = ref.watch(appStateProvider.select((s) => s.leaveBlock));
+    return PopScope(
+      canPop: block == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && block != null) context.showLeaveBlocked(block);
+      },
+      child: _buildShell(context),
+    );
+  }
+
+  Widget _buildShell(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
@@ -200,8 +212,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       IconButton(
                         tooltip: '알림',
-                        onPressed: () =>
-                            context.push(AppPage.notifications.path),
+                        onPressed: () => _pushPage(AppPage.notifications),
                         icon: Badge(
                           // ∞ 보기 처리할 것 개수와 같은 진한 회색
                           backgroundColor: c.mute,
@@ -213,7 +224,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       IconButton(
                         tooltip: '프로필',
-                        onPressed: () => context.push(AppPage.profile.path),
+                        onPressed: () => _pushPage(AppPage.profile),
                         icon: Container(
                           width: 34,
                           height: 34,
@@ -317,6 +328,22 @@ class _HomePageState extends ConsumerState<HomePage> {
     .reminder => const ReminderPage(),
     .analysis => const AnalysisPage(),
   };
+
+  /// 트래커 밖으로 옮기려다 막혔으면 이유를 알린다(issues_1208 J-5)
+  void _notifyLeave(LeaveBlock? block) {
+    if (block != null) context.showLeaveBlocked(block);
+  }
+
+  /// 다른 페이지 열기. 트래커 밖으로 나갈 수 없으면([AppState.leaveBlock])
+  /// 열지 않고 이유를 알린다.
+  void _pushPage(AppPage page) {
+    final block = ref.read(appStateProvider).leaveBlock;
+    if (block != null) {
+      context.showLeaveBlocked(block);
+      return;
+    }
+    context.push(page.path);
+  }
 
   /// 트래커 칸 열기(서랍·캡슐 공통). 막히면 이유를 알린다.
   void _openTrackerSub(TrackerSubTab sub) {
@@ -461,7 +488,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     label: tab.label,
                     hasSubToggle: _hasSubMenu(tab),
                     isExpanded: _expandedDrawerSections.contains(tab),
-                    onTap: () => notifier.selectMainTab(tab),
+                    onTap: () => _notifyLeave(notifier.selectMainTab(tab)),
                     onToggleExpand: () {
                       setState(() {
                         if (_expandedDrawerSections.contains(tab)) {
@@ -489,9 +516,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                           label: sub.label,
                           selected:
                               st.mainTab == .planner && st.plannerSubTab == sub,
-                          onTap: () => notifier.navigateTo(
-                            mainTab: .planner,
-                            plannerSub: sub,
+                          onTap: () => _notifyLeave(
+                            notifier.navigateTo(
+                              mainTab: .planner,
+                              plannerSub: sub,
+                            ),
                           ),
                         ),
                     if (tab == .analysis)
@@ -502,9 +531,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                           selected:
                               st.mainTab == .analysis &&
                               st.analysisSubTab == sub,
-                          onTap: () => notifier.navigateTo(
-                            mainTab: .analysis,
-                            analysisSub: sub,
+                          onTap: () => _notifyLeave(
+                            notifier.navigateTo(
+                              mainTab: .analysis,
+                              analysisSub: sub,
+                            ),
                           ),
                         ),
                   ],
@@ -522,7 +553,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             isExpanded: false,
             onTap: () {
               notifier.setSettingsAnchor(null);
-              context.push(AppPage.settings.path);
+              _pushPage(AppPage.settings);
             },
           ),
         ],
@@ -783,7 +814,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             icon: icon,
             label: tab.label,
             selected: st.mainTab == tab,
-            onTap: () => notifier.selectMainTab(tab),
+            onTap: () => _notifyLeave(notifier.selectMainTab(tab)),
           ),
       ],
     );
@@ -855,7 +886,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             borderRadius: BorderRadius.circular(999),
                             onTap: () {
                               setState(() => _endDrawerOpen = false);
-                              notifier.selectMainTab(tab);
+                              _notifyLeave(notifier.selectMainTab(tab));
                             },
                             child: Container(
                               height: 46,
@@ -915,9 +946,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     st.plannerSubTab == sub,
                                 () {
                                   setState(() => _endDrawerOpen = false);
-                                  notifier.navigateTo(
-                                    mainTab: .planner,
-                                    plannerSub: sub,
+                                  _notifyLeave(
+                                    notifier.navigateTo(
+                                      mainTab: .planner,
+                                      plannerSub: sub,
+                                    ),
                                   );
                                 },
                               ),
@@ -935,9 +968,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     st.reminderBranch == sub,
                                 () {
                                   setState(() => _endDrawerOpen = false);
-                                  notifier.navigateTo(
-                                    mainTab: .reminder,
-                                    reminderBranch: sub,
+                                  _notifyLeave(
+                                    notifier.navigateTo(
+                                      mainTab: .reminder,
+                                      reminderBranch: sub,
+                                    ),
                                   );
                                 },
                               ),
@@ -951,9 +986,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     st.analysisSubTab == sub,
                                 () {
                                   setState(() => _endDrawerOpen = false);
-                                  notifier.navigateTo(
-                                    mainTab: .analysis,
-                                    analysisSub: sub,
+                                  _notifyLeave(
+                                    notifier.navigateTo(
+                                      mainTab: .analysis,
+                                      analysisSub: sub,
+                                    ),
                                   );
                                 },
                               ),
@@ -970,7 +1007,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           onTap: () {
                             setState(() => _endDrawerOpen = false);
                             notifier.setSettingsAnchor(null);
-                            context.push(AppPage.settings.path);
+                            _pushPage(AppPage.settings);
                           },
                           child: Container(
                             height: 46,
@@ -995,7 +1032,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           borderRadius: BorderRadius.circular(999),
                           onTap: () {
                             setState(() => _endDrawerOpen = false);
-                            context.push(AppPage.onboarding.path);
+                            _pushPage(AppPage.onboarding);
                           },
                           child: Container(
                             height: 46,

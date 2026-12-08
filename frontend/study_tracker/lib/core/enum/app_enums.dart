@@ -59,6 +59,13 @@ enum TrackerBlock {
   measuring,
 }
 
+/// 트래커 밖(다른 메인 탭·다른 페이지)으로 나갈 수 없는 이유(issues_1208 J-5).
+/// 판단은 [AppState.leaveBlock]·[AppState.mainNavBlock] 한 곳에서 한다.
+enum LeaveBlock {
+  /// 시험 중. 포모도로·스톱워치는 나가도 측정이 이어지므로 막지 않는다.
+  examRunning,
+}
+
 enum AnalysisSubTab {
   views('views', '기본 보기'),
   graph('graph', '그래프 뷰'),

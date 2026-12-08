@@ -23,6 +23,9 @@ enum AppPage {
 extension AppPageExtension on AppPage {
   String get path => '/$name';
 
+  /// 로그인·가입·계정 찾기 화면
+  bool get isAuth => this == .login || this == .signup || this == .findAccount;
+
   Widget get page => switch (this) {
     .home => const HomePage(),
     .login => const LoginPage(),

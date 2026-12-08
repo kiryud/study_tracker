@@ -1122,6 +1122,9 @@ class ExamStepItem {
 
   bool get isTest => subjectName != null && subjectName!.isNotEmpty;
 
+  /// 화면에 보이는 단계 이름: 과목 이름, 쉬는 시간이면 그 이름(없으면 '쉬는 시간')
+  String get label => isTest ? subjectName! : (breakLabel ?? '쉬는 시간');
+
   /// 쉬는 시간 길이를 안 정했을 때
   static const defaultBreakMinutes = 10;
 

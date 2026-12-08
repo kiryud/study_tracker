@@ -9,6 +9,7 @@ import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
+import '../../../core/utils/korean_particle.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../feature/timer/provider/timer_provider.dart';
@@ -255,6 +256,51 @@ class _NormalTimerView extends ConsumerWidget {
       ),
     );
     if (ok == true) discard();
+  }
+
+  /// 시험 과목 넘기기 확인(issues_1208 J-3). 창이 떠 있어도 시험 시간은 흐른다.
+  /// 넘기는 순간 과목이 이미 바뀌었으면(그사이 시간이 다 됨) 넘기지 않는다.
+  static Future<void> _confirmSkipExam(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final st = ref.read(appStateProvider);
+    final ex = st.activeExamRun;
+    final tpl = st.activeExamTemplate;
+    if (ex == null || tpl == null) return;
+    final cur = tpl.items[ex.stepIndex].label;
+    final nextIdx = ex.stepIndex + 1;
+    final body = nextIdx < tpl.items.length
+        ? () {
+            final next = tpl.items[nextIdx].label;
+            return "'$cur'${objectParticle(cur)} 여기서 끝내고 "
+                "'$next'${directionParticle(next)} 넘길까요?";
+          }()
+        : "'$cur'${objectParticle(cur)} 여기서 끝내고 시험을 마칠까요?";
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: const Text('과목 넘기기'),
+        content: AllowWrap(child: Text(body)),
+        actions: [
+          TextButton(
+            key: const ValueKey('exam_skip_cancel'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            key: const ValueKey('exam_skip_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('넘기기'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final now = ref.read(appStateProvider).activeExamRun;
+    if (now == null || now.stepIndex != ex.stepIndex) return;
+    ref.read(appStateProvider.notifier).advanceExamStep(skipCurrentTest: true);
   }
 
   /// 보기 아이콘: 원판은 시계, 카운트다운은 LED 숫자
@@ -1204,6 +1250,11 @@ class _TargetRow extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           tooltip: '타이머 설정',
           onPressed: () {
+            final block = ref.read(appStateProvider).leaveBlock;
+            if (block != null) {
+              context.showLeaveBlocked(block);
+              return;
+            }
             notifier.setSettingsAnchor('timer');
             context.push(AppPage.settings.path);
           },
@@ -1288,6 +1339,7 @@ class _DigitsFit extends StatelessWidget {
 
 class _CircleActionBtn extends StatelessWidget {
   const _CircleActionBtn({
+    super.key,
     required this.size,
     required this.backgroundColor,
     required this.foregroundColor,
@@ -1545,7 +1597,7 @@ class _ExamTimerView extends ConsumerWidget {
       subtitle =
           '${currentTestOrder + 1}/${tests.length}교시 · ${step!.subjectName}';
     } else {
-      subtitle = step!.breakLabel ?? '쉬는 시간';
+      subtitle = step!.label;
     }
 
     final target = _TargetRow(
@@ -1623,7 +1675,7 @@ class _ExamTimerView extends ConsumerWidget {
           tooltip: '과목 건너뛰기',
           visualDensity: VisualDensity.compact,
           onPressed: canLap
-              ? () => notifier.advanceExamStep(skipCurrentTest: true)
+              ? () => _NormalTimerView._confirmSkipExam(context, ref)
               : null,
           icon: const Icon(LucideIcons.skipForward, size: 18),
         ),
@@ -1635,7 +1687,7 @@ class _ExamTimerView extends ConsumerWidget {
       primaryIcon: !running
           ? LucideIcons.play
           : isTest
-          ? LucideIcons.check
+          ? LucideIcons.pause
           : LucideIcons.play,
       primaryTooltip: !running
           ? '시험 고르기'
@@ -1983,7 +2035,7 @@ class _ExamTimelineState extends State<_ExamTimeline> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Text(
-            item.isTest ? item.subjectName! : (item.breakLabel ?? '쉬는 시간'),
+            item.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -2533,12 +2585,16 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                             ),
                             onPressed: () {
                               final d = st.dayOf(r.startMs);
-                              notifier.navigateTo(
+                              final block = notifier.navigateTo(
                                 mainTab: .planner,
                                 plannerSub: .calendar,
                                 plannerMode: .view,
                                 jumpDay: d,
                               );
+                              if (block != null) {
+                                context.showLeaveBlocked(block);
+                                return;
+                              }
                               context.showAppSnackBar(
                                 '플래너 캘린더의 ${StudyDateUtils.formatMonthDayWeek(d)}로 왔어요.',
                               );
@@ -3248,13 +3304,7 @@ class _FullscreenTimerOverlayState
                               child: Padding(
                                 padding: const EdgeInsets.all(8),
                                 child: isExam
-                                    ? FilledButton(
-                                        onPressed: () =>
-                                            notifier.advanceExamStep(
-                                              skipCurrentTest: false,
-                                            ),
-                                        child: const Text('이 단계 마치고 다음으로'),
-                                      )
+                                    ? _fullscreenExamControls(st, notifier)
                                     : Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -3307,6 +3357,40 @@ class _FullscreenTimerOverlayState
       content = RotatedBox(quarterTurns: 1, child: content);
     }
     return Scaffold(backgroundColor: const Color(0xFF0B0D12), body: content);
+  }
+
+  /// 시험 조작(일반 화면과 같은 뜻): 과목 넘기기(확인 창), 가운데 버튼은
+  /// 과목이면 이 과목 끝내기(일시정지 모양, J-4), 쉬는 시간이면 다음 시험 시작
+  Widget _fullscreenExamControls(AppState st, AppStateNotifier notifier) {
+    final ex = st.activeExamRun!;
+    final isTest = st.activeExamTemplate?.items[ex.stepIndex].isTest ?? false;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _CircleActionBtn(
+          key: const ValueKey('fs_exam_skip'),
+          size: 56,
+          backgroundColor: const Color(0xFF1D212B),
+          foregroundColor: Colors.white,
+          enabled: isTest,
+          icon: LucideIcons.skipForward,
+          tooltip: '과목 건너뛰기',
+          onTap: () => _NormalTimerView._confirmSkipExam(context, ref),
+        ),
+        const SizedBox(width: 24),
+        _CircleActionBtn(
+          key: const ValueKey('fs_exam_primary'),
+          size: 80,
+          backgroundColor: AppColors.primaryColor,
+          foregroundColor: Colors.white,
+          enabled: true,
+          icon: isTest ? LucideIcons.pause : LucideIcons.play,
+          iconSize: 32,
+          tooltip: isTest ? '이 과목 끝내기' : '다음 시험 시작',
+          onTap: () => notifier.advanceExamStep(skipCurrentTest: false),
+        ),
+      ],
+    );
   }
 
   /// 자동 숨김(탭하면 다시 보임). 숨으면 누를 수 없다.
@@ -3374,7 +3458,7 @@ class _FullscreenTimerOverlayState
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            step.isTest ? step.subjectName! : (step.breakLabel ?? '쉬는 시간'),
+            step.label,
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w500,

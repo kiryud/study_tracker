@@ -493,18 +493,28 @@ class AppStateNotifier extends Notifier<AppState> {
 
   // ──────────────────── 내비게이션 · 레이아웃 · 설정 ────────────────────
 
-  void selectMainTab(MainNavTab tab) {
+  /// 메인 탭 바꾸기. 막히면([AppState.mainNavBlock]) 그대로 두고 이유를 돌려준다.
+  LeaveBlock? selectMainTab(MainNavTab tab) {
+    final block = state.mainNavBlock(tab);
+    if (block != null) return block;
     if (tab == .planner) {
       final pinned = state.pinnedPlannerMain == 'areas'
           ? PlannerSubTab.areas
           : PlannerSubTab.calendar;
       state = state.copyWith(mainTab: tab, plannerSubTab: pinned);
+    } else if (tab == .tracker && state.measuringTab != null) {
+      // 측정 중에 트래커로 돌아오면 측정 칸을 연다(J-5)
+      final m = state.measuringTab!;
+      state = state.copyWith(mainTab: tab, trackerSubTab: m);
     } else {
       state = state.copyWith(mainTab: tab);
     }
+    return null;
   }
 
-  void navigateTo({
+  /// 메인 탭·칸으로 옮기기. 메인 탭이 막히면([AppState.mainNavBlock]) 그대로
+  /// 두고 이유를 돌려준다.
+  LeaveBlock? navigateTo({
     required MainNavTab mainTab,
     PlannerSubTab? plannerSub,
     TrackerSubTab? trackerSub,
@@ -513,6 +523,8 @@ class AppStateNotifier extends Notifier<AppState> {
     PlannerInputMode? plannerMode,
     int? jumpDay,
   }) {
+    final leave = state.mainNavBlock(mainTab);
+    if (leave != null) return leave;
     // 그 칸이 막혀 있으면: 측정 중이면 측정 칸, 결과 창 처리 중이면 지금 칸
     final TrackerSubTab? tracker = trackerSub == null
         ? null
@@ -532,6 +544,7 @@ class AppStateNotifier extends Notifier<AppState> {
       selectedDayIndex: jumpDay ?? state.selectedDayIndex,
       clearSelectedBar: jumpDay != null,
     );
+    return null;
   }
 
   void setPlannerSubTab(PlannerSubTab sub) =>
@@ -583,9 +596,11 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 확인 항목의 사유 입력을 플래너에서 열어 달라고 요청한다(플래너 캘린더로 이동).
-  void requestCheckReason(String checkId) {
-    navigateTo(mainTab: .planner, plannerSub: .calendar);
+  LeaveBlock? requestCheckReason(String checkId) {
+    final block = navigateTo(mainTab: .planner, plannerSub: .calendar);
+    if (block != null) return block;
     state = state.copyWith(pendingReasonCheckId: checkId);
+    return null;
   }
 
   /// 플래너가 사유 입력 요청을 받았으면 비운다.
@@ -2238,12 +2253,15 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void startRetroDraft(RetroDocument draft) {
+  LeaveBlock? startRetroDraft(RetroDocument draft) {
+    final block = state.mainNavBlock(.analysis);
+    if (block != null) return block;
     state = state.copyWith(
       mainTab: .analysis,
       analysisSubTab: .retro,
       editingRetroDraft: draft,
     );
+    return null;
   }
 
   void updateRetroDraft(RetroDocument draft) {

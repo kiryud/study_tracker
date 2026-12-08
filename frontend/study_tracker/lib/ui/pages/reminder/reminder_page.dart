@@ -8,6 +8,7 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/reminder_today.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
@@ -44,19 +45,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
       );
     }
 
-    final todayRoutines = st.routines
-        .where((r) => r.isActiveOnDay(st.todayIndex))
-        .toList();
-    final dueReviews =
-        st.reviews
-            .where(
-              (v) =>
-                  v.status == .inProgress &&
-                  v.dueDay != null &&
-                  v.dueDay! <= st.todayIndex,
-            )
-            .toList()
-          ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
+    final todayRoutines = st.todayRoutines;
+    final dueReviews = st.dueReviews;
     final upcomingReviews =
         st.reviews
             .where(
@@ -67,15 +57,6 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
             )
             .toList()
           ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
-
-    final leftRoutine = todayRoutines
-        .where((r) => !r.doneOn(st.todayIndex))
-        .length;
-    final leftReview = dueReviews.length;
-    final leftTodo = st.todos
-        .where((t) => !t.done && st.todoPlanOf(t.id)?.endDay == st.todayIndex)
-        .length;
-    final leftAll = leftRoutine + leftReview + leftTodo;
 
     return Column(
       children: [
@@ -112,7 +93,8 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${StudyDateUtils.formatMonthDayWeek(st.todayIndex)}${leftAll > 0 ? ' · 오늘 남은 것 $leftAll' : ' · 오늘 할 것을 다 했어요'}',
+                            // 오늘 남은 것은 대시보드 '오늘의 루틴' 카드로(issues_1208 J-2)
+                            StudyDateUtils.formatMonthDayWeek(st.todayIndex),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 13, color: c.mute),
