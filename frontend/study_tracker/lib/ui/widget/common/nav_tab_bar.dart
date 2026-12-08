@@ -9,7 +9,6 @@ class NavTabItem {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.dotColor,
     this.iconBuilder,
   });
 
@@ -20,9 +19,6 @@ class NavTabItem {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-
-  /// 있으면 아이콘 오른쪽 위에 작은 점(예: 오늘 남은 일)
-  final Color? dotColor;
 }
 
 /// 앱 공통 내비 탭 줄: 아이콘 위, 이름 아래 작은 글씨.
@@ -172,26 +168,9 @@ class NavTabCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final fg = item.selected ? c.onPri : c.mute;
-    final icon = Stack(
-      clipBehavior: Clip.none,
-      children: [
+    final icon =
         item.iconBuilder?.call(fg) ??
-            Icon(item.icon, size: iconSize, color: fg),
-        if (item.dotColor != null)
-          Positioned(
-            right: -5,
-            top: -2,
-            child: Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
-                color: item.dotColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-      ],
-    );
+        Icon(item.icon, size: iconSize, color: fg);
     if (inline && iconOnly) {
       return Tooltip(
         message: item.label,

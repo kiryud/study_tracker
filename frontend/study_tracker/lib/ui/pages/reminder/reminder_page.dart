@@ -77,16 +77,9 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
         .length;
     final leftAll = leftRoutine + leftReview + leftTodo;
 
-    bool hasDot(ReminderBranch b) => switch (b) {
-      .all => false,
-      .routine => leftRoutine > 0,
-      .review => leftReview > 0,
-      .todo => leftTodo > 0,
-    };
-
     return Column(
       children: [
-        // 상단 미니 내비: 전체 | 루틴 | 복습 | 투두 (오늘 남은 갈래에 점 표시)
+        // 상단 미니 내비: 전체 | 루틴 | 복습 | 투두
         NavCapsuleBar(
           items: [
             for (final b in ReminderBranch.values)
@@ -100,7 +93,6 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                 label: b.label,
                 selected: st.reminderBranch == b,
                 onTap: () => notifier.setReminderBranch(b),
-                dotColor: hasDot(b) ? c.amber : null,
               ),
           ],
         ),
