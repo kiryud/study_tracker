@@ -1,5 +1,5 @@
-// issues_1208 J-5: 시험 중에는 트래커 밖으로 나가지 않는다(하단 내비·전체 메뉴·
-// 뒤로가기·딥링크). 포모도로·스톱워치는 나가도 측정이 이어지고, 돌아오면 측정
+// issues_1208 J-5: 시험 중에는 내비게이션(하단 내비·레일·서랍·전체 메뉴)과
+// 뒤로가기로 트래커 밖에 나가지 않는다. 앱 바·화면 안 바로가기는 열려 있다. 포모도로·스톱워치는 나가도 측정이 이어지고, 돌아오면 측정
 // 칸이 열린다.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,16 +62,29 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('시험 중 딥링크(설정) → 홈(트래커)으로 돌림', (t) async {
+  testWidgets('시험 중에도 열리는 것: 알림·프로필·타이머 설정 페이지, 기록의 플래너 바로가기', (t) async {
     final h = await _exam(t);
-    appRouter.go(AppPage.settings.path);
-    await AppHarness.settle(t);
-    expect(find.byType(SettingsPage), findsNothing);
+    for (final tip in ['알림', '프로필', '타이머 설정']) {
+      await t.tap(find.byTooltip(tip).first);
+      await AppHarness.settle(t);
+      expect(find.text(_blocked), findsNothing, reason: tip);
+      expect(appRouter.canPop(), isTrue, reason: '$tip 페이지가 열림');
+      appRouter.pop();
+      await AppHarness.settle(t);
+    }
     expect(
-      appRouter.routerDelegate.currentConfiguration.uri.path,
-      AppPage.home.path,
+      h.n.navigateTo(
+        mainTab: .planner,
+        plannerSub: .calendar,
+        viaShortcut: true,
+      ),
+      isNull,
     );
-    expect(h.st.mainTab, MainNavTab.tracker);
+    expect(h.st.mainTab, MainNavTab.planner);
+    expect(h.st.activeExamRun, isNotNull, reason: '시험은 이어짐');
+    // 돌아오면 시험 칸
+    expect(h.n.selectMainTab(.tracker), isNull);
+    expect(h.st.trackerSubTab, TrackerSubTab.exam);
     await h.dispose();
   });
 

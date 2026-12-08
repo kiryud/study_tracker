@@ -367,7 +367,8 @@ class AppStateNotifier extends Notifier<AppState> {
           (motivationQuote != null && motivationQuote.trim().isNotEmpty)
           ? limitLines(motivationQuote.trim())
           : state.motivationQuote,
-      mainTab: .dash,
+      // 시험 중이면 트래커에 머문다(J-5)
+      mainTab: state.mainNavBlock(.dash) == null ? .dash : null,
     );
     await _persist();
   }
@@ -513,7 +514,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 메인 탭·칸으로 옮기기. 메인 탭이 막히면([AppState.mainNavBlock]) 그대로
-  /// 두고 이유를 돌려준다.
+  /// 두고 이유를 돌려준다. 화면 안 바로가기는 [viaShortcut].
   LeaveBlock? navigateTo({
     required MainNavTab mainTab,
     PlannerSubTab? plannerSub,
@@ -522,8 +523,9 @@ class AppStateNotifier extends Notifier<AppState> {
     ReminderBranch? reminderBranch,
     PlannerInputMode? plannerMode,
     int? jumpDay,
+    bool viaShortcut = false,
   }) {
-    final leave = state.mainNavBlock(mainTab);
+    final leave = state.mainNavBlock(mainTab, viaShortcut: viaShortcut);
     if (leave != null) return leave;
     // 그 칸이 막혀 있으면: 측정 중이면 측정 칸, 결과 창 처리 중이면 지금 칸
     final TrackerSubTab? tracker = trackerSub == null

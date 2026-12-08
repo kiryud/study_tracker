@@ -212,7 +212,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       IconButton(
                         tooltip: '알림',
-                        onPressed: () => _pushPage(AppPage.notifications),
+                        onPressed: () =>
+                            context.push(AppPage.notifications.path),
                         icon: Badge(
                           // ∞ 보기 처리할 것 개수와 같은 진한 회색
                           backgroundColor: c.mute,
@@ -224,7 +225,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       IconButton(
                         tooltip: '프로필',
-                        onPressed: () => _pushPage(AppPage.profile),
+                        onPressed: () => context.push(AppPage.profile.path),
                         icon: Container(
                           width: 34,
                           height: 34,
@@ -334,8 +335,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (block != null) context.showLeaveBlocked(block);
   }
 
-  /// 다른 페이지 열기. 트래커 밖으로 나갈 수 없으면([AppState.leaveBlock])
-  /// 열지 않고 이유를 알린다.
+  /// 전체 메뉴에서 다른 페이지 열기. 내비게이션으로 나갈 수 없으면
+  /// ([AppState.leaveBlock]) 열지 않고 이유를 알린다.
   void _pushPage(AppPage page) {
     final block = ref.read(appStateProvider).leaveBlock;
     if (block != null) {

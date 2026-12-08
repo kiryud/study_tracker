@@ -125,13 +125,14 @@ class AppState {
     return res.isExam ? .exam : activeRun?.kind.tab;
   }
 
-  /// 트래커 밖(다른 메인 탭·다른 페이지)으로 나갈 수 없는 이유. null이면 나갈
-  /// 수 있다. 시험 중에는 트래커에 머문다(J-5).
+  /// 내비게이션(하단 내비·레일·서랍·전체 메뉴)으로 트래커 밖에 나갈 수 없는
+  /// 이유. null이면 나갈 수 있다. 시험 중에는 트래커에 머문다(J-5).
   LeaveBlock? get leaveBlock => activeExamRun != null ? .examRunning : null;
 
-  /// 메인 탭 [tab]으로 옮길 수 없는 이유. 트래커로 가는 것은 늘 된다.
-  LeaveBlock? mainNavBlock(MainNavTab tab) =>
-      tab == .tracker ? null : leaveBlock;
+  /// 메인 탭 [tab]으로 옮길 수 없는 이유. 트래커로 가는 것과 화면 안
+  /// 바로가기([viaShortcut], 예: 기록의 '플래너 기록으로 가기')는 늘 된다.
+  LeaveBlock? mainNavBlock(MainNavTab tab, {bool viaShortcut = false}) =>
+      tab == .tracker || viaShortcut ? null : leaveBlock;
 
   /// 진행 중인 시험의 템플릿(시작할 때의 복사본). 시험이 없으면 null.
   ExamTemplate? get activeExamTemplate => activeExamRun?.template;

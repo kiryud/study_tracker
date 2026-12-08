@@ -1250,11 +1250,6 @@ class _TargetRow extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           tooltip: '타이머 설정',
           onPressed: () {
-            final block = ref.read(appStateProvider).leaveBlock;
-            if (block != null) {
-              context.showLeaveBlocked(block);
-              return;
-            }
             notifier.setSettingsAnchor('timer');
             context.push(AppPage.settings.path);
           },
@@ -2585,16 +2580,13 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                             ),
                             onPressed: () {
                               final d = st.dayOf(r.startMs);
-                              final block = notifier.navigateTo(
+                              notifier.navigateTo(
                                 mainTab: .planner,
                                 plannerSub: .calendar,
                                 plannerMode: .view,
                                 jumpDay: d,
+                                viaShortcut: true,
                               );
-                              if (block != null) {
-                                context.showLeaveBlocked(block);
-                                return;
-                              }
                               context.showAppSnackBar(
                                 '플래너 캘린더의 ${StudyDateUtils.formatMonthDayWeek(d)}로 왔어요.',
                               );
