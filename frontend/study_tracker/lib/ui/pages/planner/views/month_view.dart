@@ -152,7 +152,7 @@ class MonthGridView extends ConsumerWidget {
       final span = e.span;
       return CalendarChip(
         key: ValueKey('month_chip_${e.id}_$d'),
-        title: e.title,
+        title: calendarCardTitle(st, e),
         timeText: span == null ? null : w.formatOffset(span.s),
         color: nodeDotColor(st, e.nodeId) ?? c.amber,
         isPlan: e.isPlan,

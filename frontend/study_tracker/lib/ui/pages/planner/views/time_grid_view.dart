@@ -392,7 +392,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     const gap = 2.0;
     Widget chip(int d, CalEntry e) => CalendarChip(
       key: ValueKey('allday_${e.id}_$d'),
-      title: e.title,
+      title: calendarCardTitle(st, e),
       color: _colorOf(st, c, e.nodeId),
       isPlan: e.isPlan,
       onTap: () => _onTapEntry(st, d, e),
@@ -504,7 +504,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     List<CalEntry> timed,
   ) {
     final w = DayWindow.of(st, day);
-    final overlay = st.calendarOverlay;
+    // 계획 | 기록 두 줄로 나누는 것은 둘 다 볼 때 나란히 보기를 고른 때뿐.
+    // 한쪽만 보이면 그쪽이 열 폭 전체를 쓴다(issues_1208 Z).
+    final overlay = st.calendarShow != .both || st.calendarOverlay;
     final mode = st.plannerInputMode;
     return LayoutBuilder(
       builder: (ctx, cons) {
@@ -539,7 +541,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                 top: top + 0.5,
                 height: h - 1,
                 child: CalendarCard(
-                  title: e.title,
+                  title: calendarCardTitle(st, e),
                   timeText:
                       '${w.formatOffset(span.s)}–${w.formatOffset(span.e)}',
                   color: _colorOf(st, c, e.nodeId),

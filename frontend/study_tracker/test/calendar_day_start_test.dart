@@ -49,7 +49,16 @@ void main() {
         final now = _offsetMin(h);
         final rec = w.offsetOfClock(60);
         final lineY = t.getTopLeft(find.byKey(const ValueKey('now_line'))).dy;
-        final recY = t.getTopLeft(find.text(_title)).dy;
+        // 기록 카드 제목은 노드 이름(issues_1208 Z)
+        final recId = h.st.plannerRecords.last.id;
+        final recY = t
+            .getTopLeft(
+              find.descendant(
+                of: find.byKey(ValueKey('card_${recId}_$today')),
+                matching: find.text(h.st.nodeLabel(h.st.lanes.first.id)),
+              ),
+            )
+            .dy;
         // 블록 글자는 블록 위에서 2px 안쪽
         final hourH = (recY - 2 - lineY) / ((rec - now) / 60);
         expect(hourH, inInclusiveRange(38, 56), reason: '한 시간 높이');

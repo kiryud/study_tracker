@@ -59,6 +59,16 @@ class CalEntry {
   bool get isTimed => span != null;
 }
 
+/// 캘린더 카드·칩에 쓸 제목(issues_1208 Z). 계획은 계획 이름, 기록은 그
+/// 기록의 노드 이름이고 노드가 없거나 지워졌으면 '노드 없음'.
+String calendarCardTitle(AppState st, CalEntry e) {
+  if (e.isPlan) return e.title;
+  final id = e.nodeId;
+  final known =
+      id != null && (st.tree.nodeOf(id) != null || st.laneById(id) != null);
+  return known ? st.nodeLabel(id) : '노드 없음';
+}
+
 /// [day] 하루(하루 시작 시각 기준)에 놓을 항목. [show]가 고른 것만, 시각 있는
 /// 것은 시작 순, 종일은 그 뒤.
 List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
