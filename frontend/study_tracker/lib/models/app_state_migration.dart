@@ -44,6 +44,26 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 31) j = _v30ToV31(j);
   if (version < 32) j = _v31ToV32(j);
   if (version < 33) j = _v32ToV33(j);
+  if (version < 34) j = _v33ToV34(j);
+  return j;
+}
+
+/// 33 → 34: 빨간 날 켜기/끄기를 표시 방법으로(issues_1208b AT-1). 켜짐 →
+/// 기본 색, 꺼짐 → 미표기.
+Map<String, dynamic> _v33ToV34(Map<String, dynamic> j) {
+  final r = j['redDays'];
+  if (r is Map) {
+    j['redDays'] = <String, dynamic>{
+      for (final s in DaySlot.values)
+        s.name: switch (r[s.name]) {
+          true => DayMark.basic.toJson(),
+          false => DayMark.none.toJson(),
+          final Map m => Map<String, dynamic>.from(m),
+          _ => const RedDaySettings().of(s).toJson(),
+        },
+    };
+  }
+  j['schemaVersion'] = 34;
   return j;
 }
 
@@ -236,9 +256,15 @@ Map<String, dynamic> _v25ToV26(Map<String, dynamic> j) {
 }
 
 /// 24 → 25: 빨간 날 표시 설정(issues_1208 L-2). 기본값으로 시작한다(일요일·
-/// 공휴일·대체공휴일 켬, 토요일 끔).
+/// 공휴일·대체공휴일 켬, 토요일 끔). 그때 형식(켜기/끄기) 그대로 쓰고 33 → 34가
+/// 지금 형식으로 옮긴다.
 Map<String, dynamic> _v24ToV25(Map<String, dynamic> j) {
-  j['redDays'] ??= const RedDaySettings().toJson();
+  j['redDays'] ??= <String, dynamic>{
+    'saturday': false,
+    'sunday': true,
+    'holiday': true,
+    'substitute': true,
+  };
   j['schemaVersion'] = 25;
   return j;
 }

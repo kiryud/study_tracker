@@ -175,7 +175,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 33;
+  static const schemaVersion = 34;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -240,7 +240,10 @@ class AppState {
   final RedDaySettings redDays;
 
   /// 하루 [day]를 빨간 날로 칠하는가(∞ 보기·모든 캘린더 공통)
-  bool isRedDay(int day) => redDays.isRed(day, KoreanHolidays.kindOf(day));
+  /// 하루 [day] 날짜 글자의 표시(공휴일 먼저, 그다음 요일). 없으면 null.
+  /// 색 값은 화면 쪽 `dayTextColor`가 테마에서 정한다.
+  DayMarkOf? dayMarkOf(int day) =>
+      redDays.markOf(day, KoreanHolidays.kindOf(day));
 
   /// 반복 일정(사용자 입력, issues_1208 L-4)
   final List<RecurringEvent> recurringEvents;

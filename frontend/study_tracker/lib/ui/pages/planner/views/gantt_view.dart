@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals, setEquals;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -14,6 +14,7 @@ import '../../../../models/app_stats.dart';
 import '../../../../models/calendar_entries.dart';
 import '../../../../models/domain_models.dart';
 import '../../../widget/common/node_color.dart';
+import '../../../widget/common/day_color.dart';
 
 /// 간트 보기(issues_1208 F-4): 왼쪽은 노드 줄(영역 머리줄 아래 하위 노드,
 /// 모든 단계 접기·펼치기), 오른쪽은 가로 날짜축. 오늘 열을 강조한다.
@@ -207,12 +208,11 @@ class _GanttViewState extends ConsumerState<GanttView> {
                       onToday: c.onPri,
                       line: c.line,
                       textScaler: scaler,
-                      red: c.redDay,
-                      // 빨간 날은 하루 한 칸일 때만
-                      redCells: {
+                      // 날짜 글자 색은 하루 한 칸일 때만
+                      dayColors: {
                         if (unit == .day)
                           for (final x in cells)
-                            if (st.isRedDay(x.s)) x.s,
+                            x.s: ?dayTextColor(c, st, x.s),
                       },
                       mark: c.pri,
                       markCells: {
@@ -441,8 +441,7 @@ class _DateHeaderPainter extends CustomPainter {
     required this.onToday,
     required this.line,
     required this.textScaler,
-    required this.red,
-    required this.redCells,
+    required this.dayColors,
     required this.mark,
     required this.markCells,
   }) : super(repaint: scroll);
@@ -462,8 +461,8 @@ class _DateHeaderPainter extends CustomPainter {
   final TextScaler textScaler;
 
   /// 빨간 날 글자 색과 그 칸들(칸 첫날, 플래너 디자인 설정)
-  final Color red;
-  final Set<int> redCells;
+  /// 칸 시작 날 → 날짜 글자 색(dayTextColor)
+  final Map<int, Color> dayColors;
 
   /// 반복 일정·D-day가 든 칸(칸 첫날, 글자 아래 점)
   final Color mark;
@@ -530,7 +529,7 @@ class _DateHeaderPainter extends CustomPainter {
       final tp = _tp(
         cell.label,
         10,
-        isToday ? onToday : (redCells.contains(cell.s) ? red : ink),
+        isToday ? onToday : (dayColors[cell.s] ?? ink),
         bold: isToday,
       );
       if (tp.width <= w - 2) {
@@ -560,8 +559,7 @@ class _DateHeaderPainter extends CustomPainter {
       !listEquals(old.cells, cells) ||
       !listEquals(old.groups, groups) ||
       old.ink != ink ||
-      old.red != red ||
-      !setEquals(old.redCells, redCells) ||
+      !mapEquals(old.dayColors, dayColors) ||
       old.mark != mark ||
       !setEquals(old.markCells, markCells) ||
       old.textScaler != textScaler;

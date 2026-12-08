@@ -18,6 +18,7 @@ import '../../../widget/common/chip_row.dart';
 import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/node_color.dart';
 import 'calendar_card.dart';
+import '../../../widget/common/day_color.dart';
 
 /// 주·일 보기(issues_1208 F-1·F-2): 세로 시간축 × 날짜 열, 맨 위 종일 줄.
 /// 하루는 하루 시작 시각부터 다음 날 같은 시각까지([DayWindow]). 계획과
@@ -323,7 +324,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                           fontSize: 11,
                           color: d == st.todayIndex
                               ? c.priText
-                              : (st.isRedDay(d) ? c.redDay : c.mute),
+                              : (dayTextColor(c, st, d) ?? c.mute),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -347,7 +348,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                               fontWeight: FontWeight.w600,
                               color: d == st.todayIndex
                                   ? c.onPri
-                                  : (st.isRedDay(d) ? c.redDay : c.ink),
+                                  : (dayTextColor(c, st, d) ?? c.ink),
                             ),
                           ),
                         ),

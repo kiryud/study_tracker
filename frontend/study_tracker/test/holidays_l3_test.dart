@@ -44,12 +44,12 @@ void main() {
     }
 
     expect(colorOf(sub.day), c.redDay);
-    h.n.setRedDays(h.st.redDays.copyWith(substitute: false));
+    h.n.setRedDays(h.st.redDays.withSlot(DaySlot.substitute, DayMark.none));
     await AppHarness.settle(t);
     expect(colorOf(sub.day), c.ink);
     if (StudyDateUtils.dateFromDayIndex(hol.day).month == month) {
       expect(colorOf(hol.day), c.redDay);
-      h.n.setRedDays(h.st.redDays.copyWith(holiday: false));
+      h.n.setRedDays(h.st.redDays.withSlot(DaySlot.holiday, DayMark.none));
       await AppHarness.settle(t);
       expect(colorOf(hol.day), c.ink);
     }

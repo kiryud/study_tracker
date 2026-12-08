@@ -14,6 +14,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/day_window.dart';
 import 'app_wheel_picker.dart';
+import 'day_color.dart';
 
 /// 날짜만 고른다. 고른 날(달력 날짜 번호), 취소하면 null.
 Future<int?> pickAppDate(
@@ -344,9 +345,7 @@ class CalendarWeekdayRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
-                  color: st.redDays.redWeekday((start + i) % 7)
-                      ? c.redDay
-                      : c.mute,
+                  color: weekdayTextColor(c, st, (start + i) % 7) ?? c.mute,
                 ),
               ),
             ),
@@ -394,9 +393,7 @@ class CalendarWeekRow extends StatelessWidget {
       final isToday = d == today;
       final color = selected
           ? c.onPri
-          : st.isRedDay(d)
-          ? c.redDay
-          : c.ink;
+          : dayTextColor(c, st, d) ?? c.ink;
       return SizedBox(
         width: cellWidth,
         height: rowHeight,

@@ -24,6 +24,7 @@ import '../../../widget/common/node_color.dart';
 import 'selection_ring.dart';
 import '../../../../models/plan_progress.dart';
 import '../../../widget/common/calendar_marks_ui.dart';
+import '../../../widget/common/day_color.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
 /// - 왼쪽 달력(고정) + 특이사항 열 1칸(고정) + 영역 묶음(영역 열 1칸 + 대상 열 1·3·7칸)
@@ -695,12 +696,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           ),
           child: child,
         );
-    Widget label(String text, {bool red = false}) => Text(
+    Widget label(String text, {Color? color}) => Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.clip,
       softWrap: false,
-      style: TextStyle(fontSize: 11.5, color: red ? c.redDay : c.mute),
+      style: TextStyle(fontSize: 11.5, color: color ?? c.mute),
     );
 
     // 1줄: [1·3·7] 빈칸 [달력 접기·펴기]
@@ -820,7 +821,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             bottom: false,
             child: label(
               wd,
-              red: st.redDays.redWeekday((st.weekStartDay + k) % 7),
+              color: weekdayTextColor(c, st, (st.weekStartDay + k) % 7),
             ),
           ),
         cell(cellSize, bottom: false),
@@ -1305,8 +1306,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               c,
               width: cellSize,
               text: StudyDateUtils.weekdayOf(rowStart),
-              muted: !st.isRedDay(rowStart),
-              red: st.isRedDay(rowStart),
+              muted: true,
+              color: dayTextColor(c, st, rowStart),
             ),
             specialCell,
           ],
@@ -1590,7 +1591,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     required double width,
     required String text,
     required bool muted,
-    bool red = false,
+    Color? color,
   }) {
     return Container(
       width: width,
@@ -1608,7 +1609,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: muted ? FontWeight.w400 : FontWeight.w600,
-          color: red ? c.redDay : (muted ? c.mute : c.ink),
+          color: color ?? (muted ? c.mute : c.ink),
         ),
       ),
     );
@@ -1700,7 +1701,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     fontWeight: isToday || isSelected
                         ? FontWeight.w700
                         : FontWeight.w400,
-                    color: st.isRedDay(dayIdx) ? c.redDay : c.ink,
+                    color: dayTextColor(c, st, dayIdx) ?? c.ink,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

@@ -11,7 +11,11 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/node_tree.dart';
+import '../../../models/pomodoro_color_pair.dart' show colorToHex;
+import '../../../models/red_days.dart';
 import '../../widget/common/app_wheel_picker.dart';
+import '../../widget/common/color_choice.dart';
+import '../../widget/common/day_color.dart';
 import '../../widget/common/node_color.dart';
 import 'calendar_marks_editor.dart';
 import 'views/tree_row.dart';
@@ -60,16 +64,6 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
         ),
       ],
     );
-
-    Widget redSwitch(String key, String label, bool v, ValueChanged<bool> f) =>
-        SwitchListTile(
-          key: ValueKey('red_$key'),
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: oneLine(label),
-          value: v,
-          onChanged: f,
-        );
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -139,30 +133,14 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
               _Section(
                 title: '빨간 날',
                 children: [
-                  redSwitch(
-                    'sat',
-                    '토요일',
-                    red.saturday,
-                    (v) => notifier.setRedDays(red.copyWith(saturday: v)),
-                  ),
-                  redSwitch(
-                    'sun',
-                    '일요일',
-                    red.sunday,
-                    (v) => notifier.setRedDays(red.copyWith(sunday: v)),
-                  ),
-                  redSwitch(
-                    'holiday',
-                    '공휴일',
-                    red.holiday,
-                    (v) => notifier.setRedDays(red.copyWith(holiday: v)),
-                  ),
-                  redSwitch(
-                    'substitute',
-                    '대체공휴일',
-                    red.substitute,
-                    (v) => notifier.setRedDays(red.copyWith(substitute: v)),
-                  ),
+                  for (final (slot, label) in _redSlots)
+                    _DayMarkRow(
+                      slot: slot,
+                      label: label,
+                      mark: red.of(slot),
+                      onChanged: (m) =>
+                          notifier.setRedDays(red.withSlot(slot, m)),
+                    ),
                 ],
               ),
               _Section(
@@ -244,6 +222,113 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
       if (open)
         for (final k in kids) ..._branch(c, st, k, depth + 1),
     ];
+  }
+}
+
+/// 빨간 날 구역의 줄(순서대로)
+const _redSlots = [
+  (DaySlot.saturday, '토요일'),
+  (DaySlot.sunday, '일요일'),
+  (DaySlot.holiday, '공휴일'),
+  (DaySlot.substitute, '대체공휴일'),
+];
+
+/// 빨간 날 한 줄: 이름(지금 표시 색) + [기본 색 | 직접 고른 색 | 미표기]
+/// (issues_1208b AT-1). 직접 고른 색은 누를 때마다 색 고르기 창이 뜬다.
+class _DayMarkRow extends StatelessWidget {
+  const _DayMarkRow({
+    required this.slot,
+    required this.label,
+    required this.mark,
+    required this.onChanged,
+  });
+
+  final DaySlot slot;
+  final String label;
+  final DayMark mark;
+  final ValueChanged<DayMark> onChanged;
+
+  static const _choices = [
+    (DayMarkMode.basic, '기본 색'),
+    (DayMarkMode.custom, '직접 고른 색'),
+    (DayMarkMode.none, '미표기'),
+  ];
+
+  Future<void> _pickCustom(BuildContext context, AppColors c) async {
+    final hex = await showColorChoiceDialog(
+      context,
+      title: '$label 색',
+      selectedHex: mark.hex ?? colorToHex(dayMarkBasicColor(c, slot)),
+      keyPrefix: 'red_${slot.name}_color',
+    );
+    if (hex != null) onChanged(DayMark(DayMarkMode.custom, hex));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: dayMarkColor(c, slot, mark) ?? c.ink),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 5,
+            child: Container(
+              height: 34,
+              decoration: BoxDecoration(
+                border: Border.all(color: c.line),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Row(
+                children: [
+                  for (final (mode, text) in _choices)
+                    Expanded(
+                      child: Material(
+                        color: mark.mode == mode ? c.pri : Colors.transparent,
+                        child: InkWell(
+                          key: ValueKey('red_${slot.name}_${mode.name}'),
+                          onTap: () => switch (mode) {
+                            DayMarkMode.custom => _pickCustom(context, c),
+                            DayMarkMode.basic => onChanged(DayMark.basic),
+                            DayMarkMode.none => onChanged(DayMark.none),
+                          },
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                text,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: mark.mode == mode ? c.onPri : c.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

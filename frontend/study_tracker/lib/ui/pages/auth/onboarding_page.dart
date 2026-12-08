@@ -206,6 +206,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
       context,
       title: '${k.name} 색',
       selectedHex: k.colorHex ?? areaHex,
+      keyPrefix: 'kid_color',
     );
     if (h == null || !mounted) return;
     setState(() => _kids[i] = (name: k.name, colorHex: h));

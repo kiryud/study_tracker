@@ -201,11 +201,13 @@ class _FreeColorDialogState extends State<_FreeColorDialog> {
   }
 }
 
-/// 색 고르기 창(하위 노드 색 점을 눌렀을 때). 칸을 누르면 그 색으로 닫힌다.
+/// 색 고르기 창(하위 노드 색 점, 빨간 날 직접 고른 색). 칸을 누르면 그 색으로
+/// 닫힌다.
 Future<String?> showColorChoiceDialog(
   BuildContext context, {
   required String title,
   required String selectedHex,
+  String keyPrefix = 'color_choice',
 }) => showDialog<String>(
   context: context,
   builder: (ctx) => AlertDialog(
@@ -213,7 +215,7 @@ Future<String?> showColorChoiceDialog(
     content: SizedBox(
       width: 360,
       child: ColorChoiceRow(
-        keyPrefix: 'kid_color',
+        keyPrefix: keyPrefix,
         selectedHex: selectedHex,
         onPick: (h) => Navigator.of(ctx).pop(h),
       ),

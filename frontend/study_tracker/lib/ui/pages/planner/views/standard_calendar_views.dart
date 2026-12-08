@@ -6,6 +6,7 @@ import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_stats.dart';
 import '../../../widget/common/calendar_marks_ui.dart';
+import '../../../widget/common/day_color.dart';
 
 /// 1) 연 보기 (12개월 히트맵)
 class YearCalendarView extends ConsumerWidget {
@@ -73,9 +74,12 @@ class YearCalendarView extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 9.5,
                           color:
-                              st.redDays.redWeekday((st.weekStartDay + k) % 7)
-                              ? c.redDay
-                              : c.mute,
+                              weekdayTextColor(
+                                c,
+                                st,
+                                (st.weekStartDay + k) % 7,
+                              ) ??
+                              c.mute,
                         ),
                       ),
                     ),
@@ -126,12 +130,12 @@ class YearCalendarView extends ConsumerWidget {
                                     maxLines: 1,
                                     style: TextStyle(
                                       fontSize: 9,
-                                      fontWeight: st.isRedDay(d)
+                                      fontWeight: st.dayMarkOf(d) != null
                                           ? FontWeight.w700
                                           : null,
                                       color: lv >= 3
                                           ? c.onPri
-                                          : (st.isRedDay(d) ? c.redDay : c.ink),
+                                          : (dayTextColor(c, st, d) ?? c.ink),
                                     ),
                                   ),
                                   if (marks.isNotEmpty)

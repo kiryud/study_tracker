@@ -114,13 +114,18 @@ void main() {
     expect(h.st.redDays, const RedDaySettings());
     expect(colorOf(sun), c.redDay);
     expect(colorOf(sat), c.ink);
-    h.n.setRedDays(h.st.redDays.copyWith(saturday: true, sunday: false));
+    h.n.setRedDays(
+      h.st.redDays
+          .withSlot(DaySlot.saturday, DayMark.basic)
+          .withSlot(DaySlot.sunday, DayMark.none),
+    );
     await AppHarness.settle(t);
     expect(colorOf(sun), c.ink);
-    expect(colorOf(sat), c.redDay);
+    // 토요일 기본 색은 파랑
+    expect(colorOf(sat), c.satDay);
     final h2 = await h.relaunch();
-    expect(h2.st.redDays.saturday, isTrue);
-    expect(h2.st.redDays.sunday, isFalse);
+    expect(h2.st.redDays.saturday, DayMark.basic);
+    expect(h2.st.redDays.sunday, DayMark.none);
     await h2.dispose();
   });
 }

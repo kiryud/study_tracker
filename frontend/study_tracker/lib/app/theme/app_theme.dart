@@ -24,6 +24,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.rec,
     required this.rest,
     required this.redDay,
+    required this.satDay,
   });
 
   final Color bg;
@@ -54,6 +55,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// 빨간 날(일요일·공휴일 등) 날짜 글자. 플래너 디자인 설정에서 고른 날만.
   final Color redDay;
+
+  /// 토요일 날짜 글자 기본 색(파랑, issues_1208b AT-1)
+  final Color satDay;
 
   /// 앱 프라임 컬러(라이트·다크 공통). 여기 한 곳만 바꾸면 된다.
   /// 청록 #50BCDF. 내비 선택 표시(배경 + 흰 글자)도 이 색 그대로 쓴다.
@@ -92,6 +96,7 @@ class AppColors extends ThemeExtension<AppColors> {
     rec: Color(0xFF1D6F52),
     rest: Color(0xFF26A69A),
     redDay: Color(0xFFD32F2F),
+    satDay: Color(0xFF2F63D8),
   );
 
   static const dark = AppColors(
@@ -116,6 +121,7 @@ class AppColors extends ThemeExtension<AppColors> {
     rec: Color(0xFF6FD0A6),
     rest: Color(0xFF4DB6AC),
     redDay: Color(0xFFFF7A7A),
+    satDay: Color(0xFF7FA7FF),
   );
 
   /// 영역 루트에 색이 없을 때 쓰는 기본 영역 색
@@ -172,6 +178,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? rec,
     Color? rest,
     Color? redDay,
+    Color? satDay,
   }) {
     return AppColors(
       bg: bg ?? this.bg,
@@ -195,6 +202,7 @@ class AppColors extends ThemeExtension<AppColors> {
       rec: rec ?? this.rec,
       rest: rest ?? this.rest,
       redDay: redDay ?? this.redDay,
+      satDay: satDay ?? this.satDay,
     );
   }
 
@@ -223,6 +231,7 @@ class AppColors extends ThemeExtension<AppColors> {
       rec: Color.lerp(rec, other.rec, t)!,
       rest: Color.lerp(rest, other.rest, t)!,
       redDay: Color.lerp(redDay, other.redDay, t)!,
+      satDay: Color.lerp(satDay, other.satDay, t)!,
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../../../models/domain_models.dart';
 import '../../../widget/common/node_color.dart';
 import '../../../widget/common/clipped_column.dart';
 import 'calendar_card.dart';
+import '../../../widget/common/day_color.dart';
 
 /// 월 보기(issues_1208 F-3): 요일 × 주 격자. 칸마다 '시각 제목' 칩(왼쪽 노드
 /// 색 띠). 넘치면 마지막 줄이 '+N'(누르면 그날 일 보기). 계획에 이은 기록은
@@ -73,9 +74,9 @@ class MonthGridView extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
-                      color: st.redDays.redWeekday((st.weekStartDay + k) % 7)
-                          ? c.redDay
-                          : c.mute,
+                      color:
+                          weekdayTextColor(c, st, (st.weekStartDay + k) % 7) ??
+                          c.mute,
                     ),
                   ),
                 ),
@@ -206,9 +207,10 @@ class MonthGridView extends ConsumerWidget {
                         fontWeight: isToday ? FontWeight.w700 : null,
                         color: isToday
                             ? c.onPri
-                            : st.isRedDay(d)
-                            ? c.redDay.withValues(alpha: inMonth ? 1 : 0.5)
-                            : (inMonth ? c.ink : c.mute),
+                            : dayTextColor(c, st, d)?.withValues(
+                                    alpha: inMonth ? 1 : 0.5,
+                                  ) ??
+                                  (inMonth ? c.ink : c.mute),
                       ),
                     ),
                   ),

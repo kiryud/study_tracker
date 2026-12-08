@@ -75,7 +75,7 @@ void main() {
     // 이달 첫 일요일·첫 평일
     final sunday = first + ((6 - first % 7) + 7) % 7;
     var weekday = first;
-    while (h.st.isRedDay(weekday) || weekday == today) {
+    while (h.st.dayMarkOf(weekday) != null || weekday == today) {
       weekday++;
     }
     expect(_dayColor(t, sunday), red);
