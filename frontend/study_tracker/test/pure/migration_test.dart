@@ -741,6 +741,34 @@ void main() {
     );
   });
 
+  test('v31 → v32: 루틴 요일 규칙을 요일 집합으로, 저장·불러오기 그대로', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 31,
+      'routines': [
+        <String, dynamic>{'id': 'a', 'title': 'A', 'dayRule': '매일'},
+        <String, dynamic>{'id': 'b', 'title': 'B', 'dayRule': '평일'},
+        <String, dynamic>{'id': 'c', 'title': 'C', 'dayRule': '주말'},
+        <String, dynamic>{'id': 'd', 'title': 'D'},
+      ],
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(migrateAppStateJson(Map.of(j)), j);
+    final st = AppState.initial().mergePersisted(j);
+    expect([for (final r in st.routines) r.weekdays], [
+      RoutineEntry.everyDay,
+      RoutineEntry.weekdayDays,
+      RoutineEntry.weekendDays,
+      RoutineEntry.everyDay,
+    ]);
+    // 평일 루틴: 월(0)은 하고 토(5)는 안 함
+    expect(st.routines[1].isActiveOnDay(7), isTrue);
+    expect(st.routines[1].isActiveOnDay(12), isFalse);
+    final back = AppState.initial().mergePersisted(st.toPersistJson());
+    expect([for (final r in back.routines) r.weekdays], [
+      for (final r in st.routines) r.weekdays,
+    ]);
+  });
+
   test('v30 → v31: 대시보드 비교 대상은 비어 있고 저장·불러오기 그대로', () {
     final j = migrateAppStateJson({'schemaVersion': 30});
     expect(j['schemaVersion'], AppState.schemaVersion);

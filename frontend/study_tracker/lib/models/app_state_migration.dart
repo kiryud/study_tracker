@@ -41,6 +41,25 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 29) j = _v28ToV29(j);
   if (version < 30) j = _v29ToV30(j);
   if (version < 31) j = _v30ToV31(j);
+  if (version < 32) j = _v31ToV32(j);
+  return j;
+}
+
+/// 31 → 32: 루틴의 요일 규칙('매일'·'평일'·'주말')을 요일 집합으로
+/// (0=월 … 6=일, issues_1208 U-4). 모르는 값은 매일.
+Map<String, dynamic> _v31ToV32(Map<String, dynamic> j) {
+  final routines = j['routines'];
+  if (routines is List) {
+    for (final r in routines) {
+      if (r is! Map<String, dynamic> || r.containsKey('weekdays')) continue;
+      r['weekdays'] = switch (r.remove('dayRule')) {
+        '평일' => [0, 1, 2, 3, 4],
+        '주말' => [5, 6],
+        _ => [0, 1, 2, 3, 4, 5, 6],
+      };
+    }
+  }
+  j['schemaVersion'] = 32;
   return j;
 }
 

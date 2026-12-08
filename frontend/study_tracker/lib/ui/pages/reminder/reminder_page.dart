@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,10 @@ import '../../widget/common/chip_row.dart';
 import '../../widget/common/routine_quantity_sheet.dart';
 import '../../../models/plan_progress.dart';
 import 'todo_plan_sheet.dart';
+import '../../../core/utils/app_clock.dart';
+import '../../../models/day_window.dart';
+import '../../widget/common/app_date_time_picker.dart';
+import '../../widget/common/node_picker_sheet.dart';
 
 class ReminderPage extends ConsumerStatefulWidget {
   const ReminderPage({super.key});
@@ -157,9 +162,15 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                                           : null,
                                     ),
                                   ),
-                                  if (r.dayRule != '매일')
+                                  if (routineDaysLabel(
+                                        r.weekdays,
+                                        st.weekStartDay,
+                                      )
+                                      case final days?)
                                     Text(
-                                      r.dayRule,
+                                      days,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: c.priText,
@@ -510,6 +521,19 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+/// 루틴 요일 표시: 매일이면 null, 평일·주말이면 그 말, 아니면 주 시작
+/// 요일부터 '월·수·금'
+String? routineDaysLabel(Set<int> days, int weekStart) {
+  if (days.length == 7) return null;
+  if (setEquals(days, RoutineEntry.weekdayDays)) return '평일';
+  if (setEquals(days, RoutineEntry.weekendDays)) return '주말';
+  return [
+    for (var k = 0; k < 7; k++)
+      if (days.contains((weekStart + k) % 7))
+        StudyDateUtils.weekdaysKo[(weekStart + k) % 7],
+  ].join('·');
+}
+
 class _ReminderInputScreen extends ConsumerStatefulWidget {
   const _ReminderInputScreen({required this.branchType, required this.onExit});
 
@@ -524,16 +548,18 @@ class _ReminderInputScreen extends ConsumerStatefulWidget {
 class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
   final _titleCtrl = TextEditingController();
   final _goalCtrl = TextEditingController();
-  final _unitCtrl = TextEditingController(text: '개');
-  String _dayRule = '매일';
-  String? _laneId;
-  late List<int> _intervals;
+  final _unitCtrl = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    _intervals = [...ref.read(appStateProvider).reviewIntervals];
-  }
+  /// 루틴이 하는 요일(0=월 … 6=일)
+  Set<int> _days = RoutineEntry.everyDay;
+
+  /// 연결할 노드(투두·루틴·복습 공통, 선택)
+  String? _nodeId;
+
+  /// 투두 기한 일시(선택)
+  int? _deadlineMs;
+
+  bool get _hasGoal => (int.tryParse(_goalCtrl.text.trim()) ?? 0) > 0;
 
   @override
   void dispose() {
@@ -541,6 +567,17 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
     _goalCtrl.dispose();
     _unitCtrl.dispose();
     super.dispose();
+  }
+
+  /// 투두 기한이 있을 때 저장을 막는 이유(없으면 null): 기한 계획은 노드
+  /// 줄에 놓이므로 줄이 있는 노드가 있어야 하고, 기한은 지금보다 뒤
+  String? _deadlineProblem(AppState st) {
+    final d = _deadlineMs;
+    if (widget.branchType != 'todo' || d == null) return null;
+    if (_nodeId == null) return '기한을 정하면 연결할 노드도 골라요.';
+    if (st.laneById(_nodeId) == null) return '기한을 정하려면 영역 아래 노드를 골라요.';
+    if (d <= AppClock.nowMs()) return '기한이 이미 지났어요.';
+    return null;
   }
 
   void _save() {
@@ -553,43 +590,198 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
     if (widget.branchType == 'routine') {
       notifier.addRoutineEntry(
         title: name,
-        dayRule: _dayRule,
+        weekdays: _days,
         qtyGoal: int.tryParse(_goalCtrl.text.trim()),
         qtyUnit: _unitCtrl.text,
+        nodeId: _nodeId,
       );
       context.showAppSnackBar('루틴을 추가했어요.');
     } else if (widget.branchType == 'review') {
-      notifier.addReviewEntry(
-        title: name,
-        laneId: _laneId,
-        intervals: _intervals,
+      notifier.addReviewEntry(title: name, laneId: _nodeId);
+      final iv = ref.read(appStateProvider).reviewIntervals;
+      context.showAppSnackBar(
+        iv.isEmpty ? '복습을 등록했어요.' : '복습을 등록했어요. ${iv.first}일 뒤에 알려 드려요.',
       );
-      final firstGap = _intervals.isNotEmpty ? _intervals.first : 1;
-      context.showAppSnackBar('복습을 등록했어요. $firstGap일 뒤에 알려 드려요.');
     } else {
-      notifier.addTodoEntry(name);
-      context.showAppSnackBar('투두를 추가했어요.');
+      notifier.addTodoEntry(name, nodeId: _nodeId, deadlineMs: _deadlineMs);
+      context.showAppSnackBar(
+        _deadlineMs == null ? '투두를 추가했어요.' : '투두를 추가했어요. 플래너에도 보여요.',
+      );
     }
     widget.onExit();
   }
 
+  Future<void> _pickNode() async {
+    final t = await showNodePickerSheet(
+      context,
+      title: '연결할 노드',
+      verb: '이 노드로',
+      allowPlanLink: false,
+      start: _nodeId,
+    );
+    if (!mounted || t?.nodeId == null) return;
+    setState(() => _nodeId = t!.nodeId);
+  }
+
+  Future<void> _pickDeadline() async {
+    final st = ref.read(appStateProvider);
+    final picked = await pickAppDateTime(
+      context,
+      ref,
+      initialMs: _deadlineMs ?? DayWindow.of(st, st.todayIndex).toMs,
+      title: '기한',
+    );
+    if (!mounted || picked == null) return;
+    setState(() => _deadlineMs = picked);
+  }
+
+  /// 고르기 칸: [버튼(값 또는 안내)] [지우기 ×]
+  Widget _pickField({
+    required Key key,
+    required IconData icon,
+    required String text,
+    required VoidCallback onPick,
+    VoidCallback? onClear,
+  }) => Row(
+    children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          key: key,
+          style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft),
+          onPressed: onPick,
+          icon: Icon(icon, size: 16),
+          label: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ),
+      if (onClear != null)
+        IconButton(
+          tooltip: '지우기',
+          onPressed: onClear,
+          icon: const Icon(LucideIcons.x, size: 18),
+        ),
+    ],
+  );
+
+  Widget _nodeField(AppState st) => _pickField(
+    key: const ValueKey('reminder_node'),
+    icon: LucideIcons.gitBranch,
+    text: _nodeId == null ? '연결할 노드 (선택)' : st.nodePath(_nodeId),
+    onPick: _pickNode,
+    onClear: _nodeId == null ? null : () => setState(() => _nodeId = null),
+  );
+
+  /// 루틴 요일: [매일][평일][주말]과 요일 7개(주 시작 요일부터)
+  Widget _daysField(AppState st) {
+    const presets = [
+      ('매일', RoutineEntry.everyDay),
+      ('평일', RoutineEntry.weekdayDays),
+      ('주말', RoutineEntry.weekendDays),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChipRow(
+          spacing: 8,
+          children: [
+            for (final (label, days) in presets)
+              ChoiceChip(
+                key: ValueKey('routine_preset_$label'),
+                label: Text(label, maxLines: 1),
+                selected: setEquals(_days, days),
+                onSelected: (_) => setState(() => _days = days),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ChipRow(
+          spacing: 6,
+          children: [
+            for (var k = 0; k < 7; k++)
+              if ((st.weekStartDay + k) % 7 case final d)
+                FilterChip(
+                  key: ValueKey('routine_day_$d'),
+                  showCheckmark: false,
+                  label: Text(StudyDateUtils.weekdaysKo[d], maxLines: 1),
+                  selected: _days.contains(d),
+                  // 요일이 하나도 없으면 루틴이 아니라 마지막 하나는 못 끈다
+                  onSelected: (on) {
+                    if (!on && _days.length == 1) return;
+                    setState(
+                      () => _days = on
+                          ? {..._days, d}
+                          : ({..._days}..remove(d)),
+                    );
+                  },
+                ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// 수량 목표와 단위(한 묶음). 목표를 비우면 단위는 흐리게 막는다.
+  Widget _qtyField(BuildContext context) {
+    final goal = TextField(
+      key: const ValueKey('routine_goal'),
+      controller: _goalCtrl,
+      keyboardType: TextInputType.number,
+      onChanged: (_) => setState(() {
+        // 목표를 처음 넣을 때만 단위 기본값
+        if (_hasGoal && _unitCtrl.text.trim().isEmpty) _unitCtrl.text = '개';
+      }),
+      decoration: const InputDecoration(
+        labelText: '수량 목표',
+        hintText: '선택, 예: 30',
+        border: OutlineInputBorder(),
+      ),
+    );
+    final unit = TextField(
+      key: const ValueKey('routine_unit'),
+      controller: _unitCtrl,
+      enabled: _hasGoal,
+      decoration: const InputDecoration(
+        labelText: '단위',
+        hintText: '예: 개',
+        border: OutlineInputBorder(),
+      ),
+    );
+    // 폰(좁은 창·가로 폰)은 두 칸을 위아래로
+    final stacked = context.windowSize.isCompact || context.isHeightCompact;
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [goal, const SizedBox(height: 10), unit],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: goal),
+        const SizedBox(width: 10),
+        Expanded(child: unit),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final st = ref.watch(appStateProvider);
     final title = widget.branchType == 'routine'
         ? '루틴 만들기'
         : (widget.branchType == 'review' ? '복습 등록' : '투두 추가');
     final lead = widget.branchType == 'routine'
-        ? '매일(또는 정한 요일 유형마다) 하는 것이에요. 했는지와 수량만 남기고 시간은 남기지 않아요.'
+        ? '정한 요일마다 하는 것이에요. 했는지와 수량만 남기고 시간은 남기지 않아요.'
         : (widget.branchType == 'review'
-              ? '지금 등록하면 정한 간격마다 다시 알려 드려요. 내가 보고 알아볼 수 있으면 무엇이든 괜찮아요.'
-              : '기한 없는 할 일이에요. 기한을 정하면 플래너의 계획이 돼요.');
+              ? '지금 등록하면 복습 간격마다 다시 알려 드려요. 내가 보고 알아볼 수 있으면 무엇이든 괜찮아요.'
+              : '할 일을 적어요. 기한을 넣으면 플래너의 계획이 돼요.');
+    final problem = _deadlineProblem(st);
 
     return CustomInputScaffold(
       title: title,
       leadText: lead,
       onExit: widget.onExit,
       onSave: _save,
+      saveEnabled: problem == null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -605,86 +797,39 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
               border: const OutlineInputBorder(),
             ),
           ),
-          if (widget.branchType == 'routine') ...[
+          if (widget.branchType == 'todo') ...[
             const SizedBox(height: 14),
-            ChipRow(
-              spacing: 8,
-              children: [
-                for (final r in const ['매일', '평일', '주말'])
-                  ChoiceChip(
-                    label: Text(r),
-                    selected: _dayRule == r,
-                    onSelected: (_) => setState(() => _dayRule = r),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _goalCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: '수량 목표 (선택, 예: 30)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _unitCtrl,
-                    decoration: const InputDecoration(
-                      labelText: '단위',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
+            _pickField(
+              key: const ValueKey('todo_deadline'),
+              icon: LucideIcons.calendarClock,
+              text: switch (_deadlineMs) {
+                null => '기한 (선택)',
+                final ms =>
+                  '기한 ${StudyDateUtils.formatYmdWeekFromEpochMs(ms)} '
+                      '${StudyDateUtils.formatHmFromEpochMs(ms)}',
+              },
+              onPick: _pickDeadline,
+              onClear: _deadlineMs == null
+                  ? null
+                  : () => setState(() => _deadlineMs = null),
             ),
           ],
-          if (widget.branchType == 'review') ...[
+          if (widget.branchType == 'routine') ...[
             const SizedBox(height: 14),
-            DropdownButtonFormField<String?>(
-              isExpanded: true,
-              initialValue: _laneId,
-              decoration: const InputDecoration(
-                labelText: '연결할 영역 (선택)',
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('연결 없음')),
-                for (final l in st.lanes)
-                  if (st.isPickableNode(l.id) || l.id == _laneId)
-                    DropdownMenuItem(value: l.id, child: Text(l.path)),
-              ],
-              onChanged: (v) => setState(() => _laneId = v),
-            ),
+            _daysField(st),
             const SizedBox(height: 14),
-            ChipRow(
-              spacing: 6,
-              children: [
-                for (final d in _intervals)
-                  InputChip(
-                    label: Text('$d일'),
-                    onDeleted: _intervals.length > 1
-                        ? () => setState(
-                            () => _intervals = _intervals
-                                .where((x) => x != d)
-                                .toList(),
-                          )
-                        : null,
-                  ),
-                for (final extra in const [2, 5, 14, 30])
-                  if (!_intervals.contains(extra))
-                    ActionChip(
-                      label: Text('+ $extra일'),
-                      onPressed: () => setState(() {
-                        _intervals = [..._intervals, extra]..sort();
-                      }),
-                    ),
-              ],
+            _qtyField(context),
+          ],
+          const SizedBox(height: 14),
+          _nodeField(st),
+          if (problem != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              problem,
+              key: const ValueKey('reminder_input_problem'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12.5, color: c.need),
             ),
           ],
         ],

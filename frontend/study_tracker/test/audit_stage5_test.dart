@@ -213,7 +213,7 @@ void main() {
           endDay: today,
         );
         h.n.addPlannerRecordFromInput(day: today, laneId: lane, title: '기록 $k');
-        h.n.addRoutineEntry(title: '루틴 $k', dayRule: '매일');
+        h.n.addRoutineEntry(title: '루틴 $k', weekdays: RoutineEntry.everyDay);
         h.n.addTodoEntry('투두 $k');
       }
       Set<String> ids(Iterable<String> xs) => xs.toSet();

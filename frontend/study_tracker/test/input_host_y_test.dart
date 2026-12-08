@@ -70,7 +70,7 @@ void main() {
     h.n.requestPlanner(PlanInputRequest(lane.id));
     await AppHarness.settle(t);
     expect(_title(t), '계획 입력');
-    await t.tap(find.text('나가기'));
+    await t.tap(find.byKey(const ValueKey('input_cancel')));
     await AppHarness.settle(t);
     expect(h.st.mainTab, MainNavTab.dash);
     await h.dispose();

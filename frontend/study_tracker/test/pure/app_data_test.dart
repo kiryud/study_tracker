@@ -263,7 +263,7 @@ void main() {
         const RoutineEntry(
           id: 'a',
           title: '',
-          dayRule: '평일',
+          weekdays: RoutineEntry.weekdayDays,
           doneDays: {695, 697, 700, d},
         ),
         const RoutineEntry(id: 'b', title: '', startDay: 699, doneDays: {699}),

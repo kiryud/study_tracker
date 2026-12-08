@@ -1575,23 +1575,31 @@ class RoutineEntry {
     required this.id,
     required this.title,
     this.doneDays = const {},
-    this.dayRule = '매일', // '매일' | '평일' | '주말'
+    this.weekdays = everyDay,
     this.qtyUnit,
     this.qtyGoal,
     this.qtyDay,
     this.qtyVal = 0,
     this.startDay,
+    this.nodeId,
   }) : assert(qtyVal >= 0);
 
   /// 지난 며칠을 보여 주는가(리마인더 줄의 칸 수)
   static const historyDays = 6;
+
+  /// 요일 번호: 0=월 … 6=일(하루 번호를 7로 나눈 나머지와 같음)
+  static const everyDay = {0, 1, 2, 3, 4, 5, 6};
+  static const weekdayDays = {0, 1, 2, 3, 4};
+  static const weekendDays = {5, 6};
 
   final String id;
   final String title;
 
   /// 했음으로 표시한 날(day index). 오늘·지난 며칠은 여기서 계산한다.
   final Set<int> doneDays;
-  final String dayRule;
+
+  /// 하는 요일(0=월 … 6=일). 매일·평일·주말도 이 집합으로 저장한다.
+  final Set<int> weekdays;
   final String? qtyUnit;
   final int? qtyGoal;
 
@@ -1602,14 +1610,14 @@ class RoutineEntry {
   /// 만든 날. 이보다 앞선 날은 '해당 없음'. null이면 모름(제한 없음).
   final int? startDay;
 
+  /// 연결한 노드(없으면 null)
+  final String? nodeId;
+
   bool get hasQty => qtyGoal != null && qtyGoal! > 0;
 
   bool isActiveOnDay(int dayIndex) {
     if (startDay != null && dayIndex < startDay!) return false;
-    final dow = ((dayIndex % 7) + 7) % 7;
-    if (dayRule == '평일') return dow < 5;
-    if (dayRule == '주말') return dow >= 5;
-    return true;
+    return weekdays.contains(((dayIndex % 7) + 7) % 7);
   }
 
   bool doneOn(int day) => doneDays.contains(day);
@@ -1639,7 +1647,7 @@ class RoutineEntry {
   RoutineEntry copyWith({
     String? title,
     Set<int>? doneDays,
-    String? dayRule,
+    Set<int>? weekdays,
     int? qtyDay,
     int? qtyVal,
   }) {
@@ -1647,12 +1655,13 @@ class RoutineEntry {
       id: id,
       title: title ?? this.title,
       doneDays: doneDays ?? this.doneDays,
-      dayRule: dayRule ?? this.dayRule,
+      weekdays: weekdays ?? this.weekdays,
       qtyUnit: qtyUnit,
       qtyGoal: qtyGoal,
       qtyDay: qtyDay ?? this.qtyDay,
       qtyVal: qtyVal ?? this.qtyVal,
       startDay: startDay,
+      nodeId: nodeId,
     );
   }
 
@@ -1660,12 +1669,13 @@ class RoutineEntry {
     'id': id,
     'title': title,
     'doneDays': (doneDays.toList()..sort()),
-    'dayRule': dayRule,
+    'weekdays': (weekdays.toList()..sort()),
     'qtyUnit': qtyUnit,
     'qtyGoal': qtyGoal,
     if (qtyDay != null) 'qtyDay': qtyDay,
     'qtyVal': qtyVal,
     if (startDay != null) 'startDay': startDay,
+    if (nodeId != null) 'nodeId': nodeId,
   };
 
   factory RoutineEntry.fromJson(Map<String, dynamic> j) => RoutineEntry(
@@ -1674,13 +1684,21 @@ class RoutineEntry {
     doneDays: {
       for (final d in (j['doneDays'] as List<dynamic>? ?? const [])) d as int,
     },
-    dayRule: (j['dayRule'] as String?) ?? '매일',
+    weekdays: {
+      for (final d in (j['weekdays'] as List<dynamic>? ?? const []))
+        d as int,
+    }.ifEmpty(everyDay),
     qtyUnit: j['qtyUnit'] as String?,
     qtyGoal: j['qtyGoal'] as int?,
     qtyDay: j['qtyDay'] as int?,
     qtyVal: (j['qtyVal'] as int?) ?? 0,
     startDay: j['startDay'] as int?,
+    nodeId: j['nodeId'] as String?,
   );
+}
+
+extension on Set<int> {
+  Set<int> ifEmpty(Set<int> fallback) => isEmpty ? fallback : this;
 }
 
 /// 리마인더: 복습
@@ -1756,21 +1774,39 @@ class ReviewEntry {
 /// 리마인더: 투두. 기한을 정하면 플래너 계획(PlanBar.todoId)이 생기고, 기한은
 /// 그 계획의 끝 날이다(AppState.todoPlanOf).
 class TodoEntry {
-  const TodoEntry({required this.id, required this.title, this.done = false});
+  const TodoEntry({
+    required this.id,
+    required this.title,
+    this.done = false,
+    this.nodeId,
+  });
 
   final String id;
   final String title;
   final bool done;
 
-  TodoEntry copyWith({String? title, bool? done}) =>
-      TodoEntry(id: id, title: title ?? this.title, done: done ?? this.done);
+  /// 연결한 노드(없으면 null). 기한을 정하면 기한 계획이 이 노드 줄에 놓인다.
+  final String? nodeId;
 
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'done': done};
+  TodoEntry copyWith({String? title, bool? done}) => TodoEntry(
+    id: id,
+    title: title ?? this.title,
+    done: done ?? this.done,
+    nodeId: nodeId,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'done': done,
+    if (nodeId != null) 'nodeId': nodeId,
+  };
 
   factory TodoEntry.fromJson(Map<String, dynamic> j) => TodoEntry(
     id: j['id'] as String,
     title: j['title'] as String,
     done: (j['done'] as bool?) ?? false,
+    nodeId: j['nodeId'] as String?,
   );
 }
 

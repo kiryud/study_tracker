@@ -158,7 +158,7 @@ void main() {
     expect(find.text('복습 알림이 작동하지 않아요'), findsOneWidget);
 
     // 간격 없이 등록해도 죽지 않고 다음 날짜가 비어 있다.
-    notifier.addReviewEntry(title: '간격 없는 복습', intervals: const []);
+    notifier.addReviewEntry(title: '간격 없는 복습');
     expect(
       st().reviews.firstWhere((r) => r.title == '간격 없는 복습').dueDay,
       isNull,

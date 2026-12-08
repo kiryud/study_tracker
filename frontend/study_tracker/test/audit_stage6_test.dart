@@ -301,12 +301,13 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
     }
 
-    void expectEdgeToEdge(WidgetTester t) {
+    /// [bottom]: 스크롤 본문 아래 끝(아래에 고정한 버튼 줄이 있으면 그 위)
+    void expectEdgeToEdge(WidgetTester t, {double bottom = 390}) {
       final scroll = find.byType(Scrollable).first;
       final r = t.getRect(scroll);
       expect(
         (r.left, r.right, r.bottom),
-        (0.0, 844.0, 390.0),
+        (0.0, 844.0, bottom),
         reason: '스크롤 본문은 좌우·아래 화면 끝까지(인셋은 안쪽 여백으로)',
       );
       for (final f in find.byType(TextField).evaluate()) {
@@ -318,9 +319,14 @@ void main() {
 
     testWidgets('입력 화면(계획 입력)', (t) async {
       await withNotch(t, Scaffold(body: debugPlannerInputScreen('plan')));
-      expectEdgeToEdge(t);
+      // 버튼 줄은 아래에 고정(issues_1208 U-1): 화면 끝까지 그리고, 버튼은
+      // 아래·오른쪽 인셋 밖
+      final bar = t.getRect(find.byKey(const ValueKey('input_buttons')));
+      expect((bar.left, bar.right, bar.bottom), (0.0, 844.0, 390.0));
+      expectEdgeToEdge(t, bottom: bar.top);
       final save = t.getRect(find.text('저장'));
       expect(save.right, lessThanOrEqualTo(800), reason: '저장 버튼은 오른쪽 인셋 밖');
+      expect(save.bottom, lessThanOrEqualTo(390 - 21), reason: '저장 버튼은 아래 인셋 밖');
     });
 
     testWidgets('로그인 화면', (t) async {

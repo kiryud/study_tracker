@@ -2475,31 +2475,50 @@ class AppStateNotifier extends Notifier<AppState> {
 
   /// 투두 [todoId]의 기한 계획을 정함(없으면 만들고 있으면 고침). 명칭은
   /// 투두 이름도 바꾼다. [laneId]는 줄이 있는 노드여야 한다.
+  /// [at]이 있으면 시각 있는 계획(시작·끝 일시), 없으면 [startDay]~[endDay]
+  /// 종일 계획.
   void setTodoPlan(
     String todoId, {
     required String title,
-    required int startDay,
-    required int endDay,
+    int? startDay,
+    int? endDay,
+    EpochRange? at,
     required String laneId,
   }) {
     final name = title.trim();
     assert(name.isNotEmpty, '명칭이 비어 있음');
-    assert(startDay <= endDay, '기간이 거꾸로');
+    assert(
+      at != null || (startDay != null && endDay != null && startDay <= endDay),
+      '기간이 없거나 거꾸로',
+    );
     assert(state.laneById(laneId) != null, '줄이 없는 노드: $laneId');
     final todo = state.todos.where((t) => t.id == todoId).firstOrNull;
     if (todo == null) return;
     final old = state.todoPlanOf(todoId);
-    final plan = PlanBar(
-      id: old?.id ?? newId('bar'),
-      laneId: laneId,
-      title: name,
-      kind: '투두',
-      startDay: startDay,
-      endDay: endDay,
-      total: 1,
-      unit: '건',
-      todoId: todoId,
-    );
+    final plan = at != null
+        ? PlanBar.timed(
+            id: old?.id ?? newId('bar'),
+            laneId: laneId,
+            title: name,
+            kind: '투두',
+            startMs: at.startMs,
+            endMs: at.endMs,
+            dayOf: state.dayOf,
+            total: 1,
+            unit: '건',
+            todoId: todoId,
+          )
+        : PlanBar(
+            id: old?.id ?? newId('bar'),
+            laneId: laneId,
+            title: name,
+            kind: '투두',
+            startDay: startDay!,
+            endDay: endDay!,
+            total: 1,
+            unit: '건',
+            todoId: todoId,
+          );
     state = state.copyWith(
       todos: [
         for (final t in state.todos)
@@ -2525,49 +2544,63 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 루틴 만들기. 수량 목표가 없으면 단위도 저장하지 않는다.
   void addRoutineEntry({
     required String title,
-    required String dayRule,
+    required Set<int> weekdays,
     int? qtyGoal,
     String? qtyUnit,
+    String? nodeId,
   }) {
+    assert(weekdays.isNotEmpty, '하는 요일이 하나는 있어야 한다');
+    final hasQty = qtyGoal != null && qtyGoal > 0;
+    final unit = qtyUnit?.trim() ?? '';
     final item = RoutineEntry(
       id: newId('rt'),
       title: title.trim(),
-      dayRule: dayRule,
+      weekdays: weekdays,
       startDay: state.todayIndex,
-      qtyGoal: qtyGoal,
-      qtyUnit: (qtyUnit == null || qtyUnit.trim().isEmpty)
-          ? '개'
-          : qtyUnit.trim(),
+      qtyGoal: hasQty ? qtyGoal : null,
+      qtyUnit: !hasQty ? null : (unit.isEmpty ? '개' : unit),
+      nodeId: nodeId,
     );
     state = state.copyWith(routines: [...state.routines, item]);
     _persist();
   }
 
-  void addReviewEntry({
-    required String title,
-    String? laneId,
-    required List<int> intervals,
-  }) {
-    final safeIv = intervals.isEmpty ? state.reviewIntervals : intervals;
+  /// 복습 등록. 간격은 항목에 따로 두지 않고 설정의 복습 간격을 그대로
+  /// 쓴다(issues_1208 U-5). [laneId]는 연결할 노드(아무 깊이).
+  void addReviewEntry({required String title, String? laneId}) {
+    final iv = state.reviewIntervals;
     final item = ReviewEntry(
       id: newId('rv'),
       title: title.trim(),
       laneId: laneId,
       stage: 0,
       // 간격이 하나도 없으면 다음 날짜 없이 등록(알림 작동 안 함).
-      dueDay: safeIv.isEmpty ? null : state.todayIndex + safeIv.first,
-      customIntervals: safeIv,
+      dueDay: iv.isEmpty ? null : state.todayIndex + iv.first,
     );
     state = state.copyWith(reviews: [...state.reviews, item]);
     _persist();
   }
 
-  void addTodoEntry(String title) {
-    final item = TodoEntry(id: newId('td'), title: title.trim());
+  /// 투두 추가. [deadlineMs]가 있으면 지금부터 그 일시까지의 기한 계획
+  /// (플래너 투두)을 [nodeId] 줄에 같이 만든다(issues_1208 U-1). 기한이 있으면
+  /// 노드는 줄이 있는 노드여야 하고, 기한은 지금보다 뒤여야 한다.
+  String addTodoEntry(String title, {String? nodeId, int? deadlineMs}) {
+    final item = TodoEntry(id: newId('td'), title: title.trim(), nodeId: nodeId);
     state = state.copyWith(todos: [...state.todos, item]);
+    if (deadlineMs != null) {
+      assert(nodeId != null && state.laneById(nodeId) != null, '줄 없는 노드');
+      setTodoPlan(
+        item.id,
+        title: item.title,
+        laneId: nodeId!,
+        at: (startMs: AppClock.nowMs(), endMs: deadlineMs),
+      );
+    }
     _persist();
+    return item.id;
   }
 
   void updateReminderSettings({
