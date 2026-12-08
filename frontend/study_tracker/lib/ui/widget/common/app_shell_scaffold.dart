@@ -8,6 +8,7 @@ import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
+import 'nav_icons.dart';
 import 'nav_tab_bar.dart';
 import 'tracker_block_message.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
@@ -35,12 +36,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     .analysis,
   };
 
-  static const _navItems = <(MainNavTab, IconData)>[
-    (.dash, LucideIcons.layoutDashboard),
-    (.tracker, LucideIcons.timer),
-    (.planner, LucideIcons.calendar),
-    (.reminder, LucideIcons.bell),
-    (.analysis, LucideIcons.chartColumn),
+  static final _navItems = <(MainNavTab, IconData)>[
+    for (final tab in MainNavTab.values) (tab, mainTabIcon(tab)),
   ];
 
   bool _isSubPage(AppState st) {
@@ -357,25 +354,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         .read(appStateProvider.notifier)
         .navigateTo(mainTab: .tracker, trackerSub: sub);
   }
-
-  static IconData trackerSubIcon(TrackerSubTab sub) => switch (sub) {
-    .pomo => LucideIcons.clock,
-    .stopwatch => LucideIcons.timer,
-    .exam => LucideIcons.clipboardClock,
-    .log => LucideIcons.history,
-  };
-
-  static IconData plannerSubIcon(PlannerSubTab sub) => switch (sub) {
-    .calendar => LucideIcons.calendarDays,
-    .areas => LucideIcons.network,
-    .templates => LucideIcons.calendarRange,
-  };
-
-  static IconData analysisSubIcon(AnalysisSubTab sub) => switch (sub) {
-    .views => LucideIcons.chartNoAxesColumn,
-    .graph => LucideIcons.share2,
-    .retro => LucideIcons.notebookPen,
-  };
 
   Widget _buildPhoneTrackerTabs(
     AppColors c,

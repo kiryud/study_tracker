@@ -67,6 +67,17 @@ const landscapeScenarios = [
 /// 시트: 가로 폰 두 크기와 좁은 세로 폰에서도 본다
 const sheetSizes = [Size(780, 360), Size(844, 390), Size(320, 640)];
 const sheetScenarios = [
+  '온보딩/다음 1',
+  '온보딩/다음 2',
+  '온보딩/다음 3',
+  '온보딩/다음 4',
+  '온보딩/다음 5',
+  '온보딩/다음 6',
+  '온보딩/다음 7',
+  '온보딩/다음 8',
+  '온보딩/다음 9',
+  '온보딩/다음 10',
+  '온보딩/첫 영역 하위 노드',
   '트래커/숫자 표시 시트',
   '트래커/포모도로 색 시트',
   '리마인더/투두 기한 시트',
@@ -119,6 +130,14 @@ const Map<String, String> screenMarkers = {
   '트래커/포모도로 색 시트': '포모도로 색',
   '설정/문구 고쳐 저장 대기': '동기부여 문구',
   '나에게 맞추기/설정에서 진입': '이전',
+  '온보딩/다음 4': '화면 테마',
+  '온보딩/다음 5': '한 주와 하루의 경계',
+  '온보딩/다음 6': '첫 영역 만들기',
+  '온보딩/다음 7': '측정 방식',
+  '온보딩/다음 8': '포모도로',
+  '온보딩/다음 9': '복습 간격',
+  '온보딩/다음 10': '공부하는 이유',
+  '온보딩/첫 영역 하위 노드': '첫 영역 만들기',
   '분석/보기 만들기 시트': '보기 만들기',
   '트래커/기록 고치기 시트': '기록 고치기',
   '트래커/숫자 표시 시트': '숫자 표시',
@@ -811,6 +830,36 @@ final scenarios = <Scenario>[
   Scenario('페이지/회원가입', _route(.signup)),
   Scenario('페이지/계정 찾기', _route(.findAccount)),
   Scenario('페이지/온보딩', _route(.onboarding)),
+  for (var i = 1; i <= 10; i++)
+    Scenario('온보딩/다음 $i', (t, n) async {
+      appRouter.go(AppPage.onboarding.path);
+      await _settle(t);
+      for (var k = 0; k < i; k++) {
+        await t.tap(find.byKey(const ValueKey('onb_next')));
+        await _settle(t);
+      }
+    }),
+  Scenario('온보딩/첫 영역 하위 노드', (t, n) async {
+    appRouter.go(AppPage.onboarding.path);
+    await _settle(t);
+    for (var k = 0; k < 6; k++) {
+      await t.tap(find.byKey(const ValueKey('onb_next')));
+      await _settle(t);
+    }
+    final area = find.byKey(const ValueKey('onb_area_name'));
+    await t.ensureVisible(area);
+    await _settle(t);
+    await t.enterText(area, '아주 긴 영역 이름이 들어가도 미리보기와 입력이 깨지지 않아야 한다');
+    await _settle(t);
+    final kid = find.byKey(const ValueKey('onb_kid_input'));
+    for (final k in ['아주 긴 하위 노드 이름 하나', '식단', '수면', '스트레칭', '독서']) {
+      await t.ensureVisible(kid);
+      await _settle(t);
+      await t.enterText(kid, k);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await _settle(t);
+    }
+  }),
 ];
 
 Future<void> _loadFonts() async {
@@ -893,6 +942,17 @@ List<String> _multiLineTexts() {
 
 /// 빈 상태로도 돌리는 시나리오: 데이터를 고르는 준비 없이 화면만 여는 것
 const emptyScenarios = {
+  '온보딩/다음 1',
+  '온보딩/다음 2',
+  '온보딩/다음 3',
+  '온보딩/다음 4',
+  '온보딩/다음 5',
+  '온보딩/다음 6',
+  '온보딩/다음 7',
+  '온보딩/다음 8',
+  '온보딩/다음 9',
+  '온보딩/다음 10',
+  '온보딩/첫 영역 하위 노드',
   '대시보드',
   '페이지/플래너 디자인 설정',
   '트래커/포모도로',

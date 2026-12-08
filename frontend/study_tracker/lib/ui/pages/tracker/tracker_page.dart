@@ -17,6 +17,7 @@ import '../../../models/app_stats.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
+import '../../widget/common/preview_frame.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/node_color.dart';
 import '../../widget/common/node_picker_sheet.dart';
@@ -1630,7 +1631,7 @@ class _ExamTimerView extends ConsumerWidget {
             track: c.surf2,
           ),
         ),
-        .ring => _ExamRingClock(
+        .ring => ExamRingClock(
           text: clockText,
           skin: st.numberSkin,
           fraction: stepFraction,
@@ -1874,8 +1875,9 @@ class _ExamBarClock extends StatelessWidget {
 }
 
 /// 시험 원 보기: 칸의 짧은 변 지름의 진행 원, 안에 남은 시간 숫자
-class _ExamRingClock extends StatelessWidget {
-  const _ExamRingClock({
+class ExamRingClock extends StatelessWidget {
+  const ExamRingClock({
+    super.key,
     required this.text,
     required this.skin,
     required this.fraction,
@@ -2211,7 +2213,8 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
-    _openCrashFixIfAny(st);
+    // 미리보기(나에게 맞추기) 안에서는 창을 열지 않는다
+    if (!PreviewScope.of(context)) _openCrashFixIfAny(st);
 
     // 한 번 측정(세션) 단위로 묶어 정렬. 세션 안 구간은 시간순.
     final bySession = <String, List<TrackerLogEntry>>{};

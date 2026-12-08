@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/app_state.dart';
 import '../../../models/day_window.dart';
 
 /// 날짜만 고른다. 고른 날(달력 날짜 번호), 취소하면 null.
@@ -133,7 +134,6 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
-    final today = st.todayIndex;
     final first = StudyDateUtils.dayIndexFromDate(_month);
     final lead = ((first % 7) - st.weekStartDay + 7) % 7;
     final gridStart = first - lead;
@@ -151,85 +151,23 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
     /// 칸 폭만큼(최대 40) 높이로.
     Widget calendar(double width, [double? height]) {
       final cell = width / 7;
-      Widget weekday(int i) {
-        final wd = (st.weekStartDay + i) % 7;
-        return SizedBox(
-          width: cell,
-          height: 22,
-          child: Center(
-            child: Text(
-              StudyDateUtils.weekdaysKo[wd],
-              key: ValueKey('dtp_weekday_$i'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                color: st.redDays.redWeekday(wd) ? c.redDay : c.mute,
-              ),
-            ),
-          ),
-        );
-      }
-
-      Widget dayCell(int d, double rowH) {
-        final date = StudyDateUtils.dateFromDayIndex(d);
-        final inMonth = date.month == _month.month;
-        final selected = d == _day;
-        final isToday = d == today;
-        final color = selected
-            ? c.onPri
-            : st.isRedDay(d)
-            ? c.redDay
-            : c.ink;
-        return SizedBox(
-          width: cell,
-          height: rowH,
-          child: Center(
-            child: InkResponse(
-              key: ValueKey('dtp_day_$d'),
-              radius: rowH / 2,
-              onTap: () => setState(() {
-                _day = d;
-                if (!inMonth) _month = DateTime.utc(date.year, date.month);
-              }),
-              child: Container(
-                width: rowH - 4,
-                height: rowH - 4,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected ? c.pri : null,
-                  border: isToday && !selected
-                      ? Border.all(color: c.pri, width: 1.5)
-                      : null,
-                ),
-                child: Center(
-                  child: Text(
-                    '${date.day}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: selected || isToday
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                      color: inMonth || selected
-                          ? color
-                          : color.withValues(alpha: 0.35),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      }
-
       List<Widget> weeks(double rowH) => [
         for (var r = 0; r < 6; r++)
-          Row(
-            children: [
-              for (var k = 0; k < 7; k++) dayCell(gridStart + r * 7 + k, rowH),
-            ],
+          CalendarWeekRow(
+            st: st,
+            firstDay: gridStart + r * 7,
+            cellWidth: cell,
+            rowHeight: rowH,
+            month: _month.month,
+            selectedDay: _day,
+            keyed: true,
+            onTapDay: (d) => setState(() {
+              _day = d;
+              final date = StudyDateUtils.dateFromDayIndex(d);
+              if (date.month != _month.month) {
+                _month = DateTime.utc(date.year, date.month);
+              }
+            }),
           ),
       ];
 
@@ -266,7 +204,7 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
             ),
           ],
         ),
-        Row(children: [for (var i = 0; i < 7; i++) weekday(i)]),
+        CalendarWeekdayRow(st: st, cellWidth: cell, keyed: true),
         if (height == null)
           ...weeks(math.min(cell, 40.0))
         else
@@ -447,5 +385,140 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
         ),
       ),
     );
+  }
+}
+
+/// 달력 요일 머리 한 줄: 설정의 주 시작 요일부터, 빨간 요일은 빨강.
+/// 일시 고르기 창과 나에게 맞추기 미리보기가 같이 쓴다.
+class CalendarWeekdayRow extends StatelessWidget {
+  const CalendarWeekdayRow({
+    super.key,
+    required this.st,
+    required this.cellWidth,
+    this.weekStart,
+    this.keyed = false,
+  });
+
+  final AppState st;
+  final double cellWidth;
+
+  /// 주 시작 요일(0=월). 없으면 설정값.
+  final int? weekStart;
+
+  /// true면 칸마다 `dtp_weekday_$i` 키
+  final bool keyed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final start = weekStart ?? st.weekStartDay;
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++)
+          SizedBox(
+            width: cellWidth,
+            height: 22,
+            child: Center(
+              child: Text(
+                StudyDateUtils.weekdaysKo[(start + i) % 7],
+                key: keyed ? ValueKey('dtp_weekday_$i') : null,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: st.redDays.redWeekday((start + i) % 7)
+                      ? c.redDay
+                      : c.mute,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 달력 한 주(7칸): [firstDay]부터. 빨간 날은 [AppState.isRedDay], 오늘은
+/// 프라임 색 고리, 고른 날은 프라임 색 채움. [month]가 있으면 그 달 밖의
+/// 날은 흐리게.
+class CalendarWeekRow extends StatelessWidget {
+  const CalendarWeekRow({
+    super.key,
+    required this.st,
+    required this.firstDay,
+    required this.cellWidth,
+    required this.rowHeight,
+    this.month,
+    this.selectedDay,
+    this.onTapDay,
+    this.keyed = false,
+  });
+
+  final AppState st;
+  final int firstDay;
+  final double cellWidth;
+  final double rowHeight;
+  final int? month;
+  final int? selectedDay;
+  final ValueChanged<int>? onTapDay;
+
+  /// true면 날마다 `dtp_day_$day` 키
+  final bool keyed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final today = st.todayIndex;
+    Widget dayCell(int d) {
+      final date = StudyDateUtils.dateFromDayIndex(d);
+      final inMonth = month == null || date.month == month;
+      final selected = d == selectedDay;
+      final isToday = d == today;
+      final color = selected
+          ? c.onPri
+          : st.isRedDay(d)
+          ? c.redDay
+          : c.ink;
+      return SizedBox(
+        width: cellWidth,
+        height: rowHeight,
+        child: Center(
+          child: InkResponse(
+            key: keyed ? ValueKey('dtp_day_$d') : null,
+            radius: rowHeight / 2,
+            onTap: onTapDay == null ? null : () => onTapDay!(d),
+            child: Container(
+              width: rowHeight - 4,
+              height: rowHeight - 4,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? c.pri : null,
+                border: isToday && !selected
+                    ? Border.all(color: c.pri, width: 1.5)
+                    : null,
+              ),
+              child: Center(
+                child: Text(
+                  '${date.day}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected || isToday
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                    color: inMonth || selected
+                        ? color
+                        : color.withValues(alpha: 0.35),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(children: [for (var k = 0; k < 7; k++) dayCell(firstDay + k)]);
   }
 }

@@ -1,0 +1,863 @@
+// '나에게 맞추기'(초기 설정, issues_1208 O). 설정 단계마다 (1) 그 값이 쓰이는
+// 실제 화면의 작은 미리보기, (2) 지금 정하는 것 한 줄, (3) 기본값이 채워진
+// 입력을 둔다. 값은 끝에서 한 번에 저장한다.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../app/router/app_page.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/enum/app_enums.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/utils/study_date_utils.dart';
+import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../models/app_state.dart';
+import '../../widget/common/allow_wrap.dart';
+import '../../widget/common/app_date_time_picker.dart';
+import '../../widget/common/chip_row.dart';
+import '../../widget/common/help_texts.dart';
+import '../../widget/common/max_lines_formatter.dart';
+import '../../widget/common/motivation_band.dart';
+import '../../widget/common/nav_icons.dart';
+import '../../widget/common/nav_tab_bar.dart';
+import '../../widget/common/pomodoro_pair_editor.dart';
+import '../../widget/common/preview_frame.dart';
+import '../analysis/analysis_page.dart';
+import '../dashboard/dashboard_page.dart';
+import '../planner/planner_page.dart';
+import '../planner/views/tree_row.dart';
+import '../reminder/reminder_page.dart';
+import '../tracker/tracker_page.dart';
+import '../tracker/widgets/tracker_visuals.dart';
+
+/// '이 앱은 이렇게 써요' 페이지 하나: 탭 아이콘·이름, 한 줄, 실제 화면 미리보기
+typedef TourPage = ({MainNavTab tab, String text, Widget Function() preview});
+
+/// '이 앱은 이렇게 써요' 페이지 목록. 이 목록의 순서가 화면 순서이고, 항목을
+/// 더하거나 빼려면 이 목록만 고친다(issues_1208 O-8, 순서 미정: 사용자 결정 대기).
+final List<TourPage> onboardingTourPages = [
+  (tab: .planner, text: tourPlannerHelp, preview: () => const PlannerPage()),
+  (tab: .tracker, text: tourTrackerHelp, preview: () => const TrackerPage()),
+  (tab: .analysis, text: tourAnalysisHelp, preview: () => const AnalysisPage()),
+  (tab: .reminder, text: tourReminderHelp, preview: () => const ReminderPage()),
+];
+
+enum _Step {
+  tour('이 앱은 이렇게 써요'),
+  theme('화면 테마'),
+  week('한 주와 하루의 경계'),
+  area('첫 영역 만들기'),
+  measure('측정 방식'),
+  pomo('포모도로'),
+  rev('복습 간격'),
+  band('공부하는 이유');
+
+  const _Step(this.title);
+  final String title;
+}
+
+/// ver.1.0.1 '나에게 맞추기'
+class OnboardingFitPage extends ConsumerStatefulWidget {
+  const OnboardingFitPage({super.key});
+
+  @override
+  ConsumerState<OnboardingFitPage> createState() => _OnboardingFitPageState();
+}
+
+class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
+  /// 미리보기 칸 높이: 본문 높이의 몫
+  static const double _previewShare = 0.36;
+
+  /// 실제 화면 미리보기의 창 크기(폰 세로)
+  static const Size _phone = Size(390, 760);
+
+  _Step _step = _Step.tour;
+  int _tour = 0;
+  TrackerSubTab _measure = .pomo;
+
+  // 기본값은 지금 설정에서 채운다(issues_1208 O-2)
+  late ThemeSetting _theme;
+  late int _weekStart;
+  late String _dayStart;
+  final _areaCtrl = TextEditingController();
+  final _kidCtrl = TextEditingController();
+  final List<String> _kids = [];
+  late final TextEditingController _focusCtrl;
+  late final TextEditingController _breakCtrl;
+  late final TextEditingController _revCtrl;
+  late final List<TextEditingController> _bandCtrls;
+
+  @override
+  void initState() {
+    super.initState();
+    final st = ref.read(appStateProvider);
+    _theme = st.themeSetting;
+    _weekStart = st.weekStartDay;
+    _dayStart = st.dayStartTime;
+    _focusCtrl = TextEditingController(text: '${st.defaultFocusMin}');
+    _breakCtrl = TextEditingController(text: '${st.defaultBreakMin}');
+    _revCtrl = TextEditingController(text: st.reviewIntervals.join(', '));
+    final lines = limitLines(st.motivationQuote).split('\n');
+    _bandCtrls = [
+      for (var i = 0; i < kMotivationMaxLines; i++)
+        TextEditingController(text: lines.elementAtOrNull(i)),
+    ];
+  }
+
+  @override
+  void dispose() {
+    for (final ctl in [
+      _areaCtrl,
+      _kidCtrl,
+      _focusCtrl,
+      _breakCtrl,
+      _revCtrl,
+      ..._bandCtrls,
+    ]) {
+      ctl.dispose();
+    }
+    super.dispose();
+  }
+
+  bool get _isLast => _step == _Step.values.last;
+
+  int? get _focusMin => _positive(_focusCtrl.text);
+  int? get _breakMin => _positive(_breakCtrl.text);
+
+  static int? _positive(String s) {
+    final n = int.tryParse(s.trim());
+    return n != null && n > 0 ? n : null;
+  }
+
+  List<int> get _intervals => [
+    for (final s in _revCtrl.text.split(',')) ?_positive(s),
+  ];
+
+  /// 비우지 않은 줄만 위에서부터
+  String get _quote => [
+    for (final c in _bandCtrls)
+      if (c.text.trim().isNotEmpty) c.text.trim(),
+  ].join('\n');
+
+  void _addKid() {
+    final name = _kidCtrl.text.trim();
+    if (name.isEmpty) return;
+    setState(() {
+      if (!_kids.contains(name)) _kids.add(name);
+      _kidCtrl.clear();
+    });
+  }
+
+  void _skipTour() => setState(() => _tour = onboardingTourPages.length - 1);
+
+  Future<void> _next() async {
+    if (_step == _Step.tour && _tour < onboardingTourPages.length - 1) {
+      setState(() => _tour++);
+      return;
+    }
+    if (!_isLast) {
+      setState(() => _step = _Step.values[_step.index + 1]);
+      return;
+    }
+    // 아직 칩으로 넣지 않은 하위 이름도 함께
+    _addKid();
+    await ref
+        .read(appStateProvider.notifier)
+        .applyOnboardingSettings(
+          theme: _theme,
+          weekStart: _weekStart,
+          dayStart: _dayStart,
+          firstAreaName: _areaCtrl.text,
+          firstAreaChildren: _kids,
+          focusMin: _focusMin,
+          breakMin: _breakMin,
+          reviewIntervals: _intervals.isEmpty ? null : _intervals,
+          motivationQuote: _quote,
+        );
+    if (!mounted) return;
+    context.go(AppPage.home.path);
+  }
+
+  /// 이전으로 갈 수 있으면 그 동작, 없으면 null(첫 실행의 첫 화면)
+  VoidCallback? get _back {
+    if (_step == _Step.tour && _tour > 0) {
+      return () => setState(() => _tour--);
+    }
+    if (_step != _Step.tour) {
+      return () => setState(() {
+        _step = _Step.values[_step.index - 1];
+        if (_step == _Step.tour) _tour = onboardingTourPages.length - 1;
+      });
+    }
+    // 설정 등에서 들어왔으면 첫 화면에서도 온 곳으로 돌아간다. 첫 실행(로그인
+    // 뒤 go로 진입)이면 돌아갈 곳이 없어 숨긴다.
+    if (context.canPop()) return () => context.pop();
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final steps = _Step.values;
+    final back = _back;
+    final pad = MediaQuery.paddingOf(context);
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      // 안전 영역: 스크롤 본문은 화면 끝까지, 인셋은 안쪽 여백과 버튼 줄로 피한다
+      body: LayoutBuilder(
+        builder: (context, cons) {
+          final previewH = cons.maxHeight * _previewShare;
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    24 + pad.left,
+                    24 + pad.top,
+                    24 + pad.right,
+                    16,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              for (final (i, _) in steps.indexed)
+                                Expanded(
+                                  child: Container(
+                                    height: 4,
+                                    margin: EdgeInsets.only(
+                                      right: i == steps.length - 1 ? 0 : 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: i <= _step.index ? c.pri : c.surf2,
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            '나에게 맞추기 · ${_step.index + 1}/${steps.length}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13, color: c.mute),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _step.title,
+                            key: const ValueKey('onb_title'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: c.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          ..._body(previewH),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  24 + pad.left,
+                  8,
+                  24 + pad.right,
+                  12 + pad.bottom,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Row(
+                      children: [
+                        if (back != null)
+                          TextButton(
+                            key: const ValueKey('onb_prev'),
+                            onPressed: back,
+                            child: const Text('이전', maxLines: 1),
+                          ),
+                        const Spacer(),
+                        FilledButton(
+                          key: const ValueKey('onb_next'),
+                          onPressed: _next,
+                          child: Text(_isLast ? '대시보드로' : '다음', maxLines: 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// 단계 본문: 미리보기 → 지금 정하는 것 → 입력
+  List<Widget> _body(double previewH) {
+    final st = ref.watch(appStateProvider);
+    Widget preview(Widget child) => SizedBox(
+      key: const ValueKey('onb_preview'),
+      height: previewH,
+      child: Center(child: child),
+    );
+    switch (_step) {
+      case _Step.tour:
+        return _tourBody(previewH);
+      case _Step.theme:
+        return [
+          preview(
+            Theme(
+              data: _themeData(context),
+              child: const PreviewFrame(
+                width: 390,
+                height: 330,
+                child: DashboardPage(),
+              ),
+            ),
+          ),
+          _Purpose(onboardingStepHelp['theme']!),
+          SegmentedButton<ThemeSetting>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: .system,
+                label: Text(
+                  '기기 설정',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              ButtonSegment(
+                value: .light,
+                label: Text('밝게', maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              ButtonSegment(
+                value: .dark,
+                label: Text(
+                  '어둡게',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+            selected: {_theme},
+            onSelectionChanged: (s) => setState(() => _theme = s.first),
+          ),
+        ];
+      case _Step.week:
+        final today = st.todayIndex;
+        final first = today - ((today % 7) - _weekStart + 7) % 7;
+        const cell = 44.0;
+        return [
+          preview(
+            PreviewFrame(
+              width: cell * 7 + 16,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CalendarWeekdayRow(
+                      st: st,
+                      weekStart: _weekStart,
+                      cellWidth: cell,
+                    ),
+                    CalendarWeekRow(
+                      st: st,
+                      firstDay: first,
+                      cellWidth: cell,
+                      rowHeight: cell,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          _Purpose(onboardingStepHelp['week']!),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  initialValue: _weekStart,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: '주 시작 요일',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (final (i, w) in StudyDateUtils.weekdaysKo.indexed)
+                      DropdownMenuItem(value: i, child: Text('$w요일')),
+                  ],
+                  onChanged: (v) =>
+                      setState(() => _weekStart = v ?? _weekStart),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _dayStart,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: '하루 시작 시각',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (final t in AppState.dayStartChoices)
+                      DropdownMenuItem(value: t, child: Text(t)),
+                  ],
+                  onChanged: (v) => setState(() => _dayStart = v ?? _dayStart),
+                ),
+              ),
+            ],
+          ),
+        ];
+      case _Step.area:
+        return _areaBody(st, preview);
+      case _Step.measure:
+        return _measureBody(st, preview);
+      case _Step.pomo:
+        final f = _focusMin ?? st.defaultFocusMin;
+        final b = _breakMin ?? st.defaultBreakMin;
+        return [
+          preview(
+            PreviewFrame(
+              width: 200,
+              height: 200,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: PomodoroPairPreview(
+                  main: st.pomoPair.main,
+                  sub: st.pomoPair.sub,
+                  size: 176,
+                  mainFraction: f / (f + b),
+                ),
+              ),
+            ),
+          ),
+          _Purpose(onboardingStepHelp['pomo']!),
+          Row(
+            children: [
+              Expanded(
+                child: _NumberField(
+                  key: const ValueKey('onb_focus'),
+                  controller: _focusCtrl,
+                  label: '집중',
+                  unit: '분',
+                  onChanged: () => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _NumberField(
+                  key: const ValueKey('onb_break'),
+                  controller: _breakCtrl,
+                  label: '휴식',
+                  unit: '분',
+                  onChanged: () => setState(() {}),
+                ),
+              ),
+            ],
+          ),
+        ];
+      case _Step.rev:
+        final iv = _intervals.isEmpty ? st.reviewIntervals : _intervals;
+        final c = context.colors;
+        var due = st.todayIndex;
+        return [
+          preview(
+            PreviewFrame(
+              width: 390,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, d) in iv.indexed)
+                    ReviewRow(
+                      color: c.pri,
+                      title: onboardingReviewPreviewTitle,
+                      subtitle:
+                          '${i + 1}회차 · '
+                          '${StudyDateUtils.formatMonthDayWeek(due += d)}',
+                    ),
+                ],
+              ),
+            ),
+          ),
+          _Purpose(onboardingStepHelp['rev']!),
+          TextField(
+            key: const ValueKey('onb_rev'),
+            controller: _revCtrl,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              labelText: '간격 (쉼표로)',
+              suffixText: '일',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ];
+      case _Step.band:
+        return [
+          preview(
+            PreviewFrame(
+              width: 390,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: MotivationBand(quote: _quote),
+                ),
+              ),
+            ),
+          ),
+          _Purpose(onboardingStepHelp['band']!),
+          for (final (i, ctl) in _bandCtrls.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: TextField(
+                key: ValueKey('onb_band_$i'),
+                controller: ctl,
+                maxLines: 1,
+                onChanged: (_) => setState(() {}),
+                style: motivationLineStyle(context, i),
+                decoration: InputDecoration(
+                  labelText: '${i + 1}줄',
+                  filled: true,
+                  fillColor: context.colors.priC,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
+        ];
+    }
+  }
+
+  ThemeData _themeData(BuildContext context) {
+    final dark = switch (_theme) {
+      .light => false,
+      .dark => true,
+      .system => MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+    };
+    return dark ? AppTheme.dark : AppTheme.light;
+  }
+
+  List<Widget> _tourBody(double previewH) {
+    final c = context.colors;
+    final page = onboardingTourPages[_tour];
+    final last = _tour == onboardingTourPages.length - 1;
+    return [
+      Row(
+        children: [
+          Icon(mainTabIcon(page.tab), size: 20, color: c.pri),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              page.tab.label,
+              key: const ValueKey('onb_tour_name'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: c.ink,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      SizedBox(
+        key: const ValueKey('onb_preview'),
+        height: previewH,
+        child: Center(
+          child: PreviewFrame(
+            width: _phone.width,
+            height: _phone.height,
+            child: page.preview(),
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      AllowWrap(
+        child: Text(
+          page.text,
+          style: TextStyle(fontSize: 14, height: 1.55, color: c.ink),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          for (final (i, _) in onboardingTourPages.indexed)
+            Container(
+              key: ValueKey('onb_tour_dot_$i'),
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.only(right: 6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i == _tour ? c.pri : c.surf2,
+              ),
+            ),
+          const Spacer(),
+          if (!last)
+            TextButton(
+              key: const ValueKey('onb_skip'),
+              onPressed: _skipTour,
+              child: const Text('건너뛰기', maxLines: 1),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _areaBody(AppState st, Widget Function(Widget) preview) {
+    final area = _areaCtrl.text.trim();
+    final existing = [
+      for (final r in st.tree.roots)
+        if (!r.isExpired && r.name != area) r,
+    ];
+    final rows = <Widget>[
+      for (final r in existing)
+        TreeRow(
+          depth: 0,
+          color: AppColors.areaFallback,
+          title: r.name,
+          strong: true,
+          expanded: st.tree.kidsOf(r.id).isEmpty ? null : false,
+        ),
+      if (area.isNotEmpty) ...[
+        TreeRow(
+          depth: 0,
+          color: AppColors.areaFallback,
+          title: area,
+          strong: true,
+          expanded: _kids.isEmpty ? null : true,
+        ),
+        for (final k in _kids)
+          TreeRow(depth: 1, color: AppColors.areaFallback, title: k),
+      ],
+    ];
+    return [
+      preview(
+        PreviewFrame(
+          width: 390,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+          ),
+        ),
+      ),
+      _Purpose(onboardingStepHelp['area']!),
+      TextField(
+        key: const ValueKey('onb_area_name'),
+        controller: _areaCtrl,
+        onChanged: (_) => setState(() {}),
+        decoration: const InputDecoration(
+          labelText: '영역 이름',
+          hintText: '예: 건강',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      const SizedBox(height: 12),
+      AllowWrap(
+        child: Text(
+          onboardingAreaKidsHelp,
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.5,
+            color: context.colors.mute,
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: TextField(
+              key: const ValueKey('onb_kid_input'),
+              controller: _kidCtrl,
+              enabled: area.isNotEmpty,
+              onSubmitted: (_) => _addKid(),
+              decoration: const InputDecoration(
+                labelText: '하위 노드 (선택)',
+                hintText: '예: 운동',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filledTonal(
+            key: const ValueKey('onb_kid_add'),
+            tooltip: '하위 노드 넣기',
+            onPressed: area.isEmpty ? null : _addKid,
+            icon: const Icon(LucideIcons.plus, size: 18),
+          ),
+        ],
+      ),
+      if (_kids.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        ChipRow(
+          children: [
+            for (final k in _kids)
+              InputChip(
+                key: ValueKey('onb_kid_$k'),
+                label: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onDeleted: () => setState(() => _kids.remove(k)),
+              ),
+          ],
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _measureBody(AppState st, Widget Function(Widget) preview) {
+    final c = context.colors;
+    const modes = [
+      TrackerSubTab.pomo,
+      TrackerSubTab.stopwatch,
+      TrackerSubTab.exam,
+    ];
+    final exam = st.examTemplates.firstOrNull?.items.firstOrNull;
+    final clock = switch (_measure) {
+      .pomo => PomodoroDiscWidget(
+        fraction: 0,
+        lap: 1,
+        isBreak: false,
+        stars: 0,
+        size: 240,
+        pair: st.pomoPair,
+        auraEnabled: st.pomoAuraEnabled,
+      ),
+      .exam => ExamRingClock(
+        text: StudyDateUtils.formatClockSeconds((exam?.minutes ?? 0) * 60),
+        skin: st.numberSkin,
+        fraction: 1,
+        color: c.pri,
+        track: c.surf2,
+      ),
+      _ => Center(
+        child: FittedBox(
+          child: DigitalClockDisplay(
+            text: StudyDateUtils.formatClockSeconds(0),
+            skin: st.numberSkin,
+          ),
+        ),
+      ),
+    };
+    return [
+      NavCapsuleBar(
+        items: [
+          for (final m in modes)
+            NavTabItem(
+              icon: trackerSubIcon(m),
+              label: m.label,
+              selected: _measure == m,
+              onTap: () => setState(() => _measure = m),
+            ),
+        ],
+      ),
+      preview(
+        PreviewFrame(
+          width: 240,
+          height: 240,
+          child: Padding(padding: const EdgeInsets.all(8), child: clock),
+        ),
+      ),
+      const SizedBox(height: 12),
+      AllowWrap(
+        child: Text(
+          switch (_measure) {
+            .pomo => measurePomoHelp,
+            .exam => measureExamHelp,
+            _ => measureStopwatchHelp,
+          },
+          key: const ValueKey('onb_measure_help'),
+          style: TextStyle(fontSize: 14, height: 1.55, color: c.ink),
+        ),
+      ),
+      _Purpose(onboardingStepHelp['measure']!),
+    ];
+  }
+}
+
+/// 미리보기 아래 "지금 정하는 것" 한 줄(안내 문단이라 줄바꿈 허용)
+class _Purpose extends StatelessWidget {
+  const _Purpose(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surf,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '지금 정하는 것',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: c.priText,
+            ),
+          ),
+          const SizedBox(height: 4),
+          AllowWrap(
+            child: Text(
+              text,
+              key: const ValueKey('onb_purpose'),
+              style: TextStyle(fontSize: 14, height: 1.5, color: c.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 숫자 입력(단위는 칸 안 오른쪽)
+class _NumberField extends StatelessWidget {
+  const _NumberField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.unit,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String unit;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    keyboardType: TextInputType.number,
+    onChanged: (_) => onChanged(),
+    decoration: InputDecoration(
+      labelText: label,
+      suffixText: unit,
+      border: const OutlineInputBorder(),
+    ),
+  );
+}

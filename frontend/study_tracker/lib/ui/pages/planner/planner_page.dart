@@ -11,6 +11,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/preview_frame.dart';
 import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/date_time_range_fields.dart';
 import '../../../models/day_window.dart';
@@ -244,7 +245,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
-    if (st.pendingReasonCheckId != null) {
+    if (st.pendingReasonCheckId != null && !PreviewScope.of(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _takeReasonRequest());
     }
 

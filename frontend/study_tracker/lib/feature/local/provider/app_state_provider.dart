@@ -328,6 +328,7 @@ class AppStateNotifier extends Notifier<AppState> {
     int? weekStart,
     String? dayStart,
     String? firstAreaName,
+    List<String> firstAreaChildren = const [],
     int? focusMin,
     int? breakMin,
     List<int>? reviewIntervals,
@@ -337,25 +338,13 @@ class AppStateNotifier extends Notifier<AppState> {
       dayStart == null || AppState.dayStartChoices.contains(dayStart),
       '하루 시작 시각은 고를 수 있는 값 중 하나: $dayStart',
     );
-    var updatedLanes = state.lanes;
-    var updatedNodes = state.nodes;
-    if (firstAreaName != null && firstAreaName.trim().isNotEmpty) {
-      final area = firstAreaName.trim();
-      final exists = updatedLanes.any((l) => l.area == area);
-      if (!exists) {
-        final id = newId('lane');
-        final (nodes, _) = state.tree.ensurePath(
-          [area, '기본 학습'],
-          nowMs: _actionNow(),
-          leafId: id,
-        );
-        updatedNodes = [
-          for (final n in nodes) n.id == id ? n.copyWith(inHeader: true) : n,
-        ];
-        updatedLanes = [
-          ...updatedLanes,
-          LaneTarget(id: id, shortLabel: '$area 기본', colorHex: '#3150D0'),
-        ];
+    // 첫 영역과 그 바로 아래 노드는 사용자가 적은 것만 만든다. 그 밖의
+    // 노드·줄은 자동으로 넣지 않는다(issues_1208 O-1·O-6).
+    final area = firstAreaName?.trim() ?? '';
+    if (area.isNotEmpty) {
+      final rootId = addNode(name: area);
+      for (final kid in firstAreaChildren) {
+        if (kid.trim().isNotEmpty) addNode(parentId: rootId, name: kid);
       }
     }
 
@@ -364,8 +353,6 @@ class AppStateNotifier extends Notifier<AppState> {
       hasCompletedOnboarding: true,
       themeSetting: theme ?? state.themeSetting,
       weekStartDay: weekStart,
-      nodes: updatedNodes,
-      lanes: updatedLanes,
       defaultFocusMin: focusMin ?? state.defaultFocusMin,
       defaultBreakMin: breakMin ?? state.defaultBreakMin,
       reviewIntervals: (reviewIntervals != null && reviewIntervals.isNotEmpty)

@@ -7,39 +7,53 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/pomodoro_color_pair.dart';
 
-/// 색 쌍 미리보기 원판: 집중(메인) 5/6 + 휴식(서브) 1/6 부채꼴.
+/// 색 쌍 미리보기 원판: 집중(메인) [mainFraction] + 휴식(서브) 나머지
+/// 부채꼴(기본 5/6 : 1/6).
 class PomodoroPairPreview extends StatelessWidget {
   const PomodoroPairPreview({
     super.key,
     required this.main,
     required this.sub,
     this.size = 40,
-  });
+    this.mainFraction = 5 / 6,
+  }) : assert(mainFraction >= 0 && mainFraction <= 1);
 
   final Color main;
   final Color sub;
   final double size;
 
+  /// 원판에서 집중(메인 색)이 차지하는 몫(0~1)
+  final double mainFraction;
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
     child: CustomPaint(
-      painter: _PairPreviewPainter(main: main, sub: sub),
+      painter: _PairPreviewPainter(
+        main: main,
+        sub: sub,
+        mainFraction: mainFraction,
+      ),
     ),
   );
 }
 
 class _PairPreviewPainter extends CustomPainter {
-  const _PairPreviewPainter({required this.main, required this.sub});
+  const _PairPreviewPainter({
+    required this.main,
+    required this.sub,
+    required this.mainFraction,
+  });
 
   final Color main;
   final Color sub;
+  final double mainFraction;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     const start = -math.pi / 2;
-    const mainSweep = 2 * math.pi * 5 / 6;
+    final mainSweep = 2 * math.pi * mainFraction;
     canvas.drawArc(rect, start, mainSweep, true, Paint()..color = main);
     canvas.drawArc(
       rect,
@@ -52,7 +66,7 @@ class _PairPreviewPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PairPreviewPainter old) =>
-      old.main != main || old.sub != sub;
+      old.main != main || old.sub != sub || old.mainFraction != mainFraction;
 }
 
 /// 새 색 쌍 만들기([editing]이 null) 또는 직접 만든 쌍 고치기 창.

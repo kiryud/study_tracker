@@ -8,7 +8,8 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../widget/chart/study_time_chart.dart';
 import '../../widget/common/clipped_column.dart';
-import '../../widget/common/max_lines_formatter.dart';
+import '../../widget/common/motivation_band.dart';
+import '../../widget/common/nav_icons.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/reminder_today.dart';
@@ -149,7 +150,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final st = ref.watch(appStateProvider);
 
     return GestureDetector(
@@ -174,42 +174,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (st.showMotivationBand)
-                  GestureDetector(
-                    onTap: _onBandTap,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: c.priC,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // 최대 3줄. 줄마다 한 줄로 두고 넘치면 말줄임.
-                          for (final (idx, line) in limitLines(
-                            st.motivationQuote,
-                          ).split('\n').indexed)
-                            Text(
-                              line,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: idx == 0 ? 14 : 12,
-                                color: c.pri.withValues(
-                                  alpha: idx == 0 ? 1.0 : 0.78,
-                                ),
-                                height: 1.35,
-                              ),
-                            ),
-                        ],
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: MotivationBand(
+                      quote: st.motivationQuote,
+                      onTap: _onBandTap,
                     ),
                   ),
                 // 칸 크기: 여백 안쪽에서 잰 폭을 열 수로 나눈다(고정 px를 빼지 않음)
@@ -299,14 +268,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     }
     return rows;
   }
-
-  IconData _iconForPage(MainNavTab tab) => switch (tab) {
-    .dash => LucideIcons.layoutDashboard,
-    .tracker => LucideIcons.timer,
-    .planner => LucideIcons.calendar,
-    .reminder => LucideIcons.bell,
-    .analysis => LucideIcons.chartColumn,
-  };
 
   /// 그날 공부 시간(분): 통계와 같은 계산(겹치는 시간은 한 번)
   int _dayMinutes(AppState st, int day) => totalMinutes(st, day, day).round();
@@ -944,7 +905,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             children: [
               Row(
                 children: [
-                  Icon(_iconForPage(def.pageKey), size: 14, color: c.mute),
+                  Icon(mainTabIcon(def.pageKey), size: 14, color: c.mute),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

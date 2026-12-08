@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../ui/pages/auth/auth_pages.dart';
+import '../../ui/pages/auth/onboarding_page.dart';
 import '../../ui/pages/dashboard/dashboard_page.dart';
 import '../../ui/pages/notifications/notification_inbox_page.dart';
 import '../../ui/pages/planner/area_and_templates_views.dart';

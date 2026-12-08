@@ -364,6 +364,59 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
   }) {
     final missed = v.isMissedAt(st.todayIndex);
     final postCnt = v.effectivePostponementsAt(st.todayIndex);
+    return ReviewRow(
+      color: AppColors.parseHex(st.laneById(v.laneId)?.colorHex ?? '#9BA2B0'),
+      title: v.title,
+      subtitle:
+          '${v.stage + 1}회차${missed ? ' · 어제 놓침 → 미룬 것으로 셈' : ''}${postCnt > 0 ? ' · 미룸 $postCnt/${st.maxPostponements}' : ''}${!actionable && v.dueDay != null ? ' · ${StudyDateUtils.formatMonthDayWeek(v.dueDay!)}' : ''}',
+      warn: missed,
+      actions: [
+        if (actionable) ...[
+          TextButton(
+            onPressed: () {
+              final msg = notifier.postponeReview(v.id);
+              if (msg.isNotEmpty) context.showAppSnackBar(msg);
+            },
+            child: const Text('미루기'),
+          ),
+          const SizedBox(width: 4),
+          FilledButton(
+            style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+            onPressed: () {
+              final msg = notifier.completeReview(v.id);
+              if (msg.isNotEmpty) context.showAppSnackBar(msg);
+            },
+            child: const Text('완료'),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// 복습 한 줄: 색 막대 · 이름 · 부제(회차·날짜) · 오른쪽 버튼들.
+/// 리마인더 목록과 나에게 맞추기 미리보기가 같이 쓴다.
+class ReviewRow extends StatelessWidget {
+  const ReviewRow({
+    super.key,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    this.warn = false,
+    this.actions = const [],
+  });
+
+  final Color color;
+  final String title;
+  final String subtitle;
+
+  /// 부제를 주황으로(놓친 복습)
+  final bool warn;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: BoxDecoration(
@@ -375,9 +428,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
             width: 4,
             height: 36,
             decoration: BoxDecoration(
-              color: AppColors.parseHex(
-                st.laneById(v.laneId)?.colorHex ?? '#9BA2B0',
-              ),
+              color: color,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -387,16 +438,16 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  v.title,
+                  title,
                   style: TextStyle(fontSize: 14, color: c.ink),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '${v.stage + 1}회차${missed ? ' · 어제 놓침 → 미룬 것으로 셈' : ''}${postCnt > 0 ? ' · 미룸 $postCnt/${st.maxPostponements}' : ''}${!actionable && v.dueDay != null ? ' · ${StudyDateUtils.formatMonthDayWeek(v.dueDay!)}' : ''}',
+                  subtitle,
                   style: TextStyle(
                     fontSize: 12,
-                    color: missed ? c.amber : c.mute,
+                    color: warn ? c.amber : c.mute,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -404,26 +455,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
               ],
             ),
           ),
-          if (actionable) ...[
-            TextButton(
-              onPressed: () {
-                final msg = notifier.postponeReview(v.id);
-                if (msg.isNotEmpty) context.showAppSnackBar(msg);
-              },
-              child: const Text('미루기'),
-            ),
-            const SizedBox(width: 4),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-              ),
-              onPressed: () {
-                final msg = notifier.completeReview(v.id);
-                if (msg.isNotEmpty) context.showAppSnackBar(msg);
-              },
-              child: const Text('완료'),
-            ),
-          ],
+          ...actions,
         ],
       ),
     );
