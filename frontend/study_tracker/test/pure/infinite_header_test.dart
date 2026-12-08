@@ -94,11 +94,68 @@ void main() {
     ]);
   });
 
-  test('보이는 하위가 없는 영역은 영역 칸 아래 이름 없는 줄 하나', () {
-    final a = InfiniteHeader.build(t, roots(t), const {}).areas.last;
+  // issues_1208b AR: 아래 단계에 노드가 없으면 빈 칸 없이 위 칸이 병합된다
+  void expectNoBlank(AreaHeader a) {
+    for (final b in a.boxes.where((b) => b.kind != .fold)) {
+      expect(b.title, isNotEmpty, reason: '${b.kind} ${b.nodeId}');
+    }
+  }
+
+  test('보이는 하위가 없는 영역은 영역 칸이 맨 아래까지 병합(빈 줄 칸 없음)', () {
+    final h = InfiniteHeader.build(t, roots(t), const {});
+    final a = h.areas.last;
     expect(a.cols, const [HeaderCol(.line, 'A:운동')]);
-    final line = a.boxes.firstWhere((b) => b.kind == .line);
-    expect((line.row, line.rowSpan, line.title), (1, 4, ''));
+    expect(a.boxes, hasLength(1));
+    final area = a.boxes.single;
+    expect(
+      (area.kind, area.row, area.rowSpan, area.title),
+      (HeaderBoxKind.area, 0, h.rows, '운동'),
+    );
+    expect(a.colOfNode['A:운동'], 0);
+  });
+
+  test('2행 머리줄에서도 하위 없는 영역은 한 칸', () {
+    final t2 = NodeTree([
+      _n('A:x', null, 'x'),
+      _n('k', 'A:x', 'k'),
+      _n('A:y', null, 'y'),
+    ]);
+    final h = InfiniteHeader.build(t2, t2.roots, const {});
+    expect(h.rows, 2);
+    final y = h.areas.last;
+    expect(y.boxes.single.rowSpan, 2);
+    expectNoBlank(h.areas.first);
+    expectNoBlank(y);
+  });
+
+  test('하위를 모두 숨긴 영역도 한 칸, 숨긴 하위 계획은 영역 열로', () {
+    final t2 = NodeTree([
+      _n('A:x', null, 'x'),
+      _n('k', 'A:x', 'k', show: false),
+      _n('A:deep', null, 'deep'),
+      _n('d1', 'A:deep', 'd1'),
+      _n('d2', 'd1', 'd2'),
+    ]);
+    final h = InfiniteHeader.build(t2, t2.roots, const {});
+    expect(h.rows, 3);
+    final x = h.areas.first;
+    expect(x.boxes.single.rowSpan, 3);
+    expect(x.colOfNode['k'], 0);
+  });
+
+  test('가운데 단계가 비면 아래 줄 칸이 그 행까지 병합(빈 칸 없음)', () {
+    final h = InfiniteHeader.build(t, roots(t), const {});
+    // 영어 경로가 가장 깊어(공부 › 영어 › 문법 › 개념 › 시제) 5행.
+    // 수학 경로는 한 단계 얕아 극한 줄이 아래 빈 단계까지 병합된다.
+    expect(h.rows, 5);
+    for (final a in h.areas) {
+      expectNoBlank(a);
+    }
+    for (final b in h.areas.first.boxes.where((b) => b.kind == .line)) {
+      expect(b.row + b.rowSpan, h.rows);
+    }
+    final lim = h.areas.first.boxes.firstWhere((b) => b.nodeId == 'lim');
+    expect((lim.row, lim.rowSpan), (3, 2));
   });
 
   test('노드가 없으면 빈 머리줄(오류 없음)', () {

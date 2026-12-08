@@ -51,13 +51,13 @@ class HeaderCol {
 
 /// 머리줄 칸의 종류
 enum HeaderBoxKind {
-  /// 영역(1행)
+  /// 영역(1행. 아래 단계가 없으면 맨 아래 행까지)
   area,
 
   /// 보이는 중간 노드(아래에 보이는 노드가 있음)
   mid,
 
-  /// 줄 이름(또는 묶음 열·영역 혼자인 줄의 빈 칸)
+  /// 줄 이름(또는 묶음 열의 빈 칸)
   line,
 
   /// 접기 버튼
@@ -189,31 +189,36 @@ class InfiniteHeader {
       final kids = visibleKids(t, n.id, gone: gone);
       final first = cols.length;
       if (kids.isEmpty) {
-        // 줄. 영역 혼자면 영역 칸 아래(2행부터)에 이름 없는 줄 칸.
-        final folded = collapsed[lineKey(n.id)] == true;
-        cols.add(HeaderCol(folded ? .foldedLine : .line, n.id));
-        own(n, first);
-        final lineRow = n.isRoot ? 1 : row;
         if (n.isRoot) {
+          // 아래 단계가 없는 영역: 영역 칸이 맨 아래 행까지 세로로 병합되어
+          // 그 자리를 차지한다. 이름 없는 줄 칸은 만들지 않는다(issues_1208b
+          // AR). 본문 열은 줄 열 그대로라 영역의 계획 막대가 그려진다.
+          cols.add(HeaderCol(.line, n.id));
+          own(n, first);
           boxes.add(
             HeaderBox(
               kind: .area,
               nodeId: n.id,
               title: n.name,
               row: 0,
-              rowSpan: 1,
+              rowSpan: rows,
               firstCol: first,
               lastCol: first,
             ),
           );
+          return;
         }
+        // 줄: 자기 행부터 맨 아래 행까지
+        final folded = collapsed[lineKey(n.id)] == true;
+        cols.add(HeaderCol(folded ? .foldedLine : .line, n.id));
+        own(n, first);
         boxes.add(
           HeaderBox(
             kind: .line,
             nodeId: n.id,
-            title: n.isRoot ? '' : n.headerName,
-            row: lineRow,
-            rowSpan: rows - lineRow,
+            title: n.headerName,
+            row: row,
+            rowSpan: rows - row,
             firstCol: first,
             lastCol: first,
           ),
