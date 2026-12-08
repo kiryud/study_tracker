@@ -15,10 +15,14 @@ import '../../widget/common/node_color.dart';
 /// 오늘(하루 시작 시각 기준) 기록이 있는 노드와 그 조상, 노드마다 자기와
 /// 하위 기록의 합. 측정 중인 시간도 넣는다. 계산은 [levelTimes]
 /// (트래커 측정 결과와 같은 것)에 오늘 기록 토막을 넘긴 것뿐.
-List<LevelTime> todayLevelTimes(AppState st) => levelTimes(st.tree, [
+List<LevelTime> todayLevelTimes(AppState st) =>
+    levelTimes(st.tree, todaySegments(st));
+
+/// 오늘(하루 시작 시각 기준) 기록 토막. 측정 중인 시간도 넣는다.
+List<TimerSegment> todaySegments(AppState st) => [
   for (final p in timedPieces(st, st.todayIndex, st.todayIndex, live: true))
     TimerSegment(nodeId: p.nodeId, startMs: p.fromMs, endMs: p.toMs),
-]);
+];
 
 /// 대시보드 '오늘 공부 시간' 위젯의 계층별 목록(issues_1208 R).
 /// 한 줄: [들여쓰기] [펼치기] [영역 색 점] [이름] [시간]. 상위 노드는 접고 펴며,

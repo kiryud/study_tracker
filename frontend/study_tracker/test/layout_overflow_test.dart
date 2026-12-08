@@ -885,6 +885,24 @@ final scenarios = <Scenario>[
     }
     n.selectMainTab(.dash);
   }),
+  // issues_1208b AN: 오늘 공부 시간 그래프 세 가지, 하위 계층으로 들어간 뒤
+  Scenario('대시보드/오늘 그래프 하위', (t, n) async {
+    n.setDashboardWidgets(const ['study_bar', 'study_donut', 'study_axis']);
+    n.selectMainTab(.dash);
+    await _settle(t);
+    for (final k in ['bar', 'donut', 'axis']) {
+      final open = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('g_${k}_open_'),
+      );
+      if (open.evaluate().isEmpty) continue;
+      await t.ensureVisible(open.first);
+      await _settle(t);
+      await t.tap(open.first, warnIfMissed: false);
+      await _settle(t);
+    }
+  }),
   Scenario('페이지/대시보드 설정 모든 위젯', (t, n) async {
     n.setDashboardWidgets(dashboardWidgetCatalog.keys.toList());
     appRouter.push(AppPage.dashboardSettings.path);

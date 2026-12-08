@@ -6,6 +6,7 @@ import 'package:study_tracker/models/app_stats.dart';
 import 'package:study_tracker/models/day_window.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
+import 'package:study_tracker/models/tracker_levels.dart';
 
 const _day = 700;
 
@@ -124,5 +125,31 @@ void main() {
     expect(coveredMinutes([p(0, 10), p(10, 20), p(30, 40)]), 30);
     expect(coveredMinutes([p(5, 8), p(0, 10)]), 10);
     expect(coveredMinutes(const []), 0);
+  });
+
+  test('계층 시간(levelTimes): 노드 안·상위에서 겹치는 시간은 한 번(issues_1208b AN)', () {
+    final b = _base();
+    // x 10:00–11:00, x 10:30–11:30, y 11:00–12:00 → x 90분, y 60분, A 120분
+    final segs = [
+      TimerSegment(
+        nodeId: 'x',
+        startMs: _at(b, _day, 6),
+        endMs: _at(b, _day, 7),
+      ),
+      TimerSegment(
+        nodeId: 'x',
+        startMs: _at(b, _day, 6.5),
+        endMs: _at(b, _day, 7.5),
+      ),
+      TimerSegment(
+        nodeId: 'y',
+        startMs: _at(b, _day, 7),
+        endMs: _at(b, _day, 8),
+      ),
+    ];
+    final rows = {
+      for (final l in levelTimes(b.tree, segs)) l.node.id: l.seconds / 60,
+    };
+    expect(rows, {'A': 120, 'x': 90, 'y': 60});
   });
 }

@@ -20,6 +20,7 @@ import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/tracker_block_message.dart';
 import 'dashboard_more_widgets.dart';
+import 'today_study_graphs.dart';
 import 'today_study_levels.dart';
 import '../../../core/utils/app_clock.dart';
 
@@ -45,6 +46,28 @@ const Map<String, DashboardCatalogItem> dashboardWidgetCatalog = {
   'study': DashboardCatalogItem(
     id: 'study',
     name: '오늘 공부 시간',
+    pageKey: .tracker,
+    pageLabel: '트래커',
+    spanColumns: 1,
+  ),
+  // issues_1208b AN: 오늘 공부 시간 그래프 세 가지(써 보고 고르는 시험용)
+  'study_bar': DashboardCatalogItem(
+    id: 'study_bar',
+    name: '오늘 공부 시간 · 막대',
+    pageKey: .tracker,
+    pageLabel: '트래커',
+    spanColumns: 1,
+  ),
+  'study_donut': DashboardCatalogItem(
+    id: 'study_donut',
+    name: '오늘 공부 시간 · 도넛',
+    pageKey: .tracker,
+    pageLabel: '트래커',
+    spanColumns: 1,
+  ),
+  'study_axis': DashboardCatalogItem(
+    id: 'study_axis',
+    name: '오늘 공부 시간 · 시간 축',
     pageKey: .tracker,
     pageLabel: '트래커',
     spanColumns: 1,
@@ -390,6 +413,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               ],
             ),
           ],
+        );
+      case 'study_bar' || 'study_donut' || 'study_axis':
+        // 칩·위로 밖을 누르면 '오늘 공부 시간'과 같이 기록의 오늘 목록으로
+        onTap = () {
+          final block = notifier.openTrackerLogDay(st.todayIndex);
+          if (block != null) context.showLeaveBlocked(block);
+        };
+        body = TodayStudyGraph(
+          st: st,
+          kind: TodayGraphKind.values.firstWhere((k) => k.widgetId == id),
         );
       case 'move':
         onTap = () => notifier.navigateTo(mainTab: .tracker, trackerSub: .log);

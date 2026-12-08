@@ -18,24 +18,46 @@ double secondsUnder(
 }
 
 /// 구간이 닿은 노드와 그 조상을 트리 순서(깊이 우선)로, 노드마다 자기와
-/// 자손 구간의 합. 루트의 깊이는 0. 트리에 없는 노드의 구간은 뺀다.
+/// 자손 구간이 덮는 시간(초). 겹치는 시간은 한 번만 센다(합집합,
+/// issues_1208 AA 규칙). 루트의 깊이는 0. 트리에 없는 노드의 구간은 뺀다.
 List<LevelTime> levelTimes(NodeTree tree, Iterable<TimerSegment> segments) {
-  final sums = <String, double>{};
+  final spans = <String, List<TimerSegment>>{};
   for (final s in segments) {
     for (final a in tree.ancestors(s.nodeId)) {
-      sums[a.id] = (sums[a.id] ?? 0) + s.seconds;
+      spans.putIfAbsent(a.id, () => []).add(s);
     }
   }
   final out = <LevelTime>[];
   void walk(String? parentId, int depth) {
     for (final n in tree.allKidsOf(parentId)) {
-      final sec = sums[n.id];
-      if (sec == null) continue;
-      out.add((node: n, depth: depth, seconds: sec));
+      final segs = spans[n.id];
+      if (segs == null) continue;
+      out.add((node: n, depth: depth, seconds: coveredSeconds(segs)));
       walk(n.id, depth + 1);
     }
   }
 
   walk(null, 0);
   return out;
+}
+
+/// 구간들이 덮는 시간(초). 겹치는 시간은 한 번만 센다.
+double coveredSeconds(Iterable<TimerSegment> segments) {
+  final sorted = [
+    for (final s in segments)
+      if (s.endMs > s.startMs) s,
+  ]..sort((a, b) => a.startMs.compareTo(b.startMs));
+  var total = 0;
+  int? from, to;
+  for (final s in sorted) {
+    if (to != null && s.startMs <= to) {
+      if (s.endMs > to) to = s.endMs;
+      continue;
+    }
+    if (from != null) total += to! - from;
+    from = s.startMs;
+    to = s.endMs;
+  }
+  if (from != null) total += to! - from;
+  return total / 1000;
 }
