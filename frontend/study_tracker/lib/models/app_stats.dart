@@ -1,6 +1,7 @@
 import '../core/enum/app_enums.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
+import 'day_window.dart';
 import 'node_tree.dart';
 import 'domain_models.dart';
 
@@ -27,10 +28,11 @@ String trackerLogTitle(AppState st, TrackerLogEntry log) => log.title.isNotEmpty
 /// 쓴다(1:1 공유). 그래서 등록 여부와 상관없이 여기서 한 번만 나온다.
 Iterable<StudyEntry> studyEntries(AppState st, int startDay, int endDay) sync* {
   for (final r in st.plannerRecords) {
-    if (r.day < startDay || r.day > endDay) continue;
+    final day = st.recordDayOf(r);
+    if (day < startDay || day > endDay) continue;
     yield (
       id: r.id,
-      day: r.day,
+      day: day,
       nodeId: r.laneId,
       title: r.title,
       minutes: r.isUntimedDid ? null : r.durationMinutes.toDouble(),
@@ -52,7 +54,42 @@ Iterable<StudyEntry> studyEntries(AppState st, int startDay, int endDay) sync* {
   }
 }
 
-/// 날짜별·노드별 공부 시간(분). [studyEntries]의 시간 있는 기록을 더한다.
+/// 시간 있는 기록(플래너 시간 기록, 끝난 측정 구간. 시험 제외)을 날마다
+/// 나눈 조각. 하루 시작 시각을 넘긴 기록은 걸친 날마다 그날 몫만 나온다.
+Iterable<({int day, String? nodeId, double minutes})> timedPieces(
+  AppState st,
+  int startDay,
+  int endDay,
+) sync* {
+  Iterable<({int day, String? nodeId, double minutes})> split(
+    int from,
+    int to,
+    String? nodeId,
+  ) sync* {
+    for (var d = st.dayOf(from); d <= st.dayOf(to - 1); d++) {
+      if (d < startDay || d > endDay) continue;
+      final w = DayWindow.of(st, d);
+      final a = from > w.fromMs ? from : w.fromMs;
+      final b = to < w.toMs ? to : w.toMs;
+      // 앞뒤 창이 겹치는 날(하루 시작 시각을 바꾼 날)은 조각 시작이 속한 날에만
+      if (b > a && st.dayOf(a) == d) {
+        yield (day: d, nodeId: nodeId, minutes: (b - a) / 60000);
+      }
+    }
+  }
+
+  for (final r in st.plannerRecords) {
+    if (r.isUntimedDid) continue;
+    yield* split(r.startMs!, r.endMs!, r.laneId);
+  }
+  for (final log in st.trackerLogs) {
+    final end = log.endMs;
+    if (end == null || log.isExam || end <= log.startMs) continue;
+    yield* split(log.startMs, end, log.nodeId);
+  }
+}
+
+/// 날짜별·노드별 공부 시간(분). [timedPieces]를 더한다.
 /// [filterNodes]가 있으면 그 노드만.
 Map<int, Map<String, double>> minutesByDayAndNode(
   AppState st,
@@ -61,9 +98,8 @@ Map<int, Map<String, double>> minutesByDayAndNode(
   List<String>? filterNodes,
 ]) {
   final out = <int, Map<String, double>>{};
-  for (final e in studyEntries(st, startDay, endDay)) {
+  for (final e in timedPieces(st, startDay, endDay)) {
     final mins = e.minutes;
-    if (mins == null) continue;
     if (filterNodes != null &&
         filterNodes.isNotEmpty &&
         (e.nodeId == null || !filterNodes.contains(e.nodeId))) {
@@ -123,9 +159,9 @@ double totalMinutes(
 /// (노드 시간 = 자기와 아래 노드 기록의 합). 기록 없는 노드는 빠진다.
 Map<String, double> minutesRolledUp(AppState st, int startDay, int endDay) {
   final out = <String, double>{};
-  for (final e in studyEntries(st, startDay, endDay)) {
+  for (final e in timedPieces(st, startDay, endDay)) {
     final mins = e.minutes;
-    if (mins == null || e.nodeId == null) continue;
+    if (e.nodeId == null) continue;
     final chain = st.tree.ancestors(e.nodeId);
     // 트리에 없는 노드(지워진 노드 등)의 기록은 그 노드 id에만
     final ids = chain.isEmpty ? [e.nodeId!] : chain.map((n) => n.id);
@@ -232,7 +268,8 @@ List<TreeNode> areasWithoutPlan(AppState st, int from, int to) {
     for (final b in st.bars)
       if (b.startDay <= to && b.endDay >= from) ?st.tree.rootOf(b.laneId)?.id,
     for (final x in st.schedules)
-      if (x.day >= from && x.day <= to) ?st.tree.rootOf(x.laneId)?.id,
+      if (st.dayOf(x.endMs - 1) >= from && st.scheduleDayOf(x) <= to)
+        ?st.tree.rootOf(x.laneId)?.id,
   };
   return [
     for (final r in st.areaRootsAt(from))
@@ -248,8 +285,9 @@ List<TreeNode> areasWithoutPlan(AppState st, int from, int to) {
     if (b.endDay > hi) hi = b.endDay;
   }
   for (final x in st.schedules) {
-    if (x.day < lo) lo = x.day;
-    if (x.day > hi) hi = x.day;
+    final s = st.scheduleDayOf(x), e = st.dayOf(x.endMs - 1);
+    if (s < lo) lo = s;
+    if (e > hi) hi = e;
   }
   return (from: st.weekStartOf(lo), to: st.weekStartOf(hi) + 6);
 }

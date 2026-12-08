@@ -5,6 +5,7 @@ import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/ui/pages/planner/views/calendar_card.dart';
 
 import 'helpers/app_harness.dart';
+import 'helpers/test_data.dart';
 
 const _sizes = [
   Size(360, 780),
@@ -35,9 +36,9 @@ Future<AppHarness> _open(
     laneId: lane,
     kind: '투두',
     title: 'F 시각 계획',
-    startDay: today - 1,
-    endDay: today + 1,
-    timeOfDay: (s: 10 * 60, e: 11 * 60),
+    startDay: today,
+    endDay: today,
+    at: clockRange(h.st, today, '10:00', '11:00'),
   );
   final timed = h.st.bars.last.id;
   h.n.addPlanFromInput(
@@ -53,23 +54,21 @@ Future<AppHarness> _open(
     laneId: lane,
     barId: timed,
     title: 'F 이은 기록',
-    isUntimedDid: false,
-    startHhMm: '10:00',
-    endHhMm: '10:30',
+    at: clockRange(h.st, today, '10:00', '10:30'),
   );
   return (timed: timed, untimed: untimed, rec: h.st.plannerRecords.last.id);
 }
 
 void main() {
   group('F-1 주 보기', () {
-    testWidgets('시각 있는 계획은 기간의 날마다 카드, 시각 없는 계획은 종일 줄', (t) async {
+    testWidgets('시각 있는 계획은 그 일시의 날에 카드, 시각 없는 계획은 종일 줄', (t) async {
       final h = await _open(t, .week);
       final ids = _seed(h);
       await AppHarness.settle(t);
       final today = h.st.todayIndex;
-      for (final d in [today - 1, today, today + 1]) {
-        if (h.st.weekStartOf(d) != h.st.weekStartOf(today)) continue;
-        expect(find.byKey(ValueKey('card_${ids.timed}_$d')), findsOneWidget);
+      expect(find.byKey(ValueKey('card_${ids.timed}_$today')), findsOneWidget);
+      for (final d in [today - 1, today + 1]) {
+        expect(find.byKey(ValueKey('card_${ids.timed}_$d')), findsNothing);
       }
       // 주 보기 종일 칸은 두 줄(넘치면 '+N'): 칩이나 '+N' 중 하나
       expect(
@@ -165,12 +164,7 @@ void main() {
       final ids = _seed(h);
       final lane = h.st.lanes.first.id;
       final today = h.st.todayIndex;
-      h.n.addPlannerRecordFromInput(
-        day: today,
-        laneId: lane,
-        title: 'F 따로 기록',
-        isUntimedDid: true,
-      );
+      h.n.addPlannerRecordFromInput(day: today, laneId: lane, title: 'F 따로 기록');
       final solo = h.st.plannerRecords.last.id;
       await AppHarness.settle(t);
       final cell = find.byKey(ValueKey('month_day_$today'));
@@ -212,12 +206,7 @@ void main() {
       final lane = h.st.lanes.first.id;
       final today = h.st.todayIndex;
       for (var i = 0; i < 8; i++) {
-        h.n.addPlannerRecordFromInput(
-          day: today,
-          laneId: lane,
-          title: '기록 $i',
-          isUntimedDid: true,
-        );
+        h.n.addPlannerRecordFromInput(day: today, laneId: lane, title: '기록 $i');
       }
       await AppHarness.settle(t);
       final more = find.byKey(ValueKey('month_more_$today'));

@@ -66,7 +66,14 @@ const landscapeScenarios = [
 
 /// 시트: 가로 폰 두 크기와 좁은 세로 폰에서도 본다
 const sheetSizes = [Size(780, 360), Size(844, 390), Size(320, 640)];
-const sheetScenarios = ['트래커/숫자 표시 시트', '트래커/포모도로 색 시트', '리마인더/투두 기한 시트'];
+const sheetScenarios = [
+  '트래커/숫자 표시 시트',
+  '트래커/포모도로 색 시트',
+  '리마인더/투두 기한 시트',
+  '트래커/기록 고치기 시트',
+  '입력/기록',
+  '입력/계획 일정식',
+];
 
 /// 이 폭들에서도 본다(구간 경계 근처에서 직접 분기하던 화면)
 const extraWidths = {
@@ -89,6 +96,7 @@ const Map<String, String> screenMarkers = {
   '분석/기본 보기': '공부 시간',
   '입력/계획': '계획 입력',
   '입력/기록': '기록 입력',
+  '입력/계획 일정식': '계획 입력',
   '입력/사유': '사유 기록',
   '입력/기간 템플릿': '기간 템플릿 추가',
   '입력/리마인더 routine': '루틴 만들기',
@@ -420,6 +428,11 @@ final scenarios = <Scenario>[
   // ── 입력 화면 ──
   Scenario('입력/계획', _noop, standalone: () => debugPlannerInputScreen('plan')),
   Scenario('입력/기록', _noop, standalone: () => debugPlannerInputScreen('record')),
+  Scenario(
+    '입력/계획 일정식',
+    _noop,
+    standalone: () => debugPlannerInputScreen('plan', kind: '일정식'),
+  ),
   Scenario('입력/사유', _noop, standalone: () => debugPlannerInputScreen('reason')),
   Scenario(
     '입력/기간 템플릿',
@@ -905,6 +918,7 @@ const emptyScenarios = {
   '분석/회고',
   '입력/계획',
   '입력/기록',
+  '입력/계획 일정식',
   '입력/사유',
   '입력/기간 템플릿',
   '입력/리마인더 routine',

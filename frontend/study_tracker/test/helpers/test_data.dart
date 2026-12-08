@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/app_state.dart';
+import 'package:study_tracker/models/day_window.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
 
@@ -40,4 +42,15 @@ class TestData {
     final tree = NodeTree(seedNodes());
     return [for (final l in seedLanesRaw()) l.withTree(tree)];
   }
+}
+
+/// 하루 [day](하루 시작 시각 기준) 창 안의 시계 [s]~[e]('HH:MM') 일시 범위.
+/// 끝이 시작보다 이르면 자정을 넘긴 범위.
+EpochRange clockRange(AppState st, int day, String s, String e) {
+  final w = DayWindow.of(st, day);
+  final span = w.spanOfClock(
+    StudyDateUtils.parseMinutesOfDay(s),
+    StudyDateUtils.parseMinutesOfDay(e),
+  );
+  return (startMs: w.epochAt(span.s), endMs: w.epochAt(span.e));
 }

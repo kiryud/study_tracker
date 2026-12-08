@@ -64,29 +64,35 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
   final w = DayWindow.of(st, day);
   final out = <CalEntry>[];
   if (show.showsPlans) {
+    // 시각 있는 계획·기록은 이 하루 창에 걸친 부분만(경계를 넘기면 두 날에 나뉨)
     for (final b in st.bars) {
       if (b.startDay > day || b.endDay < day) continue;
       if (!st.shownOn(b.laneId, day)) continue;
+      final span = b.isTimed
+          ? w.pieceOfEpoch(b.startMs!, b.endMs!, st.dayOf)
+          : null;
+      if (b.isTimed && span == null) continue;
       out.add(
         CalEntry(
           id: b.id,
           source: .bar,
           title: b.title,
           nodeId: b.laneId,
-          span: b.isTimed ? w.spanOfClock(b.startMin!, b.endMin!) : null,
+          span: span,
           planId: b.id,
         ),
       );
     }
     for (final sc in st.schedules) {
-      if (sc.day != day || !st.shownOn(sc.laneId, day)) continue;
+      final span = w.pieceOfEpoch(sc.startMs, sc.endMs, st.dayOf);
+      if (span == null || !st.shownOn(sc.laneId, day)) continue;
       out.add(
         CalEntry(
           id: sc.id,
           source: .schedule,
           title: sc.title,
           nodeId: sc.laneId,
-          span: w.spanOfClock(sc.startMin, sc.endMin),
+          span: span,
           planId: sc.id,
         ),
       );
@@ -94,14 +100,18 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
   }
   if (show.showsRecords) {
     for (final r in st.plannerRecords) {
-      if (r.day != day || !st.shownOn(r.laneId, day)) continue;
+      final span = r.isUntimedDid
+          ? null
+          : w.pieceOfEpoch(r.startMs!, r.endMs!, st.dayOf);
+      if (r.isUntimedDid ? r.untimedDay != day : span == null) continue;
+      if (!st.shownOn(r.laneId, day)) continue;
       out.add(
         CalEntry(
           id: r.id,
           source: .record,
           title: r.title,
           nodeId: r.laneId,
-          span: r.isUntimedDid ? null : w.spanOfClock(r.startMin, r.endMin),
+          span: span,
           planId: r.barId,
         ),
       );
@@ -110,7 +120,7 @@ List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
     for (final log in st.trackerLogs) {
       final end = log.endMs;
       if (end == null) continue;
-      final span = w.spanOfEpoch(log.startMs, end);
+      final span = w.pieceOfEpoch(log.startMs, end, st.dayOf);
       if (span == null || !st.shownOn(log.nodeId, day)) continue;
       out.add(
         CalEntry(
@@ -259,21 +269,23 @@ typedef GanttBar = ({
             e: math.min(b.endDay, lastOf(b.laneId)),
           ),
       for (final sc in st.schedules)
-        if (ids.contains(sc.laneId) && sc.day <= lastOf(sc.laneId))
+        if (ids.contains(sc.laneId) &&
+            st.scheduleDayOf(sc) <= lastOf(sc.laneId))
           (
             id: sc.id,
             source: CalSource.schedule,
             title: sc.title,
             nodeId: sc.laneId,
-            s: sc.day,
-            e: sc.day,
+            s: st.scheduleDayOf(sc),
+            e: math.min(st.dayOf(sc.endMs - 1), lastOf(sc.laneId)),
           ),
     ],
   ]..sort((a, b) => a.s != b.s ? a.s.compareTo(b.s) : b.e.compareTo(a.e));
   final days = <int>{
     if (show.showsRecords) ...[
       for (final r in st.plannerRecords)
-        if (ids.contains(r.laneId) && st.shownOn(r.laneId, r.day)) r.day,
+        if (ids.contains(r.laneId) && st.shownOn(r.laneId, st.recordDayOf(r)))
+          st.recordDayOf(r),
       for (final l in st.trackerLogs)
         if (l.endMs != null &&
             ids.contains(l.nodeId) &&

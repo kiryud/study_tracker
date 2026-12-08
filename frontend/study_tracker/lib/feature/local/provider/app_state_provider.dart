@@ -5,7 +5,6 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/models/result.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/study_date_utils.dart';
-import '../../../models/day_window.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
 import '../../../models/infinite_header.dart';
@@ -633,13 +632,15 @@ class AppStateNotifier extends Notifier<AppState> {
   void _setDayStart(String value) {
     if (value == state.dayStartTime) return;
     final now = _actionNow();
-    state = state.copyWith(
-      dayStartTime: value,
-      pastDayStarts: [
-        ...state.pastDayStarts,
-        DayStartSpan(untilMs: now, value: state.dayStartTime),
-      ],
-    );
+    state = state
+        .copyWith(
+          dayStartTime: value,
+          pastDayStarts: [
+            ...state.pastDayStarts,
+            DayStartSpan(untilMs: now, value: state.dayStartTime),
+          ],
+        )
+        .withTimedBarDays();
     _tick(force: true);
   }
 
@@ -2094,54 +2095,60 @@ class AppStateNotifier extends Notifier<AppState> {
     required String title,
     required int startDay,
     required int endDay,
-    String startHhMm = '09:00',
-    String endHhMm = '10:30',
     bool connectReviewCycle = false,
     int total = 0,
     String unit = '',
-    ({int s, int e})? timeOfDay,
+    EpochRange? at,
   }) {
     assert(total >= 0);
+    assert(kind != '일정식' || at != null, '일정식은 시작·끝 일시가 있어야 한다');
+    assert(at == null || at.endMs > at.startMs, '끝 일시가 시작보다 뒤여야 한다');
     final lane = state.laneById(laneId);
     final finalTitle = title.trim().isNotEmpty
         ? title.trim()
         : '${lane?.shortLabel ?? state.nodeLabel(laneId)} $kind';
 
     if (kind == '일정식') {
-      final sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
-      final eMin = StudyDateUtils.parseMinutesOfDay(endHhMm);
       final block = ScheduleBlock(
         id: newId('sc'),
-        day: startDay,
-        startMin: sMin,
-        // 끝이 시작보다 이르면 자정을 넘긴 구간(DayWindow). 같으면 30분.
-        endMin: eMin != sMin
-            ? eMin
-            : (sMin + 30) % StudyDateUtils.minutesPerDay,
+        startMs: at!.startMs,
+        endMs: at.endMs,
         laneId: laneId,
         title: finalTitle,
       );
       state = state.copyWith(
         schedules: [...state.schedules, block],
-        selectedDayIndex: startDay,
+        selectedDayIndex: state.scheduleDayOf(block),
         clearSelectedBar: true,
       );
     } else {
       final safeEnd = endDay < startDay ? startDay : endDay;
-      final bar = PlanBar(
-        id: newId('bar'),
-        laneId: laneId,
-        title: finalTitle,
-        kind: kind,
-        startDay: startDay,
-        endDay: safeEnd,
-        total: total,
-        unit: unit.trim(),
-        isNew: true,
-        connectReviewCycle: connectReviewCycle,
-        startMin: timeOfDay?.s,
-        endMin: timeOfDay?.e,
-      );
+      final bar = at == null
+          ? PlanBar(
+              id: newId('bar'),
+              laneId: laneId,
+              title: finalTitle,
+              kind: kind,
+              startDay: startDay,
+              endDay: safeEnd,
+              total: total,
+              unit: unit.trim(),
+              isNew: true,
+              connectReviewCycle: connectReviewCycle,
+            )
+          : PlanBar.timed(
+              id: newId('bar'),
+              laneId: laneId,
+              title: finalTitle,
+              kind: kind,
+              startMs: at.startMs,
+              endMs: at.endMs,
+              dayOf: state.dayOf,
+              total: total,
+              unit: unit.trim(),
+              isNew: true,
+              connectReviewCycle: connectReviewCycle,
+            );
       var updatedReviews = state.reviews;
       if (connectReviewCycle && state.reviewIntervals.isNotEmpty) {
         updatedReviews = [
@@ -2165,17 +2172,27 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  /// 시간 기록 겹침 여부 반환 (끝과 시작이 맞닿는 것은 허용)
+  /// 시간 기록이 다른 시간 기록과 겹치는가(끝과 시작이 맞닿는 것은 허용)
+  bool recordOverlaps(EpochRange at, {String? exceptId}) =>
+      state.plannerRecords.any(
+        (r) =>
+            !r.isUntimedDid &&
+            r.id != exceptId &&
+            at.startMs < r.endMs! &&
+            at.endMs > r.startMs!,
+      );
+
+  /// 기록 넣기. [at]이 없으면 [day]의 "한 일"(시간 없음). 시간 기록이 다른
+  /// 시간 기록과 겹치면 true(저장은 한다).
   bool addPlannerRecordFromInput({
     required int day,
     required String laneId,
     String? barId,
     required String title,
-    required bool isUntimedDid,
-    String startHhMm = '09:00',
-    String endHhMm = '10:30',
+    EpochRange? at,
     String? amountText,
   }) {
+    assert(at == null || at.endMs > at.startMs, '끝 일시가 시작보다 뒤여야 한다');
     final bar = barId != null
         ? state.bars.where((b) => b.id == barId).firstOrNull
         : null;
@@ -2184,43 +2201,30 @@ class AppStateNotifier extends Notifier<AppState> {
         ? title.trim()
         : (bar?.title ?? '기록');
 
-    int sMin = 0;
-    int eMin = 0;
-    bool overlap = false;
-
-    if (!isUntimedDid) {
-      sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
-      eMin = StudyDateUtils.parseMinutesOfDay(endHhMm);
-      if (eMin == sMin) {
-        isUntimedDid = true;
-      } else {
-        // 하루 창 안 자리로 비교(자정을 넘긴 구간도 바르게)
-        final w = DayWindow.of(state, day);
-        final mine = w.spanOfClock(sMin, eMin);
-        overlap = state.plannerRecords.any((r) {
-          if (r.day != day || r.isUntimedDid) return false;
-          final o = w.spanOfClock(r.startMin, r.endMin);
-          return mine.s < o.e && mine.e > o.s;
-        });
-      }
-    }
-
-    final rec = PlannerRecord(
-      id: newId('rec'),
-      day: day,
-      laneId: resolvedLane,
-      barId: barId,
-      title: resolvedTitle,
-      isUntimedDid: isUntimedDid,
-      startMin: sMin,
-      endMin: eMin,
-      amountText: amountText,
-      hasOverlapWarning: overlap,
-    );
+    final overlap = at != null && recordOverlaps(at);
+    final rec = at == null
+        ? PlannerRecord.untimed(
+            id: newId('rec'),
+            untimedDay: day,
+            laneId: resolvedLane,
+            barId: barId,
+            title: resolvedTitle,
+            amountText: amountText,
+          )
+        : PlannerRecord.timed(
+            id: newId('rec'),
+            startMs: at.startMs,
+            endMs: at.endMs,
+            laneId: resolvedLane,
+            barId: barId,
+            title: resolvedTitle,
+            amountText: amountText,
+            hasOverlapWarning: overlap,
+          );
 
     state = state.copyWith(
       plannerRecords: [...state.plannerRecords, rec],
-      selectedDayIndex: day,
+      selectedDayIndex: state.recordDayOf(rec),
       clearSelectedBar: true,
     );
     _persist();
@@ -2300,14 +2304,7 @@ class AppStateNotifier extends Notifier<AppState> {
   void carryOverPlanBar({required String barId, required int shiftDays}) {
     state = state.copyWith(
       bars: state.bars
-          .map(
-            (b) => b.id == barId
-                ? b.copyWith(
-                    startDay: b.startDay + shiftDays,
-                    endDay: b.endDay + shiftDays,
-                  )
-                : b,
-          )
+          .map((b) => b.id == barId ? b.shifted(shiftDays, state.dayOf) : b)
           .toList(),
     );
     _persist();

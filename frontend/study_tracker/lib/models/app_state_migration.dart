@@ -36,6 +36,96 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 24) j = _v23ToV24(j);
   if (version < 25) j = _v24ToV25(j);
   if (version < 26) j = _v25ToV26(j);
+  if (version < 27) j = _v26ToV27(j);
+  return j;
+}
+
+/// 26 → 27: 시간 범위를 시작·끝 일시(epoch ms)로(issues_1208 T).
+/// 예전 '날 + 시계 분'은 그날의 하루 창(그때 쓰던 하루 시작 시각)에서 일시로
+/// 옮긴다. 하루 시작보다 이른 시각은 자정을 넘긴 뒤, 끝이 시작보다 이르면
+/// 자정을 넘긴 구간이다(예전 DayWindow 규칙 그대로).
+/// - 일정식 계획: 일시로. 시작·끝이 같던 것은 30분(예전 저장 규칙).
+/// - 플래너 기록: 시간 기록은 일시로, "한 일"은 날만. 시작·끝이 같던 시간
+///   기록은 "한 일"(예전 저장 규칙).
+/// - 기간 계획의 하루 중 시각(F-0): 하루짜리는 일시로. 여러 날에 걸친 것은
+///   '날마다 같은 시각'을 한 일시 범위로 옮길 수 없어 시각을 버리고 종일
+///   기간 계획으로 둔다(날은 그대로).
+Map<String, dynamic> _v26ToV27(Map<String, dynamic> j) {
+  final now = (j['dayStartTime'] as String?) ?? '04:00';
+  final past = [
+    for (final p in (j['pastDayStarts'] as List?) ?? const [])
+      (untilMs: (p as Map)['untilMs'] as int, value: p['value'] as String),
+  ];
+  int dayStartMin(int day) {
+    final mid = StudyDateUtils.epochMsAt(
+      day,
+      StudyDateUtils.minutesPerDay ~/ 2,
+    );
+    for (final p in past) {
+      if (mid < p.untilMs) return StudyDateUtils.parseMinutesOfDay(p.value);
+    }
+    return StudyDateUtils.parseMinutesOfDay(now);
+  }
+
+  /// [day]의 하루 창에서 시계 분 [clock]~[endClock] → 일시. 길이 0이면 null.
+  ({int s, int e})? range(int day, int clock, int endClock) {
+    final ds = dayStartMin(day);
+    final off =
+        ((clock - ds) % StudyDateUtils.minutesPerDay +
+            StudyDateUtils.minutesPerDay) %
+        StudyDateUtils.minutesPerDay;
+    final len = StudyDateUtils.clockSpanMinutes(clock, endClock);
+    if (len == 0) return null;
+    final s = StudyDateUtils.epochMsAt(day, ds + off);
+    return (s: s, e: s + len * 60000);
+  }
+
+  Map<String, dynamic> m(Object e) => Map<String, dynamic>.from(e as Map);
+
+  j['schedules'] = [
+    for (final e in (j['schedules'] as List?) ?? const [])
+      () {
+        final x = m(e);
+        final day = x.remove('day') as int;
+        final a = x.remove('startMin') as int;
+        final b = x.remove('endMin') as int;
+        final r = range(
+          day,
+          a,
+          b == a ? (a + 30) % StudyDateUtils.minutesPerDay : b,
+        )!;
+        return {...x, 'startMs': r.s, 'endMs': r.e};
+      }(),
+  ];
+  j['plannerRecords'] = [
+    for (final e in (j['plannerRecords'] as List?) ?? const [])
+      () {
+        final x = m(e);
+        final untimed = (x.remove('isUntimedDid') as bool?) ?? false;
+        final a = (x.remove('startMin') as int?) ?? 0;
+        final b = (x.remove('endMin') as int?) ?? 0;
+        final day = x['day'] as int;
+        final r = untimed ? null : range(day, a, b);
+        if (r == null) return x;
+        x.remove('day');
+        return {...x, 'startMs': r.s, 'endMs': r.e};
+      }(),
+  ];
+  j['bars'] = [
+    for (final e in (j['bars'] as List?) ?? const [])
+      () {
+        final x = m(e);
+        final a = x.remove('startMin'), b = x.remove('endMin');
+        if (a is! int || b is! int || x['startDay'] != x['endDay']) return x;
+        final r = range(x['startDay'] as int, a, b);
+        if (r == null) return x;
+        x
+          ..remove('startDay')
+          ..remove('endDay');
+        return {...x, 'startMs': r.s, 'endMs': r.e};
+      }(),
+  ];
+  j['schemaVersion'] = 27;
   return j;
 }
 

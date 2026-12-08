@@ -38,11 +38,12 @@ class TimeGridView extends ConsumerStatefulWidget {
   final int daysCount;
   final int cursorDay;
   final ValueChanged<int> onJumpDayView;
+
+  /// 끌어 고른 시간 칸: 그날([day])과 시작·끝 일시
   final void Function({
     required int day,
     required bool isPlan,
-    required String startHhMm,
-    required String endHhMm,
+    required EpochRange at,
   })
   onOpenRangeInput;
   final ValueChanged<PlanBar> onTapBar;
@@ -601,8 +602,10 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
             if (_dragDay != day || _dragStart == null || _dragEnd == null) {
               return;
             }
-            final s = w.formatOffset(_dragStart!);
-            final e = w.formatOffset(_dragEnd!);
+            final at = (
+              startMs: w.epochAt(_dragStart!),
+              endMs: w.epochAt(_dragEnd!),
+            );
             setState(() {
               _dragDay = null;
               _dragAnchor = null;
@@ -612,8 +615,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
             widget.onOpenRangeInput(
               day: day,
               isPlan: mode == .planEdit,
-              startHhMm: s,
-              endHhMm: e,
+              at: at,
             );
           },
           child: DecoratedBox(

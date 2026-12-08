@@ -180,7 +180,6 @@ void main() {
         laneId: bar.laneId,
         barId: bar.id,
         title: '',
-        isUntimedDid: true,
         amountText: '3${bar.unit}',
       );
       expect(h.st.doneOf(bar), before + 3);
@@ -189,7 +188,6 @@ void main() {
         laneId: bar.laneId,
         barId: bar.id,
         title: '',
-        isUntimedDid: true,
       );
       expect(h.st.doneOf(bar), before + 4, reason: '양이 없으면 1');
       expect(
@@ -214,12 +212,7 @@ void main() {
           startDay: today,
           endDay: today,
         );
-        h.n.addPlannerRecordFromInput(
-          day: today,
-          laneId: lane,
-          title: '기록 $k',
-          isUntimedDid: true,
-        );
+        h.n.addPlannerRecordFromInput(day: today, laneId: lane, title: '기록 $k');
         h.n.addRoutineEntry(title: '루틴 $k', dayRule: '매일');
         h.n.addTodoEntry('투두 $k');
       }
@@ -260,7 +253,6 @@ void main() {
         laneId: lane.id,
         barId: done.id,
         title: '',
-        isUntimedDid: true,
       );
       expect(h.st.checks.where((c) => c.planId == empty.id), isEmpty);
 

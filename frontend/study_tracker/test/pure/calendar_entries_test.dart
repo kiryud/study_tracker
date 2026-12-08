@@ -4,69 +4,80 @@ import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/calendar_entries.dart';
+import 'package:study_tracker/models/day_window.dart';
 import 'package:study_tracker/models/domain_models.dart';
 import 'package:study_tracker/models/node_tree.dart';
 
 const _day = 700;
 
-AppState _state() => AppState.initial().copyWith(
-  dayStartTime: '04:00',
-  nodes: const [
-    TreeNode(createdAtMs: 0, id: 'A:a', parentId: null, name: 'a'),
-    TreeNode(createdAtMs: 0, id: 'm', parentId: 'A:a', name: 'm', order: 0),
-    TreeNode(createdAtMs: 0, id: 'x', parentId: 'm', name: 'x', order: 0),
-    TreeNode(createdAtMs: 0, id: 'y', parentId: 'A:a', name: 'y', order: 1),
-    TreeNode(createdAtMs: 0, id: 'A:b', parentId: null, name: 'b', order: 1),
-  ],
-  bars: const [
-    PlanBar(
-      id: 'p1',
-      laneId: 'x',
-      title: '시각 있는 계획',
-      kind: '투두',
-      startDay: _day - 1,
-      endDay: _day + 1,
-      startMin: 9 * 60,
-      endMin: 10 * 60,
-    ),
-    PlanBar(
-      id: 'p2',
-      laneId: 'y',
-      title: '종일 계획',
-      kind: '해야 하는 것',
-      startDay: _day,
-      endDay: _day + 3,
-    ),
-  ],
-  schedules: const [
-    ScheduleBlock(
-      id: 's1',
-      day: _day,
-      startMin: 60,
-      endMin: 120,
-      laneId: 'x',
-      title: '새벽 일정',
-    ),
-  ],
-  plannerRecords: const [
-    PlannerRecord(
-      id: 'r1',
-      day: _day,
-      laneId: 'x',
-      title: '계획에 이은 기록',
-      startMin: 9 * 60,
-      endMin: 9 * 60 + 30,
-      barId: 'p1',
-    ),
-    PlannerRecord(
-      id: 'r2',
-      day: _day,
-      laneId: 'y',
-      title: '계획 없는 한 일',
-      isUntimedDid: true,
-    ),
-  ],
-);
+/// 하루 [day](하루 시작 04:00) 창의 시계 [a]~[b] 분 → 일시
+({int startMs, int endMs}) _at(AppState st, int day, int a, int b) {
+  final w = DayWindow.of(st, day);
+  final span = w.spanOfClock(a, b);
+  return (startMs: w.epochAt(span.s), endMs: w.epochAt(span.e));
+}
+
+AppState _state() {
+  final base = AppState.initial().copyWith(
+    dayStartTime: '04:00',
+    nodes: const [
+      TreeNode(createdAtMs: 0, id: 'A:a', parentId: null, name: 'a'),
+      TreeNode(createdAtMs: 0, id: 'm', parentId: 'A:a', name: 'm', order: 0),
+      TreeNode(createdAtMs: 0, id: 'x', parentId: 'm', name: 'x', order: 0),
+      TreeNode(createdAtMs: 0, id: 'y', parentId: 'A:a', name: 'y', order: 1),
+      TreeNode(createdAtMs: 0, id: 'A:b', parentId: null, name: 'b', order: 1),
+    ],
+  );
+  final p1 = _at(base, _day, 9 * 60, 10 * 60);
+  final s1 = _at(base, _day, 60, 120);
+  final r1 = _at(base, _day, 9 * 60, 9 * 60 + 30);
+  return base.copyWith(
+    bars: [
+      PlanBar.timed(
+        id: 'p1',
+        laneId: 'x',
+        title: '시각 있는 계획',
+        kind: '투두',
+        startMs: p1.startMs,
+        endMs: p1.endMs,
+        dayOf: base.dayOf,
+      ),
+      const PlanBar(
+        id: 'p2',
+        laneId: 'y',
+        title: '종일 계획',
+        kind: '해야 하는 것',
+        startDay: _day,
+        endDay: _day + 3,
+      ),
+    ],
+    schedules: [
+      ScheduleBlock(
+        id: 's1',
+        startMs: s1.startMs,
+        endMs: s1.endMs,
+        laneId: 'x',
+        title: '새벽 일정',
+      ),
+    ],
+    plannerRecords: [
+      PlannerRecord.timed(
+        id: 'r1',
+        startMs: r1.startMs,
+        endMs: r1.endMs,
+        laneId: 'x',
+        title: '계획에 이은 기록',
+        barId: 'p1',
+      ),
+      const PlannerRecord.untimed(
+        id: 'r2',
+        untimedDay: _day,
+        laneId: 'y',
+        title: '계획 없는 한 일',
+      ),
+    ],
+  );
+}
 
 void main() {
   group('하루 항목', () {
@@ -80,6 +91,33 @@ void main() {
         e: 22 * 60,
       ), reason: '새벽 01시는 하루 아래쪽');
       expect(es.firstWhere((e) => e.id == 'p2').isTimed, isFalse);
+    });
+
+    test('하루 시작 시각을 넘는 계획·기록은 걸친 날마다 그날 몫만(T-4)', () {
+      final base = _state();
+      final w = DayWindow.of(base, _day);
+      // 그날 22:00 → 다음 날 06:00(하루 시작 04:00을 넘음)
+      final s = w.epochAt(18 * 60), e = w.epochAt(26 * 60);
+      final st = base.copyWith(
+        schedules: [
+          ScheduleBlock(id: 'n', startMs: s, endMs: e, laneId: 'x', title: '밤'),
+        ],
+        plannerRecords: [
+          PlannerRecord.timed(
+            id: 'nr',
+            startMs: s,
+            endMs: e,
+            laneId: 'x',
+            title: '밤 기록',
+          ),
+        ],
+      );
+      for (final id in ['n', 'nr']) {
+        final a = calendarEntriesOn(st, _day, CalendarShow.both);
+        final b = calendarEntriesOn(st, _day + 1, CalendarShow.both);
+        expect(a.firstWhere((x) => x.id == id).span, (s: 18 * 60, e: 24 * 60));
+        expect(b.firstWhere((x) => x.id == id).span, (s: 0, e: 2 * 60));
+      }
     });
 
     test('보기 토글: 계획만 / 기록만', () {

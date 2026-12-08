@@ -344,8 +344,16 @@ class PeriodPriorityRule {
       );
 }
 
-/// 3층 기간 막대 계획
+/// 날 번호 계산(그 순간에 쓰던 하루 시작 시각 기준, AppState.dayOf)
+typedef DayOfMs = int Function(int epochMs);
+
+/// 시작·끝 일시(epoch ms, 끝은 포함하지 않음)
+typedef EpochRange = ({int startMs, int endMs});
+
+/// 3층 기간 막대 계획. 종일 계획은 날(startDay~endDay)로, 시각 있는 계획은
+/// 시작·끝 일시(startMs~endMs)로 저장한다(issues_1208 T).
 class PlanBar {
+  /// 종일 계획
   const PlanBar({
     required this.id,
     required this.laneId,
@@ -359,27 +367,92 @@ class PlanBar {
     this.isNew = false,
     this.connectReviewCycle = false,
     this.todoId,
-    this.startMin,
-    this.endMin,
-  }) : assert(
-         (startMin == null) == (endMin == null),
-         '시각은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
-       );
+  }) : startMs = null,
+       endMs = null;
+
+  /// 시각 있는 계획: 날은 일시에서 계산해 채운다(저장 안 함)
+  PlanBar.timed({
+    required this.id,
+    required this.laneId,
+    required this.title,
+    required this.kind,
+    required int this.startMs,
+    required int this.endMs,
+    required DayOfMs dayOf,
+    this.done = 0,
+    this.total = 0,
+    this.unit = '',
+    this.isNew = false,
+    this.connectReviewCycle = false,
+    this.todoId,
+  }) : assert(endMs > startMs, '끝 일시가 시작보다 뒤여야 한다'),
+       startDay = dayOf(startMs),
+       endDay = dayOf(endMs - 1);
+
+  const PlanBar._raw({
+    required this.id,
+    required this.laneId,
+    required this.title,
+    required this.kind,
+    required this.startDay,
+    required this.endDay,
+    required this.done,
+    required this.total,
+    required this.unit,
+    required this.isNew,
+    required this.connectReviewCycle,
+    required this.todoId,
+    required this.startMs,
+    required this.endMs,
+  });
 
   final String id;
   final String laneId;
   final String title;
   final String kind;
+
+  /// 첫날·끝날. 시각 있는 계획은 [startMs]·[endMs]에서 계산한 값.
   final int startDay;
   final int endDay;
 
-  /// 하루 중 시각(시계 분, 선택, issues_1208 F-0). 있으면 기간의 날마다 이
-  /// 시각에 놓이고, 없으면 주·일 보기의 종일 줄에 놓인다. 끝이 시작보다
-  /// 이르면 자정을 넘긴 구간(DayWindow).
-  final int? startMin;
-  final int? endMin;
+  /// 시작·끝 일시(epoch ms, 시각 있는 계획만). 자정·하루 시작 시각을 넘어도
+  /// 된다. 없으면 주·일 보기의 종일 줄에 놓인다.
+  final int? startMs;
+  final int? endMs;
 
-  bool get isTimed => startMin != null;
+  bool get isTimed => startMs != null;
+
+  /// 하루 시작 시각이 바뀐 뒤 시각 있는 계획의 날을 다시 계산
+  PlanBar withDaysFrom(DayOfMs dayOf) => !isTimed
+      ? this
+      : _with(startDay: dayOf(startMs!), endDay: dayOf(endMs! - 1));
+
+  /// [days]일 옮기기(이월). 시각 있는 계획은 일시를 옮기고 날을 다시 계산.
+  PlanBar shifted(int days, DayOfMs dayOf) {
+    if (!isTimed) {
+      return _with(startDay: startDay + days, endDay: endDay + days);
+    }
+    final d = days * Duration.millisecondsPerDay;
+    return _with(startMs: startMs! + d, endMs: endMs! + d).withDaysFrom(dayOf);
+  }
+
+  PlanBar _with({int? startDay, int? endDay, int? startMs, int? endMs}) =>
+      PlanBar._raw(
+        id: id,
+        laneId: laneId,
+        title: title,
+        kind: kind,
+        startDay: startDay ?? this.startDay,
+        endDay: endDay ?? this.endDay,
+        done: done,
+        total: total,
+        unit: unit,
+        isNew: isNew,
+        connectReviewCycle: connectReviewCycle,
+        todoId: todoId,
+        startMs: startMs ?? this.startMs,
+        endMs: endMs ?? this.endMs,
+      );
 
   /// 직접 넣은 양. 이은 한 일 기록의 양은 더하지 않고 계산한다
   /// (PlanProgress.doneOf).
@@ -404,7 +477,7 @@ class PlanBar {
     bool? isNew,
     bool? connectReviewCycle,
   }) {
-    return PlanBar(
+    return PlanBar._raw(
       id: id,
       laneId: laneId ?? this.laneId,
       title: title ?? this.title,
@@ -417,8 +490,8 @@ class PlanBar {
       isNew: isNew ?? this.isNew,
       connectReviewCycle: connectReviewCycle ?? this.connectReviewCycle,
       todoId: todoId,
-      startMin: startMin,
-      endMin: endMin,
+      startMs: startMs,
+      endMs: endMs,
     );
   }
 
@@ -427,132 +500,161 @@ class PlanBar {
     'laneId': laneId,
     'title': title,
     'kind': kind,
-    'startDay': startDay,
-    'endDay': endDay,
+    if (isTimed) ...{
+      'startMs': startMs,
+      'endMs': endMs,
+    } else ...{
+      'startDay': startDay,
+      'endDay': endDay,
+    },
     'done': done,
     'total': total,
     'unit': unit,
     'isNew': isNew,
     'connectReviewCycle': connectReviewCycle,
     if (todoId != null) 'todoId': todoId,
-    'startMin': startMin,
-    'endMin': endMin,
   };
 
-  factory PlanBar.fromJson(Map<String, dynamic> j) => PlanBar(
-    id: j['id'] as String,
-    laneId: j['laneId'] as String,
-    title: j['title'] as String,
-    kind: j['kind'] as String,
-    startDay: j['startDay'] as int,
-    endDay: j['endDay'] as int,
-    done: (j['done'] as int?) ?? 0,
-    total: (j['total'] as int?) ?? 0,
-    unit: (j['unit'] as String?) ?? '',
-    isNew: (j['isNew'] as bool?) ?? false,
-    connectReviewCycle: (j['connectReviewCycle'] as bool?) ?? false,
-    todoId: j['todoId'] as String?,
-    // 시각은 둘 다 있을 때만(하나만 남은 값은 버림)
-    startMin: j['startMin'] is int && j['endMin'] is int
-        ? j['startMin'] as int
-        : null,
-    endMin: j['startMin'] is int && j['endMin'] is int
-        ? j['endMin'] as int
-        : null,
-  );
+  /// [dayOf]는 시각 있는 계획의 날 계산용
+  factory PlanBar.fromJson(Map<String, dynamic> j, DayOfMs dayOf) {
+    final s = j['startMs'], e = j['endMs'];
+    final timed = s is int && e is int && e > s;
+    return PlanBar._raw(
+      id: j['id'] as String,
+      laneId: j['laneId'] as String,
+      title: j['title'] as String,
+      kind: j['kind'] as String,
+      startDay: timed ? dayOf(s) : j['startDay'] as int,
+      endDay: timed ? dayOf(e - 1) : j['endDay'] as int,
+      done: (j['done'] as int?) ?? 0,
+      total: (j['total'] as int?) ?? 0,
+      unit: (j['unit'] as String?) ?? '',
+      isNew: (j['isNew'] as bool?) ?? false,
+      connectReviewCycle: (j['connectReviewCycle'] as bool?) ?? false,
+      todoId: j['todoId'] as String?,
+      startMs: timed ? s : null,
+      endMs: timed ? e : null,
+    );
+  }
 }
 
-/// 일정식 계획 (정확한 시간대)
+/// 일정식 계획 (정확한 시간대). 시작·끝 일시로 저장한다(issues_1208 T).
 class ScheduleBlock {
   const ScheduleBlock({
     required this.id,
-    required this.day,
-    required this.startMin,
-    required this.endMin,
+    required this.startMs,
+    required this.endMs,
     required this.laneId,
     required this.title,
-  });
+  }) : assert(endMs > startMs, '끝 일시가 시작보다 뒤여야 한다');
 
   final String id;
-  final int day;
-  final int startMin;
-  final int endMin;
+
+  /// 시작·끝 일시(epoch ms). 날은 AppState.dayOf로 계산한다.
+  final int startMs;
+  final int endMs;
   final String laneId;
   final String title;
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'day': day,
-    'startMin': startMin,
-    'endMin': endMin,
+    'startMs': startMs,
+    'endMs': endMs,
     'laneId': laneId,
     'title': title,
   };
 
   factory ScheduleBlock.fromJson(Map<String, dynamic> j) => ScheduleBlock(
     id: j['id'] as String,
-    day: j['day'] as int,
-    startMin: j['startMin'] as int,
-    endMin: j['endMin'] as int,
+    startMs: j['startMs'] as int,
+    endMs: j['endMs'] as int,
     laneId: j['laneId'] as String,
     title: j['title'] as String,
   );
 }
 
-/// 플래너 기록 ("한 일" 무시간 기록 또는 직접 시간 입력 기록)
+/// 플래너 기록. "한 일"(시간 없음)은 날로, 시간 기록은 시작·끝 일시로
+/// 저장한다(issues_1208 T).
 class PlannerRecord {
-  const PlannerRecord({
+  /// 시간 없는 "한 일"
+  const PlannerRecord.untimed({
     required this.id,
-    required this.day,
+    required int this.untimedDay,
     required this.laneId,
     required this.title,
-    this.isUntimedDid = false,
-    this.startMin = 0,
-    this.endMin = 0,
+    this.barId,
+    this.amountText,
+  }) : startMs = null,
+       endMs = null,
+       hasOverlapWarning = false;
+
+  /// 시간 기록
+  const PlannerRecord.timed({
+    required this.id,
+    required int this.startMs,
+    required int this.endMs,
+    required this.laneId,
+    required this.title,
     this.barId,
     this.amountText,
     this.hasOverlapWarning = false,
-  });
+  }) : assert(endMs > startMs, '끝 일시가 시작보다 뒤여야 한다'),
+       untimedDay = null;
 
   final String id;
-  final int day;
+
+  /// "한 일"의 날. 시간 기록은 null(날은 AppState.recordDayOf).
+  final int? untimedDay;
+
+  /// 시간 기록의 시작·끝 일시(epoch ms)
+  final int? startMs;
+  final int? endMs;
   final String laneId;
   final String title;
-  final bool isUntimedDid;
-  final int startMin;
-  final int endMin;
   final String? barId;
   final String? amountText;
   final bool hasOverlapWarning;
 
+  bool get isUntimedDid => untimedDay != null;
+
   int get durationMinutes =>
-      isUntimedDid ? 0 : StudyDateUtils.clockSpanMinutes(startMin, endMin);
+      isUntimedDid ? 0 : ((endMs! - startMs!) / 60000).round();
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'day': day,
+    if (isUntimedDid)
+      'day': untimedDay
+    else ...{
+      'startMs': startMs,
+      'endMs': endMs,
+    },
     'laneId': laneId,
     'title': title,
-    'isUntimedDid': isUntimedDid,
-    'startMin': startMin,
-    'endMin': endMin,
     'barId': barId,
     'amountText': amountText,
     'hasOverlapWarning': hasOverlapWarning,
   };
 
-  factory PlannerRecord.fromJson(Map<String, dynamic> j) => PlannerRecord(
-    id: j['id'] as String,
-    day: j['day'] as int,
-    laneId: j['laneId'] as String,
-    title: j['title'] as String,
-    isUntimedDid: (j['isUntimedDid'] as bool?) ?? false,
-    startMin: (j['startMin'] as int?) ?? 0,
-    endMin: (j['endMin'] as int?) ?? 0,
-    barId: j['barId'] as String?,
-    amountText: j['amountText'] as String?,
-    hasOverlapWarning: (j['hasOverlapWarning'] as bool?) ?? false,
-  );
+  factory PlannerRecord.fromJson(Map<String, dynamic> j) =>
+      j['startMs'] is int && j['endMs'] is int
+      ? PlannerRecord.timed(
+          id: j['id'] as String,
+          startMs: j['startMs'] as int,
+          endMs: j['endMs'] as int,
+          laneId: j['laneId'] as String,
+          title: j['title'] as String,
+          barId: j['barId'] as String?,
+          amountText: j['amountText'] as String?,
+          hasOverlapWarning: (j['hasOverlapWarning'] as bool?) ?? false,
+        )
+      : PlannerRecord.untimed(
+          id: j['id'] as String,
+          untimedDay: j['day'] as int,
+          laneId: j['laneId'] as String,
+          title: j['title'] as String,
+          barId: j['barId'] as String?,
+          amountText: j['amountText'] as String?,
+        );
 }
 
 /// 확인 필요 / 사유를 남겨야 함 항목

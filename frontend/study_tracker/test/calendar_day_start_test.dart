@@ -5,6 +5,7 @@ import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/models/day_window.dart';
 
 import 'helpers/app_harness.dart';
+import 'helpers/test_data.dart';
 
 const _title = 'H2 새벽 기록';
 
@@ -15,6 +16,10 @@ Future<AppHarness> _open(
 ) async {
   final h = await AppHarness.launch(t, size: const Size(1280, 900));
   h.n.updateGeneralPlannerSettings(dayStartTime: dayStart);
+  // 바꾼 다음 날로: 그날의 새벽은 새 하루 시작 시각을 따른다(바꾸기 전 순간은
+  // 예전 값)
+  h.jumpWallClock(24 * 3600 * 1000);
+  h.n.refreshClock();
   h.n.selectMainTab(.planner);
   h.n.setPlannerSubTab(.calendar);
   h.n.setCalendarViewMode(mode);
@@ -37,9 +42,7 @@ void main() {
           day: today,
           laneId: h.st.lanes.first.id,
           title: _title,
-          isUntimedDid: false,
-          startHhMm: '01:00',
-          endHhMm: '02:00',
+          at: clockRange(h.st, today, '01:00', '02:00'),
         );
         await AppHarness.settle(t);
         final w = DayWindow.of(h.st, today);

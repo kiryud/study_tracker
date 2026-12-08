@@ -121,8 +121,8 @@ void main() {
             ) ||
             st0.schedules.any(
               (x) =>
-                  x.day >= from &&
-                  x.day <= from + 6 &&
+                  st0.scheduleDayOf(x) >= from &&
+                  st0.scheduleDayOf(x) <= from + 6 &&
                   st0.tree.rootOf(x.laneId)?.id == r.id,
             );
         expect(empty.contains(r), !has, reason: r.name);

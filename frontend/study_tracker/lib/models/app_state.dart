@@ -169,7 +169,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 26;
+  static const schemaVersion = 27;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -252,6 +252,16 @@ class AppState {
     epochMs,
     dayStart: dayStartAt(epochMs),
   );
+
+  /// 기록의 날: "한 일"은 그 날, 시간 기록은 시작한 날(하루 시작 시각 기준)
+  int recordDayOf(PlannerRecord r) => r.untimedDay ?? dayOf(r.startMs!);
+
+  /// 일정식 계획의 날(시작한 날)
+  int scheduleDayOf(ScheduleBlock s) => dayOf(s.startMs);
+
+  /// 하루 시작 시각을 바꾼 뒤: 시각 있는 계획의 날을 다시 계산
+  AppState withTimedBarDays() =>
+      copyWith(bars: [for (final b in bars) b.withDaysFrom(dayOf)]);
 
   /// 하루 시작 시각으로 고를 수 있는 값(설정·나에게 맞추기가 같이 씀)
   static const dayStartChoices = ['00:00', '03:00', '04:00', '05:00', '06:00'];
@@ -924,6 +934,14 @@ class AppState {
 
   AppState _mergePersisted(Map<String, dynamic> raw) {
     final j = migrateAppStateJson(raw);
+    // 시각 있는 계획의 날은 저장본의 하루 시작 시각들로 계산한다
+    final dayStarts = copyWith(
+      dayStartTime: (j['dayStartTime'] as String?) ?? dayStartTime,
+      pastDayStarts: [
+        for (final s in (j['pastDayStarts'] as List?) ?? const [])
+          DayStartSpan.fromJson(Map<String, dynamic>.from(s as Map)),
+      ],
+    );
     return copyWith(
       initialized: true,
       hasCompletedOnboarding:
@@ -948,11 +966,8 @@ class AppState {
           ) ??
           dashboardPeriods,
       weekStartDay: (j['weekStartDay'] as int?) ?? weekStartDay,
-      dayStartTime: (j['dayStartTime'] as String?) ?? dayStartTime,
-      pastDayStarts: [
-        for (final s in (j['pastDayStarts'] as List?) ?? const [])
-          DayStartSpan.fromJson(Map<String, dynamic>.from(s as Map)),
-      ],
+      dayStartTime: dayStarts.dayStartTime,
+      pastDayStarts: dayStarts.pastDayStarts,
       redDays: j['redDays'] is Map
           ? RedDaySettings.fromJson(
               Map<String, dynamic>.from(j['redDays'] as Map),
@@ -1035,7 +1050,12 @@ class AppState {
           periodPriorities,
       bars:
           (j['bars'] as List<dynamic>?)
-              ?.map((e) => PlanBar.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                (e) => PlanBar.fromJson(
+                  e as Map<String, dynamic>,
+                  dayStarts.dayOf,
+                ),
+              )
               .toList() ??
           bars,
       schedules:

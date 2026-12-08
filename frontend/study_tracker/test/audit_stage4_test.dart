@@ -175,15 +175,23 @@ void main() {
       await h.dispose();
     });
 
-    testWidgets('기록 고치기: 23:30–00:30은 다음 날 00:30까지 1시간으로 저장', (t) async {
+    testWidgets('기록 고치기: 23:30–다음 날 00:30은 1시간으로 저장', (t) async {
       final (h, id) = await overMidnight(t);
       h.n.setTrackerSubTab(TrackerSubTab.log);
       await AppHarness.settle(t);
       final log = h.st.trackerLogs.firstWhere((l) => l.id == id);
       await t.tap(find.byKey(ValueKey('log_${log.id}')));
       await AppHarness.settle(t);
-      await t.enterText(find.widgetWithText(TextField, '시작 (HH:MM)'), '23:30');
-      await t.enterText(find.widgetWithText(TextField, '끝 (HH:MM)'), '00:30');
+      // 끝 날짜는 원래 끝(다음 날) 그대로, 시각만 고침
+      await t.enterText(
+        find.byKey(const ValueKey('log_edit_start_time')),
+        '23:30',
+      );
+      await t.enterText(
+        find.byKey(const ValueKey('log_edit_end_time')),
+        '00:30',
+      );
+      await AppHarness.settle(t);
       await t.tap(find.text('저장'));
       await AppHarness.settle(t);
       final fixed = h.st.trackerLogs.firstWhere((l) => l.id == id);

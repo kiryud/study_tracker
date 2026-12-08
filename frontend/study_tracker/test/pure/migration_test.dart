@@ -704,19 +704,21 @@ void main() {
       'bars': [bar],
     });
     expect(j['schemaVersion'], AppState.schemaVersion);
-    expect((j['bars'] as List).single, {
-      ...bar,
-      'startMin': null,
-      'endMin': null,
-    });
+    // v27에서 시각 칸(startMin·endMin)은 일시로 옮기며 없어진다
+    expect((j['bars'] as List).single, bar);
     expect(migrateAppStateJson(Map.of(j)), j);
     final st = AppState.initial().mergePersisted(j);
     expect(st.bars.single.isTimed, isFalse);
     expect(st.calendarShow, CalendarShow.both);
     expect(st.calendarOverlay, isFalse);
     expect(st.ganttOpen, isEmpty);
-    // 저장·불러오기: 시각과 보기 설정이 그대로
-    final timed = PlanBar.fromJson({...bar, 'startMin': 540, 'endMin': 600});
+    // 저장·불러오기: 일시와 보기 설정이 그대로
+    final s0 = StudyDateUtils.epochMsAt(1, 9 * 60);
+    final timed = PlanBar.fromJson({
+      ...bar,
+      'startMs': s0,
+      'endMs': s0 + 3600000,
+    }, st.dayOf);
     final st2 = st.copyWith(
       bars: [timed],
       calendarShow: CalendarShow.records,
@@ -724,12 +726,19 @@ void main() {
       ganttOpen: {'A:x'},
     );
     final back = AppState.initial().mergePersisted(st2.toPersistJson());
-    expect((back.bars.single.startMin, back.bars.single.endMin), (540, 600));
+    expect(
+      (back.bars.single.startMs, back.bars.single.endMs),
+      (s0, s0 + 3600000),
+    );
+    expect(back.bars.single.startDay, st.dayOf(s0));
     expect(back.calendarShow, CalendarShow.records);
     expect(back.calendarOverlay, isTrue);
     expect(back.ganttOpen, {'A:x'});
-    // 시각이 하나만 있으면 버림
-    expect(PlanBar.fromJson({...bar, 'startMin': 540}).isTimed, isFalse);
+    // 일시가 하나만 있으면 버림
+    expect(
+      PlanBar.fromJson({...bar, 'startMs': s0}, st.dayOf).isTimed,
+      isFalse,
+    );
   });
 
   test('v22 → v23: 줄 parts를 트리로(줄·중간 노드는 머리줄에 보이기, 다른 이름은 줄인 이름)', () {

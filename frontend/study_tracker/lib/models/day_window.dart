@@ -55,6 +55,20 @@ class DayWindow {
     return (s: s, e: e > minutesPerDay ? minutesPerDay : e);
   }
 
+  /// 순간 구간 → 이 하루에 놓을 창 안 구간. 창과 겹치지 않거나, 겹친 조각의
+  /// 시작 순간이 다른 날([dayOf])이면 null. 하루 시작 시각을 바꾼 날에는 앞뒤
+  /// 창이 겹칠 수 있는데, 같은 조각은 그 순간이 속한 날 한 곳에만 놓는다.
+  ({int s, int e})? pieceOfEpoch(
+    int fromEpochMs,
+    int toEpochMs,
+    int Function(int epochMs) dayOf,
+  ) {
+    final span = spanOfEpoch(fromEpochMs, toEpochMs);
+    if (span == null) return null;
+    final at = fromEpochMs > fromMs ? fromEpochMs : fromMs;
+    return dayOf(at) == day ? span : null;
+  }
+
   /// 순간 구간 → 창 안 구간(창과 겹치지 않으면 null)
   ({int s, int e})? spanOfEpoch(int fromEpochMs, int toEpochMs) {
     final a = fromMs, b = toMs;

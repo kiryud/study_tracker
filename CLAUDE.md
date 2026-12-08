@@ -38,6 +38,10 @@
 - 기존 데이터로 계산할 수 있는 값(합계, 비율, 횟수, 완성도)은 저장하지 않고 계산한다. 계산할 데이터가 없으면 지어내지 않고 0이나 빈 상태를 보인다.
 - 문구 속 숫자·이름·날짜는 데이터에서 만든다. 예외: 입력칸의 '예: …' 힌트, 도움말 문장(`help_texts.dart`).
 - '오늘'과 지금 시각은 실제 시계(`AppClock`)에서 얻는다. 테스트는 `test/flutter_test_config.dart`에서 시계를 고정한다.
+- 시간 범위나 시점을 가진 데이터는 날짜와 시각을 나눠 저장하지 않는다. 시작·끝은 각각 하나의 일시(epoch ms, AppClock 기준)로 저장한다. '몇 일째(day index) + 하루 안의 분' 같은 분리 저장은 금지한다. 날짜·하루 단위 값은 저장하지 않고, 필요할 때 일시와 dayStartTime으로 계산한다(`AppState.dayOf`, `DayWindow`).
+  - 예외(원래 날짜 단위인 값): 시각 없는 종일 계획(`PlanBar` startDay~endDay), 시간 없는 "한 일" 기록(`PlannerRecord.untimedDay`), 노드 기간(`TreeNode` startDay~endDay), 사유 기간, 확인 필요의 날, 투두·복습 예정일, 루틴 체크한 날, 회고 기간, 기간 템플릿 기간, D-day 기준일.
+  - 예외(반복 규칙의 시각, 특정 순간이 아님): 하루 시작 시각 설정(`dayStartTime`), 기간 템플릿의 한 주 틀, 반복 일정 규칙.
+  - 시간 범위 입력은 `DateTimeRangeFields`(시작·끝 각각 날짜 + 시각) 하나를 쓴다.
 - 저장 형식을 바꾸면 `AppState.schemaVersion`을 올리고 `app_state_migration.dart`에 옮기는 함수와 테스트를 둔다.
 - 데이터 초기화(프로필 메뉴)는 지금 프로필 DB의 앱 데이터와 스냅샷을 지운다. 로그인 계정 정보는 남기고, 예시 데이터는 다시 넣지 않는다.
 

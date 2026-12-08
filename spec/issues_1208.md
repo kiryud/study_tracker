@@ -515,3 +515,63 @@ N-4 확인
 | L-4 표시 | 처리: 한 날의 글자 = D-day 먼저, 그다음 반복 일정(`AppState.marksOn`). 월 보기: 날짜 숫자 옆 한 줄(' · '로 이음, 말줄임). 주·일 보기: 머리 날짜 아래 한 줄(보이는 날 중 하나라도 있으면 모든 칸에 줄을 둬 머리 높이를 같게). 연 보기·∞ 보기 날짜 칸: 글자 자리가 없어 아래쪽 점 하나, 길게 누르기(웹은 마우스 올리기)로 글자. 간트: 날짜 머리 아래 점. 판단: 글자 색은 프라임 글자색(빨간 날 색과 구분), 새 패널 없음 | month_view.dart, time_grid_view.dart, standard_calendar_views.dart, infinite_calendar_view.dart, gantt_view.dart, calendar_marks_ui.dart | 5b46ba0 |
 | L-4 관리 | 처리: 플래너 디자인 설정 페이지에 'D-day'·'반복 일정' 구역(빨간 날 아래, 긴 노드 트리 위). 줄마다 이름 + 규칙 한 줄, 누르면 고치기 창, 끝에 '추가' 버튼. 창은 버튼 고정·내용 스크롤, 왼쪽 '삭제'는 확인 창 뒤 지움(되돌리기 스낵바 없음). 판단: 별도 목록 페이지 대신 디자인 설정 안에 둠(캘린더 표시 설정과 같은 성격, 진입 버튼 추가 없음). 새 D-day 기준일 기본값은 오늘, 새 반복 일정은 매년 오늘의 월·일 | planner_design_page.dart, calendar_marks_editor.dart | 5b46ba0 |
 | L-4 확인 | 처리: test/pure/calendar_marks_test.dart(매년·매월 31일 건너뜀·1·7월 25일 주말 그대로·분기 마지막 달·마지막 날·윤년 2월 29일, D-day 전후 표기, 글자 순서, 저장·v26), test/calendar_marks_l4_test.dart(창으로 넣기 → 월·주·연 표시 → 이름 고치기 → 확인 뒤 지우기), overflow '페이지/플래너 디자인 반복 일정·D-day', '디자인/D-day 창', '디자인/반복 일정 창', ∞·연·월·주·일·간트 '반복 일정·D-day'(긴 이름). 크롬 1200·390에서 창으로 넣어 각 보기 확인, 콘솔 오류 없음 | | 5b46ba0 |
+
+──────────────── T. 날짜·시각 저장과 입력을 일시(DateTime)로 통일 (대기열 issues_queue_1208 첫 항목) ────────────────
+
+T-0 규칙 (CLAUDE.md에 추가)
+- "시간 범위나 시점을 가진 데이터는 날짜와 시각을 나눠 저장하지 않는다. 시작·끝은 각각 하나의 일시(epoch ms, AppClock 기준)로 저장한다.
+   '몇 일째(day index) + 하루 안의 분' 같은 분리 저장은 금지한다. 날짜·하루 단위 값은 저장하지 않고, 필요할 때 일시와 dayStartTime으로 계산한다."
+- 예외: 시각이 없는 종일 계획, 노드 기간(startDay~endDay)처럼 원래 날짜 단위인 값. 예외 목록을 CLAUDE.md에 함께 적는다.
+
+T-1 점검
+- lib 전체에서 날짜와 시각을 나눠 저장·전달하는 필드와 코드를 모두 찾아라
+  (예: startMin/endMin, day + minute 조합, 'HH:MM' 문자열 저장, 날짜 고정 + 시각 입력).
+- 목록(모델 필드, 저장 JSON 키, 입력 화면, 계산 함수)을 먼저 보고하고 이어서 고친다.
+
+T-2 모델·마이그레이션
+- 찾은 필드를 시작·끝 일시(epoch ms)로 바꾼다. schemaVersion을 올려 기존 데이터를 변환한다
+  (기존 '날짜 + 분'은 그날 dayStartTime 기준으로 일시를 계산한다).
+- F-0에서 계획에 추가한 시작·종료 시각 필드도 이 규칙대로 일시로 바꾼다.
+
+T-3 입력 화면
+- 기록 고치기(tracker_page.dart '기록 고치기' 창), 플래너 기록 입력, 일정식 계획 입력 등 시간 범위를 받는 모든 화면은
+  시작·끝을 각각 일시로 받는다. 앱의 기존 날짜·시각 고르기 창을 재사용한다.
+- 처음 값: 시작 = 지금 고치는 대상의 시작 일시(없으면 지금 시각), 끝 = 시작과 같은 날.
+- 자정이나 하루 시작 시각을 넘는 기록·계획을 언제든 넣을 수 있어야 한다.
+- 검증: 끝 > 시작, 기록은 미래 금지, 겹치면 경고(저장은 막지 않음). 오류는 칸 아래 한 줄로 보여 준다.
+- 창은 CLAUDE.md 창 규칙(버튼 고정, 내용 스크롤)을 따르고, compact·폰 가로에서 입력 칸이 잘리지 않게 한다.
+
+T-4 표시
+- 자정이나 하루 시작 시각을 넘는 기록·계획이 ∞ 뷰, 캘린더(주·일 시간축, 월 칩, 간트), 분석, 대시보드에서
+  걸친 날짜마다 dayStartTime 기준으로 나뉘어 보이는지 확인한다.
+
+T-5 확인
+- 단위 테스트: 마이그레이션 변환값, 하루 넘는 기록·계획 저장과 날짜별 나눔, dayStartTime 04:00일 때 03:00 기록이 전날로 들어가는지.
+- 위젯 테스트: 기록 고치기에서 끝 일시를 다음 날로 입력해 저장.
+
+### T-1 점검: 날짜와 시각을 나눠 저장·전달하던 곳 (고치기 전 목록)
+- 모델 필드·저장 키
+  - `PlanBar.startMin`·`endMin`(F-0, 기간의 날마다 같은 시계 분) — JSON `startMin`·`endMin`
+  - `ScheduleBlock.day`·`startMin`·`endMin`(일정식) — JSON `day`·`startMin`·`endMin`
+  - `PlannerRecord.day`·`startMin`·`endMin`·`isUntimedDid`(플래너 시간 기록) — JSON 같은 이름
+  - 이미 일시인 것: `TrackerLogEntry.startMs`·`endMs`, 측정 중 값들(`ActiveTimerRun` 등)
+  - 날짜 단위라 둔 것(예외): 종일 `PlanBar` 기간, 노드 기간, `ReasonPeriod`, `PlanCheckItem.day`, `TodoEntry`·`ReviewEntry.dueDay`, 루틴 `doneDays`·`qtyDay`, 회고 `fromDay`·`toDay`, 기간 템플릿 기간·한 주 틀, `dayStartTime`·`pastDayStarts`(설정), D-day 기준일·반복 일정(L-4)
+- 입력 화면
+  - 플래너 계획 입력: 일정식은 '시작' 날짜 고정 + 시작·끝 'HH:MM', 투두·해야 하는 것은 기간 날짜 + 선택 시각 'HH:MM'
+  - 플래너 기록 입력: 날짜 고정(누른 날) + 시작·끝 'HH:MM'
+  - 주·일 보기 끌어 만들기: 날 + 'HH:MM' 문자열로 입력 화면에 넘김
+  - 트래커 '기록 고치기': 기록 시작 날짜 고정 + 'HH:MM', 끝이 시작보다 이르면 다음 날로 간주
+- 계산 함수: `DayWindow.spanOfClock`(저장 시계 분 → 창 자리), `plan_checks._scheduleEndMs`, `calendar_entries`(계획·기록 칸), `app_stats.studyEntries`·`areasWithoutPlan`·`ganttRange`, provider `addPlanFromInput`·`addPlannerRecordFromInput`(같은 날 시계 분으로 겹침 검사), `plan_checks._hasRecord`
+- 따로 발견(이번 범위 밖, 고치지 않음): 계획 입력의 '시간식' 칸('시간 양'·'반복')은 저장되지 않는다(예전부터).
+
+──────────────── T 처리 결과 ────────────────
+
+| 항목 | 결과 | 변경 파일 | 커밋 |
+|---|---|---|---|
+| T-0 규칙 | 처리: CLAUDE.md '데이터'에 일시 저장 규칙, 예외 목록(날짜 단위 값·반복 규칙의 시각), 입력 위젯 하나(`DateTimeRangeFields`)를 적음 | CLAUDE.md | (T 커밋) |
+| T-2 모델 | 처리: `ScheduleBlock`은 `startMs`·`endMs`만(날 없음). `PlannerRecord`는 `.timed(startMs, endMs)` / `.untimed(untimedDay)` 두 모양. `PlanBar`는 종일이면 startDay~endDay, 시각 있으면 `PlanBar.timed(startMs, endMs)`이고 날은 저장하지 않고 불러올 때·하루 시작 시각을 바꿀 때 `dayOf`로 계산(`withTimedBarDays`). 날은 `AppState.recordDayOf`·`scheduleDayOf`·`dayOf`로 계산. 판단: 계획의 날을 화면 코드가 많이 쓰므로 시각 있는 계획도 startDay·endDay를 메모리에만 계산해 두고(저장 안 함), 바꾸는 곳은 `withDaysFrom`·`shifted` 한 곳 | domain_models.dart, app_state.dart, app_state_provider.dart | (T 커밋) |
+| T-2 마이그레이션 | 처리: v27. 예전 '날 + 시계 분'은 그날 쓰던 하루 시작 시각(pastDayStarts 포함)의 하루 창에서 일시로(하루 시작보다 이른 시각은 다음 날 새벽, 끝이 시작보다 이르면 자정 넘김 — 예전 DayWindow 규칙 그대로). 시작·끝이 같던 일정식은 30분, 같던 기록은 "한 일"(예전 저장 규칙). 판단: 여러 날에 걸친 F-0 시각 계획('날마다 9–10시')은 한 일시 범위로 옮기면 뜻이 바뀌므로 시각을 버리고 종일 기간 계획으로 둠(날은 그대로) | app_state_migration.dart | (T 커밋) |
+| T-3 입력 | 처리: 공통 `DateTimeRangeFields`(시작·끝 각각 [날짜 버튼 → 앱의 날짜 고르기 창][HH:MM 칸], 아래 한 줄 안내). 기록 고치기(트래커), 플래너 기록 입력, 일정식, 시각 정한 투두·해야 하는 것이 씀. 처음 값: 고치는 대상의 시작, 없으면 그날의 지금 시각, 끝은 시작과 같은 날짜·시각 빈칸(끈 시간 칸이면 그 범위). 검증: 끝 > 시작, 기록은 미래 금지(저장 막음, 빨강 한 줄), 다른 기록과 겹치면 주황 한 줄(저장 됨). 시작 날짜를 옮기면 끝 날짜도 같은 만큼. 판단: 투두·해야 하는 것은 '시각 정하기' 스위치로 기간(날짜)과 일시 중 하나를 고름(예전 '시작 시각(선택)' 칸 자리). 기록 고치기 창은 StatefulWidget이 입력값을 가짐(닫히는 동안 쓰는 값을 먼저 버리지 않게) | date_time_range_fields.dart, planner_page.dart, tracker_page.dart, time_grid_view.dart | (T 커밋) |
+| T-4 표시 | 처리: 주·일 시간축·월 칩은 하루 창에 걸친 조각만(`DayWindow.pieceOfEpoch`), 분석·대시보드 날짜별 시간은 걸친 날마다 그날 몫(`timedPieces`), 간트 범위·계획 없는 영역은 일정식의 시작·끝 날. ∞ 보기 계획 막대는 계산한 startDay~endDay. 판단: 하루 시작 시각을 바꾼 날은 앞뒤 하루 창이 겹칠 수 있어, 조각은 그 시작 순간이 속한 날(`dayOf`) 한 곳에만 놓음(두 번 보이거나 두 번 세지 않게). 분석 '기록 둘러보기' 목록은 기록 하나를 시작한 날 한 줄로 둠 | calendar_entries.dart, app_stats.dart, day_window.dart, plan_checks.dart | (T 커밋) |
+| T-5 확인 | 처리: test/pure/datetime_unify_t_test.dart(v26→v27 변환값: 하루 창·예전 하루 시작 시각·자정 넘김·30분·"한 일"·여러 날 시각 계획, 04:00일 때 03:00 기록은 전날, 하루를 넘는 기록의 날짜별 나눔, 하루 시작을 바꾼 뒤 계획 날 다시 계산·저장 형식·이월), test/pure/calendar_entries_test.dart(하루 시작을 넘는 계획·기록이 두 날에 나뉨), test/datetime_unify_t_test.dart(기록 고치기에서 끝 날짜를 다음 날로 저장, 끝≤시작·미래 막기, 플래너 기록 입력으로 22:00–다음 날 06:00 저장 후 두 날에 나뉨). overflow '입력/계획 일정식' 추가, '입력/기록'·'입력/계획 일정식'·'트래커/기록 고치기 시트'를 가로 폰·320 시트 크기에서도. 크롬 1200에서 기록 입력 확인 | | (T 커밋) |
+

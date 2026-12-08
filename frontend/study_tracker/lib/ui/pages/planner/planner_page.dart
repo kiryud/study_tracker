@@ -11,6 +11,8 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/date_time_range_fields.dart';
+import '../../../models/day_window.dart';
 import 'area_and_templates_views.dart';
 import 'views/infinite_calendar_view.dart';
 import 'views/calendar_view_bar.dart';
@@ -30,8 +32,7 @@ class _ActivePlannerInput {
     this.laneId,
     this.barId,
     this.defaultKind,
-    this.startHhMm,
-    this.endHhMm,
+    this.at,
     this.linkedCheck,
   });
 
@@ -41,10 +42,9 @@ class _ActivePlannerInput {
   final String? barId;
   final String? defaultKind;
 
-  /// 시간 칸을 끌어 열면 그 시각. 없으면 기록·일정식은 기본 시각, 다른
-  /// 계획은 빈칸(시각 없음).
-  final String? startHhMm;
-  final String? endHhMm;
+  /// 시간 칸을 끌어 열면 그 시작·끝 일시. 없으면 시작은 지금 시각(그날),
+  /// 끝 시각은 빈칸.
+  final EpochRange? at;
   final PlanCheckItem? linkedCheck;
 }
 
@@ -463,18 +463,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                 notifier.setCalendarCursorDay(d);
               },
               onOpenRangeInput:
-                  ({
-                    required day,
-                    required isPlan,
-                    required startHhMm,
-                    required endHhMm,
-                  }) => setState(
+                  ({required day, required isPlan, required at}) => setState(
                     () => _activeInput = _ActivePlannerInput(
                       type: isPlan ? 'plan' : 'record',
                       day: day,
                       defaultKind: isPlan ? '일정식' : null,
-                      startHhMm: startHhMm,
-                      endHhMm: endHhMm,
+                      at: at,
                     ),
                   ),
               onTapBar: (b) => _onTapBar(st, b),
@@ -512,8 +506,16 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   bool _connectReviewCycle = false;
 
   late final TextEditingController _titleCtrl;
-  late final TextEditingController _startHhMmCtrl;
-  late final TextEditingController _endHhMmCtrl;
+
+  /// 시작·끝 일시(기록·일정식·시각 있는 계획)
+  late final DateTimeRangeController _range;
+
+  /// 투두·해야 하는 것에 시각을 정했는가(끄면 종일 기간 계획)
+  late bool _timed;
+
+  /// 시간식의 '시간 양'·'반복' 칸
+  late final TextEditingController _hoursCtrl;
+  late final TextEditingController _repeatCtrl;
   late final TextEditingController _amountCtrl;
 
   /// '해야 하는 것' 계획의 분량(총량)과 단위. 총량은 사용자가 넣는다.
@@ -541,13 +543,21 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _selectedBarId = widget.spec.barId;
 
     _titleCtrl = TextEditingController();
-    final defaultTimes = widget.spec.type != 'plan' || _kind == '일정식';
-    _startHhMmCtrl = TextEditingController(
-      text: widget.spec.startHhMm ?? (defaultTimes ? _defaultStart : ''),
-    );
-    _endHhMmCtrl = TextEditingController(
-      text: widget.spec.endHhMm ?? (defaultTimes ? _defaultEnd : ''),
-    );
+    final at = widget.spec.at;
+    // 처음 값: 끈 범위, 없으면 그날(하루 창)의 지금 시각부터, 끝 시각은 빈칸
+    final now = st.nowEpochMs;
+    final w = DayWindow.of(st, _startDay);
+    _range = DateTimeRangeController(
+      startMs:
+          at?.startMs ??
+          w.epochAt(
+            w.offsetOfClock(StudyDateUtils.minuteOfDayFromEpochMs(now)),
+          ),
+      endMs: at?.endMs,
+    )..addListener(_onRangeChanged);
+    _timed = at != null;
+    _hoursCtrl = TextEditingController();
+    _repeatCtrl = TextEditingController();
     _amountCtrl = TextEditingController();
     _totalCtrl = TextEditingController();
     _unitCtrl = TextEditingController();
@@ -560,8 +570,11 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   @override
   void dispose() {
     _titleCtrl.dispose();
-    _startHhMmCtrl.dispose();
-    _endHhMmCtrl.dispose();
+    _range
+      ..removeListener(_onRangeChanged)
+      ..dispose();
+    _hoursCtrl.dispose();
+    _repeatCtrl.dispose();
     _amountCtrl.dispose();
     _totalCtrl.dispose();
     _unitCtrl.dispose();
@@ -574,22 +587,28 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     super.dispose();
   }
 
-  static const _defaultStart = '09:00';
-  static const _defaultEnd = '10:30';
-  static final _hhmm = RegExp(r'^([01]?\d|2[0-4]):[0-5]\d$');
+  void _onRangeChanged() => setState(() {});
 
-  String _orDefault(TextEditingController c, String fallback) =>
-      c.text.trim().isEmpty ? fallback : c.text.trim();
+  /// 이 계획이 시작·끝 일시를 쓰는가(일정식, 시각을 정한 투두·해야 하는 것)
+  bool get _planUsesRange =>
+      _kind == '일정식' || (_timed && (_kind == '투두' || _kind == '해야 하는 것'));
 
-  /// 투두·해야 하는 것의 하루 중 시각(선택, issues_1208 F-0). 둘 다 바르게
-  /// 적고 서로 다를 때만.
-  ({int s, int e})? get _optionalTime {
-    if (_kind != '투두' && _kind != '해야 하는 것') return null;
-    final a = _startHhMmCtrl.text.trim(), b = _endHhMmCtrl.text.trim();
-    if (!_hhmm.hasMatch(a) || !_hhmm.hasMatch(b)) return null;
-    final s = StudyDateUtils.parseMinutesOfDay(a);
-    final e = StudyDateUtils.parseMinutesOfDay(b);
-    return s == e ? null : (s: s, e: e);
+  /// 일시 입력이 막는 까닭(쓰지 않으면 null)
+  String? get _rangeError => switch (widget.spec.type) {
+    'plan' when _planUsesRange => _range.errorOf(),
+    'record' when !_isUntimedDid => _range.errorOf(
+      noFutureAfterMs: ref.read(appStateProvider).nowEpochMs,
+    ),
+    _ => null,
+  };
+
+  /// 기록이 다른 기록과 겹치면 알림(저장은 됨)
+  String? get _recordWarning {
+    final r = _range.range;
+    if (widget.spec.type != 'record' || _isUntimedDid || r == null) return null;
+    return ref.read(appStateProvider.notifier).recordOverlaps(r)
+        ? '다른 기록과 겹쳐요. 저장은 돼요.'
+        : null;
   }
 
   void _handleExit() {
@@ -611,9 +630,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           title: _titleCtrl.text,
           startDay: _startDay,
           endDay: _endDay,
-          startHhMm: _orDefault(_startHhMmCtrl, _defaultStart),
-          endHhMm: _orDefault(_endHhMmCtrl, _defaultEnd),
-          timeOfDay: _optionalTime,
+          at: _planUsesRange ? _range.range : null,
           connectReviewCycle: _connectReviewCycle,
           total: _kind == '해야 하는 것'
               ? (int.tryParse(_totalCtrl.text.trim()) ?? 0)
@@ -629,9 +646,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           laneId: _laneId!,
           barId: _selectedBarId,
           title: _titleCtrl.text,
-          isUntimedDid: _isUntimedDid,
-          startHhMm: _startHhMmCtrl.text,
-          endHhMm: _endHhMmCtrl.text,
+          at: _isUntimedDid ? null : _range.range,
           amountText: _amountCtrl.text,
         );
         context.showAppSnackBar(
@@ -785,7 +800,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     if (widget.spec.type == 'plan') {
       return CustomInputScaffold(
         title: '계획 입력',
-        saveEnabled: _laneId != null,
+        saveEnabled: _laneId != null && _rangeError == null,
         leadText:
             '${StudyDateUtils.formatMonthDayWeek(_startDay)}부터 시작하는 계획이에요. 영역만 있어도 세울 수 있어요.',
         onExit: _handleExit,
@@ -831,65 +846,75 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _pickDay(isStart: true),
-                    child: Text(
-                      '시작: ${StudyDateUtils.isoFromDayIndex(_startDay)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            // 투두·해야 하는 것: 시각을 정하면 기간 대신 시작·끝 일시
+            if (_kind == '투두' || _kind == '해야 하는 것')
+              SwitchListTile(
+                key: const ValueKey('plan_timed'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  '시각 정하기',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                value: _timed,
+                onChanged: (v) => setState(() => _timed = v),
+              ),
+            if (_planUsesRange)
+              DateTimeRangeFields(
+                controller: _range,
+                keyPrefix: 'plan_range',
+                error: _rangeError,
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _pickDay(isStart: true),
+                      child: Text(
+                        '시작: ${StudyDateUtils.isoFromDayIndex(_startDay)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _pickDay(isStart: false),
-                    child: Text(
-                      '${_kind == '일정식' ? '날짜' : '기한'}: ${StudyDateUtils.isoFromDayIndex(_endDay)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _pickDay(isStart: false),
+                      child: Text(
+                        '기한: ${StudyDateUtils.isoFromDayIndex(_endDay)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            ...[
+                ],
+              ),
+            if (_kind == '시간식') ...[
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: TextField(
-                      key: const ValueKey('plan_start_time'),
-                      controller: _startHhMmCtrl,
+                      key: const ValueKey('plan_hours'),
+                      controller: _hoursCtrl,
                       maxLines: 1,
-                      decoration: InputDecoration(
-                        labelText: switch (_kind) {
-                          '일정식' => '시작 시각 (HH:MM)',
-                          '시간식' => '시간 양',
-                          _ => '시작 시각 (선택)',
-                        },
-                        hintText: _kind == '시간식' ? null : '예: 09:00',
-                        border: const OutlineInputBorder(),
+                      decoration: const InputDecoration(
+                        labelText: '시간 양',
+                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
-                      key: const ValueKey('plan_end_time'),
-                      controller: _endHhMmCtrl,
+                      key: const ValueKey('plan_repeat'),
+                      controller: _repeatCtrl,
                       maxLines: 1,
-                      decoration: InputDecoration(
-                        labelText: switch (_kind) {
-                          '일정식' => '끝 시각 (HH:MM)',
-                          '시간식' => '반복',
-                          _ => '끝 시각 (선택)',
-                        },
-                        hintText: _kind == '시간식' ? null : '예: 10:30',
-                        border: const OutlineInputBorder(),
+                      decoration: const InputDecoration(
+                        labelText: '반복',
+                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -958,7 +983,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           .toList();
       return CustomInputScaffold(
         title: '기록 입력',
-        saveEnabled: _laneId != null,
+        saveEnabled: _laneId != null && _rangeError == null,
         leadText:
             '${StudyDateUtils.formatMonthDayWeek(_startDay)}에 한 일을 남겨요. 시간을 빼면 무시간 "한 일"로 남아요.',
         onExit: _handleExit,
@@ -1029,28 +1054,11 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
             ),
             if (!_isUntimedDid) ...[
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _startHhMmCtrl,
-                      decoration: const InputDecoration(
-                        labelText: '시작 (HH:MM)',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: _endHhMmCtrl,
-                      decoration: const InputDecoration(
-                        labelText: '끝 (HH:MM)',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
+              DateTimeRangeFields(
+                controller: _range,
+                keyPrefix: 'record_range',
+                error: _rangeError,
+                warning: _recordWarning,
               ),
             ],
             const SizedBox(height: 14),
@@ -1152,7 +1160,8 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
 
 /// 위젯 테스트용: 플래너 입력 화면(plan | record | reason | template)을 바로 띄운다.
 @visibleForTesting
-Widget debugPlannerInputScreen(String type, {int? day}) => _PlannerInputScreen(
-  spec: _ActivePlannerInput(type: type, day: day),
-  onClose: () {},
-);
+Widget debugPlannerInputScreen(String type, {int? day, String? kind}) =>
+    _PlannerInputScreen(
+      spec: _ActivePlannerInput(type: type, day: day, defaultKind: kind),
+      onClose: () {},
+    );

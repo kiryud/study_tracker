@@ -193,13 +193,12 @@ void main() {
     test('기간 시간: 플래너 기록 + 측정(등록 여부 상관없이 한 번, 시험 제외)', () {
       final st = _base().copyWith(
         plannerRecords: [
-          PlannerRecord(
+          PlannerRecord.timed(
             id: 'r',
-            day: today,
+            startMs: StudyDateUtils.epochMsAt(today, 600),
+            endMs: StudyDateUtils.epochMsAt(today, 660),
             laneId: 'x',
             title: '',
-            startMin: 600,
-            endMin: 660,
           ),
         ],
         trackerLogs: [
