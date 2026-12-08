@@ -26,7 +26,6 @@ import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/motivation_band.dart';
 import '../../widget/common/nav_icons.dart';
 import '../../widget/common/nav_tab_bar.dart';
-import '../../widget/common/pomodoro_pair_editor.dart';
 import '../../widget/common/preview_frame.dart';
 import '../analysis/analysis_page.dart';
 import '../dashboard/dashboard_page.dart';
@@ -36,6 +35,7 @@ import '../reminder/reminder_page.dart';
 import '../tracker/tracker_page.dart';
 import '../tracker/widgets/tracker_visuals.dart';
 import '../../widget/common/app_text_controller.dart';
+import '../../widget/common/pomodoro_cycle_bars.dart';
 
 /// '이 앱은 이렇게 써요' 페이지 하나: 탭 아이콘·이름, 한 줄, 실제 화면 미리보기
 typedef TourPage = ({MainNavTab tab, String text, Widget Function() preview});
@@ -506,18 +506,14 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
         final f = _focusMin ?? st.defaultFocusMin;
         final b = _breakMin ?? st.defaultBreakMin;
         return [
+          // 한 사이클 가로 막대(휴식 켬·끔, issues_1208b AH). 누를 수 없다.
           preview(
-            PreviewFrame(
-              width: 200,
-              height: 200,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: PomodoroPairPreview(
-                  main: st.pomoPair.main,
-                  sub: st.pomoPair.sub,
-                  size: 176,
-                  mainFraction: f / (f + b),
-                ),
+            IgnorePointer(
+              child: PomodoroCycleBars(
+                focusMin: f,
+                breakMin: b,
+                main: st.pomoPair.main,
+                sub: st.pomoPair.sub,
               ),
             ),
           ),

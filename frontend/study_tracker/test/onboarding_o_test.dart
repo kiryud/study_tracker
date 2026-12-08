@@ -8,7 +8,6 @@ import 'package:study_tracker/core/utils/app_clock.dart';
 import 'package:study_tracker/ui/pages/auth/onboarding_page.dart';
 import 'package:study_tracker/ui/widget/common/help_texts.dart';
 import 'package:study_tracker/ui/widget/common/motivation_band.dart';
-import 'package:study_tracker/ui/widget/common/pomodoro_pair_editor.dart';
 import 'package:study_tracker/ui/widget/common/preview_frame.dart';
 
 import 'helpers/app_harness.dart';
@@ -165,10 +164,10 @@ void main() {
     expect(ignoring, isTrue);
     await _type(t, 'onb_focus', '50');
     await _type(t, 'onb_break', '10');
-    final disc = t.widget<PomodoroPairPreview>(
-      find.byType(PomodoroPairPreview),
-    );
-    expect(disc.mainFraction, closeTo(50 / 60, 1e-9));
+    // 한 사이클 막대: 집중:휴식 = 50:10(issues_1208b AH)
+    final fw = t.getSize(find.byKey(const ValueKey('cycle_focus'))).width;
+    final bw = t.getSize(find.byKey(const ValueKey('cycle_break'))).width;
+    expect(fw / bw, closeTo(5, 0.1));
     expect(find.text(onboardingStepHelp['pomo']!), findsOneWidget);
     await t.tap(_next);
     await AppHarness.settle(t);
