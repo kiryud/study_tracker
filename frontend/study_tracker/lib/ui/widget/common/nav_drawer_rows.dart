@@ -89,7 +89,9 @@ class NavDrawerRow extends StatelessWidget {
             children: [
               SizedBox(
                 width: iconW,
-                child: Center(child: Icon(icon, size: iconSize, color: fg)),
+                child: Center(
+                  child: Icon(icon, size: iconSize, color: fg),
+                ),
               ),
               const SizedBox(width: iconGap),
               Expanded(

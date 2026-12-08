@@ -741,6 +741,19 @@ void main() {
     );
   });
 
+  test('v30 → v31: 대시보드 비교 대상은 비어 있고 저장·불러오기 그대로', () {
+    final j = migrateAppStateJson({'schemaVersion': 30});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j['dashboardCompare'], isEmpty);
+    expect(migrateAppStateJson(Map.of(j)), j);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.dashboardCompare, isEmpty);
+    final back = AppState.initial().mergePersisted(
+      st.copyWith(dashboardCompare: {'w': 'previous'}).toPersistJson(),
+    );
+    expect(back.dashboardCompare, {'w': 'previous'});
+  });
+
   test('v29 → v30: 플래너 보기·보기마다 단위, 고정한 첫 화면 이름 옮김, 저장·불러오기 그대로', () {
     final j = migrateAppStateJson({
       'schemaVersion': 29,

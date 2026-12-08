@@ -187,7 +187,6 @@ void main() {
       expect(planCheckCounts(st, today - 30, today), (planned: 0, done: 0));
       expect(routineHistoryCounts(st.routines, today), (done: 0, total: 0));
       expect(percentOf(0, 0), 0);
-      expect(habitSuggestion(st), isNull);
     });
 
     test('기간 시간: 플래너 기록 + 측정(등록 여부 상관없이 한 번, 시험 제외)', () {
@@ -297,7 +296,7 @@ void main() {
       expect(r.withQty(701, 10).doneOn(701), isFalse);
     });
 
-    test('횟수 계획 제안: 오늘 안 잰 첫 회 단위 계획, 이번 주 세션 수', () {
+    test('노드를 잰 세션 수: 구간이 여럿이어도 세션 하나는 한 번, 기간 밖은 뺌', () {
       PlanBar bar(String id, String lane, {String unit = '회'}) => PlanBar(
         id: id,
         laneId: lane,
@@ -351,9 +350,9 @@ void main() {
           ),
         ],
       );
-      final s = habitSuggestion(st)!;
-      expect(s.bar.id, 'p2');
-      expect(s.weekCount, 2);
+      expect(sessionCountOf(st, 'b', mon, today), 2);
+      expect(sessionCountOf(st, 'a', today, today), 1);
+      expect(sessionCountOf(st, 'q', mon, today), 0);
     });
   });
 }

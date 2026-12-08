@@ -331,19 +331,6 @@ int sessionCountOf(AppState st, String nodeId, int startDay, int endDay) {
   return ids.length;
 }
 
-/// 오늘 할 만한 횟수 계획: 오늘 걸쳐 있는 '회' 단위 계획 중 오늘 아직
-/// 재지 않은 첫 계획과 이번 주 잰 횟수. 없으면 null.
-({PlanBar bar, int weekCount})? habitSuggestion(AppState st) {
-  final today = st.todayIndex;
-  final weekStart = st.weekStartOf(today);
-  for (final b in st.bars) {
-    if (b.unit != '회' || b.startDay > today || b.endDay < today) continue;
-    if (sessionCountOf(st, b.laneId, today, today) > 0) continue;
-    return (bar: b, weekCount: sessionCountOf(st, b.laneId, weekStart, today));
-  }
-  return null;
-}
-
 /// 회고 근거를 지금 데이터로 다시 계산(조건이 없으면 null)
 ({int planned, int done, int minutes})? retroNow(AppState st, RetroUnit u) {
   final c = u.condition;

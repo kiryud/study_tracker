@@ -239,12 +239,31 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     );
   }
 
+  /// 대시보드 '내 영역' 위젯에서 온 계획 입력 요청을 받아 연다(issues_1208 S-3)
+  void _takePlanRequest() {
+    if (!mounted) return;
+    final st = ref.read(appStateProvider);
+    if (st.plannerRequest case PlanInputRequest(:final laneId)) {
+      ref.read(appStateProvider.notifier).clearPlannerRequest();
+      setState(
+        () => _activeInput = _ActivePlannerInput(
+          type: 'plan',
+          day: st.todayIndex,
+          laneId: laneId,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     if (st.pendingReasonCheckId != null && !PreviewScope.of(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _takeReasonRequest());
+    }
+    if (st.plannerRequest is PlanInputRequest && !PreviewScope.of(context)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takePlanRequest());
     }
 
     if (_activeInput != null) {

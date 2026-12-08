@@ -333,3 +333,16 @@ enum ReviewItemStatus {
   static ReviewItemStatus fromKey(String? k) => ReviewItemStatus.values
       .firstWhere((e) => e.key == k, orElse: () => .inProgress);
 }
+
+/// 대시보드 분석 위젯의 비교 대상(issues_1208 S-4)
+enum DashCompare {
+  none('none', '비교 안 함'),
+  previous('previous', '지난 기간 대비');
+
+  const DashCompare(this.key, this.label);
+  final String key;
+  final String label;
+
+  static DashCompare fromKey(String? key) =>
+      values.firstWhere((v) => v.key == key, orElse: () => none);
+}

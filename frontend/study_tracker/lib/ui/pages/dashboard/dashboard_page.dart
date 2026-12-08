@@ -18,7 +18,7 @@ import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
-import '../../widget/common/tracker_block_message.dart';
+import 'dashboard_more_widgets.dart';
 import 'today_study_levels.dart';
 import '../../../core/utils/app_clock.dart';
 
@@ -65,8 +65,8 @@ const Map<String, DashboardCatalogItem> dashboardWidgetCatalog = {
   'week': DashboardCatalogItem(
     id: 'week',
     name: '일주일 기록',
-    pageKey: .planner,
-    pageLabel: '플래너',
+    pageKey: .analysis,
+    pageLabel: '분석',
     spanColumns: 2,
     hasPeriodOption: true,
   ),
@@ -111,6 +111,45 @@ const Map<String, DashboardCatalogItem> dashboardWidgetCatalog = {
     pageKey: .analysis,
     pageLabel: '분석',
     spanColumns: 1,
+    hasPeriodOption: true,
+  ),
+  // issues_1208 S-2~S-4
+  'todo': DashboardCatalogItem(
+    id: 'todo',
+    name: '오늘의 투두',
+    pageKey: .reminder,
+    pageLabel: '리마인더',
+    spanColumns: 1,
+  ),
+  'areas': DashboardCatalogItem(
+    id: 'areas',
+    name: '내 영역',
+    pageKey: .planner,
+    pageLabel: '플래너',
+    spanColumns: 2,
+  ),
+  'a_time': DashboardCatalogItem(
+    id: 'a_time',
+    name: '공부 시간',
+    pageKey: .analysis,
+    pageLabel: '분석',
+    spanColumns: 1,
+    hasPeriodOption: true,
+  ),
+  'a_plan': DashboardCatalogItem(
+    id: 'a_plan',
+    name: '계획 대비',
+    pageKey: .analysis,
+    pageLabel: '분석',
+    spanColumns: 1,
+    hasPeriodOption: true,
+  ),
+  'a_area': DashboardCatalogItem(
+    id: 'a_area',
+    name: '영역별 시간',
+    pageKey: .analysis,
+    pageLabel: '분석',
+    spanColumns: 2,
     hasPeriodOption: true,
   ),
 };
@@ -269,9 +308,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     }
     return rows;
   }
-
-  /// 그날 공부 시간(분): 통계와 같은 계산(겹치는 시간은 한 번)
-  int _dayMinutes(AppState st, int day) => totalMinutes(st, day, day).round();
 
   Widget _buildWidgetCard(BuildContext context, String id, AppState st) {
     final c = context.colors;
@@ -451,124 +487,49 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   b.endDay >= st.todayIndex &&
                   st.shownOn(b.laneId, st.todayIndex),
             )
-            .take(2)
             .toList();
-        final habit = habitSuggestion(st);
-        final habitName = habit == null ? '' : st.nodeLabel(habit.bar.laneId);
-        body = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // 목록이 위젯 높이를 다 쓴다(넘치는 줄은 잘려 숨음)
+        body = ClippedColumn(
           children: [
-            Expanded(
-              child: ClippedColumn(
-                children: [
-                  for (final b in todayBars)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: AppColors.parseHex(
-                                st.laneById(b.laneId)?.colorHex ?? '#3150D0',
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              b.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: c.ink),
-                            ),
-                          ),
-                        ],
+            for (final b in todayBars)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: AppColors.parseHex(
+                          st.laneById(b.laneId)?.colorHex ?? '#3150D0',
+                        ),
+                        shape: BoxShape.circle,
                       ),
                     ),
-                ],
-              ),
-            ),
-            if (habit != null)
-              InkWell(
-                key: const ValueKey('dash_habit_suggest'),
-                borderRadius: BorderRadius.circular(10),
-                onTap: () {
-                  final block = notifier.startSuggestedHabitTimer(
-                    laneId: habit.bar.laneId,
-                    barId: habit.bar.id,
-                  );
-                  if (block != null) {
-                    context.showTrackerBlocked(block);
-                    return;
-                  }
-                  context.showAppSnackBar("'$habitName' 측정을 시작했어요.");
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: c.pri,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '이번 주 ${habit.weekCount}회 했어요. 오늘 $habitName 하실래요?',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.25,
-                      color: c.onPri,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        b.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: c.ink),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
           ],
         );
       case 'week':
         final per = st.dashboardPeriods['week'] ?? 'week';
-        final List<int> days;
-        if (per == 'month') {
-          days = List.generate(
-            30,
-            (k) => st.todayIndex - 29 + k + _weekWidgetOffset * 30,
-          );
-        } else if (per == '7d') {
-          days = List.generate(
-            7,
-            (k) => st.todayIndex - 6 + k + _weekWidgetOffset * 7,
-          );
-        } else {
-          final first = st.weekStartOf(st.todayIndex) + _weekWidgetOffset * 7;
-          days = List.generate(7, (k) => first + k);
-        }
-        final tot = days
-            .where((d) => d <= st.todayIndex)
-            .fold<int>(0, (a, d) => a + _dayMinutes(st, d));
-        final isPast = days.last < st.todayIndex;
-
-        onTap = () {
-          if (isPast) {
-            notifier.selectMainTab(.analysis);
-          } else {
-            notifier.navigateTo(mainTab: .planner, plannerSub: .planner);
-          }
-        };
-
-        final titleLabel = per == 'month'
-            ? '최근 한 달'
-            : per == '7d'
-            ? '최근 7일'
-            : _weekWidgetOffset == 0
-            ? '이번 주'
-            : _weekWidgetOffset == -1
-            ? '지난주'
-            : '${-_weekWidgetOffset}주 전';
+        // 기간은 분석과 같은 기간(달은 달력 달), 화살표로 앞 기간들
+        final span = dashSpan(st, per, _weekWidgetOffset);
+        final days = [for (var d = span.s; d <= span.e; d++) d];
+        final tot = dashSpanMinutes(st, span);
+        final compare = DashCompare.fromKey(st.dashboardCompare['week']);
+        final prev = dashSpan(st, per, _weekWidgetOffset - 1);
+        // 분석 소속(issues_1208 S-1): 누르면 분석으로(위젯 기본 동작)
+        final titleLabel = span.label;
 
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -582,7 +543,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ),
                 Flexible(
                   child: Text(
-                    '$titleLabel · ${tot ~/ 60}시간 ${tot % 60}분',
+                    '$titleLabel · ${StudyDateUtils.formatDurationMinutes(tot)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: c.ink),
@@ -610,7 +571,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ),
             const SizedBox(height: 4),
             Text(
-              isPast ? '지난 기간 · 누르면 분석으로' : '지금 기간 · 누르면 플래너로',
+              compare == .previous
+                  ? compareLine(
+                      prev,
+                      signedDuration(tot - dashSpanMinutes(st, prev)),
+                    )
+                  : '누르면 분석으로',
+              key: const ValueKey('dash_week_bottom'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: c.mute),
@@ -830,19 +797,28 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ),
           ],
         );
+      case 'todo':
+        onTap = () =>
+            notifier.navigateTo(mainTab: .reminder, reminderBranch: .todo);
+        body = const DashTodoBody();
+      case 'areas':
+        onTap = () =>
+            notifier.navigateTo(mainTab: .planner, plannerSub: .areas);
+        body = const DashAreasBody();
+      case 'a_time':
+        body = DashStudyTimeBody(id: id);
+      case 'a_plan':
+        body = DashPlanRateBody(id: id);
+      case 'a_area':
+        body = DashAreaTimeBody(id: id);
       case 'stat':
-      default:
         final per = st.dashboardPeriods['stat'] ?? 'week';
-        // 지난주(월~일) 또는 지난달
-        final ({int s, int e}) span;
-        if (per == 'month') {
-          span = monthOf(monthOf(st.todayIndex).s - 1);
-        } else {
-          final mon = st.weekStartOf(st.todayIndex) - 7;
-          span = (s: mon, e: mon + 6);
-        }
-        final spanMins = totalMinutes(st, span.s, span.e);
+        // 지난 기간(지난주·지난달·그 전 7일)
+        final span = dashSpan(st, per, -1);
+        final spanMins = dashSpanMinutes(st, span);
         final spanChecks = planCheckCounts(st, span.s, span.e);
+        final compare = DashCompare.fromKey(st.dashboardCompare['stat']);
+        final prev = dashSpan(st, per, -2);
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -850,7 +826,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               child: ClippedColumn(
                 children: [
                   Text(
-                    '${per == 'month' ? '지난달' : '지난주'} ${StudyDateUtils.formatDurationMinutes(spanMins)}',
+                    '${span.label} ${StudyDateUtils.formatDurationMinutes(spanMins)}',
                     key: const ValueKey('dash_stat_time'),
                     style: TextStyle(
                       fontSize: 15,
@@ -867,6 +843,17 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: c.mute),
                   ),
+                  if (compare == .previous)
+                    Text(
+                      compareLine(
+                        prev,
+                        signedDuration(spanMins - dashSpanMinutes(st, prev)),
+                      ),
+                      key: const ValueKey('dash_stat_compare'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: c.priText),
+                    ),
                 ],
               ),
             ),
@@ -878,6 +865,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ),
           ],
         );
+      default:
+        throw ArgumentError.value(id, 'id', '카탈로그에 없는 위젯');
     }
 
     return Material(
@@ -990,6 +979,7 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                   final id = placed[idx];
                   final item = dashboardWidgetCatalog[id]!;
                   final curPer = st.dashboardPeriods[id] ?? 'week';
+                  final curCmp = DashCompare.fromKey(st.dashboardCompare[id]);
                   return Container(
                     key: ValueKey(id),
                     decoration: BoxDecoration(
@@ -997,56 +987,98 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
                       border: Border(bottom: BorderSide(color: c.line)),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(LucideIcons.gripVertical, size: 18, color: c.mute),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.name,
-                                style: TextStyle(fontSize: 14, color: c.ink),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Icon(
+                              LucideIcons.gripVertical,
+                              size: 18,
+                              color: c.mute,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.name,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: c.ink,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    '${item.pageLabel} · ${item.spanColumns == 2 ? '2×1' : '1×1'}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: c.mute,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${item.pageLabel} · ${item.spanColumns == 2 ? '2×1' : '1×1'}',
-                                style: TextStyle(fontSize: 12, color: c.mute),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
+                            ),
+                            IconButton(
+                              tooltip: '${item.name} 빼기',
+                              icon: const Icon(LucideIcons.x, size: 18),
+                              onPressed: () {
+                                notifier.setDashboardWidgets(
+                                  placed.where((z) => z != id).toList(),
+                                );
+                              },
+                            ),
+                          ],
                         ),
+                        // 기간형(분석) 위젯: 기간과 비교 대상(issues_1208 S-4)
                         if (item.hasPeriodOption)
                           Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: SegmentedButton<String>(
-                              showSelectedIcon: false,
-                              style: const ButtonStyle(
-                                visualDensity: VisualDensity.compact,
-                              ),
-                              segments: const [
-                                ButtonSegment(value: '7d', label: Text('7일')),
-                                ButtonSegment(value: 'week', label: Text('주')),
-                                ButtonSegment(value: 'month', label: Text('월')),
+                            padding: const EdgeInsets.only(left: 26),
+                            child: ChipRow(
+                              key: ValueKey('dash_period_row_$id'),
+                              spacing: 6,
+                              children: [
+                                for (final (k, label) in const [
+                                  ('7d', '7일'),
+                                  ('week', '주'),
+                                  ('month', '월'),
+                                ])
+                                  ChoiceChip(
+                                    key: ValueKey('dash_period_${id}_$k'),
+                                    visualDensity: VisualDensity.compact,
+                                    label: Text(label, maxLines: 1),
+                                    selected: curPer == k,
+                                    onSelected: (_) => notifier
+                                        .setDashboardWidgetPeriod(id, k),
+                                  ),
                               ],
-                              selected: {curPer},
-                              onSelectionChanged: (s) => notifier
-                                  .setDashboardWidgetPeriod(id, s.first),
                             ),
                           ),
-                        IconButton(
-                          tooltip: '${item.name} 빼기',
-                          icon: const Icon(LucideIcons.x, size: 18),
-                          onPressed: () {
-                            notifier.setDashboardWidgets(
-                              placed.where((z) => z != id).toList(),
-                            );
-                          },
-                        ),
+                        if (item.hasPeriodOption)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 26, top: 2),
+                            child: ChipRow(
+                              key: ValueKey('dash_compare_row_$id'),
+                              spacing: 6,
+                              children: [
+                                for (final cmp in DashCompare.values)
+                                  ChoiceChip(
+                                    key: ValueKey(
+                                      'dash_compare_${id}_${cmp.key}',
+                                    ),
+                                    visualDensity: VisualDensity.compact,
+                                    label: Text(cmp.label, maxLines: 1),
+                                    selected: curCmp == cmp,
+                                    onSelected: (_) => notifier
+                                        .setDashboardWidgetCompare(id, cmp),
+                                  ),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   );

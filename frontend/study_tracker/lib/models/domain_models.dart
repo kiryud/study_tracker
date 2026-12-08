@@ -2034,3 +2034,26 @@ class UserAccount {
     syncedFingerprint: j['syncedFingerprint'] as String?,
   );
 }
+
+/// 대시보드 위젯이 플래너에 보내는 일회성 요청(issues_1208 S-3).
+/// 받는 화면(플래너 계획 입력, 영역 관리)이 열고 바로 비운다.
+sealed class PlannerRequest {
+  const PlannerRequest();
+}
+
+/// 계획 입력을 [laneId] 노드로 연다
+final class PlanInputRequest extends PlannerRequest {
+  const PlanInputRequest(this.laneId);
+  final String laneId;
+}
+
+/// 영역 관리 목표 그래프에서 [areaId] 영역을 보인다
+final class AreaFocusRequest extends PlannerRequest {
+  const AreaFocusRequest(this.areaId);
+  final String areaId;
+}
+
+/// 영역 관리 구조 편집에서 새 영역 이름 칸을 연다
+final class AreaAddRequest extends PlannerRequest {
+  const AreaAddRequest();
+}

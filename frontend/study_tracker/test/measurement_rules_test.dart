@@ -160,34 +160,15 @@ void main() {
   });
 
   group('측정 중 다른 측정 시작 막힘', () {
-    testWidgets('일반 타이머 측정 중: 시험·습관 바로 시작 막힘, 측정 그대로', (t) async {
+    testWidgets('일반 타이머 측정 중: 시험 시작 막힘, 측정 그대로', (t) async {
       final (n, st) = await _launch(t);
       await _startOn(t, TrackerSubTab.pomo);
       final run = st().activeRun!;
-      final bar = st().bars.first;
 
       expect(n.startExam(st().selectedExamTemplate!), TrackerBlock.measuring);
-      expect(
-        n.startSuggestedHabitTimer(laneId: bar.laneId, barId: bar.id),
-        TrackerBlock.measuring,
-      );
       expect(st().activeExamRun, isNull);
       expect(st().activeRun!.startMs, run.startMs);
       expect(st().activeRun!.kind, TimerKind.pomo);
-      await _teardown(t);
-    });
-
-    testWidgets('시험 측정 중: 습관 바로 시작 막힘, 시험 그대로', (t) async {
-      final (n, st) = await _launch(t, sub: TrackerSubTab.exam);
-      await _startOn(t, TrackerSubTab.exam);
-      final ex = st().activeExamRun!;
-      final bar = st().bars.first;
-      expect(
-        n.startSuggestedHabitTimer(laneId: bar.laneId, barId: bar.id),
-        TrackerBlock.measuring,
-      );
-      expect(st().activeRun, isNull);
-      expect(st().activeExamRun!.toJson(), ex.toJson());
       await _teardown(t);
     });
 

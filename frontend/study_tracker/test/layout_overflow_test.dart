@@ -19,6 +19,7 @@ import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/ui/pages/dashboard/dashboard_page.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/core/utils/app_clock.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
@@ -51,6 +52,8 @@ const landscapeScenarios = [
   '트래커/스톱워치',
   '트래커/스톱워치 구간',
   '대시보드',
+  '대시보드/모든 위젯',
+  '대시보드/모든 위젯',
   '트래커/기록',
   '트래커/기록 노드별 합계',
   '트래커/시험',
@@ -755,6 +758,30 @@ final scenarios = <Scenario>[
     await _settle(t);
     appRouter.push(AppPage.onboarding.path);
   }),
+  // issues_1208 S: 카탈로그 위젯 전부, 기간형은 지난 기간 비교까지
+  Scenario('대시보드/모든 위젯', (t, n) async {
+    n.setDashboardWidgets(dashboardWidgetCatalog.keys.toList());
+    for (final item in dashboardWidgetCatalog.values) {
+      if (item.hasPeriodOption) {
+        n.setDashboardWidgetCompare(item.id, DashCompare.previous);
+      }
+    }
+    n.selectMainTab(.dash);
+  }),
+  Scenario('대시보드/모든 위젯 월', (t, n) async {
+    n.setDashboardWidgets(dashboardWidgetCatalog.keys.toList());
+    for (final item in dashboardWidgetCatalog.values) {
+      if (item.hasPeriodOption) {
+        n.setDashboardWidgetPeriod(item.id, 'month');
+        n.setDashboardWidgetCompare(item.id, DashCompare.previous);
+      }
+    }
+    n.selectMainTab(.dash);
+  }),
+  Scenario('페이지/대시보드 설정 모든 위젯', (t, n) async {
+    n.setDashboardWidgets(dashboardWidgetCatalog.keys.toList());
+    appRouter.push(AppPage.dashboardSettings.path);
+  }),
   Scenario('대시보드/긴 3줄 동기부여 문구', (t, n) async {
     n.updateMotivationBand(visible: true, quote: longQuote);
   }),
@@ -963,6 +990,7 @@ const emptyScenarios = {
   '온보딩/다음 10',
   '온보딩/첫 영역 하위 노드',
   '대시보드',
+  '대시보드/모든 위젯',
   '페이지/플래너 디자인 설정',
   '트래커/포모도로',
   '트래커/카운트다운',

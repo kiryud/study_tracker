@@ -534,15 +534,6 @@ void main() {
     expect(back.laps, log.laps);
     await _teardown(t);
   });
-
-  testWidgets('추천 습관 바로 시작은 스톱워치 칸', (t) async {
-    final (n, st) = await _launch(t);
-    final lane = st().lanes.first;
-    n.startSuggestedHabitTimer(laneId: lane.id, barId: 'b2');
-    expect(st().trackerSubTab, TrackerSubTab.stopwatch);
-    expect(st().activeRun!.kind, TimerKind.stopwatch);
-    await _teardown(t);
-  });
 }
 
 typedef TimerComputedViewLike = ({

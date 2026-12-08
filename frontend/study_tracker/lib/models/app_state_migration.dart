@@ -40,6 +40,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 28) j = _v27ToV28(j);
   if (version < 29) j = _v28ToV29(j);
   if (version < 30) j = _v29ToV30(j);
+  if (version < 31) j = _v30ToV31(j);
+  return j;
+}
+
+/// 30 → 31: 대시보드 분석 위젯의 비교 대상(issues_1208 S-4). 고른 적이
+/// 없으니 모두 비교 안 함.
+Map<String, dynamic> _v30ToV31(Map<String, dynamic> j) {
+  j['dashboardCompare'] ??= <String, String>{};
+  j['schemaVersion'] = 31;
   return j;
 }
 

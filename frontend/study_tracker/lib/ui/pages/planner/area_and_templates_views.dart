@@ -43,9 +43,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   final _addCtrl = TextEditingController();
 
   final _addFocus = FocusNode();
+  final _treeScroll = ScrollController();
 
   @override
   void dispose() {
+    _treeScroll.dispose();
     _explainCtrl.dispose();
     _addCtrl.dispose();
     _addFocus.dispose();
@@ -60,10 +62,53 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     return parts.map((p) => '› $p').join(' ');
   }
 
+  /// 대시보드 '내 영역' 위젯에서 온 요청: 그 영역 그래프를 보이거나
+  /// 구조 편집의 새 영역 칸을 연다(issues_1208 S-3).
+  void _takeRequest() {
+    if (!mounted) return;
+    final notifier = ref.read(appStateProvider.notifier);
+    final req = ref.read(appStateProvider).plannerRequest;
+    switch (req) {
+      case AreaFocusRequest():
+        notifier.clearPlannerRequest();
+        setState(() {
+          _mode = 'graph';
+          _zoomedNodeId = null;
+          _selectedNodeOrGateId = null;
+        });
+      case AreaAddRequest():
+        notifier.clearPlannerRequest();
+        setState(() {
+          _mode = 'tree';
+          _selectedNodeOrGateId = null;
+        });
+        _startAdd(null);
+        _revealAddRow();
+      case PlanInputRequest() || null:
+        break;
+    }
+  }
+
+  /// 새 영역 칸은 구조 편집 맨 끝이라 목록 끝까지 내려 그 칸을 만들고 적게
+  /// 한다(목록은 보이는 줄만 만든다).
+  Future<void> _revealAddRow() async {
+    for (var i = 0; i < 5 && mounted; i++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!_treeScroll.hasClients) continue;
+      final p = _treeScroll.position;
+      if (p.pixels >= p.maxScrollExtent) break;
+      _treeScroll.jumpTo(p.maxScrollExtent);
+    }
+    if (mounted) _addFocus.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
+    if (st.plannerRequest case AreaFocusRequest() || AreaAddRequest()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest());
+    }
 
     // 노드 상세는 모든 크기에서 본문 자리에 열고 '그래프로 돌아가기'로 닫는다
     // (오른쪽에 늘 붙어 있던 상세 영역은 issues_1208 C로 삭제).
@@ -513,6 +558,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
 
     return ListView(
       key: const ValueKey('tree_list'),
+      controller: _treeScroll,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 56),
       children: [
         Row(

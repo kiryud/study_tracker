@@ -33,11 +33,13 @@ class AppState {
     this.examTemplateId = '',
     required this.settingsAnchor,
     this.pendingReasonCheckId,
+    this.plannerRequest,
     // 대시보드 설정
     required this.showMotivationBand,
     required this.motivationQuote,
     required this.dashboardWidgets,
     required this.dashboardPeriods,
+    required this.dashboardCompare,
     // 플래너 상태 및 설정
     required this.weekStartDay,
     required this.dayStartTime,
@@ -173,7 +175,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 30;
+  static const schemaVersion = 31;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -213,10 +215,17 @@ class AppState {
   /// 저장하지 않고, 플래너가 받으면 바로 비운다.
   final String? pendingReasonCheckId;
 
+  /// 플래너(계획 입력·영역 관리)에 무엇을 열어 달라는 일회성 요청(대시보드
+  /// 위젯에서). 저장하지 않고, 받는 화면이 바로 비운다.
+  final PlannerRequest? plannerRequest;
+
   final bool showMotivationBand;
   final String motivationQuote;
   final List<String> dashboardWidgets;
   final Map<String, String> dashboardPeriods;
+
+  /// 분석 위젯마다 비교 대상(위젯 id → [DashCompare] 키). 없으면 비교 안 함.
+  final Map<String, String> dashboardCompare;
 
   /// 주 시작 요일(0=월 … 6=일)
   final int weekStartDay;
@@ -563,6 +572,7 @@ class AppState {
         'stat',
       ],
       dashboardPeriods: const {'week': 'week', 'stat': 'week'},
+      dashboardCompare: const {},
       weekStartDay: 0,
       dayStartTime: dayStart,
       pushReviewEnabled: true,
@@ -716,10 +726,13 @@ class AppState {
     bool clearSettingsAnchor = false,
     String? pendingReasonCheckId,
     bool clearPendingReasonCheckId = false,
+    PlannerRequest? plannerRequest,
+    bool clearPlannerRequest = false,
     bool? showMotivationBand,
     String? motivationQuote,
     List<String>? dashboardWidgets,
     Map<String, String>? dashboardPeriods,
+    Map<String, String>? dashboardCompare,
     int? weekStartDay,
     String? dayStartTime,
     List<DayStartSpan>? pastDayStarts,
@@ -825,10 +838,14 @@ class AppState {
       pendingReasonCheckId: clearPendingReasonCheckId
           ? null
           : (pendingReasonCheckId ?? this.pendingReasonCheckId),
+      plannerRequest: clearPlannerRequest
+          ? null
+          : (plannerRequest ?? this.plannerRequest),
       showMotivationBand: showMotivationBand ?? this.showMotivationBand,
       motivationQuote: motivationQuote ?? this.motivationQuote,
       dashboardWidgets: dashboardWidgets ?? this.dashboardWidgets,
       dashboardPeriods: dashboardPeriods ?? this.dashboardPeriods,
+      dashboardCompare: dashboardCompare ?? this.dashboardCompare,
       weekStartDay: weekStartDay ?? this.weekStartDay,
       dayStartTime: dayStartTime ?? this.dayStartTime,
       pastDayStarts: pastDayStarts ?? this.pastDayStarts,
@@ -932,6 +949,7 @@ class AppState {
     'motivationQuote': motivationQuote,
     'dashboardWidgets': dashboardWidgets,
     'dashboardPeriods': dashboardPeriods,
+    'dashboardCompare': dashboardCompare,
     'weekStartDay': weekStartDay,
     'dayStartTime': dayStartTime,
     'pastDayStarts': [for (final s in pastDayStarts) s.toJson()],
@@ -1046,6 +1064,11 @@ class AppState {
             (k, v) => MapEntry(k, v as String),
           ) ??
           dashboardPeriods,
+      dashboardCompare:
+          (j['dashboardCompare'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v as String),
+          ) ??
+          dashboardCompare,
       weekStartDay: (j['weekStartDay'] as int?) ?? weekStartDay,
       dayStartTime: dayStarts.dayStartTime,
       pastDayStarts: dayStarts.pastDayStarts,

@@ -725,21 +725,33 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  /// 대시보드 추천 습관 바로 시작(스톱워치). 측정 중이면 막고 이유를 돌려준다.
-  TrackerBlock? startSuggestedHabitTimer({
-    required String laneId,
-    required String barId,
-  }) {
-    final block = state.startBlock;
-    if (block != null) return block;
+  void setDashboardWidgetCompare(String widgetId, DashCompare compare) {
     state = state.copyWith(
-      mainTab: .tracker,
-      trackerSubTab: .stopwatch,
-      trackerTarget: TrackerTarget(nodeId: laneId, barId: barId),
+      dashboardCompare: {...state.dashboardCompare, widgetId: compare.key},
     );
-    _beginRun(.stopwatch);
     _persist();
+  }
+
+  /// 플래너로 옮기며 [request]를 연다(계획 입력은 플래너 칸, 영역 요청은
+  /// 영역 관리 칸). 메인 탭이 막히면 그대로 두고 이유를 돌려준다.
+  LeaveBlock? requestPlanner(PlannerRequest request) {
+    final block = navigateTo(
+      mainTab: .planner,
+      plannerSub: switch (request) {
+        PlanInputRequest() => .planner,
+        AreaFocusRequest() || AreaAddRequest() => .areas,
+      },
+    );
+    if (block != null) return block;
+    if (request case AreaFocusRequest(:final areaId)) setGoalGraphArea(areaId);
+    state = state.copyWith(plannerRequest: request);
     return null;
+  }
+
+  /// 받은 플래너 요청을 비운다
+  void clearPlannerRequest() {
+    if (state.plannerRequest == null) return;
+    state = state.copyWith(clearPlannerRequest: true);
   }
 
   // ──────────────────── 노드 · 영역 관리 · 타이머 값 상속 ────────────────────
