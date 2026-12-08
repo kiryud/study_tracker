@@ -34,6 +34,7 @@ class AppState {
     required this.settingsAnchor,
     this.pendingReasonCheckId,
     this.plannerRequest,
+    this.trackerLogFocusDay,
     // 대시보드 설정
     required this.showMotivationBand,
     required this.motivationQuote,
@@ -218,6 +219,10 @@ class AppState {
   /// 플래너(계획 입력·영역 관리)에 무엇을 열어 달라는 일회성 요청(대시보드
   /// 위젯에서). 저장하지 않고, 받는 화면이 바로 비운다.
   final PlannerRequest? plannerRequest;
+
+  /// 트래커 기록 칸에서 이 하루(하루 번호)의 목록을 보여 달라는 일회성
+  /// 요청(대시보드 '오늘 공부 시간'). 저장하지 않고, 기록 칸이 바로 비운다.
+  final int? trackerLogFocusDay;
 
   final bool showMotivationBand;
   final String motivationQuote;
@@ -783,6 +788,8 @@ class AppState {
     bool clearPendingReasonCheckId = false,
     PlannerRequest? plannerRequest,
     bool clearPlannerRequest = false,
+    int? trackerLogFocusDay,
+    bool clearTrackerLogFocusDay = false,
     bool? showMotivationBand,
     String? motivationQuote,
     List<String>? dashboardWidgets,
@@ -896,6 +903,9 @@ class AppState {
       plannerRequest: clearPlannerRequest
           ? null
           : (plannerRequest ?? this.plannerRequest),
+      trackerLogFocusDay: clearTrackerLogFocusDay
+          ? null
+          : (trackerLogFocusDay ?? this.trackerLogFocusDay),
       showMotivationBand: showMotivationBand ?? this.showMotivationBand,
       motivationQuote: motivationQuote ?? this.motivationQuote,
       dashboardWidgets: dashboardWidgets ?? this.dashboardWidgets,

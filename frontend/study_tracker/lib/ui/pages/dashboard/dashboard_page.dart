@@ -18,6 +18,7 @@ import '../../../models/app_stats.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/chip_row.dart';
+import '../../widget/common/tracker_block_message.dart';
 import 'dashboard_more_widgets.dart';
 import 'today_study_levels.dart';
 import '../../../core/utils/app_clock.dart';
@@ -321,6 +322,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
     switch (id) {
       case 'study':
+        // 누르면 트래커 기록의 오늘(하루 시작 시각 기준) 목록으로(AU)
+        onTap = () {
+          final block = notifier.openTrackerLogDay(st.todayIndex);
+          if (block != null) context.showLeaveBlocked(block);
+        };
         // 오늘 창 안에서 덮는 시간(겹치면 한 번, 측정 중인 구간 포함)
         final mins = totalMinutes(
           st,
@@ -588,8 +594,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         );
       case 'check':
         final openChecks = st.checks.where((x) => x.isOpen).toList();
-        onTap = () =>
-            notifier.navigateTo(mainTab: .planner, plannerSub: .planner);
+        // 누르면 확인 필요 목록(특이사항 목록의 '처리할 것')으로(AU)
+        onTap = () => context.push(AppPage.specialList.path);
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

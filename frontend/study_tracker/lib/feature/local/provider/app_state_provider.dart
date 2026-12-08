@@ -761,6 +761,24 @@ class AppStateNotifier extends Notifier<AppState> {
     return null;
   }
 
+  /// 트래커 기록 칸으로 옮겨 하루 [day]의 기록 목록을 보인다(대시보드 '오늘
+  /// 공부 시간', issues_1208b AU). 메인 탭이 막히면 그대로 두고 이유를
+  /// 돌려준다. 측정 중이라 기록 칸으로 못 가면 요청을 두지 않는다.
+  LeaveBlock? openTrackerLogDay(int day) {
+    final block = navigateTo(mainTab: .tracker, trackerSub: .log);
+    if (block != null) return block;
+    if (state.trackerSubTab == .log) {
+      state = state.copyWith(trackerLogFocusDay: day);
+    }
+    return null;
+  }
+
+  /// 받은 트래커 기록 하루 요청을 비운다
+  void clearTrackerLogFocus() {
+    if (state.trackerLogFocusDay == null) return;
+    state = state.copyWith(clearTrackerLogFocusDay: true);
+  }
+
   /// 받은 플래너 요청을 비운다
   void clearPlannerRequest() {
     if (state.plannerRequest == null) return;

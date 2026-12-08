@@ -2183,6 +2183,41 @@ class _TrackerLogView extends ConsumerStatefulWidget {
 class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
   String _view = 'time'; // 'time' | 'node'
   String _sort = 'new'; // 'new' | 'old' | 'len'
+  final _listCtrl = ScrollController();
+
+  @override
+  void dispose() {
+    _listCtrl.dispose();
+    super.dispose();
+  }
+
+  /// 하루 요청(대시보드 '오늘 공부 시간')을 받으면 시간순·최근 순으로 두고
+  /// 그날 묶음을 맨 위로 보인다.
+  void _focusDayIfAsked(AppState st) {
+    final day = st.trackerLogFocusDay;
+    if (day == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final n = ref.read(appStateProvider.notifier);
+      if (ref.read(appStateProvider).trackerLogFocusDay != day) return;
+      n.clearTrackerLogFocus();
+      setState(() {
+        _view = 'time';
+        _sort = 'new';
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (_listCtrl.hasClients) _listCtrl.jumpTo(0);
+        final head = _dayKey(day).currentContext;
+        if (head != null) Scrollable.ensureVisible(head);
+      });
+    });
+  }
+
+  /// 하루 묶음 머리 줄 키(하루 번호마다 하나)
+  final _dayKeys = <int, GlobalKey>{};
+  GlobalKey _dayKey(int day) =>
+      _dayKeys.putIfAbsent(day, () => GlobalKey(debugLabel: 'log_day_$day'));
 
   /// 앱이 죽은 측정을 남긴 뒤 켜지면 그 기록의 고치기 창을 바로 연다.
   /// 닫으면 대시보드로.
@@ -2219,7 +2254,10 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     // 미리보기(나에게 맞추기) 안에서는 창을 열지 않는다
-    if (!PreviewScope.of(context)) _openCrashFixIfAny(st);
+    if (!PreviewScope.of(context)) {
+      _openCrashFixIfAny(st);
+      _focusDayIfAsked(st);
+    }
 
     // 한 번 측정(세션) 단위로 묶어 정렬. 세션 안 구간은 시간순.
     final bySession = <String, List<TrackerLogEntry>>{};
@@ -2342,23 +2380,25 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     List<List<TrackerLogEntry>> sorted,
     AppStateNotifier notifier,
   ) {
-    final grouped = <String, List<List<TrackerLogEntry>>>{};
+    // 하루 묶음은 하루 시작 시각 기준(새벽 기록은 전날)
+    final grouped = <int, List<List<TrackerLogEntry>>>{};
     for (final ses in sorted) {
-      final k = StudyDateUtils.formatYmdWeekFromEpochMs(ses.first.startMs);
-      grouped.putIfAbsent(k, () => []).add(ses);
+      grouped.putIfAbsent(st.dayOf(ses.first.startMs), () => []).add(ses);
     }
 
     return ListView(
+      controller: _listCtrl,
       padding: const EdgeInsets.only(bottom: 48),
       children: [
         for (final entry in grouped.entries) ...[
           Padding(
+            key: _dayKey(entry.key),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  entry.key,
+                  StudyDateUtils.formatMonthDayWeek(entry.key),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
