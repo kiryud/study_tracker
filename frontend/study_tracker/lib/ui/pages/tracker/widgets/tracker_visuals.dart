@@ -34,7 +34,7 @@ class PomodoroDiscWidget extends StatefulWidget {
   final Color? darkSurfaceOverride;
 
   /// true면 눈금(과 그 자리의 별) 바깥 끝이 칸 가장자리에 닿게 키운다
-  /// (가로 폰). 아우라는 칸 밖으로 번져도 된다.
+  /// (가로 폰). 아우라는 칸 가장자리까지만 번진다.
   final bool fitTicks;
 
   /// 원판 가장자리(r)에서 큰 눈금 바깥 끝까지
@@ -152,10 +152,22 @@ class _PomodoroDiscPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final r = (size.shortestSide / 2) - insetFor(fitTicks: fitTicks);
+    // 별 번짐 등 무엇도 칸에 들어가는 원 밖으로 그리지 않는다(issues_1208 AC)
+    canvas.save();
+    canvas.clipPath(
+      Path()..addOval(
+        Rect.fromCircle(center: center, radius: size.shortestSide / 2),
+      ),
+    );
 
     // 1) 은은한 아우라: 원판 바깥으로만 빛난다(원판 안쪽 색은 그대로).
-    if (auraEnabled) {
-      final auraRadius = r + 20 * (0.98 + 0.05 * auraPulse);
+    // 아우라도 칸 안에서 사라지게 칸 가장자리까지만(칸 밖으로 번지면 쪽
+    // 넘기기 칸에 평평하게 잘린다, issues_1208 AC). 원판 크기는 그대로.
+    final auraRadius = math.min(
+      r + 20 * (0.98 + 0.05 * auraPulse),
+      size.shortestSide / 2,
+    );
+    if (auraEnabled && auraRadius > r) {
       final edge = r / auraRadius; // 원판 가장자리 위치(0~1)
       final auraPaint = Paint()
         ..shader = RadialGradient(
@@ -209,16 +221,19 @@ class _PomodoroDiscPainter extends CustomPainter {
         center.dx + (r + 6) * math.cos(angle),
         center.dy + (r + 6) * math.sin(angle),
       );
+      final width = isMajor ? 2.0 : 1.0;
+      // 둥근 끝(선 두께 절반)까지 넣어 바깥 끝이 r + tickOuter
+      final outer = r + (isMajor ? tickOuter : 10) - width / 2;
       final p2 = Offset(
-        center.dx + (r + (isMajor ? tickOuter : 10)) * math.cos(angle),
-        center.dy + (r + (isMajor ? tickOuter : 10)) * math.sin(angle),
+        center.dx + outer * math.cos(angle),
+        center.dy + outer * math.sin(angle),
       );
       canvas.drawLine(
         p1,
         p2,
         Paint()
           ..color = tickColor
-          ..strokeWidth = isMajor ? 2.0 : 1.0
+          ..strokeWidth = width
           ..strokeCap = StrokeCap.round,
       );
     }
@@ -245,6 +260,7 @@ class _PomodoroDiscPainter extends CustomPainter {
       );
       _drawCrossStar(canvas, pos, starHalf, firstLapColor);
     }
+    canvas.restore();
   }
 
   void _drawCrossStar(Canvas canvas, Offset c, double halfSize, Color color) {

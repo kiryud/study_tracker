@@ -1903,9 +1903,12 @@ class ExamRingClock extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
+              // 선은 원 안쪽으로 그린다(가운데 정렬이면 선 두께 절반이 칸
+              // 밖으로 나가 쪽 넘기기 칸에 평평하게 잘린다, issues_1208 AC)
               CircularProgressIndicator(
                 value: fraction.clamp(0.0, 1.0),
                 strokeWidth: stroke,
+                strokeAlign: CircularProgressIndicator.strokeAlignInside,
                 color: color,
                 backgroundColor: track,
                 strokeCap: StrokeCap.round,
