@@ -82,3 +82,69 @@
 
 ──────────────── 단계 E. 리마인드 ────────────────
 - 상단의 "오늘 할 일 있음" 점 표시를 아이콘 쪽과 글자 쪽 모두 삭제한다.
+
+──────────────── 처리 결과 (2026-12-08) ────────────────
+
+경로는 `frontend/study_tracker/` 아래. 단계마다 `flutter analyze`·전체 테스트·`flutter test --platform chrome test/pure`·`flutter build web` 통과 뒤 커밋. compact(360)·medium(700)·expanded(1280)·폰 가로(844×390) 레이아웃 오류는 단계별 위젯 테스트로 확인.
+
+| 항목 | 결과 | 변경 파일 | 커밋 |
+|---|---|---|---|
+| A-1 목차줄 맨 위·기타 설정 진입 | 처리 | ui/pages/tracker/tracker_skeleton.dart, tracker_page.dart | 963111e |
+| A-1 시계 크기(compact 채움, medium·expanded 65%) | 처리 | tracker_skeleton.dart | 963111e |
+| A-1 전체화면에서 시계 크게 | 처리 | tracker_page.dart | 963111e |
+| A-1 취소 아이콘 → 뒤로가기 | 처리 | tracker_page.dart | 963111e |
+| A-2 사이클 무중단 → 휴식 토글(기존 무중단 로직 연결, v20 마이그레이션) | 처리 | app_state.dart, app_state_migration.dart, timer_service.dart, app_state_provider.dart, settings | 963111e |
+| A-2 오늘 다계층 시간 표시 삭제(계산 코드는 남김) | 처리 | tracker_page.dart | 963111e |
+| A-3 구간 기록 버튼 실행 버튼 아래·새 구간 맨 아래·남는 영역 안 스크롤 | 처리 | tracker_page.dart | 963111e |
+| A-4 시험 선택창 복구 | 처리 | tracker_page.dart | 963111e |
+| A-4 큰 시계 = 현재 과목 남은 시간, 시간 체크 복구 | 처리(확인 필요: "시간 체크"를 현재 과목 구간 기록으로 해석) | tracker_page.dart, domain_models.dart | 963111e |
+| A-4 진행 바 폭 = 숫자 시간 폭 | 처리 | tracker_page.dart | 963111e |
+| A-4 바형·원형 스와이프(포모도로 PageView 재사용) | 처리 | tracker_page.dart, app_enums.dart(ExamView) | 963111e |
+| A-4 복합 시험 표 삭제 → 타임라인 + 전체 진행 바, 단일 과목은 시계·바만 | 처리 | tracker_page.dart | 963111e |
+| B-1 연도 범위 하드코딩 제거 | 처리 | 아래 grep 참고 | cce604c |
+| B-1 모든 단위 무한 범위, 오늘 버튼으로 원점 복귀 | 처리 | views/infinite_calendar_view.dart, app_state_provider.dart(todayJumpSeq) | cce604c |
+| B-1 연 단위 왼쪽 고정 영역 어긋남 | 처리(본문 ListView 자동 안쪽 여백을 0으로, 4000줄 창이라 짧은 내용 높이 차이도 없음) | infinite_calendar_view.dart | cce604c |
+| B-2 좌측 상단 칸 수 버튼 1·3·7, 모든 단위 | 처리 | infinite_calendar_view.dart, app_state.dart(infiniteLaneCells·laneCells, v21), app_state_provider.dart | cce604c |
+| B-2 주 단위 전용은 달력 접기만 | 처리(7칸 넓히기·Ctrl+휠 칸 바꾸기를 모든 단위로) | 같음 | cce604c |
+| B-3 노란 점(교차점·꾹 눌러 끌기·SQLite 저장·스크롤해도 같은 줄·접기 폭 따라감·점 줄 기준 목차·스냅) | 처리 | infinite_calendar_view.dart, app_state.dart(infiniteAnchorLine) | cce604c, 0408059 |
+| B-4 expanded 본문 오른쪽 영역 | 처리: `_buildSideDetailPanel`(300px '선택한 항목' 상세 패널)과 그 자리 Row 분기 삭제 | infinite_calendar_view.dart | cce604c |
+| C 오른쪽 가리고 안 접히는 영역 | 처리: 영역 관리 목표 그래프 옆 노드 상세 영역(본문 40%, 260~330px) 삭제. 노드 상세는 모든 크기에서 본문 자리에 열린다. **B-4와 다른 코드** | ui/pages/planner/area_and_templates_views.dart | 76882ee |
+| C 구조 편집 전체 깊이 트리, 중간 노드 접기·이동 | 처리(접기·펴기, 같은 부모 안 끌어 순서 바꾸기, ⋯ → 옮기기 = 재분류) | area_and_templates_views.dart, views/tree_row.dart, models/node_tree.dart(reorderKids·moveUnder), app_state_provider.dart | 76882ee |
+| C 기간 템플릿 같은 트리 디자인 | 처리(같은 TreeRow 줄 + 펼치면 기간·한 주·경고). 확인 필요: 템플릿은 계층이 없어 한 단계 목록으로 둠 | area_and_templates_views.dart | 76882ee |
+| C 크기마다 같은 구조 | 처리 | 같음 | 76882ee |
+| D-1 공용 주간 시간 그래프(묶음형·얇은 막대·낮은 높이·영역 colorHex·밖 범례·요일 누르면 그날·기본 오늘) | 처리 | ui/widget/chart/grouped_bar_chart.dart, study_time_chart.dart, models/app_stats.dart, dashboard_page.dart, analysis_page.dart | 6107233 |
+| D-2 그래프 뷰(점·선, 힘 기반 배치로 점·글자 안 겹침, 진도 막대 없음) | 처리(분석 그래프 뷰만) | models/force_layout.dart, analysis_page.dart | 6107233 |
+| E 리마인더 '오늘 할 일 있음' 점(아이콘만·아이콘+이름 둘 다) | 처리(NavTabItem.dotColor까지 삭제, 도움말 문장 수정) | reminder_page.dart, nav_tab_bar.dart, help_texts.dart | e749c1b |
+
+### B-1 연도 하드코딩 grep (`grep -rnE "totalWeeks|baseOffsetDay|20(2[4-9]|3[0-9])|firstDate|lastDate" lib`, 처리 전)
+
+```
+lib/ui/widget/common/app_shell_scaffold.dart:180:  text: '  2025 ~ 2029',                 → 삭제(제목 옆 기간 글자)
+lib/ui/pages/analysis/analysis_page.dart:96-98:  firstDate 0 / lastDate totalWeeks*7-1 → StudyDateUtils.pickerBounds
+lib/ui/pages/analysis/analysis_page.dart:1463-1464: DateTime(2025,1,1) ~ DateTime(2029,12,31) → pickerBounds
+lib/ui/pages/planner/views/node_period_card.dart:267-274: 2024-12-30 ~ DateTime(2029,12,31) → pickerBounds
+lib/ui/pages/planner/planner_page.dart:663-664: DateTime(2025,1,1) ~ DateTime(2029,12,31) → pickerBounds
+lib/ui/pages/reminder/todo_plan_sheet.dart:53-55: firstDate 0 / lastDate totalWeeks*7-1 → pickerBounds
+lib/core/utils/study_date_utils.dart:6-9: '2024-12-30 ~ 2029-12-31 (총 262주)', totalWeeks=262, baseOffsetDay=679 → 상수 삭제
+```
+
+남은 것: `epochMondayUtc = 2024-12-30`은 날짜 번호를 세는 원점이라 남김(앞은 음수 번호로 이어짐). 날짜 고르기 창은 끝이 있어야 해서 고르던 날 앞뒤 100년(`pickerSpanYears`). 나머지 grep 결과(주석의 목업 날짜 2026-12-03 등)는 연도 범위가 아님.
+
+### D-2 "그래프 뷰" 코드 목록 (손대기 전)
+
+1. 분석 › 그래프 뷰: `lib/ui/pages/analysis/analysis_page.dart` `_AnalysisGraphScreen`, `_MindmapEdgesPainter` → 고친 곳
+2. 플래너 › 영역 관리 › 목표 그래프: `lib/ui/pages/planner/area_and_templates_views.dart` `_buildGoalGraphCanvas`, `_GoalGraphEdgesPainter` → 건드리지 않음
+3. 이름만: `core/enum/app_enums.dart` `AnalysisSubTab.graph`('그래프 뷰'), `app_shell_scaffold.dart` 제목, `help_texts.dart` 도움말
+
+### 확인 필요
+
+- A-4 "현재 과목의 시간 체크"를 현재 과목 구간 기록(랩)으로 해석함.
+- A-1 폰 가로(heightCompact)에서는 시계가 가용 영역을 채움(compact처럼). 시계 비율은 본문 폭이 아니라 창 크기 구간으로 판정.
+- B-2 열 칸 수 기본은 모든 단위 3칸(예전 연 단위 4칸 → 3칸). 열마다 따로 정한 값은 좌측 상단 버튼을 누르면 지워지고 모두 같은 단계로.
+- B-3 기준점 처음 값은 본문 맨 윗줄(0). 처음 열 때·오늘 버튼·단위 바꾸기는 그 날을 기준점 줄에 둔다. 점만 옮기면 내용은 그대로.
+- C 구조 편집 옮기기: 기록은 노드 id를 가리켜 "재분류"(지난 기록도 새 경로)만 가능. 목업의 "지금부터 바꾸기"(지난 기록은 옛 경로)는 기록에 경로를 따로 남겨야 해서 보류. 영역(루트)은 옮기지 않고 끌어서 순서만. 새 부모 기간 밖이면 막고 스낵바 '옮길 곳의 기간 밖이라 옮길 수 없어요.'(새 문구).
+- C 구조 편집에서 노드 이름 누르기 → 노드 상세는 목업에 있지만 노드 상세가 목표 그래프 노드(GoalNode)용만 있어 연결하지 않음.
+- C 기간 템플릿 줄의 '적용 중/시작 전/끝남'은 목업 Templates의 상태 글자를 옮긴 것.
+- D-1 분석에서 기간이 1주보다 길면 같은 그래프를 날마다 그리고, 묶음이 좁아 영역 막대를 다 놓을 수 없으면 전체 막대만 그림. 15일 이상이면 요일 글자를 숨김. '전체' 막대 색은 글자색(ink).
+- D-2 영역 관리 '목표 그래프'(시퀀스 편집용)도 같은 방식으로 바꿀지.
+- E "글자 쪽"을 아이콘 옆 이름이 보이는 넓은 미니 탭으로 해석함. 위 날짜 줄의 '오늘 남은 것 N'은 점이 아니라 남겨 둠.
