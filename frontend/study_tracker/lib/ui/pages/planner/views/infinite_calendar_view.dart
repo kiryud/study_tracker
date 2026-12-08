@@ -584,46 +584,43 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       top: headerHeight + line * cellSize - half,
       width: anchorDotHit,
       height: anchorDotHit,
-      child: Tooltip(
-        message: '목차 기준점 · 꾹 눌러 옮기기',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onLongPressStart: (_) => setState(() {
-            _dragStartLine = line;
-            _dragLine = line;
-          }),
-          onLongPressMoveUpdate: (d) {
-            final next =
-                (_dragStartLine + (d.offsetFromOrigin.dy / cellSize).round())
-                    .clamp(0, _maxAnchorLine);
-            if (next != _dragLine) {
-              setState(() => _dragLine = next);
-              _updateFromScroll(_vCalCtrl.hasClients ? _vCalCtrl.offset : 0);
-            }
-          },
-          onLongPressEnd: (_) {
-            final v = _dragLine;
-            setState(() => _dragLine = null);
-            if (v != null) notifier.setInfiniteAnchorLine(v);
-          },
-          child: Center(
-            child: Container(
-              width: anchorDotSize,
-              height: anchorDotSize,
-              decoration: BoxDecoration(
-                color: anchorDotColor,
-                shape: BoxShape.circle,
-                border: Border.all(color: c.ink.withValues(alpha: 0.55)),
-                boxShadow: _dragLine != null
-                    ? [
-                        BoxShadow(
-                          color: anchorDotColor.withValues(alpha: 0.6),
-                          blurRadius: 8,
-                          spreadRadius: 2,
-                        ),
-                      ]
-                    : null,
-              ),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPressStart: (_) => setState(() {
+          _dragStartLine = line;
+          _dragLine = line;
+        }),
+        onLongPressMoveUpdate: (d) {
+          final next =
+              (_dragStartLine + (d.offsetFromOrigin.dy / cellSize).round())
+                  .clamp(0, _maxAnchorLine);
+          if (next != _dragLine) {
+            setState(() => _dragLine = next);
+            _updateFromScroll(_vCalCtrl.hasClients ? _vCalCtrl.offset : 0);
+          }
+        },
+        onLongPressEnd: (_) {
+          final v = _dragLine;
+          setState(() => _dragLine = null);
+          if (v != null) notifier.setInfiniteAnchorLine(v);
+        },
+        child: Center(
+          child: Container(
+            width: anchorDotSize,
+            height: anchorDotSize,
+            decoration: BoxDecoration(
+              color: anchorDotColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: c.ink.withValues(alpha: 0.55)),
+              boxShadow: _dragLine != null
+                  ? [
+                      BoxShadow(
+                        color: anchorDotColor.withValues(alpha: 0.6),
+                        blurRadius: 8,
+                        spreadRadius: 2,
+                      ),
+                    ]
+                  : null,
             ),
           ),
         ),
