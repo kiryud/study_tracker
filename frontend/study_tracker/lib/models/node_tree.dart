@@ -50,6 +50,8 @@ class TreeNode {
     this.hidden = false,
     this.colorHex,
     this.timer,
+    this.shortName,
+    this.inHeader = false,
   }) : assert(
          (startDay == null) == (endDay == null),
          '기간은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
@@ -74,6 +76,15 @@ class TreeNode {
   /// 직접 고친 타이머 시간. null이면 부모 값을 따른다.
   final NodeTimer? timer;
 
+  /// ∞ 보기 머리줄에 쓰는 줄인 이름(예: '28학년도'). 없으면 [name].
+  final String? shortName;
+
+  /// ∞ 보기 머리줄에 보이기(영역 아래 노드만 뜻이 있다. 영역은 늘 1행).
+  final bool inHeader;
+
+  /// 머리줄에 쓰는 이름
+  String get headerName => shortName ?? name;
+
   bool get isRoot => parentId == null;
 
   /// 자기 기간 (없으면 null)
@@ -89,6 +100,9 @@ class TreeNode {
     bool? hidden,
     NodeTimer? timer,
     bool clearTimer = false,
+    String? shortName,
+    bool clearShortName = false,
+    bool? inHeader,
   }) => TreeNode(
     id: id,
     parentId: parentId ?? this.parentId,
@@ -99,6 +113,8 @@ class TreeNode {
     hidden: hidden ?? this.hidden,
     colorHex: colorHex,
     timer: clearTimer ? null : (timer ?? this.timer),
+    shortName: clearShortName ? null : (shortName ?? this.shortName),
+    inHeader: inHeader ?? this.inHeader,
   );
 
   /// 자기 기간 바꾸기. null이면 지움(상위를 따르거나 무기한).
@@ -112,6 +128,8 @@ class TreeNode {
     hidden: hidden,
     colorHex: colorHex,
     timer: timer,
+    shortName: shortName,
+    inHeader: inHeader,
   );
 
   Map<String, dynamic> toJson() => {
@@ -124,6 +142,8 @@ class TreeNode {
     if (hidden) 'hidden': true,
     if (colorHex != null) 'colorHex': colorHex,
     if (timer != null) 'timer': timer!.toJson(),
+    if (shortName != null) 'shortName': shortName,
+    if (inHeader) 'inHeader': true,
   };
 
   factory TreeNode.fromJson(Map<String, dynamic> j) => TreeNode(
@@ -138,6 +158,8 @@ class TreeNode {
     timer: j['timer'] is Map
         ? NodeTimer.fromJson(Map<String, dynamic>.from(j['timer'] as Map))
         : null,
+    shortName: j['shortName'] as String?,
+    inHeader: (j['inHeader'] as bool?) ?? false,
   );
 
   @override
@@ -151,7 +173,9 @@ class TreeNode {
       other.order == order &&
       other.hidden == hidden &&
       other.colorHex == colorHex &&
-      other.timer == timer;
+      other.timer == timer &&
+      other.shortName == shortName &&
+      other.inHeader == inHeader;
 
   @override
   int get hashCode => Object.hash(
@@ -164,6 +188,8 @@ class TreeNode {
     hidden,
     colorHex,
     timer,
+    shortName,
+    inHeader,
   );
 
   @override

@@ -31,6 +31,81 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 20) j = _v19ToV20(j);
   if (version < 21) j = _v20ToV21(j);
   if (version < 22) j = _v21ToV22(j);
+  if (version < 23) j = _v22ToV23(j);
+  return j;
+}
+
+/// 22 → 23: ∞ 보기 머리줄을 트리에서 계산한다(issues_1208 L-1).
+/// - 줄의 parts(영역/중간/짧은 이름)를 지우고 트리 노드에 옮긴다: 줄 노드와
+///   parts[1](중간)에 해당하는 조상 노드는 '머리줄에 보이기'(inHeader)를 켜고,
+///   이름이 다르면 줄인 이름(shortName)으로 남긴다. 그래서 화면이 예전과 같다.
+/// - 중간 분류 접힘 키 'M:<영역>/<중간>'은 그 노드의 'N:<노드 id>'로.
+/// - 머리줄 2행↔3행 값(infiniteHeaderLines)은 없앤다(행 수는 트리에서 계산).
+Map<String, dynamic> _v22ToV23(Map<String, dynamic> j) {
+  final rawNodes = j['nodes'];
+  final nodes = <String, Map<String, dynamic>>{
+    if (rawNodes is List)
+      for (final e in rawNodes)
+        if (e is Map) '${e['id']}': Map<String, dynamic>.from(e),
+  };
+  final midKeys = <String, String>{};
+
+  void show(Map<String, dynamic> n, String shortName) {
+    n['inHeader'] = true;
+    if (shortName.isNotEmpty && shortName != n['name']) {
+      n['shortName'] = shortName;
+    }
+  }
+
+  final rawLanes = j['lanes'];
+  if (rawLanes is List) {
+    j['lanes'] = [
+      for (final e in rawLanes)
+        if (e is Map)
+          () {
+            final lane = Map<String, dynamic>.from(e);
+            final parts = (lane.remove('parts') as List?)?.cast<String>() ?? [];
+            final node = nodes['${lane['id']}'];
+            if (node == null) return lane;
+            if (parts.isNotEmpty) show(node, parts.last);
+            if (parts.length >= 3) {
+              // 루트를 뺀 조상 중 이름이 같거나 그 이름으로 시작하는 노드
+              final mid = parts[1];
+              Map<String, dynamic>? found;
+              var up = nodes['${node['parentId']}'];
+              while (up != null && up['parentId'] != null) {
+                final name = '${up['name']}';
+                if (name == mid || (found == null && name.startsWith(mid))) {
+                  found = up;
+                  if (name == mid) break;
+                }
+                up = nodes['${up['parentId']}'];
+              }
+              if (found != null) {
+                show(found, mid);
+                midKeys['M:${parts.first}/$mid'] = 'N:${found['id']}';
+              }
+            }
+            return lane;
+          }()
+        else
+          e,
+    ];
+  }
+  if (rawNodes is List) j['nodes'] = nodes.values.toList();
+
+  final cols = j['collapsedColumns'];
+  if (cols is Map) {
+    j['collapsedColumns'] = {
+      for (final e in cols.entries)
+        if (!'${e.key}'.startsWith('M:'))
+          '${e.key}': e.value
+        else
+          ?midKeys['${e.key}']: e.value,
+    };
+  }
+  j.remove('infiniteHeaderLines');
+  j['schemaVersion'] = 23;
   return j;
 }
 

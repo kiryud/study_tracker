@@ -47,7 +47,6 @@ class AppState {
     // ∞ 보기 상태 (ver.1.0.1)
     required this.infiniteUnit,
     required this.barPrecision,
-    required this.infiniteHeaderLines,
     required this.infiniteCalExpanded,
     required this.collapsedColumns,
     required this.infiniteLaneCells,
@@ -162,7 +161,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 22;
+  static const schemaVersion = 23;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -246,7 +245,6 @@ class AppState {
 
   final InfiniteRowUnit infiniteUnit;
   final BarPrecision barPrecision;
-  final int infiniteHeaderLines; // 2 or 3
   final bool infiniteCalExpanded;
   final Map<String, bool> collapsedColumns;
 
@@ -411,7 +409,6 @@ class AppState {
       selectedDayIndex: null,
       infiniteUnit: .week,
       barPrecision: .sixDiagonal,
-      infiniteHeaderLines: 2,
       infiniteCalExpanded: true,
       collapsedColumns: const {},
       infiniteLaneCells: 3,
@@ -570,7 +567,6 @@ class AppState {
     bool clearSelectedDay = false,
     InfiniteRowUnit? infiniteUnit,
     BarPrecision? barPrecision,
-    int? infiniteHeaderLines,
     bool? infiniteCalExpanded,
     Map<String, bool>? collapsedColumns,
     int? infiniteLaneCells,
@@ -675,7 +671,6 @@ class AppState {
           : (selectedDayIndex ?? this.selectedDayIndex),
       infiniteUnit: infiniteUnit ?? this.infiniteUnit,
       barPrecision: barPrecision ?? this.barPrecision,
-      infiniteHeaderLines: infiniteHeaderLines ?? this.infiniteHeaderLines,
       infiniteCalExpanded: infiniteCalExpanded ?? this.infiniteCalExpanded,
       collapsedColumns: collapsedColumns ?? this.collapsedColumns,
       infiniteLaneCells: infiniteLaneCells ?? this.infiniteLaneCells,
@@ -763,7 +758,6 @@ class AppState {
     'pushRoutineEnabled': pushRoutineEnabled,
     'infiniteUnit': infiniteUnit.key,
     'barPrecision': barPrecision.key,
-    'infiniteHeaderLines': infiniteHeaderLines,
     'infiniteCalExpanded': infiniteCalExpanded,
     'collapsedColumns': collapsedColumns,
     'infiniteLaneCells': infiniteLaneCells,
@@ -866,8 +860,6 @@ class AppState {
           (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,
       infiniteUnit: InfiniteRowUnit.fromKey(j['infiniteUnit'] as String?),
       barPrecision: BarPrecision.fromKey(j['barPrecision'] as String?),
-      infiniteHeaderLines:
-          (j['infiniteHeaderLines'] as int?) ?? infiniteHeaderLines,
       infiniteCalExpanded:
           (j['infiniteCalExpanded'] as bool?) ?? infiniteCalExpanded,
       collapsedColumns:

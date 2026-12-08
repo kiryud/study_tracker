@@ -10,7 +10,6 @@ class LaneTarget {
   const LaneTarget({
     required this.id,
     required this.shortLabel,
-    required this.parts,
     required this.colorHex,
     this.isHidden = false,
     this.tree,
@@ -23,9 +22,6 @@ class LaneTarget {
   final String id;
   final String shortLabel;
 
-  /// ∞ 보기 머리에 쓰는 줄인 이름들(영역 / 중간 / 짧은 이름). 트리 이름과
-  /// 다를 수 있어(예: '28학년도', '수학 개념') 줄에 따로 둔다.
-  final List<String> parts;
   final String colorHex;
   final bool isHidden;
 
@@ -43,33 +39,25 @@ class LaneTarget {
       : LaneTarget(
           id: id,
           shortLabel: shortLabel,
-          parts: parts,
           colorHex: colorHex,
           isHidden: isHidden,
           tree: t,
         );
 
-  LaneTarget copyWith({
-    String? shortLabel,
-    List<String>? parts,
-    String? colorHex,
-    bool? isHidden,
-  }) {
+  LaneTarget copyWith({String? shortLabel, String? colorHex, bool? isHidden}) {
     return LaneTarget(
       id: id,
       shortLabel: shortLabel ?? this.shortLabel,
-      parts: parts ?? this.parts,
       colorHex: colorHex ?? this.colorHex,
       isHidden: isHidden ?? this.isHidden,
       tree: tree,
     );
   }
 
-  /// area·path는 트리에서 계산하므로 저장하지 않는다.
+  /// area·path·머리줄 이름은 트리에서 계산하므로 저장하지 않는다.
   Map<String, dynamic> toJson() => {
     'id': id,
     'shortLabel': shortLabel,
-    'parts': parts,
     'colorHex': colorHex,
     'isHidden': isHidden,
   };
@@ -77,7 +65,6 @@ class LaneTarget {
   factory LaneTarget.fromJson(Map<String, dynamic> j) => LaneTarget(
     id: j['id'] as String,
     shortLabel: j['shortLabel'] as String,
-    parts: (j['parts'] as List<dynamic>).cast<String>(),
     colorHex: j['colorHex'] as String,
     isHidden: (j['isHidden'] as bool?) ?? false,
   );

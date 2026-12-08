@@ -338,15 +338,12 @@ class AppStateNotifier extends Notifier<AppState> {
       if (!exists) {
         final id = newId('lane');
         final (nodes, _) = state.tree.ensurePath([area, '기본 학습'], leafId: id);
-        updatedNodes = nodes;
+        updatedNodes = [
+          for (final n in nodes) n.id == id ? n.copyWith(inHeader: true) : n,
+        ];
         updatedLanes = [
           ...updatedLanes,
-          LaneTarget(
-            id: id,
-            shortLabel: '$area 기본',
-            parts: [area, '기본 학습'],
-            colorHex: '#3150D0',
-          ),
+          LaneTarget(id: id, shortLabel: '$area 기본', colorHex: '#3150D0'),
         ];
       }
     }
@@ -748,11 +745,14 @@ class AppStateNotifier extends Notifier<AppState> {
     final order = tree
         .allKidsOf(parentId)
         .fold(-1, (m, k) => math.max(m, k.order));
+    // 새 노드는 머리줄에 보인다(예전처럼 새 대상마다 열이 생김). 끄는 것은
+    // 플래너 디자인 설정에서.
     final node = TreeNode(
       id: id,
       parentId: parentId,
       name: n,
       order: order + 1,
+      inHeader: parentId != null,
     );
     var lanes = state.lanes;
     if (parentId != null) {
@@ -764,19 +764,26 @@ class AppStateNotifier extends Notifier<AppState> {
           ].nonNulls.firstOrNull ??
           up.first.colorHex ??
           LaneTarget.fallbackColorHex;
-      lanes = [
-        ...lanes,
-        LaneTarget(
-          id: id,
-          shortLabel: n,
-          parts: [up.first.name, if (up.length > 1) up.last.name, n],
-          colorHex: color,
-        ),
-      ];
+      lanes = [...lanes, LaneTarget(id: id, shortLabel: n, colorHex: color)];
     }
     state = state.copyWith(nodes: [...state.nodes, node], lanes: lanes);
     _persist();
     return id;
+  }
+
+  /// ∞ 보기 머리줄에 노드 보이기(issues_1208 L-1). 영역(루트)은 늘 1행이라
+  /// 바꾸지 않는다.
+  void setNodeInHeader(String nodeId, bool show) {
+    final n = state.tree.nodeOf(nodeId);
+    assert(n != null, '없는 노드: $nodeId');
+    if (n == null || n.isRoot || n.inHeader == show) return;
+    state = state.copyWith(
+      nodes: [
+        for (final x in state.nodes)
+          x.id == nodeId ? x.copyWith(inHeader: show) : x,
+      ],
+    );
+    _persist();
   }
 
   // ── 1층 노드 기간 (목업 PeriodBox) ──
@@ -1666,12 +1673,6 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  void stepInfiniteHeaderLines(int delta) {
-    final next = (state.infiniteHeaderLines + delta).clamp(2, 3);
-    state = state.copyWith(infiniteHeaderLines: next);
-    _persist();
-  }
-
   void toggleInfiniteCalendarFold() {
     state = state.copyWith(infiniteCalExpanded: !state.infiniteCalExpanded);
     _persist();
@@ -1686,17 +1687,25 @@ class AppStateNotifier extends Notifier<AppState> {
       return;
     }
     if (state.selectedHeaderKey == headerKey) {
-      final cols = {...state.collapsedColumns};
-      if (cols[headerKey] == true) {
-        cols.remove(headerKey);
-      } else {
-        cols[headerKey] = true;
-      }
-      state = state.copyWith(collapsedColumns: cols);
-      _persist();
+      // 영역('A:')·중간 노드('N:')는 하위 접기, 줄('L:')은 1칸 접기.
+      // 묶음 열('B:')은 접을 것이 없다.
+      if (!headerKey.startsWith('B:')) toggleHeaderFold(headerKey);
     } else {
       state = state.copyWith(selectedHeaderKey: headerKey);
     }
+  }
+
+  /// ∞ 보기 머리 접기 키([InfiniteHeader.foldKey]·[InfiniteHeader.lineKey])를
+  /// 접거나 편다. 접힘은 저장되고 '가로 접힘 초기화'로 모두 풀린다.
+  void toggleHeaderFold(String key) {
+    final cols = {...state.collapsedColumns};
+    if (cols[key] == true) {
+      cols.remove(key);
+    } else {
+      cols[key] = true;
+    }
+    state = state.copyWith(collapsedColumns: cols);
+    _persist();
   }
 
   /// [cells] 다음 칸 수 단계(1 → 3 → 7 → 1)

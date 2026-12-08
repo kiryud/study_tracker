@@ -14,6 +14,7 @@ import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_state.dart';
 import '../../../../models/domain_models.dart';
 import '../../../../models/inbox.dart';
+import '../../../../models/infinite_header.dart';
 import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
 import 'selection_ring.dart';
@@ -354,8 +355,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     }
 
     final rowModel = _model;
-    final headerRows = st.infiniteHeaderLines; // 2 or 3
-    final headerHeight = headerRows * cellSize;
     final isWeekUnit = st.infiniteUnit == .week;
     final dayCols = st.infiniteCalExpanded ? 7 : 2;
     // 왼쪽 달력 열 수 + 특이사항 열 1칸
@@ -375,6 +374,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       bottomRow: bottomRow,
       cellSize: cellSize,
     );
+    // 머리줄 행 수는 트리에서 계산(issues_1208 L-1)
+    final headerRows = layout.rows;
+    final headerHeight = headerRows * cellSize;
 
     return GestureDetector(
       onTap: () {
@@ -533,33 +535,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               },
             ),
 
-            // 우측 상단 분류 줄 수(2줄 ↔ 3줄) 변경 꺾쇠 (첫 줄 높이에 고정)
-            Positioned(
-              right: 12,
-              top: (cellSize - 26) / 2,
-              child: Material(
-                color: c.bg,
-                elevation: 2,
-                shape: CircleBorder(side: BorderSide(color: c.line)),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => notifier.stepInfiniteHeaderLines(
-                    headerRows == 3 ? -1 : 1,
-                  ),
-                  child: SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: Icon(
-                      headerRows == 3
-                          ? LucideIcons.chevronUp
-                          : LucideIcons.chevronDown,
-                      size: 15,
-                      color: c.ink,
-                    ),
-                  ),
-                ),
-              ),
-            ),
             // 목차 기준점(노란 점)
             _buildAnchorDot(c, st, notifier, calWidth, headerHeight),
           ],
@@ -683,17 +658,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
       child: Column(
         children: [
-          if (headerRows == 3)
-            Container(
-              height: cellSize,
-              decoration: BoxDecoration(
-                border: Border(
-                  right: BorderSide(color: c.line),
-                  bottom: BorderSide(color: c.line),
-                ),
-              ),
-            ),
-          // 윗줄: [모든 계획 칸 1·3·7칸] + [연 | 월 | 주 | 일 단위] + 남은 빈칸
+          // 윗줄(행 수와 관계없이 맨 위 행, K-1): [모든 계획 칸 1·3·7칸] +
+          // [연 | 월 | 주 | 일 단위] + 남은 빈칸
           SizedBox(
             height: cellSize,
             child: Row(
@@ -744,7 +710,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             ),
           ),
 
-          // 아랫줄: [달력 접기] [가로 접힘 초기화] [요일/날짜 헤더들] [특이사항 벨 아이콘]
+          // 아랫줄: [달력 접기] [가로 접힘 초기화] [요일/날짜 헤더들] [특이사항 벨 아이콘].
+          // 남은 행을 모두 세로로 차지하고, 행이 늘면 같이 길어진다(K-1).
           Expanded(
             child: Row(
               children: [
@@ -829,6 +796,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     double totalLaneWidth,
   ) {
     return Container(
+      key: const ValueKey('inf_class_header'),
       width: totalLaneWidth,
       decoration: BoxDecoration(
         color: c.surf,
@@ -836,8 +804,42 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
       child: Stack(
         children: [
-          for (final box in layout.buildHeaderBoxes(headerRows, cellSize))
-            if (_showsLeafDot(st, box) case final leafDot)
+          for (final box in layout.buildHeaderBoxes(st, cellSize))
+            if (box.foldOf case final foldKey?)
+              // 접기 버튼(L-1): 영역·보이는 중간 노드 아래 빈 칸. 누르면 그
+              // 노드의 하위를 가로로 접고 편다.
+              Positioned(
+                left: box.x,
+                top: box.row * cellSize,
+                width: box.width,
+                height: box.rowSpan * cellSize,
+                child: Tooltip(
+                  message: box.folded ? '하위 펼치기' : '하위 접기',
+                  child: InkWell(
+                    key: ValueKey('inf_fold_${box.key.substring(2)}'),
+                    onTap: () => notifier.toggleHeaderFold(foldKey),
+                    child: Container(
+                      alignment: Alignment.topCenter,
+                      padding: const EdgeInsets.only(top: 7),
+                      decoration: BoxDecoration(
+                        color: c.surf,
+                        border: Border(
+                          right: BorderSide(color: c.line),
+                          bottom: BorderSide(color: c.line),
+                        ),
+                      ),
+                      child: Icon(
+                        box.folded
+                            ? LucideIcons.chevronRight
+                            : LucideIcons.chevronLeft,
+                        size: 14,
+                        color: c.mute,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else if (_showsLeafDot(st, box) case final leafDot)
               Positioned(
                 left: box.x,
                 top: box.row * cellSize,
@@ -1012,12 +1014,20 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       );
     }
 
-    RingRange? areaRange(String area) => spanOf(
-      st.lanes.where((l) => l.area == area).map((l) => l.id),
-      areaColorOf(st, area),
-    );
-    RingRange? laneRange(LaneTarget l) =>
-        spanOf([l.id], AppColors.parseHex(l.colorHex));
+    // 노드와 그 아래 전체의 계획 기간
+    Set<String> subtree(String id) => {
+      id,
+      for (final d in st.tree.descendants(id)) d.id,
+    };
+    RingRange? areaRange(String area) {
+      final root = st.tree.rootNamed(area);
+      return root == null
+          ? null
+          : spanOf(subtree(root.id), areaColorOf(st, area));
+    }
+
+    RingRange? nodeRange(String id) =>
+        spanOf(subtree(id), nodeDotColor(st, id) ?? c.mute);
 
     final RingRange? planFill = (selectedBar != null && selectedLane != null)
         ? (
@@ -1031,32 +1041,20 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final hsel = st.selectedHeaderKey;
     if (hsel != null && hsel.startsWith('A:')) {
       areaOutline = areaRange(hsel.substring(2));
-    } else if (hsel != null && hsel.startsWith('L:')) {
-      final l = st.laneById(hsel.substring(2));
-      if (l != null) {
-        areaOutline = areaRange(l.area);
-        laneOutline = laneRange(l);
-      }
-    } else if (hsel != null && hsel.startsWith('M:')) {
-      final parts = hsel.substring(2).split('/');
-      final ls = st.lanes
-          .where(
-            (l) =>
-                l.area == parts.first &&
-                l.parts.length > 1 &&
-                l.parts[1] == parts.last,
-          )
-          .toList();
-      areaOutline = areaRange(parts.first);
-      if (ls.isNotEmpty) {
-        laneOutline = spanOf(
-          ls.map((l) => l.id),
-          AppColors.parseHex(ls.first.colorHex),
-        );
-      }
+    } else if (hsel != null &&
+        (hsel.startsWith('L:') ||
+            hsel.startsWith('N:') ||
+            hsel.startsWith('B:'))) {
+      // 줄·중간 노드·묶음 열: 바깥은 영역, 안쪽은 그 노드 아래 전체
+      final id = hsel.substring(2);
+      final area = st.tree.rootOf(id)?.name;
+      if (area != null) areaOutline = areaRange(area);
+      laneOutline = nodeRange(id);
     } else if (selectedLane != null) {
       areaOutline = areaRange(selectedLane.area);
-      laneOutline = laneRange(selectedLane);
+      laneOutline = spanOf({
+        selectedLane.id,
+      }, AppColors.parseHex(selectedLane.colorHex));
     }
 
     // 칸 하나의 영역·줄 테두리(이웃 칸을 보고 변·오목 모서리 결정)
@@ -1537,132 +1535,108 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             ),
           ),
 
-          // 2) 각 영역 묶음: 빈 칸 터치, 영역 열(주차/D-day), 접힌 열, 계획 다각형 막대
+          // 2) 각 영역 묶음: 접기 칸(묶음 기간·주차/D-day), 줄 빈 칸 터치,
+          //    접은 줄, 계획 다각형 막대
           for (final g in layout.groups) ...[
-            // 영역 열 1칸 (주차 숫자 / D-day 표시). 창 안에 든 행만 그린다.
-            if (_rowsInWindow(rowModel, g.span) case (final sRow, final eRow))
-              Positioned(
-                left: g.x,
-                top: sRow * cellSize,
-                width: cellSize,
-                height: (eRow - sRow + 1) * cellSize,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: areaColorOf(st, g.areaName).withValues(alpha: 0.14),
-                    border: Border.all(
-                      color: areaColorOf(
-                        st,
-                        g.areaName,
-                      ).withValues(alpha: 0.65),
-                      width: st.selectedHeaderKey == 'A:${g.areaName}' ? 2 : 1,
-                    ),
+            for (final col in g.columns)
+              if (col.col.kind == .fold)
+                if (_rowsInWindow(rowModel, col.span) case (
+                  final sRow,
+                  final eRow,
+                ))
+                  Positioned(
+                    left: g.x + col.x,
+                    top: sRow * cellSize,
+                    width: cellSize,
+                    height: (eRow - sRow + 1) * cellSize,
+                    child: _spanColumn(st, rowModel, col, sRow, eRow),
                   ),
-                  child: Column(
-                    children: [
-                      for (int r = sRow; r <= eRow; r++)
-                        Expanded(
-                          child: Center(
-                            child: Text(
-                              st.infiniteUnit == .week
-                                  ? '${r - rowModel.rowOfDay(g.span!.s) + 1}'
-                                  : (st.infiniteUnit == .day
-                                        ? (g.span!.e == rowModel.rowStartDay(r)
-                                              ? 'D-day'
-                                              : 'D-${g.span!.e - rowModel.rowStartDay(r)}')
-                                        : ''),
-                              style: TextStyle(
-                                fontSize: st.infiniteUnit == .day ? 8.5 : 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: areaColorOf(st, g.areaName),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
 
-            // 펼쳐진 계획 열 터치 & Ctrl+휠(칸 수 1·3·7 한 단계씩)
-            for (final col in g.columns.where((x) => x.kind == 'lane'))
-              Positioned(
-                left: g.x + col.x,
-                top: 0,
-                width: col.width,
-                height: totalHeight,
-                child: Listener(
-                  onPointerSignal: (ev) {
-                    if (ev is PointerScrollEvent &&
-                        (HardwareKeyboard.instance.isControlPressed ||
-                            HardwareKeyboard.instance.isMetaPressed) &&
-                        col.lane != null) {
-                      notifier.stepLaneCells(
-                        col.lane!.id,
-                        ev.scrollDelta.dy < 0 ? 1 : -1,
-                      );
-                    }
-                  },
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTapUp: (details) {
-                      final row = (details.localPosition.dy / cellSize)
-                          .floor()
-                          .clamp(0, _InfiniteRowModel.rowCount - 1);
-                      widget.onTapEmptyLane(
-                        col.lane!.id,
-                        rowModel.rowStartDay(row),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-            // 접힌 대상/분류 열 표시 (1칸 너비 세로 글자)
-            for (final col in g.columns.where(
-              (x) => x.kind == 'collapsed_lane' || x.kind == 'collapsed_mid',
-            ))
-              if (_rowsInWindow(rowModel, col.span) case (
-                final sRow,
-                final eRow,
-              ))
+            // 줄 열 터치 & Ctrl+휠(칸 수 1·3·7 한 단계씩)
+            for (final col in g.columns)
+              if (col.col.kind == .line || col.col.kind == .bundle)
                 Positioned(
                   left: g.x + col.x,
-                  top: sRow * cellSize,
-                  width: cellSize,
-                  height: (eRow - sRow + 1) * cellSize,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    decoration: BoxDecoration(
-                      color: col.color.withValues(alpha: 0.14),
-                      border: Border.all(
-                        color: col.color.withValues(alpha: 0.6),
+                  top: 0,
+                  width: col.width,
+                  height: totalHeight,
+                  child: Listener(
+                    onPointerSignal: (ev) {
+                      if (ev is PointerScrollEvent &&
+                          (HardwareKeyboard.instance.isControlPressed ||
+                              HardwareKeyboard.instance.isMetaPressed)) {
+                        notifier.stepLaneCells(
+                          col.col.nodeId,
+                          ev.scrollDelta.dy < 0 ? 1 : -1,
+                        );
+                      }
+                    },
+                    // 빈 칸을 누르면 그 줄에 계획 입력(계획을 둘 수 있는 줄만)
+                    child:
+                        col.col.kind == .line &&
+                            st.laneById(col.col.nodeId) != null
+                        ? GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTapUp: (details) {
+                              final row = (details.localPosition.dy / cellSize)
+                                  .floor()
+                                  .clamp(0, _InfiniteRowModel.rowCount - 1);
+                              widget.onTapEmptyLane(
+                                col.col.nodeId,
+                                rowModel.rowStartDay(row),
+                              );
+                            },
+                          )
+                        : null,
+                  ),
+                ),
+
+            // 접은 줄(1칸 너비 세로 글자)
+            for (final col in g.columns)
+              if (col.col.kind == .foldedLine)
+                if (_rowsInWindow(rowModel, col.span) case (
+                  final sRow,
+                  final eRow,
+                ))
+                  Positioned(
+                    left: g.x + col.x,
+                    top: sRow * cellSize,
+                    width: cellSize,
+                    height: (eRow - sRow + 1) * cellSize,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      decoration: BoxDecoration(
+                        color: col.color.withValues(alpha: 0.14),
+                        border: Border.all(
+                          color: col.color.withValues(alpha: 0.6),
+                        ),
                       ),
-                    ),
-                    // 목업 stack(): 이름을 한 글자씩 세로로 쌓고, 칸 높이를
-                    // 넘는 글자는 잘라 숨긴다(줄바꿈 허용 구역).
-                    child: AllowWrap(
-                      child: _StackedChars(
-                        text: col.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: col.color,
-                          height: 1.15,
+                      // 목업 stack(): 이름을 한 글자씩 세로로 쌓고, 칸 높이를
+                      // 넘는 글자는 잘라 숨긴다(줄바꿈 허용 구역).
+                      child: AllowWrap(
+                        child: _StackedChars(
+                          text: col.label,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: col.color,
+                            height: 1.15,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
-            // 계획 막대들 (다각형 CustomPaint + 진도 막대)
+            // 계획 막대들(줄보다 깊은 노드의 계획은 그 줄에 모인다)
             for (final bar in st.bars)
-              if (g.laneX.containsKey(bar.laneId))
+              if (g.columnOf(bar.laneId) case final col? when col.col.drawsBars)
                 _buildPlanPolygonBar(
                   c: c,
                   st: st,
                   rowModel: rowModel,
                   groupX: g.x,
-                  laneLocalX: g.laneX[bar.laneId]!,
+                  laneLocalX: col.barsX(cellSize),
+                  cellsInTrack: col.cells,
                   trackIndex: layout.trackPos[bar.id] ?? 0,
                   bar: bar,
                 ),
@@ -1705,18 +1679,69 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     );
   }
 
+  /// 접기 칸 본문: 그 노드 아래 계획 기간을 노드 색으로 칠하고, 주 단위는
+  /// 주차, 일 단위는 D-day를 줄마다(예전 영역 열과 같음)
+  Widget _spanColumn(
+    AppState st,
+    _InfiniteRowModel rowModel,
+    _ColumnSlot col,
+    int sRow,
+    int eRow,
+  ) {
+    final span = col.span!;
+    final node = st.tree.nodeOf(col.col.nodeId);
+    final selected =
+        node != null && st.selectedHeaderKey == InfiniteHeader.foldKey(node);
+    return Container(
+      decoration: BoxDecoration(
+        color: col.color.withValues(alpha: 0.14),
+        border: Border.all(
+          color: col.color.withValues(alpha: 0.65),
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          for (int r = sRow; r <= eRow; r++)
+            Expanded(
+              child: Center(
+                child: Text(
+                  switch (st.infiniteUnit) {
+                    .week => '${r - rowModel.rowOfDay(span.s) + 1}',
+                    .day =>
+                      span.e == rowModel.rowStartDay(r)
+                          ? 'D-day'
+                          : 'D-${span.e - rowModel.rowStartDay(r)}',
+                    _ => '',
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: st.infiniteUnit == .day ? 8.5 : 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: col.color,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPlanPolygonBar({
     required AppColors c,
     required AppState st,
     required _InfiniteRowModel rowModel,
     required double groupX,
     required double laneLocalX,
+    required int cellsInTrack,
     required int trackIndex,
     required PlanBar bar,
   }) {
     final lane = st.laneById(bar.laneId);
     if (lane == null) return const SizedBox.shrink();
-    final cellsInTrack = st.laneCellsOf(lane.id);
     final trackWidth = cellsInTrack * cellSize;
 
     final startRow = rowModel.rowOfDay(bar.startDay);
@@ -2059,48 +2084,58 @@ class _InfiniteRowModel {
   int get hashCode => Object.hash(unit, weekStart, first);
 }
 
+/// 본문 열 하나(머리줄 모델의 열 + 화면 자리)
 class _ColumnSlot {
   const _ColumnSlot({
-    required this.kind, // 'area' | 'lane' | 'collapsed_lane' | 'collapsed_mid'
-    required this.key,
+    required this.col,
     required this.x,
     required this.width,
+    required this.cells,
     required this.label,
     required this.color,
-    this.lane,
-    this.midKey,
     this.span,
   });
 
-  final String kind;
-  final String key;
+  final HeaderCol col;
   final double x;
   final double width;
+
+  /// 트랙 하나의 칸 수(접기 칸은 1)
+  final int cells;
+
+  /// 계획 막대가 시작하는 자리(열 안). 접기 칸은 기간 1칸 다음부터.
+  double barsX(double cellSize) => x + (col.kind == .fold ? cellSize : 0);
   final String label;
   final Color color;
-  final LaneTarget? lane;
-  final String? midKey;
+
+  /// 이 열에 그려지는 계획들의 기간(없으면 null)
   final ({int s, int e})? span;
 }
 
 class _AreaGroupLayout {
   const _AreaGroupLayout({
-    required this.areaName,
+    required this.header,
     required this.x,
     required this.width,
     required this.columns,
-    required this.laneX,
     required this.color,
     this.span,
   });
 
-  final String areaName;
+  final AreaHeader header;
   final Color color;
   final double x;
   final double width;
   final List<_ColumnSlot> columns;
-  final Map<String, double> laneX;
   final ({int s, int e})? span;
+
+  String get areaName => header.root.name;
+
+  /// 노드 [nodeId]의 계획이 그려지는 열(없으면 null)
+  _ColumnSlot? columnOf(String nodeId) {
+    final i = header.colOfNode[nodeId];
+    return i == null ? null : columns[i];
+  }
 }
 
 class _HeaderBoxSpec {
@@ -2113,6 +2148,8 @@ class _HeaderBoxSpec {
     required this.title,
     this.isArea = false,
     this.isLeaf = false,
+    this.foldOf,
+    this.folded = false,
     this.selectable = false,
     this.areaDotColor,
     this.leafColor,
@@ -2127,22 +2164,36 @@ class _HeaderBoxSpec {
   final String title;
   final bool isArea;
   final bool isLeaf;
+
+  /// 접기 버튼이면 그 노드를 접는 키
+  final String? foldOf;
+
+  /// 접기 버튼의 노드가 지금 접혀 있는지
+  final bool folded;
   final bool selectable;
   final Color? areaDotColor;
   final Color? leafColor;
+
+  /// 칸 수(1·3·7)를 바꾸는 열의 id(줄·묶음 열)
   final String? laneId;
 }
 
 class _InfiniteGridLayout {
   const _InfiniteGridLayout({
+    required this.header,
     required this.groups,
     required this.totalWidth,
     required this.trackPos,
   });
 
+  final InfiniteHeader header;
   final List<_AreaGroupLayout> groups;
   final double totalWidth;
+
+  /// 계획 id → 그 열 안 트랙 번호
   final Map<String, int> trackPos;
+
+  int get rows => header.rows;
 
   static _InfiniteGridLayout compute({
     required AppState st,
@@ -2152,288 +2203,196 @@ class _InfiniteGridLayout {
     required int bottomRow,
     required double cellSize,
   }) {
-    // 1) 같은 레인 내 겹치는 막대 트랙 배치 계산
+    // 영역 순서: 기준점 날의 우선순위
+    final roots = [...st.tree.roots]
+      ..sort(
+        (a, b) => st
+            .areaRankAt(anchorDay, a.name)
+            .compareTo(st.areaRankAt(anchorDay, b.name)),
+      );
+    final header = InfiniteHeader.build(st.tree, roots, st.collapsedColumns);
+
     final sortedBars = [...st.bars]
       ..sort((a, b) => a.startDay.compareTo(b.startDay));
-    final laneTracks = <String, List<int>>{};
     final trackPos = <String, int>{};
-    for (final b in sortedBars) {
-      final tr = laneTracks.putIfAbsent(b.laneId, () => []);
-      int k = 0;
-      while (k < tr.length && tr[k] >= b.startDay) {
-        k++;
-      }
-      if (k == tr.length) {
-        tr.add(b.endDay);
-      } else {
-        tr[k] = b.endDay;
-      }
-      trackPos[b.id] = k;
-    }
-
-    // 2) 기간별 우선순위에 따라 영역과 내부 대상 정렬
-    final areaMap = <String, List<LaneTarget>>{};
-    for (final l in st.lanes.where((x) => !x.isHidden)) {
-      areaMap.putIfAbsent(l.area, () => []).add(l);
-    }
-    final areaNames = areaMap.keys.toList()
-      ..sort(
-        (a, b) =>
-            st.areaRankAt(anchorDay, a).compareTo(st.areaRankAt(anchorDay, b)),
-      );
-
-    ({int s, int e})? spanForLanes(Iterable<String> laneIds) {
-      final idSet = laneIds.toSet();
-      final bs = st.bars.where((b) => idSet.contains(b.laneId)).toList();
-      if (bs.isEmpty) return null;
-      return (
-        s: bs.map((b) => b.startDay).reduce(math.min),
-        e: bs.map((b) => b.endDay).reduce(math.max),
-      );
-    }
-
-    double curAreaX = 0;
     final groups = <_AreaGroupLayout>[];
+    double curX = 0;
 
-    for (final areaName in areaNames) {
-      final lanes = [...areaMap[areaName]!];
-      final rootId = st.tree.rootNamed(areaName)?.id;
-      final innerOrder = rootId == null
-          ? null
-          : st.priorityAtDay(anchorDay)?.innerLaneOrder[rootId];
-      if (innerOrder != null) {
-        lanes.sort(
-          (a, b) =>
-              innerOrder.indexOf(a.id).compareTo(innerOrder.indexOf(b.id)),
-        );
+    for (final area in header.areas) {
+      // 열마다 계획을 겹치지 않는 트랙에 나눈다
+      final barsOf = <int, List<PlanBar>>{};
+      for (final b in sortedBars) {
+        final i = area.colOfNode[b.laneId];
+        if (i != null) barsOf.putIfAbsent(i, () => []).add(b);
+      }
+      final tracksOf = <int, int>{};
+      for (final MapEntry(key: i, value: bs) in barsOf.entries) {
+        final ends = <int>[];
+        for (final b in bs) {
+          var k = ends.indexWhere((end) => end < b.startDay);
+          if (k < 0) {
+            k = ends.length;
+            ends.add(b.endDay);
+          } else {
+            ends[k] = b.endDay;
+          }
+          trackPos[b.id] = k;
+        }
+        tracksOf[i] = ends.length;
       }
 
-      final areaSpan = spanForLanes(lanes.map((l) => l.id));
-      // 기간 밖 영역은 화면을 벗어나면 사라짐 (단, 하나도 겹치지 않을 때 최소 기본 표시 예외 처리)
+      ({int s, int e})? spanOf(Iterable<PlanBar> bs) => bs.isEmpty
+          ? null
+          : (
+              s: bs.map((b) => b.startDay).reduce(math.min),
+              e: bs.map((b) => b.endDay).reduce(math.max),
+            );
+      final areaSpan = spanOf(barsOf.values.expand((x) => x));
+      // 기간이 화면 근처에 없는 영역은 숨긴다(계획이 없으면 늘 보임)
       if (areaSpan != null) {
         final sRow = rowModel.rowOfDay(areaSpan.s);
         final eRow = rowModel.rowOfDay(areaSpan.e);
-        final overlapsScreen = eRow >= topRow - 4 && sRow <= bottomRow + 4;
-        if (!overlapsScreen) continue;
+        if (eRow < topRow - 4 || sRow > bottomRow + 4) continue;
       }
 
-      final areaKey = 'A:$areaName';
+      final areaColor = areaColorOf(st, area.root.name);
       final cols = <_ColumnSlot>[];
-      final laneX = <String, double>{};
-      double localX = 0;
-
-      cols.add(
-        _ColumnSlot(
-          kind: 'area',
-          key: areaKey,
-          x: localX,
-          width: cellSize,
-          label: areaName,
-          color: areaColorOf(st, areaName),
-          span: areaSpan,
-        ),
-      );
-      localX += cellSize;
-
-      if (st.collapsedColumns[areaKey] != true) {
-        final handledMid = <String>{};
-        for (final l in lanes) {
-          final midKey = l.parts.length >= 3
-              ? 'M:$areaName/${l.parts[1]}'
-              : null;
-          if (midKey != null && st.collapsedColumns[midKey] == true) {
-            if (handledMid.add(midKey)) {
-              final midLanes = lanes
-                  .where((z) => z.parts.length >= 3 && z.parts[1] == l.parts[1])
-                  .map((z) => z.id);
-              cols.add(
-                _ColumnSlot(
-                  kind: 'collapsed_mid',
-                  key: midKey,
-                  x: localX,
-                  width: cellSize,
-                  label: l.parts[1],
-                  color: AppColors.parseHex(l.colorHex),
-                  midKey: midKey,
-                  span: spanForLanes(midLanes),
-                ),
-              );
-              localX += cellSize;
-            }
-            continue;
-          }
-
-          final lKey = 'L:${l.id}';
-          if (st.collapsedColumns[lKey] == true) {
-            cols.add(
-              _ColumnSlot(
-                kind: 'collapsed_lane',
-                key: lKey,
-                x: localX,
-                width: cellSize,
-                label: l.shortLabel,
-                color: AppColors.parseHex(l.colorHex),
-                lane: l,
-                midKey: midKey,
-                span: spanForLanes([l.id]),
-              ),
-            );
-            localX += cellSize;
-            continue;
-          }
-
-          laneX[l.id] = localX;
-          final tracksCount = math.max(1, laneTracks[l.id]?.length ?? 1);
-          final cellsPerTrack = st.laneCellsOf(l.id);
-          final w = tracksCount * cellsPerTrack * cellSize;
-          cols.add(
-            _ColumnSlot(
-              kind: 'lane',
-              key: lKey,
-              x: localX,
-              width: w,
-              label: l.shortLabel,
-              color: AppColors.parseHex(l.colorHex),
-              lane: l,
-              midKey: midKey,
-            ),
-          );
-          localX += w;
-        }
+      double x = 0;
+      for (final (i, col) in area.cols.indexed) {
+        final tracks = math.max(1, tracksOf[i] ?? 1);
+        final cells = col.hasCells ? st.laneCellsOf(col.nodeId) : 1;
+        // 접기 칸: 기간 1칸 + (자기 계획이 있으면) 1칸 트랙들
+        final w = switch (col.kind) {
+          .foldedLine => cellSize,
+          .fold => (1 + (tracksOf[i] ?? 0)) * cellSize,
+          .line || .bundle => tracks * cells * cellSize,
+        };
+        final node = st.tree.nodeOf(col.nodeId);
+        // 접기 칸의 기간은 그 노드 아래 전체, 그 밖은 이 열의 계획
+        final span = col.kind == .fold
+            ? spanOf([
+                for (final MapEntry(key: j, value: bs) in barsOf.entries)
+                  if (_isUnder(area, j, i)) ...bs,
+              ])
+            : spanOf(barsOf[i] ?? const []);
+        cols.add(
+          _ColumnSlot(
+            col: col,
+            x: x,
+            width: w,
+            cells: cells,
+            label: node?.headerName ?? '',
+            color: node == null || node.isRoot
+                ? areaColor
+                : (nodeDotColor(st, node.id) ?? areaColor),
+            span: span,
+          ),
+        );
+        x += w;
       }
-
       groups.add(
         _AreaGroupLayout(
-          areaName: areaName,
-          x: curAreaX,
-          width: localX,
+          header: area,
+          x: curX,
+          width: x,
           columns: cols,
-          laneX: laneX,
-          color: areaColorOf(st, areaName),
+          color: areaColor,
           span: areaSpan,
         ),
       );
-      curAreaX += localX;
+      curX += x;
     }
-
     return _InfiniteGridLayout(
+      header: header,
       groups: groups,
-      totalWidth: curAreaX,
+      totalWidth: curX,
       trackPos: trackPos,
     );
   }
 
-  List<_HeaderBoxSpec> buildHeaderBoxes(int headerRows, double cellSize) {
+  /// [j]번 열이 [fold]번 접기 칸 노드의 아래(자기 포함)인지
+  static bool _isUnder(AreaHeader area, int j, int fold) {
+    final box = area.boxes.firstWhere(
+      (b) =>
+          b.kind != .fold &&
+          b.firstCol == fold &&
+          b.nodeId == area.cols[fold].nodeId,
+    );
+    return j >= box.firstCol && j <= box.lastCol;
+  }
+
+  List<_HeaderBoxSpec> buildHeaderBoxes(AppState st, double cellSize) {
     final out = <_HeaderBoxSpec>[];
     for (final g in groups) {
-      out.add(
-        _HeaderBoxSpec(
-          key: 'A:${g.areaName}',
-          x: g.x,
-          width: g.width,
-          row: 0,
-          rowSpan: 1,
-          title: g.areaName,
-          isArea: true,
-          selectable: true,
-          areaDotColor: g.color,
-        ),
-      );
-      out.add(
-        _HeaderBoxSpec(
-          key: 'Ac:${g.areaName}',
-          x: g.x,
-          width: cellSize,
-          row: 1,
-          rowSpan: headerRows - 1,
-          title: '',
-        ),
-      );
-
-      final bodyCols = g.columns.where((c) => c.kind != 'area').toList();
-      if (headerRows == 2) {
-        for (final c in bodyCols) {
-          out.add(
-            _HeaderBoxSpec(
-              key: c.key,
-              x: g.x + c.x,
-              width: c.width,
-              row: 1,
-              rowSpan: 1,
-              title: c.label,
-              isLeaf: c.kind != 'collapsed_mid',
-              selectable: true,
-              leafColor: c.kind != 'collapsed_mid' ? c.color : null,
-              laneId: c.lane?.id,
-            ),
-          );
-        }
-      } else {
-        for (int i = 0; i < bodyCols.length; i++) {
-          final c = bodyCols[i];
-          if (c.kind == 'collapsed_mid') {
+      for (final b in g.header.boxes) {
+        final first = g.columns[b.firstCol];
+        final last = g.columns[b.lastCol];
+        final x = g.x + first.x;
+        final width = last.x + last.width - first.x;
+        final node = st.tree.nodeOf(b.nodeId);
+        switch (b.kind) {
+          case .area:
             out.add(
               _HeaderBoxSpec(
-                key: c.key,
-                x: g.x + c.x,
-                width: c.width,
-                row: 1,
-                rowSpan: 2,
-                title: c.label,
+                key: 'A:${b.title}',
+                x: x,
+                width: width,
+                row: b.row,
+                rowSpan: b.rowSpan,
+                title: b.title,
+                isArea: true,
+                selectable: true,
+                areaDotColor: g.color,
+              ),
+            );
+          case .mid:
+            out.add(
+              _HeaderBoxSpec(
+                key: node == null
+                    ? 'N:${b.nodeId}'
+                    : InfiniteHeader.foldKey(node),
+                x: x,
+                width: width,
+                row: b.row,
+                rowSpan: b.rowSpan,
+                title: b.title,
                 selectable: true,
               ),
             );
-            continue;
-          }
-          if (c.midKey == null || c.lane == null || c.lane!.parts.length < 3) {
+          case .fold:
+            final key = node == null
+                ? 'N:${b.nodeId}'
+                : InfiniteHeader.foldKey(node);
             out.add(
               _HeaderBoxSpec(
-                key: c.key,
-                x: g.x + c.x,
-                width: c.width,
-                row: 1,
-                rowSpan: 2,
-                title: c.lane?.parts[1] ?? c.label,
+                key: 'F:${b.nodeId}',
+                x: x,
+                width: width,
+                row: b.row,
+                rowSpan: b.rowSpan,
+                title: '',
+                foldOf: key,
+                folded: st.collapsedColumns[key] == true,
+              ),
+            );
+          case .line:
+            final bundle = first.col.kind == .bundle;
+            out.add(
+              _HeaderBoxSpec(
+                key: bundle
+                    ? 'B:${b.nodeId}'
+                    : InfiniteHeader.lineKey(b.nodeId),
+                x: x,
+                width: width,
+                row: b.row,
+                rowSpan: b.rowSpan,
+                title: b.title,
                 isLeaf: true,
                 selectable: true,
-                leafColor: c.color,
-                laneId: c.lane?.id,
+                leafColor: first.color,
+                laneId: first.col.hasCells ? b.nodeId : null,
               ),
             );
-            continue;
-          }
-          if (i == 0 || bodyCols[i - 1].midKey != c.midKey) {
-            int j = i;
-            while (j + 1 < bodyCols.length &&
-                bodyCols[j + 1].midKey == c.midKey) {
-              j++;
-            }
-            out.add(
-              _HeaderBoxSpec(
-                key: c.midKey!,
-                x: g.x + c.x,
-                width: (bodyCols[j].x + bodyCols[j].width) - c.x,
-                row: 1,
-                rowSpan: 1,
-                title: c.lane!.parts[1],
-                selectable: true,
-              ),
-            );
-          }
-          out.add(
-            _HeaderBoxSpec(
-              key: c.key,
-              x: g.x + c.x,
-              width: c.width,
-              row: 2,
-              rowSpan: 1,
-              title: c.lane!.parts[2],
-              isLeaf: true,
-              selectable: true,
-              leafColor: c.color,
-              laneId: c.lane?.id,
-            ),
-          );
         }
       }
     }

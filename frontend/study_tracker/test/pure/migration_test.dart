@@ -74,12 +74,13 @@ void main() {
         TreeNode.fromJson(e as Map<String, dynamic>),
     ]);
 
-    test('최신 버전, 줄에서 area·path를 지우고 parts 등은 그대로', () {
+    test('최신 버전, 줄에서 area·path·parts를 지움(parts는 v23에서 트리로)', () {
       expect(out['schemaVersion'], AppState.schemaVersion);
       for (final l in out['lanes'] as List) {
         expect((l as Map).containsKey('area'), isFalse);
         expect(l.containsKey('path'), isFalse);
-        expect(l['parts'], isNotEmpty);
+        expect(l.containsKey('parts'), isFalse);
+        expect(l['shortLabel'], isNotEmpty);
       }
     });
 
@@ -729,5 +730,74 @@ void main() {
     expect(back.ganttOpen, {'A:x'});
     // 시각이 하나만 있으면 버림
     expect(PlanBar.fromJson({...bar, 'startMin': 540}).isTimed, isFalse);
+  });
+
+  test('v22 → v23: 줄 parts를 트리로(줄·중간 노드는 머리줄에 보이기, 다른 이름은 줄인 이름)', () {
+    Map<String, dynamic> node(String id, String? parent, String name) => {
+      'id': id,
+      'parentId': parent,
+      'name': name,
+    };
+    final j = migrateAppStateJson({
+      'schemaVersion': 22,
+      'nodes': [
+        node('A:수능', null, '수능'),
+        node('y28', 'A:수능', '28학년도 수능'),
+        node('m', 'y28', '수학'),
+        node('math', 'm', '개념 학습'),
+        node('eng', 'y28', '영어'),
+        node('A:운동', null, '운동'),
+        node('gym', 'A:운동', '근력'),
+      ],
+      'lanes': [
+        {
+          'id': 'math',
+          'shortLabel': '수학 개념',
+          'colorHex': '#000000',
+          'parts': ['수능', '28학년도', '수학 개념'],
+        },
+        {
+          'id': 'eng',
+          'shortLabel': '영어',
+          'colorHex': '#000000',
+          'parts': ['수능', '28학년도', '영어'],
+        },
+        {
+          'id': 'gym',
+          'shortLabel': '근력',
+          'colorHex': '#000000',
+          'parts': ['운동', '근력'],
+        },
+      ],
+      'collapsedColumns': {'M:수능/28학년도': true, 'L:eng': true},
+      'infiniteHeaderLines': 3,
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j.containsKey('infiniteHeaderLines'), isFalse);
+    for (final l in j['lanes'] as List) {
+      expect((l as Map).containsKey('parts'), isFalse);
+    }
+    final t = NodeTree([
+      for (final n in j['nodes'] as List)
+        TreeNode.fromJson(n as Map<String, dynamic>),
+    ]);
+    // 줄과 중간(28학년도)은 보이고, 그 사이 '수학'은 숨김
+    expect(
+      [
+        for (final n in t.nodes)
+          if (n.inHeader) n.id,
+      ],
+      ['y28', 'math', 'eng', 'gym'],
+    );
+    expect(t.nodeOf('y28')!.headerName, '28학년도');
+    expect(t.nodeOf('math')!.headerName, '수학 개념');
+    expect(t.nodeOf('eng')!.shortName, isNull, reason: '이름이 같으면 줄인 이름 없음');
+    expect(j['collapsedColumns'], {'N:y28': true, 'L:eng': true});
+    expect(migrateAppStateJson(Map.of(j)), j);
+    // 불러오기·저장해도 그대로
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.tree.nodeOf('y28')!.inHeader, isTrue);
+    final back = AppState.initial().mergePersisted(st.toPersistJson());
+    expect(back.tree.nodeOf('math')!.shortName, '수학 개념');
   });
 }
