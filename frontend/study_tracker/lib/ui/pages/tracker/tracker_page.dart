@@ -1654,7 +1654,8 @@ class _ExamTimerView extends ConsumerWidget {
       onStop: notifier.stopEntireExam,
     );
 
-    // 아래: 복합 시험은 타임라인 + 전체 진행 막대, 그 아래 지금 과목의 랩
+    // 아래: 복합 시험은 타임라인(과목이 둘 이상일 때만, issues_1208 H-4) +
+    // 전체 진행 막대, 그 아래 지금 과목의 랩
     final laps = ex?.laps ?? const <LapRecord>[];
     final subject = isTest ? step?.subjectName : null;
     final below = ListView(
@@ -1662,12 +1663,14 @@ class _ExamTimerView extends ConsumerWidget {
       padding: EdgeInsets.only(bottom: TrackerSkeleton.bottomPadding(context)),
       children: [
         if (running && tpl.kind == .combined) ...[
-          _ExamTimeline(
-            key: const ValueKey('exam_timeline'),
-            items: tpl.items,
-            current: ex.stepIndex,
-          ),
-          const SizedBox(height: 6),
+          if (tests.length > 1) ...[
+            _ExamTimeline(
+              key: const ValueKey('exam_timeline'),
+              items: tpl.items,
+              current: ex.stepIndex,
+            ),
+            const SizedBox(height: 6),
+          ],
           _ExamProgressBar(
             key: const ValueKey('exam_overall_progress'),
             fraction: ex.overallFractionAt(st.nowEpochMs),
