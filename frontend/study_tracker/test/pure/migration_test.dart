@@ -741,6 +741,20 @@ void main() {
     );
   });
 
+  test('v27 → v28: 목표 그래프 영역은 비어 있고(첫 영역을 고름) 저장·불러오기 그대로', () {
+    final j = migrateAppStateJson({'schemaVersion': 27});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j.containsKey('goalGraphAreaId'), isTrue);
+    expect(j['goalGraphAreaId'], isNull);
+    expect(migrateAppStateJson(Map.of(j)), j);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.goalGraphAreaId, isNull);
+    final back = AppState.initial().mergePersisted(
+      st.copyWith(goalGraphAreaId: 'r:x').toPersistJson(),
+    );
+    expect(back.goalGraphAreaId, 'r:x');
+  });
+
   test('v22 → v23: 줄 parts를 트리로(줄·중간 노드는 머리줄에 보이기, 다른 이름은 줄인 이름)', () {
     Map<String, dynamic> node(String id, String? parent, String name) => {
       'id': id,

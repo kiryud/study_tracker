@@ -14,6 +14,7 @@ import '../../../models/domain_models.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/inbox.dart';
 import '../../widget/common/node_picker_sheet.dart';
+import '../../widget/common/action_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
@@ -35,16 +36,17 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   String? _selectedNodeOrGateId;
   final _explainCtrl = TextEditingController();
 
+  /// 구조 편집에서 이름을 적고 있는 새 노드 자리(issues_1208 O-5):
+  /// [_addingUnder] 아래 하위, [_addingArea]면 새 영역
+  String? _addingUnder;
+  bool _addingArea = false;
+  final _addCtrl = TextEditingController();
+
   @override
   void dispose() {
     _explainCtrl.dispose();
+    _addCtrl.dispose();
     super.dispose();
-  }
-
-  /// 그래프 맨 위 이름: 1층 노드 경로의 첫 칸(영역)
-  String _graphRootName(AppState st) {
-    final n = st.goalNodes.values.where((n) => n.layer == 1).firstOrNull;
-    return n?.path.split(' › ').first ?? '';
   }
 
   /// 확대한 노드까지 경로(영역 다음부터): '› 수학 › 개념 학습' 꼴
@@ -107,36 +109,36 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                     }),
                   ),
                 ),
-                if (_mode == 'graph') ...[
+                if (_mode == 'graph' && goalGraphArea(st) != null) ...[
                   const SizedBox(width: 12),
                   Expanded(
                     child: Row(
                       children: [
+                        // 아래 그래프에 보일 영역 고르기(issues_1208 O-4)
                         Flexible(
-                          child: TextButton(
-                            onPressed: () => setState(() {
-                              _zoomedNodeId = null;
-                              _selectedNodeOrGateId = null;
-                            }),
-                            child: Text(
-                              _graphRootName(st),
+                          child: TextButton.icon(
+                            key: const ValueKey('goal_area_picker'),
+                            onPressed: () => _pickGraphArea(st),
+                            iconAlignment: IconAlignment.end,
+                            icon: const Icon(LucideIcons.chevronDown, size: 16),
+                            label: Text(
+                              goalGraphArea(st)!.name,
                               key: const ValueKey('goal_crumb_root'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
-                        Flexible(
-                          child: Text(
-                            _zoomedNodeId != null
-                                ? '${_zoomCrumb(st)} (2층)'
-                                : '› 1층 학습 대상',
-                            key: const ValueKey('goal_crumb_rest'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, color: c.mute),
+                        if (_zoomedNodeId != null)
+                          Flexible(
+                            child: Text(
+                              '${_zoomCrumb(st)} (2층)',
+                              key: const ValueKey('goal_crumb_rest'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13, color: c.mute),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -154,11 +156,49 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     );
   }
 
+  /// 목표 그래프 영역 고르기: 만료되지 않은 영역 목록. 고르면 그 영역의
+  /// 1층 그래프로 돌아간다.
+  Future<void> _pickGraphArea(AppState st) async {
+    final current = goalGraphArea(st)?.id;
+    final picked = await showActionSheet<String>(
+      context,
+      builder: (ctx) => ActionSheet(
+        title: '그래프에 보일 영역',
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('닫기', maxLines: 1),
+          ),
+        ],
+        children: [
+          for (final r in goalGraphAreas(st))
+            ListTile(
+              key: ValueKey('goal_area_${r.id}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: r.id == current
+                  ? Icon(LucideIcons.check, size: 18, color: ctx.colors.pri)
+                  : null,
+              onTap: () => Navigator.of(ctx).pop(r.id),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || picked == null) return;
+    ref.read(appStateProvider.notifier).setGoalGraphArea(picked);
+    setState(() {
+      _zoomedNodeId = null;
+      _selectedNodeOrGateId = null;
+    });
+  }
+
   Widget _buildGoalGraphCanvas(AppColors c, AppState st) {
     final layer = _zoomedNodeId != null ? 2 : 1;
-    final nodes = st.goalNodes.values.where((n) => n.layer == layer).toList();
-    final gates = st.goalGates.values.where((g) => g.layer == layer).toList();
-    final edges = st.goalEdges.where((e) => e.layer == layer).toList();
+    final (:nodes, :gates, :edges) = goalGraphVisible(
+      st,
+      layer,
+      goalGraphArea(st)?.id,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 48),
@@ -336,25 +376,30 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                            '${n.done}/${n.total}${n.unit}',
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              color: c.mute,
+                                          Flexible(
+                                            child: Text(
+                                              '${n.done}/${n.total}${n.unit}',
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                color: c.mute,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                          Text(
-                                            locked
-                                                ? '선행 미충족'
-                                                : '${(pr * 100).round()}%',
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              color: c.mute,
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              locked
+                                                  ? '선행 미충족'
+                                                  : '${(pr * 100).round()}%',
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                color: c.mute,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
                                       ),
@@ -464,6 +509,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     final roots = st.areaRootsAt(st.todayIndex);
 
     return ListView(
+      key: const ValueKey('tree_list'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 56),
       children: [
         Row(
@@ -505,7 +551,96 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         ),
         const SizedBox(height: 10),
         _treeLevel(c, st, null, 0, roots),
+        if (_addingArea)
+          _addNameRow(c, parentId: null, depth: 0)
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('tree_add_area'),
+              onPressed: () => _startAdd(null),
+              icon: const Icon(LucideIcons.plus, size: 16),
+              label: const Text(
+                '영역 추가',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  /// 새 노드 이름 적기를 그 자리에서 연다. [parentId]가 null이면 새 영역.
+  /// 부모가 접혀 있으면 펼쳐서 적는 칸이 하위 맨 끝에 보이게 한다.
+  void _startAdd(String? parentId, {int depth = 0}) => setState(() {
+    _addCtrl.clear();
+    _addingArea = parentId == null;
+    _addingUnder = parentId;
+    if (parentId != null && !_isOpen(parentId, depth)) {
+      if (!_flipped.remove(parentId)) _flipped.add(parentId);
+    }
+  });
+
+  void _endAdd() => setState(() {
+    _addingArea = false;
+    _addingUnder = null;
+    _addCtrl.clear();
+  });
+
+  void _submitAdd(String? parentId) {
+    final name = _addCtrl.text.trim();
+    if (name.isNotEmpty) {
+      ref
+          .read(appStateProvider.notifier)
+          .addNode(parentId: parentId, name: name);
+    }
+    _endAdd();
+  }
+
+  /// 그 자리에서 이름을 적는 줄(구조 편집 줄과 같은 들여쓰기)
+  Widget _addNameRow(
+    AppColors c, {
+    required String? parentId,
+    required int depth,
+  }) {
+    return Padding(
+      key: ValueKey('tree_add_row_${parentId ?? 'root'}'),
+      padding: EdgeInsets.only(
+        left: 6 + depth * TreeRow.indent + TreeRow.handleWidth,
+        top: 2,
+        bottom: 4,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              key: const ValueKey('tree_add_input'),
+              controller: _addCtrl,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submitAdd(parentId),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: parentId == null ? '새 영역 이름' : '새 하위 노드 이름',
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('tree_add_ok'),
+            tooltip: '추가',
+            onPressed: () => _submitAdd(parentId),
+            icon: Icon(LucideIcons.check, size: 18, color: c.pri),
+          ),
+          IconButton(
+            key: const ValueKey('tree_add_cancel'),
+            tooltip: '취소',
+            onPressed: _endAdd,
+            icon: Icon(LucideIcons.x, size: 18, color: c.mute),
+          ),
+        ],
+      ),
     );
   }
 
@@ -542,6 +677,8 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               if (st.tree.kidsOf(k.id) case final sub
                   when sub.isNotEmpty && _isOpen(k.id, depth))
                 _treeLevel(c, st, k.id, depth + 1, sub),
+              if (_addingUnder == k.id)
+                _addNameRow(c, parentId: k.id, depth: depth + 1),
             ],
           ),
       ],
@@ -631,6 +768,16 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
               ),
             ),
           ),
+          if (!node.isExpired)
+            IconButton(
+              key: ValueKey('tree_add_${node.id}'),
+              tooltip: '하위 추가',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+              onPressed: () => _startAdd(node.id, depth: depth),
+              icon: Icon(LucideIcons.plus, size: 16, color: c.mute),
+            ),
           PopupMenuButton<String>(
             key: ValueKey('tree_more_${node.id}'),
             icon: Icon(LucideIcons.ellipsis, size: 16, color: c.mute),

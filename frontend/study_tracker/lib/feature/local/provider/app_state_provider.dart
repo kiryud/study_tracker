@@ -769,6 +769,15 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 목표 그래프에 보일 영역을 [rootId]로(issues_1208 O-4)
+  void setGoalGraphArea(String rootId) {
+    final root = state.tree.nodeOf(rootId);
+    assert(root != null && root.parentId == null, '영역(루트)이 아님: $rootId');
+    if (root == null || state.goalGraphAreaId == rootId) return;
+    state = state.copyWith(goalGraphAreaId: rootId);
+    _persist();
+  }
+
   void addGoalNodeExplain(String nodeId, String note) {
     final trimmed = note.trim();
     if (trimmed.isEmpty) return;

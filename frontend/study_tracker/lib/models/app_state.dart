@@ -69,6 +69,7 @@ class AppState {
     required this.nodes,
     required List<LaneTarget> lanes,
     required this.goalNodes,
+    this.goalGraphAreaId,
     this.goalGates = const {},
     this.goalEdges = const [],
     this.nodeLinks = const [],
@@ -169,7 +170,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 27;
+  static const schemaVersion = 28;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -413,6 +414,10 @@ class AppState {
 
   final List<LaneTarget> lanes;
   final Map<String, GoalNode> goalNodes;
+
+  /// 영역 관리 목표 그래프에 보일 영역(루트 노드 id, issues_1208 O-4).
+  /// 비었거나 없는 영역이면 [goalGraphArea]가 첫 영역을 고른다.
+  final String? goalGraphAreaId;
 
   /// 목표 그래프의 'n개 중 k개' 관문
   final Map<String, SequenceGate> goalGates;
@@ -709,6 +714,7 @@ class AppState {
     List<TreeNode>? nodes,
     List<LaneTarget>? lanes,
     Map<String, GoalNode>? goalNodes,
+    String? goalGraphAreaId,
     Map<String, SequenceGate>? goalGates,
     List<GoalEdge>? goalEdges,
     List<NodeLink>? nodeLinks,
@@ -817,6 +823,7 @@ class AppState {
       nodes: nodes ?? this.nodes,
       lanes: lanes ?? this.lanes,
       goalNodes: goalNodes ?? this.goalNodes,
+      goalGraphAreaId: goalGraphAreaId ?? this.goalGraphAreaId,
       goalGates: goalGates ?? this.goalGates,
       goalEdges: goalEdges ?? this.goalEdges,
       nodeLinks: nodeLinks ?? this.nodeLinks,
@@ -904,6 +911,7 @@ class AppState {
     'nodes': nodes.map((e) => e.toJson()).toList(),
     'lanes': lanes.map((e) => e.toJson()).toList(),
     'goalNodes': goalNodes.map((k, v) => MapEntry(k, v.toJson())),
+    'goalGraphAreaId': goalGraphAreaId,
     'goalGates': goalGates.map((k, v) => MapEntry(k, v.toJson())),
     'goalEdges': goalEdges.map((e) => e.toJson()).toList(),
     'nodeLinks': nodeLinks.map((e) => e.toJson()).toList(),
@@ -1051,6 +1059,7 @@ class AppState {
             (k, v) => MapEntry(k, GoalNode.fromJson(v as Map<String, dynamic>)),
           ) ??
           goalNodes,
+      goalGraphAreaId: j['goalGraphAreaId'] as String?,
       goalGates:
           (j['goalGates'] as Map<String, dynamic>?)?.map(
             (k, v) =>

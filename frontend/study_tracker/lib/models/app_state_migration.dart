@@ -37,6 +37,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 25) j = _v24ToV25(j);
   if (version < 26) j = _v25ToV26(j);
   if (version < 27) j = _v26ToV27(j);
+  if (version < 28) j = _v27ToV28(j);
+  return j;
+}
+
+/// 27 → 28: 목표 그래프에 보일 영역(issues_1208 O-4). 정한 적이 없으니
+/// 비워 두고, 그리면서 첫 영역을 고른다.
+Map<String, dynamic> _v27ToV28(Map<String, dynamic> j) {
+  j['goalGraphAreaId'] = null;
+  j['schemaVersion'] = 28;
   return j;
 }
 
