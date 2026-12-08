@@ -257,10 +257,44 @@ class AppState {
       if (e.occursOn(day, dayOf)) e,
   ];
 
-  /// 하루 [day] 날짜 칸에 보일 글자(D-day 먼저, 그다음 날짜 항목 이름)
+  /// 하루 [day] 날짜 칸에 글자로 보일 D-day('D-30 수능'). 날짜 항목은 글자
+  /// 대신 색 점이다(issues_1208b AT-3).
   List<String> marksOn(int day) => [
     for (final d in ddays)
       if (d.countOn(day) case final count?) '$count ${d.name}',
+  ];
+
+  /// [from]~[to] 날 사이 날짜 항목이 드는 이어진 날 묶음(첫날 순, 같은 날은
+  /// 넣은 순). 여러 날 항목은 한 묶음으로 나온다.
+  List<({DateItem item, int first, int last})> dateItemRunsIn(
+    int from,
+    int to,
+  ) {
+    final runs = <({DateItem item, int first, int last})>[];
+    for (final e in dateItems) {
+      int? start;
+      for (var d = from; d <= to + 1; d++) {
+        final on = d <= to && e.occursOn(d, dayOf);
+        if (on) {
+          start ??= d;
+        } else if (start != null) {
+          runs.add((item: e, first: start, last: d - 1));
+          start = null;
+        }
+      }
+    }
+    final order = {for (final (i, e) in dateItems.indexed) e.id: i};
+    runs.sort(
+      (a, b) => a.first != b.first
+          ? a.first - b.first
+          : order[a.item.id]! - order[b.item.id]!,
+    );
+    return runs;
+  }
+
+  /// 길게 누르기·마우스 올리기로 보일 그날 글자: D-day, 그다음 날짜 항목 이름
+  List<String> markTipsOn(int day) => [
+    ...marksOn(day),
     for (final e in dateItemsOn(day)) e.name,
   ];
 

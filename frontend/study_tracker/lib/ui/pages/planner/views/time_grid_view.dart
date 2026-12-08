@@ -19,6 +19,7 @@ import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/node_color.dart';
 import 'calendar_card.dart';
 import '../../../widget/common/day_color.dart';
+import '../../../widget/common/calendar_marks_ui.dart';
 
 /// 주·일 보기(issues_1208 F-1·F-2): 세로 시간축 × 날짜 열, 맨 위 종일 줄.
 /// 하루는 하루 시작 시각부터 다음 날 같은 시각까지([DayWindow]). 계획과
@@ -295,6 +296,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     );
   }
 
+  /// 머리 날짜 동그라미 지름
+  static const double _dateCircle = 26;
+
   Widget _buildHeader(AppColors c, AppState st, List<int> days) {
     final anyMarks = days.any((d) => st.marksOn(d).isNotEmpty);
     return Container(
@@ -306,70 +310,87 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           const SizedBox(width: TimeGridView.axisWidth),
           for (final d in days)
             Expanded(
-              child: InkWell(
-                key: ValueKey('grid_day_$d'),
-                onTap: _isDay ? null : () => widget.onJumpDayView(d),
-                child: Container(
-                  color: d == st.todayIndex
-                      ? c.pri.withValues(alpha: 0.08)
-                      : null,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
+              child: CalendarMarkTooltip(
+                marks: st.markTipsOn(d),
+                child: InkWell(
+                  key: ValueKey('grid_day_$d'),
+                  onTap: _isDay ? null : () => widget.onJumpDayView(d),
+                  child: Stack(
                     children: [
-                      Text(
-                        StudyDateUtils.weekdayOf(d),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: d == st.todayIndex
-                              ? c.priText
-                              : (dayTextColor(c, st, d) ?? c.mute),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
                       Container(
-                        width: 26,
-                        height: 26,
-                        alignment: Alignment.center,
-                        decoration: d == st.todayIndex
-                            ? BoxDecoration(
-                                color: c.pri,
-                                shape: BoxShape.circle,
-                              )
+                        width: double.infinity,
+                        color: d == st.todayIndex
+                            ? c.pri.withValues(alpha: 0.08)
                             : null,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '${StudyDateUtils.dateFromDayIndex(d).day}',
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: d == st.todayIndex
-                                  ? c.onPri
-                                  : (dayTextColor(c, st, d) ?? c.ink),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Column(
+                          children: [
+                            Text(
+                              StudyDateUtils.weekdayOf(d),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: d == st.todayIndex
+                                    ? c.priText
+                                    : (dayTextColor(c, st, d) ?? c.mute),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 2),
+                            Container(
+                              width: _dateCircle,
+                              height: _dateCircle,
+                              alignment: Alignment.center,
+                              decoration: d == st.todayIndex
+                                  ? BoxDecoration(
+                                      color: c.pri,
+                                      shape: BoxShape.circle,
+                                    )
+                                  : null,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  '${StudyDateUtils.dateFromDayIndex(d).day}',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: d == st.todayIndex
+                                        ? c.onPri
+                                        : (dayTextColor(c, st, d) ?? c.ink),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // 반복 일정·D-day: 보이는 날 중 하나라도 있으면 모든
+                            // 칸에 한 줄(머리 높이를 칸마다 같게)
+                            if (anyMarks)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
+                                child: Text(
+                                  st.marksOn(d).join(' · '),
+                                  key: ValueKey('grid_marks_$d'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.priText,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      // 반복 일정·D-day: 보이는 날 중 하나라도 있으면 모든
-                      // 칸에 한 줄(머리 높이를 칸마다 같게)
-                      if (anyMarks)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: Text(
-                            st.marksOn(d).join(' · '),
-                            key: ValueKey('grid_marks_$d'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: c.priText,
-                            ),
-                          ),
-                        ),
+                      // 날짜 항목 색 점(칸 오른쪽 위)
+                      DateItemDots.positioned(
+                        key: ValueKey('grid_items_$d'),
+                        colors: dateItemColorsOn(st, d),
+                        cellSize: _dateCircle,
+                        plusColor: c.mute,
+                      ),
                     ],
                   ),
                 ),

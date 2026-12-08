@@ -84,6 +84,7 @@ const sheetScenarios = [
   '온보딩/첫 영역 하위 노드',
   '온보딩/하위 노드 색 창',
   '영역 관리/타이머 창',
+  '플래너/∞ 특이사항 주 목록',
   '템플릿/D-day 창',
   '템플릿/날짜 항목 창',
   '템플릿/날짜 항목 시각 창',
@@ -130,6 +131,7 @@ const Map<String, String> screenMarkers = {
   '페이지/플래너 디자인 설정': '대체공휴일',
   '템플릿/날짜 항목·D-day': 'D-day 추가',
   '템플릿/D-day 창': 'D-day 고치기',
+  '플래너/∞ 특이사항 주 목록': '닫기',
   '템플릿/날짜 항목 창': '날짜 항목 고치기',
   '템플릿/날짜 항목 시각 창': '날짜 항목 고치기',
   '설정/분 휠 입력': '집중 시간 (기본값)',
@@ -260,6 +262,17 @@ void _addMarks(AppStateNotifier n) {
       when: OnceDays(today - 1, today + 2),
     ),
   );
+  // 오늘은 날짜 항목 네 개 이상(점 2 + '+', AT-3)
+  for (final k in [1, 2]) {
+    n.saveDateItem(
+      DateItem(
+        id: 'ov_more$k',
+        name: '아주 긴 이름의 하루 항목 $k이 특이사항 목록에서 넘치는지 보기',
+        colorHex: '#00897B',
+        when: OnceDays(today, today),
+      ),
+    );
+  }
   n.saveDateItem(
     DateItem(
       id: 'ov_tm',
@@ -566,6 +579,22 @@ final scenarios = <Scenario>[
   Scenario('템플릿/날짜 항목 창', _templateDialog('item_row_ov_ev')),
   Scenario('템플릿/날짜 항목 시각 창', _templateDialog('item_row_ov_tm')),
   Scenario('플래너/∞ 날짜 항목·D-day', _calendarMarks(.infinite)),
+  // AT-3: 특이사항 열 그 주 칸을 누르면 그 주 항목 목록
+  Scenario('플래너/∞ 특이사항 주 목록', (t, n) async {
+    await _calendarMarks(.infinite)(t, n);
+    await _settle(t);
+    final today = n.state.todayIndex;
+    final cell = find.byWidgetPredicate((w) {
+      final k = w.key;
+      if (k is! ValueKey<String> || !k.value.startsWith('inf_special_')) {
+        return false;
+      }
+      final s = int.tryParse(k.value.substring('inf_special_'.length));
+      return s != null && s <= today && today <= s + 6;
+    });
+    await t.tap(cell);
+    await _settle(t);
+  }),
   Scenario('플래너/연 날짜 항목·D-day', _calendarMarks(.year)),
   Scenario('플래너/월 날짜 항목·D-day', _calendarMarks(.month)),
   Scenario('플래너/주 날짜 항목·D-day', _calendarMarks(.week)),

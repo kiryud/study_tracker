@@ -108,8 +108,9 @@ class YearCalendarView extends ConsumerWidget {
                             ? c.surf2
                             : c.pri.withValues(alpha: 0.2 * lv + 0.15);
                         final marks = st.marksOn(d);
+                        final items = dateItemColorsOn(st, d);
                         return CalendarMarkTooltip(
-                          marks: marks,
+                          marks: st.markTipsOn(d),
                           child: InkWell(
                             key: ValueKey('year_day_$d'),
                             onTap: () => onJumpView(.day, d),
@@ -122,31 +123,40 @@ class YearCalendarView extends ConsumerWidget {
                                     ? Border.all(color: c.pri, width: 1.5)
                                     : null,
                               ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Text(
-                                    '${k + 1}',
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: st.dayMarkOf(d) != null
-                                          ? FontWeight.w700
-                                          : null,
-                                      color: lv >= 3
-                                          ? c.onPri
-                                          : (dayTextColor(c, st, d) ?? c.ink),
-                                    ),
-                                  ),
-                                  if (marks.isNotEmpty)
-                                    Positioned(
-                                      bottom: 1,
-                                      child: CalendarMarkDot(
-                                        key: ValueKey('year_mark_$d'),
-                                        color: lv >= 3 ? c.onPri : c.pri,
+                              child: LayoutBuilder(
+                                builder: (context, cons) => Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Text(
+                                      '${k + 1}',
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: st.dayMarkOf(d) != null
+                                            ? FontWeight.w700
+                                            : null,
+                                        color: lv >= 3
+                                            ? c.onPri
+                                            : (dayTextColor(c, st, d) ?? c.ink),
                                       ),
                                     ),
-                                ],
+                                    if (marks.isNotEmpty)
+                                      Positioned(
+                                        bottom: 1,
+                                        child: CalendarMarkDot(
+                                          key: ValueKey('year_mark_$d'),
+                                          color: lv >= 3 ? c.onPri : c.pri,
+                                        ),
+                                      ),
+                                    if (items.isNotEmpty)
+                                      DateItemDots.positioned(
+                                        key: ValueKey('year_items_$d'),
+                                        colors: items,
+                                        cellSize: cons.biggest.shortestSide,
+                                        plusColor: lv >= 3 ? c.onPri : c.mute,
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

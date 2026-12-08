@@ -25,6 +25,8 @@ import 'selection_ring.dart';
 import '../../../../models/plan_progress.dart';
 import '../../../widget/common/calendar_marks_ui.dart';
 import '../../../widget/common/day_color.dart';
+import '../../../widget/common/action_sheet.dart';
+import '../../../../models/calendar_marks.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
 /// - 왼쪽 달력(고정) + 특이사항 열 1칸(고정) + 영역 묶음(영역 열 1칸 + 대상 열 1·3·7칸)
@@ -1154,9 +1156,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 (a.status == .needReason ? 0 : 1) -
                 (b.status == .needReason ? 0 : 1),
           );
-    final activeReason = st.reasons
+    final rowReasons = st.reasons
         .where((r) => r.startDay <= rowEnd && r.endDay >= rowStart)
-        .firstOrNull;
+        .toList();
+    final activeReason = rowReasons.firstOrNull;
+    final rowItems = st.dateItemRunsIn(rowStart, rowEnd);
+    final hasSpecial =
+        rowCheck.isNotEmpty || rowReasons.isNotEmpty || rowItems.isNotEmpty;
 
     Widget specialCell = Container(
       width: cellSize,
@@ -1205,8 +1211,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             ),
           if (rowCheck.isNotEmpty)
             Positioned.fill(
-              child: InkWell(
-                onTap: () => widget.onTapCheck(rowCheck.first),
+              child: IgnorePointer(
                 child: Container(
                   margin: const EdgeInsets.all(1.5),
                   decoration: BoxDecoration(
@@ -1218,6 +1223,21 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       width: 2,
                     ),
                   ),
+                ),
+              ),
+            ),
+          // 누르면 그 주 특이사항 목록(확인 필요·사유·날짜 항목, AT-3)
+          if (hasSpecial)
+            Positioned.fill(
+              child: InkWell(
+                key: ValueKey('inf_special_$rowStart'),
+                onTap: () => _showWeekSpecial(
+                  c,
+                  rowStart,
+                  rowEnd,
+                  rowCheck,
+                  rowReasons,
+                  rowItems,
                 ),
               ),
             ),
@@ -1644,6 +1664,120 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     };
   }
 
+  /// '8일(화)'
+  static String _dayLabel(int d) =>
+      '${StudyDateUtils.dateFromDayIndex(d).day}일(${StudyDateUtils.weekdayOf(d)})';
+
+  static String _monthDay(int d) {
+    final date = StudyDateUtils.dateFromDayIndex(d);
+    return '${date.month}월 ${date.day}일';
+  }
+
+  /// 특이사항 열 한 주 칸을 눌렀을 때: 그 주의 확인 필요·사유·날짜 항목
+  void _showWeekSpecial(
+    AppColors c,
+    int from,
+    int to,
+    List<PlanCheckItem> checks,
+    List<ReasonPeriod> reasons,
+    List<({DateItem item, int first, int last})> items,
+  ) {
+    Widget dot(Color col) => Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(color: col, shape: BoxShape.circle),
+    );
+    Widget line(Key key, Widget lead, String text, {VoidCallback? onTap}) =>
+        InkWell(
+          key: key,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                lead,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (onTap != null)
+                  Icon(LucideIcons.chevronRight, size: 16, color: c.mute),
+              ],
+            ),
+          ),
+        );
+    String span(int a, int b) =>
+        a == b ? _dayLabel(a) : '${_dayLabel(a)}~${_dayLabel(b)}';
+    showActionSheet<void>(
+      context,
+      builder: (ctx) => ActionSheet(
+        title: '${_monthDay(from)} ~ ${_monthDay(to)}',
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('닫기', maxLines: 1),
+          ),
+        ],
+        children: [
+          for (final ck in checks)
+            line(
+              ValueKey('week_check_${ck.id}'),
+              dot(ck.status == .needReason ? c.need : c.amber),
+              '${_dayLabel(ck.day)} ${ck.title}',
+              onTap: () {
+                Navigator.of(ctx).pop();
+                widget.onTapCheck(ck);
+              },
+            ),
+          for (final r in reasons)
+            Padding(
+              key: ValueKey('week_reason_${r.id}'),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: dot(c.reason),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '사유 ${span(r.startDay, r.endDay)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        // 사용자가 쓴 사유(여러 줄 허용)
+                        AllowWrap(
+                          child: Text(
+                            r.text,
+                            style: TextStyle(fontSize: 12.5, color: c.mute),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          for (final x in items)
+            line(
+              ValueKey('week_item_${x.item.id}_${x.first}'),
+              dot(AppColors.parseHex(x.item.colorHex)),
+              '${span(x.first, x.last)} ${x.item.name}',
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDayButtonCell({
     required AppColors c,
     required AppState st,
@@ -1657,10 +1791,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final inFill =
         planFill != null && dayIdx >= planFill.s && dayIdx <= planFill.e;
     final marks = st.marksOn(dayIdx);
+    final items = dateItemColorsOn(st, dayIdx);
     return _ringed(
       rings,
       CalendarMarkTooltip(
-        marks: marks,
+        marks: st.markTipsOn(dayIdx),
         child: InkWell(
           key: ValueKey('inf_day_$dayIdx'),
           onTap: () => widget.onTapDay(dayIdx),
@@ -1712,6 +1847,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       key: ValueKey('inf_mark_$dayIdx'),
                       color: c.pri,
                     ),
+                  ),
+                if (items.isNotEmpty)
+                  DateItemDots.positioned(
+                    key: ValueKey('inf_items_$dayIdx'),
+                    colors: items,
+                    cellSize: cellSize,
+                    plusColor: c.mute,
                   ),
               ],
             ),

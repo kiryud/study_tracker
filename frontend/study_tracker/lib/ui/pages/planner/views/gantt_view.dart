@@ -211,8 +211,7 @@ class _GanttViewState extends ConsumerState<GanttView> {
                       // 날짜 글자 색은 하루 한 칸일 때만
                       dayColors: {
                         if (unit == .day)
-                          for (final x in cells)
-                            x.s: ?dayTextColor(c, st, x.s),
+                          for (final x in cells) x.s: ?dayTextColor(c, st, x.s),
                       },
                       mark: c.pri,
                       markCells: {
