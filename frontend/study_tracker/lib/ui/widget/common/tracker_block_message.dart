@@ -12,6 +12,6 @@ extension TrackerBlockMessage on BuildContext {
       });
 
   void showLeaveBlocked(LeaveBlock block) => showAppSnackBar(switch (block) {
-    .examRunning => '시험 중에는 트래커 밖으로 나갈 수 없어요. 시험을 멈춘 뒤 이동해 주세요.',
+    .examRunning => '시험 중에는 다른 화면으로 갈 수 없어요.',
   });
 }

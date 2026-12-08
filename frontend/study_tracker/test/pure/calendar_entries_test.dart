@@ -118,12 +118,10 @@ void main() {
     final chips = monthChipsOf(
       calendarEntriesOn(_state(), _day, CalendarShow.both),
     );
-    expect([for (final c in chips) (c.entry.id, c.recorded)], [
-      ('p1', true),
-      ('s1', false),
-      ('p2', false),
-      ('r2', false),
-    ]);
+    expect(
+      [for (final c in chips) (c.entry.id, c.recorded)],
+      [('p1', true), ('s1', false), ('p2', false), ('r2', false)],
+    );
     // 기록만 보이면 기록이 따로 칩
     final onlyRec = monthChipsOf(
       calendarEntriesOn(_state(), _day, CalendarShow.records),
@@ -174,17 +172,15 @@ void main() {
       final opened = st.copyWith(ganttOpen: {'A:a'});
       final row = ganttRows(opened).first;
       expect(ganttItemsOf(opened, row, CalendarShow.both).bars, isEmpty);
-      expect(
-        ganttItemsOf(st, area, CalendarShow.plans).recordDays,
-        isEmpty,
-      );
+      expect(ganttItemsOf(st, area, CalendarShow.plans).recordDays, isEmpty);
     });
 
     test('트랙 나누기: 겹치는 기간은 다른 트랙', () {
-      expect(
-        packDayTracks(const [(s: 1, e: 5), (s: 3, e: 4), (s: 6, e: 8)]),
-        [0, 1, 0],
-      );
+      expect(packDayTracks(const [(s: 1, e: 5), (s: 3, e: 4), (s: 6, e: 8)]), [
+        0,
+        1,
+        0,
+      ]);
     });
   });
 }
