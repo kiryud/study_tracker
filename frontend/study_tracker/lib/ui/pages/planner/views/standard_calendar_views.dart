@@ -13,6 +13,7 @@ import '../../../../models/domain_models.dart';
 import '../../../widget/common/clipped_column.dart';
 import '../../../widget/common/chip_row.dart';
 import '../../../widget/common/node_color.dart';
+import '../../../../models/day_window.dart';
 import '../../../../models/occupancy.dart';
 import '../../../../models/plan_progress.dart';
 import '../../../../core/utils/new_id.dart';
@@ -38,7 +39,10 @@ class _TimedDisplayItem {
   final bool isExam;
 }
 
+/// [day] 하루(하루 시작 시각 기준) 항목. 시작·끝은 창 안 자리(하루 시작부터
+/// 지난 분, [DayWindow])다.
 List<_TimedDisplayItem> _collectDayItems(AppState st, int day) {
+  final w = DayWindow.of(st, day);
   final out = <_TimedDisplayItem>[];
   for (final r in st.plannerRecords.where((x) => x.day == day)) {
     if (r.isUntimedDid) {
@@ -51,58 +55,50 @@ List<_TimedDisplayItem> _collectDayItems(AppState st, int day) {
         ),
       );
     } else {
+      final span = w.spanOfClock(r.startMin, r.endMin);
       out.add(
         _TimedDisplayItem(
           id: r.id,
           kind: 'typed',
           laneId: r.laneId,
           title: r.title,
-          startMin: r.startMin,
-          endMin: r.endMin,
+          startMin: span.s,
+          endMin: span.e,
         ),
       );
     }
   }
 
-  // 측정 기록은 달력 날짜 [day]의 0–24시에 걸친 부분만(자정을 넘긴 기록은
-  // 두 날에 나뉘어 보임)
-  final dayFrom = StudyDateUtils.epochMsAt(day, 0);
-  final dayTo = StudyDateUtils.epochMsAt(day, 24 * 60);
+  // 측정 기록은 이 하루 창에 걸친 부분만(경계를 넘긴 기록은 두 날에 나뉘어
+  // 보임)
   for (final log in st.trackerLogs) {
     final end = log.endMs;
-    if (end != null &&
-        end > log.startMs &&
-        end > dayFrom &&
-        log.startMs < dayTo) {
-      final sMin = log.startMs <= dayFrom
-          ? 0
-          : StudyDateUtils.minuteOfDayFromEpochMs(log.startMs);
-      final eMin = end >= dayTo
-          ? 24 * 60
-          : StudyDateUtils.minuteOfDayFromEpochMs(end);
-      out.add(
-        _TimedDisplayItem(
-          id: log.id,
-          kind: 'meas',
-          laneId: log.nodeId,
-          title: trackerLogTitle(st, log),
-          startMin: sMin,
-          endMin: eMin,
-          isExam: log.isExam,
-        ),
-      );
-    }
+    if (end == null) continue;
+    final span = w.spanOfEpoch(log.startMs, end);
+    if (span == null) continue;
+    out.add(
+      _TimedDisplayItem(
+        id: log.id,
+        kind: 'meas',
+        laneId: log.nodeId,
+        title: trackerLogTitle(st, log),
+        startMin: span.s,
+        endMin: span.e,
+        isExam: log.isExam,
+      ),
+    );
   }
 
   for (final sc in st.schedules.where((x) => x.day == day)) {
+    final span = w.spanOfClock(sc.startMin, sc.endMin);
     out.add(
       _TimedDisplayItem(
         id: sc.id,
         kind: 'plan',
         laneId: sc.laneId,
         title: sc.title,
-        startMin: sc.startMin,
-        endMin: sc.endMin,
+        startMin: span.s,
+        endMin: span.e,
       ),
     );
   }
@@ -504,12 +500,15 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
     _TimedDisplayItem item,
   ) {
     final notifier = ref.read(appStateProvider.notifier);
+    final w = DayWindow.of(st, day);
+    final range =
+        '${w.formatOffset(item.startMin)}–${w.formatOffset(item.endMin)}';
     showActionSheet<void>(
       context,
       builder: (ctx) => ActionSheet(
         title: item.title,
         description:
-            '${StudyDateUtils.formatMonthDayWeek(day)} · ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
+            '${StudyDateUtils.formatMonthDayWeek(day)} · $range · ${item.kind == 'meas' ? '트래커 측정 기록' : (item.kind == 'plan' ? '일정식 계획' : '직접 남긴 기록')}',
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -539,7 +538,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                     RetroUnit(
                       kind: 'memo',
                       thought:
-                          '${StudyDateUtils.formatMonthDayWeek(day)} ${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)} ${item.title}: ',
+                          '${StudyDateUtils.formatMonthDayWeek(day)} $range ${item.title}: ',
                     ),
                   ],
                 ),
@@ -566,6 +565,10 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
         : st.weekStartOf(widget.cursorDay);
     final days = List.generate(widget.daysCount, (k) => startDay + k);
     final openChecks = st.checks.where((x) => x.isOpen).toList();
+    final nowOffset = days
+        .map((d) => DayWindow.of(st, d).offsetOfEpoch(st.nowEpochMs))
+        .nonNulls
+        .firstOrNull;
     const leftAxisW = 44.0;
     const centerAxisW = 56.0;
 
@@ -877,6 +880,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                           child: CustomPaint(
                             painter: _TimeAxisDotsPainter(
                               hourHeight: hourHeight,
+                              startMin: DayWindow.of(st, startDay).startMin,
                               inkColor: c.ink,
                               muteColor: c.mute,
                               centerLabels: false,
@@ -898,19 +902,14 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                     ],
                   ),
 
-                  // 지금 시각 선 (오늘이 포함된 주/일 보기에 연한 선으로 관통 표시)
-                  // 축은 달력 날짜 0~24시라 하루 시작 시각과 상관없이 달력 날짜로
-                  if (days.contains(
-                    StudyDateUtils.dayIndexFromEpochMs(st.nowEpochMs),
-                  ))
+                  // 지금 시각 선: 지금이 든 하루(하루 시작 시각 기준) 창
+                  // 안 자리
+                  if (nowOffset != null)
                     Positioned(
                       key: const ValueKey('now_line'),
                       left: isSingleDay ? 0 : leftAxisW,
                       right: 0,
-                      top:
-                          StudyDateUtils.minuteOfDayFromEpochMs(st.nowEpochMs) /
-                          60.0 *
-                          hourHeight,
+                      top: nowOffset / 60.0 * hourHeight,
                       child: IgnorePointer(
                         child: Container(
                           height: 2,
@@ -966,10 +965,12 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
     required bool isSingleDay,
     required double centerAxisW,
   }) {
+    final w = DayWindow.of(st, day);
     final timedItems = _collectDayItems(
       st,
       day,
     ).where((x) => x.kind != 'did').toList();
+    String clockText(int offset) => w.formatOffset(offset);
 
     return LayoutBuilder(
       builder: (ctx, constraints) {
@@ -1024,10 +1025,8 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
             if (_dragDay == day &&
                 _dragStartMin != null &&
                 _dragEndMin != null) {
-              final s = StudyDateUtils.formatMinutesOfDay(_dragStartMin!);
-              final e = StudyDateUtils.formatMinutesOfDay(
-                math.min(1439, _dragEndMin!),
-              );
+              final s = clockText(_dragStartMin!);
+              final e = clockText(_dragEndMin!);
               final isPlan = st.plannerInputMode == .planEdit;
               setState(() {
                 _dragDay = null;
@@ -1065,26 +1064,27 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
 
                 // 점유 시간: 기간 템플릿의 그 요일 고정 일정
                 for (final occ in st.occupiedOn(day))
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: (occ.s / 60.0) * hourHeight,
-                    height: ((occ.e - occ.s) / 60.0) * hourHeight,
-                    child: IgnorePointer(
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        color: AppColors.parseHex(
-                          occ.colorHex,
-                        ).withValues(alpha: 0.12),
-                        child: Text(
-                          occ.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 9.5, color: c.mute),
+                  if (w.spanOfClock(occ.s, occ.e) case final span)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: (span.s / 60.0) * hourHeight,
+                      height: ((span.e - span.s) / 60.0) * hourHeight,
+                      child: IgnorePointer(
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          color: AppColors.parseHex(
+                            occ.colorHex,
+                          ).withValues(alpha: 0.12),
+                          child: Text(
+                            occ.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 9.5, color: c.mute),
+                          ),
                         ),
                       ),
                     ),
-                  ),
 
                 // 일 보기 가운데 시간 열 ('8시' + 점 표시)
                 if (isSingleDay)
@@ -1104,6 +1104,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                         child: CustomPaint(
                           painter: _TimeAxisDotsPainter(
                             hourHeight: hourHeight,
+                            startMin: w.startMin,
                             inkColor: c.ink,
                             muteColor: c.mute,
                             centerLabels: true,
@@ -1163,7 +1164,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                                   ),
                                   if (item.endMin - item.startMin >= 45)
                                     Text(
-                                      '${StudyDateUtils.formatMinutesOfDay(item.startMin)}–${StudyDateUtils.formatMinutesOfDay(item.endMin)}',
+                                      '${clockText(item.startMin)}–${clockText(item.endMin)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -1200,7 +1201,7 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
                           border: Border.all(color: c.pri, width: 2),
                         ),
                         child: Text(
-                          '${StudyDateUtils.formatMinutesOfDay(_dragStartMin!)}–${StudyDateUtils.formatMinutesOfDay(_dragEndMin!)}',
+                          '${clockText(_dragStartMin!)}–${clockText(_dragEndMin!)}',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
@@ -1222,12 +1223,16 @@ class _WeekDayTimeViewState extends ConsumerState<WeekDayTimeView> {
 class _TimeAxisDotsPainter extends CustomPainter {
   const _TimeAxisDotsPainter({
     required this.hourHeight,
+    required this.startMin,
     required this.inkColor,
     required this.muteColor,
     required this.centerLabels,
   });
 
   final double hourHeight;
+
+  /// 하루 시작 시각(시계 분). 축 맨 위가 이 시각이다.
+  final int startMin;
   final Color inkColor;
   final Color muteColor;
   final bool centerLabels;
@@ -1253,12 +1258,13 @@ class _TimeAxisDotsPainter extends CustomPainter {
       );
     }
 
-    // '8시'처럼 시만 표기
+    // '8시'처럼 시만 표기(하루 시작 시각부터)
     for (int h = 1; h < 24; h++) {
       final y = h * hourHeight;
+      final clock = (startMin + h * 60) % StudyDateUtils.minutesPerDay;
       final tp = TextPainter(
         text: TextSpan(
-          text: '$h시',
+          text: '${clock ~/ 60}시',
           style: TextStyle(
             fontSize: 10,
             color: centerLabels ? inkColor : muteColor,
@@ -1282,7 +1288,8 @@ class _TimeAxisDotsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _TimeAxisDotsPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TimeAxisDotsPainter oldDelegate) =>
+      oldDelegate.startMin != startMin || oldDelegate.hourHeight != hourHeight;
 }
 
 class _DayTimelineGridPainter extends CustomPainter {

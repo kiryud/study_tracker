@@ -515,7 +515,7 @@ class PlannerRecord {
   final bool hasOverlapWarning;
 
   int get durationMinutes =>
-      isUntimedDid ? 0 : (endMin - startMin).clamp(0, 1440);
+      isUntimedDid ? 0 : StudyDateUtils.clockSpanMinutes(startMin, endMin);
 
   Map<String, dynamic> toJson() => {
     'id': id,

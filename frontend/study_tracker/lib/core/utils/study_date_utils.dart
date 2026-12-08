@@ -119,6 +119,17 @@ class StudyDateUtils {
     return '${d.month}월 ${d.day}일($wd)';
   }
 
+  static const int minutesPerDay = 24 * 60;
+
+  /// 저장된 시계 분 구간(0‥1440)의 길이(분). 끝이 시작보다 이르면 자정을
+  /// 넘긴 구간이다(issues_1208 H-2).
+  static int clockSpanMinutes(int startMin, int endMin) {
+    assert(startMin >= 0 && startMin <= minutesPerDay);
+    assert(endMin >= 0 && endMin <= minutesPerDay);
+    final d = endMin - startMin;
+    return d >= 0 ? d : d + minutesPerDay;
+  }
+
   static String formatMinutesOfDay(int minutes) {
     final clamped = minutes.clamp(0, 24 * 60);
     final h = (clamped ~/ 60).toString().padLeft(2, '0');

@@ -1,0 +1,88 @@
+// issues_1208 H-2: 주·일 보기 세로축이 하루 시작 시각부터
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/models/day_window.dart';
+
+import 'helpers/app_harness.dart';
+
+const _title = 'H2 새벽 기록';
+
+Future<AppHarness> _open(
+  WidgetTester t,
+  CalendarViewMode mode,
+  String dayStart,
+) async {
+  final h = await AppHarness.launch(t, size: const Size(1280, 900));
+  h.n.updateGeneralPlannerSettings(dayStartTime: dayStart);
+  h.n.selectMainTab(.planner);
+  h.n.setPlannerSubTab(.calendar);
+  h.n.setCalendarViewMode(mode);
+  h.n.setCalendarCursorDay(h.st.todayIndex);
+  await AppHarness.settle(t);
+  return h;
+}
+
+/// 지금이 오늘 하루 창에서 놓인 자리(분)
+double _offsetMin(AppHarness h) =>
+    DayWindow.of(h.st, h.st.todayIndex).offsetOfEpoch(h.st.nowEpochMs)!;
+
+void main() {
+  for (final mode in [CalendarViewMode.day, CalendarViewMode.week]) {
+    for (final ds in ['04:00', '00:00']) {
+      testWidgets('${mode.name} · 하루 시작 $ds: 01–02시 기록 자리와 지금 선', (t) async {
+        final h = await _open(t, mode, ds);
+        final today = h.st.todayIndex;
+        h.n.addPlannerRecordFromInput(
+          day: today,
+          laneId: h.st.lanes.first.id,
+          title: _title,
+          isUntimedDid: false,
+          startHhMm: '01:00',
+          endHhMm: '02:00',
+        );
+        await AppHarness.settle(t);
+        final w = DayWindow.of(h.st, today);
+        final now = _offsetMin(h);
+        final rec = w.offsetOfClock(60);
+        final lineY = t.getTopLeft(find.byKey(const ValueKey('now_line'))).dy;
+        final recY = t.getTopLeft(find.text(_title)).dy;
+        // 블록 글자는 블록 위에서 2px 안쪽
+        final hourH = (recY - 2 - lineY) / ((rec - now) / 60);
+        expect(hourH, inInclusiveRange(38, 56), reason: '한 시간 높이');
+        if (ds == '04:00') {
+          expect(recY, greaterThan(lineY), reason: '자정 뒤 기록은 하루 아래쪽');
+          expect(rec, 21 * 60);
+        } else {
+          expect(recY, lessThan(lineY));
+        }
+        await h.dispose();
+      });
+    }
+  }
+
+  testWidgets('끌어 만들기: 하루 시작 04:00이면 맨 아래 칸이 03:30–04:00', (t) async {
+    final h = await _open(t, .day, '04:00');
+    h.n.navigateTo(mainTab: .planner, plannerMode: .recordAdd);
+    await AppHarness.settle(t);
+    // 세로 스크롤을 끝까지
+    final scroll = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    final pos = t.state<ScrollableState>(scroll.last).position;
+    pos.jumpTo(pos.maxScrollExtent);
+    await t.pump();
+    final view = t.getRect(scroll.last);
+    // 오늘 칸 오른쪽(기록) 반쪽, 맨 아래 칸 안쪽
+    final p = Offset(view.left + view.width * 0.8, view.bottom - 40);
+    await t.dragFrom(p, const Offset(0, 32));
+    await AppHarness.settle(t);
+    final texts = [
+      for (final e in find.byType(EditableText).evaluate())
+        (e.widget as EditableText).controller.text,
+    ];
+    // 마지막 30분 칸: 하루 끝은 다음 하루 시작 시각(04:00)
+    expect(texts, containsAllInOrder(['03:30', '04:00']));
+    await h.dispose();
+  });
+}

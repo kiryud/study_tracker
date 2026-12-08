@@ -5,6 +5,7 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/models/result.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/study_date_utils.dart';
+import '../../../models/day_window.dart';
 import '../../../models/app_state.dart';
 import 'dart:ui' show Color;
 import '../../../models/node_tree.dart';
@@ -1776,7 +1777,10 @@ class AppStateNotifier extends Notifier<AppState> {
         id: newId('sc'),
         day: startDay,
         startMin: sMin,
-        endMin: eMin > sMin ? eMin : (sMin + 30).clamp(0, 1440),
+        // 끝이 시작보다 이르면 자정을 넘긴 구간(DayWindow). 같으면 30분.
+        endMin: eMin != sMin
+            ? eMin
+            : (sMin + 30) % StudyDateUtils.minutesPerDay,
         laneId: laneId,
         title: finalTitle,
       );
@@ -1848,16 +1852,17 @@ class AppStateNotifier extends Notifier<AppState> {
     if (!isUntimedDid) {
       sMin = StudyDateUtils.parseMinutesOfDay(startHhMm);
       eMin = StudyDateUtils.parseMinutesOfDay(endHhMm);
-      if (eMin <= sMin) {
+      if (eMin == sMin) {
         isUntimedDid = true;
       } else {
-        overlap = state.plannerRecords.any(
-          (r) =>
-              r.day == day &&
-              !r.isUntimedDid &&
-              sMin < r.endMin &&
-              eMin > r.startMin,
-        );
+        // 하루 창 안 자리로 비교(자정을 넘긴 구간도 바르게)
+        final w = DayWindow.of(state, day);
+        final mine = w.spanOfClock(sMin, eMin);
+        overlap = state.plannerRecords.any((r) {
+          if (r.day != day || r.isUntimedDid) return false;
+          final o = w.spanOfClock(r.startMin, r.endMin);
+          return mine.s < o.e && mine.e > o.s;
+        });
       }
     }
 

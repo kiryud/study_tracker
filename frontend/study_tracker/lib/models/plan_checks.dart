@@ -3,10 +3,17 @@
 import '../core/utils/new_id.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
+import 'day_window.dart';
 import 'domain_models.dart';
 import 'plan_progress.dart';
 
 extension PlanChecks on AppState {
+  /// 일정식 계획이 끝나는 순간(하루 시작 시각 기준, 자정을 넘긴 구간 포함)
+  int _scheduleEndMs(ScheduleBlock s) {
+    final w = DayWindow.of(this, s.day);
+    return w.epochAt(w.spanOfClock(s.startMin, s.endMin).e);
+  }
+
   /// 지금 새로 만들어야 할 확인 필요. 한 계획에 한 번만 만든다(처리한 뒤에도
   /// 다시 만들지 않음).
   List<PlanCheckItem> get missingChecks {
@@ -28,7 +35,7 @@ extension PlanChecks on AppState {
           ),
       for (final s in schedules)
         if (!known.contains(s.id) &&
-            StudyDateUtils.epochMsAt(s.day, s.endMin) <= nowEpochMs &&
+            _scheduleEndMs(s) <= nowEpochMs &&
             !_hasRecord(s.laneId, s.day, s.day))
           PlanCheckItem(
             id: newId('chk'),

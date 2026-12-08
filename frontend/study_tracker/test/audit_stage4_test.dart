@@ -128,8 +128,14 @@ void main() {
 
   group('자정을 넘긴 기록', () {
     /// 오늘 23:00에 시작해 2시간 잰 기록(다음 날 01:00에 끝)
-    Future<(AppHarness, String)> overMidnight(WidgetTester t) async {
+    Future<(AppHarness, String)> overMidnight(
+      WidgetTester t, {
+      String? dayStart,
+    }) async {
       final h = await AppHarness.launch(t);
+      if (dayStart != null) {
+        h.n.updateGeneralPlannerSettings(dayStartTime: dayStart);
+      }
       final today = h.st.todayIndex;
       h.jumpWallClock(StudyDateUtils.epochMsAt(today, 23 * 60) - h.wallNow);
       h.n.selectMainTab(.tracker);
@@ -141,18 +147,31 @@ void main() {
       return (h, h.st.trackerLogs.last.id);
     }
 
-    testWidgets('일 보기: 23:00–24:00과 다음 날 00:00–01:00으로 나뉨(15분으로 줄지 않음)', (
+    // issues_1208 H-2: 일 보기 하루는 하루 시작 시각부터 다음 날 같은 시각까지
+    testWidgets('일 보기, 하루 시작 00:00: 23:00–24:00과 다음 날 00:00–01:00으로 나뉨', (
       t,
     ) async {
-      final (h, _) = await overMidnight(t);
-      final day = StudyDateUtils.dayIndexFromEpochMs(
-        h.st.trackerLogs.last.startMs,
-      );
+      final (h, _) = await overMidnight(t, dayStart: '00:00');
+      final day = h.st.dayOf(h.st.trackerLogs.last.startMs);
       h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
       h.n.setCalendarViewMode(CalendarViewMode.day);
-      h.n.selectCalendarDay(day);
+      h.n.setCalendarCursorDay(day);
       await AppHarness.settle(t);
       expect(find.textContaining('23:00–24:00'), findsWidgets);
+      h.n.setCalendarCursorDay(day + 1);
+      await AppHarness.settle(t);
+      expect(find.textContaining('00:00–01:00'), findsWidgets);
+      await h.dispose();
+    });
+
+    testWidgets('일 보기, 하루 시작 04:00: 23:00–01:00 한 덩어리(같은 하루 아래쪽)', (t) async {
+      final (h, _) = await overMidnight(t, dayStart: '04:00');
+      final day = h.st.dayOf(h.st.trackerLogs.last.startMs);
+      h.n.navigateTo(mainTab: .planner, plannerSub: .calendar);
+      h.n.setCalendarViewMode(CalendarViewMode.day);
+      h.n.setCalendarCursorDay(day);
+      await AppHarness.settle(t);
+      expect(find.textContaining('23:00–01:00'), findsWidgets);
       await h.dispose();
     });
 
