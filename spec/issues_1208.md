@@ -16,6 +16,6 @@
 | 항목 | 결과 | 변경 파일 | 커밋 |
 |---|---|---|---|
 | 날짜·톱니 줄 삭제 | 리마인더 본문 맨 위 [날짜 \| 톱니] 줄을 통째로 삭제. 이 줄은 하위 화면(전체·루틴·복습·투두)이 함께 쓰는 한 자리라 모든 하위 화면에서 사라짐. 다른 자리에 리마인더 설정 버튼을 만들지 않음. 본문 위 여백 8은 남김(캡슐 탭과 첫 구역 사이) | reminder_page.dart, test/reminder_header_v_test.dart | 529770b |
-| 리마인더 안 다른 설정 진입점 | 리마인더 화면 안에는 없음. 앱 공통 진입점만 있음(지우지 않음): 좌측 레일·서랍의 '설정'(app_shell_scaffold.dart ~564), 넓은 창 오른쪽 서랍의 '설정'(app_shell_scaffold.dart ~776). 둘 다 설정 맨 위로 열고 리마인더 구역으로 바로 가지는 않음. 설정 페이지의 구역 칩 '리마인더'(settings_pages.dart ~136)는 설정 안 이동 | — | — |
+| 리마인더 안 다른 설정 진입점 | 리마인더 화면 안에는 없음. 앱 공통 진입점만 있음(지우지 않음): 좌측 레일·서랍의 '설정'(app_shell_scaffold.dart ~564), 앱 바 ☰(전체 메뉴) 서랍의 '설정'(app_shell_scaffold.dart ~776). 둘 다 설정 맨 위로 열고 리마인더 구역으로 바로 가지는 않음. 설정 페이지의 구역 칩 '리마인더'(settings_pages.dart ~136)는 설정 안 이동 | — | — |
 
 검증: `flutter analyze` 통과, 전체 테스트 2207개 통과, `flutter build web` 통과, `flutter test --platform chrome test/pure` 통과.
