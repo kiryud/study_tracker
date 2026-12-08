@@ -83,6 +83,7 @@ const sheetScenarios = [
   '온보딩/다음 10',
   '온보딩/첫 영역 하위 노드',
   '온보딩/하위 노드 색 창',
+  '영역 관리/타이머 창',
   '트래커/숫자 표시 시트',
   '트래커/포모도로 색 시트',
   '리마인더/투두 기한 시트',
@@ -127,8 +128,8 @@ const Map<String, String> screenMarkers = {
   '페이지/플래너 디자인 반복 일정·D-day': 'D-day 추가',
   '디자인/D-day 창': 'D-day 고치기',
   '디자인/반복 일정 창': '반복 일정 고치기',
-  '설정/분 입력 창': '취소',
-  '설정/미루기 입력 창': '취소',
+  '설정/분 휠 입력': '집중 시간 (기본값)',
+  '설정/미루기 휠 입력': '미루거나 놓친 복습을 미루는 간격',
   '설정/리마인더 간격 없음': '복습 알림이 작동하지 않아요',
   '설정/새 색 쌍 창': '서브 (휴식) HEX',
   '설정/직접 만든 색 쌍': '아주 긴 이름의 나만의 색 쌍',
@@ -144,6 +145,7 @@ const Map<String, String> screenMarkers = {
   '온보딩/다음 10': '공부하는 이유',
   '온보딩/첫 영역 하위 노드': '첫 영역 만들기',
   '온보딩/하위 노드 색 창': '닫기',
+  '영역 관리/타이머 창': '휴식 시간',
   '분석/보기 만들기 시트': '보기 만들기',
   '트래커/기록 고치기 시트': '기록 고치기',
   '트래커/숫자 표시 시트': '숫자 표시',
@@ -290,16 +292,12 @@ Future<void> _tapVisible(WidgetTester t, Finder f) async {
 }
 
 /// 설정 화면에서 [label] 줄의 값(숫자)을 눌러 숫자 입력 창을 연다.
-Future<void> _openMinutesDialog(WidgetTester t, String label) async {
-  final row = find.ancestor(of: find.text(label), matching: find.byType(Row));
-  // 값 글자("N분")를 누른다(IconButton 안 InkWell과 구분).
-  final value = find.descendant(
-    of: row.first,
-    matching: find.textContaining(RegExp(r'^\d+(분|일|번)$')),
-  );
-  await t.ensureVisible(value.first);
+/// 숫자 휠 가운데를 눌러 숫자 입력칸을 연다(issues_1208b AS)
+Future<void> _openWheelEdit(WidgetTester t, String wheelKey) async {
+  final wheel = find.byKey(ValueKey(wheelKey));
+  await t.ensureVisible(wheel);
   await _settle(t);
-  await t.tap(value.first);
+  await t.tap(wheel);
 }
 
 final scenarios = <Scenario>[
@@ -536,10 +534,10 @@ final scenarios = <Scenario>[
     n.updateGeneralPlannerSettings(pushReview: false);
     appRouter.go(AppPage.notifications.path);
   }),
-  Scenario('설정/분 입력 창', (t, n) async {
+  Scenario('설정/분 휠 입력', (t, n) async {
     appRouter.go(AppPage.settings.path);
     await _settle(t);
-    await _openMinutesDialog(t, '집중 시간 (기본값)');
+    await _openWheelEdit(t, 'settings_focus_min');
   }),
   Scenario('설정/문구 고쳐 저장 대기', (t, n) async {
     appRouter.go(AppPage.settings.path);
@@ -548,10 +546,10 @@ final scenarios = <Scenario>[
     await t.ensureVisible(field);
     await t.enterText(field, longQuote);
   }),
-  Scenario('설정/미루기 입력 창', (t, n) async {
+  Scenario('설정/미루기 휠 입력', (t, n) async {
     appRouter.go(AppPage.settings.path);
     await _settle(t);
-    await _openMinutesDialog(t, '미루거나 놓친 복습을 미루는 간격');
+    await _openWheelEdit(t, 'settings_miss_delay');
   }),
   Scenario('설정/리마인더 간격 없음', (t, n) async {
     n.updateReminderSettings(intervals: const []);
@@ -722,6 +720,15 @@ final scenarios = <Scenario>[
     await t.tap(find.byKey(ValueKey('tree_more_${root.id}')));
     await _settle(t);
     await t.tap(find.byKey(const ValueKey('tree_menu_delete')));
+  }),
+  // issues_1208b AS: 노드 타이머 창의 숫자 휠
+  Scenario('영역 관리/타이머 창', (t, n) async {
+    n.selectMainTab(.planner);
+    n.setPlannerSubTab(.areas);
+    await _settle(t);
+    await t.tap(find.text('구조 편집').first);
+    await _settle(t);
+    await _tapVisible(t, find.textContaining(RegExp(r'^\d+/\d+분 · ')).first);
   }),
   Scenario('영역 관리/기간 카드 물려받음', (t, n) async {
     await _openMathDetail(t, n);

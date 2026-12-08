@@ -1193,7 +1193,16 @@ class AppStateNotifier extends Notifier<AppState> {
     required int focusMin,
     required int breakMin,
   }) {
-    final timer = NodeTimer(focusMin: focusMin, breakMin: breakMin);
+    final timer = NodeTimer(
+      focusMin: focusMin.clamp(
+        AppState.focusMinRange.min,
+        AppState.focusMinRange.max,
+      ),
+      breakMin: breakMin.clamp(
+        AppState.breakMinRange.min,
+        AppState.breakMinRange.max,
+      ),
+    );
     state = state.copyWith(
       nodes: [
         for (final n in state.nodes)
@@ -1267,8 +1276,14 @@ class AppStateNotifier extends Notifier<AppState> {
     NumberSkin? skin,
   }) {
     state = state.copyWith(
-      defaultFocusMin: focusMin?.clamp(5, 180),
-      defaultBreakMin: breakMin?.clamp(1, 60),
+      defaultFocusMin: focusMin?.clamp(
+        AppState.focusMinRange.min,
+        AppState.focusMinRange.max,
+      ),
+      defaultBreakMin: breakMin?.clamp(
+        AppState.breakMinRange.min,
+        AppState.breakMinRange.max,
+      ),
       pomoBreak: pomoBreak,
       pomoColorId: pomoColorId,
       pomoAuraEnabled: auraEnabled,
@@ -2378,7 +2393,12 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(
       routines: [
         for (final r in state.routines)
-          r.id == routineId ? r.withQty(state.todayIndex, qtyVal) : r,
+          r.id == routineId
+              ? r.withQty(
+                  state.todayIndex,
+                  math.max(AppState.routineQtyMin, qtyVal),
+                )
+              : r,
       ],
     );
     _persist();
@@ -2613,8 +2633,14 @@ class AppStateNotifier extends Notifier<AppState> {
   }) {
     state = state.copyWith(
       reviewIntervals: intervals,
-      maxPostponements: maxPostponements?.clamp(1, 10),
-      missDelayDays: missDelayDays?.clamp(1, 7),
+      maxPostponements: maxPostponements?.clamp(
+        AppState.maxPostponementsRange.min,
+        AppState.maxPostponementsRange.max,
+      ),
+      missDelayDays: missDelayDays?.clamp(
+        AppState.missDelayDaysRange.min,
+        AppState.missDelayDaysRange.max,
+      ),
     );
     _persist();
   }

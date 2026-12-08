@@ -13,6 +13,7 @@ import '../../../models/goal_graph.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/inbox.dart';
+import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
@@ -943,67 +944,47 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '집중 시간',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+          // 버튼은 고정, 내용만 스크롤(낮은 창)
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // 숫자 휠(issues_1208b AS). 범위 밖 값은 저장할 때 되돌린다.
+                for (final (label, value, key, set) in [
+                  ('집중 시간', f, 'timer_focus', (int v) => f = v),
+                  ('휴식 시간', b, 'timer_break', (int v) => b = v),
+                ])
                   Row(
                     children: [
-                      IconButton(
-                        onPressed: () =>
-                            setLocal(() => f = (f - 5).clamp(5, 180)),
-                        icon: const Icon(LucideIcons.minus, size: 16),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      Text('$f분', maxLines: 1, overflow: TextOverflow.ellipsis),
-                      IconButton(
-                        onPressed: () =>
-                            setLocal(() => f = (f + 5).clamp(5, 180)),
-                        icon: const Icon(LucideIcons.plus, size: 16),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: numberWheelWidth,
+                        height: dayStartWheelHeight,
+                        child: AppNumberWheel(
+                          key: ValueKey(key),
+                          value: value,
+                          unit: '분',
+                          onChanged: (v) => setLocal(() => set(v)),
+                        ),
                       ),
                     ],
                   ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '휴식 시간',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 6),
+                AllowWrap(
+                  child: Text(
+                    '휴식 없이 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
+                    style: TextStyle(fontSize: 12, color: ctx.colors.mute),
                   ),
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () =>
-                            setLocal(() => b = (b - 1).clamp(1, 60)),
-                        icon: const Icon(LucideIcons.minus, size: 16),
-                      ),
-                      Text('$b분', maxLines: 1, overflow: TextOverflow.ellipsis),
-                      IconButton(
-                        onPressed: () =>
-                            setLocal(() => b = (b + 1).clamp(1, 60)),
-                        icon: const Icon(LucideIcons.plus, size: 16),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              AllowWrap(
-                child: Text(
-                  '휴식 없이 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
-                  style: TextStyle(fontSize: 12, color: ctx.colors.mute),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           actions: [
             if (isOverridden)

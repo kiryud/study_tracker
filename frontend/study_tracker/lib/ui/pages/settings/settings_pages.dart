@@ -440,49 +440,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         highlighted: _flashedSection == 'timer',
                         title: '타이머',
                         children: [
-                          _StepperRow(
+                          _WheelRow(
+                            wheelKey: const ValueKey('settings_focus_min'),
                             label: '집중 시간 (기본값)',
-                            valueText: '${st.defaultFocusMin}분',
-                            onDec: () => notifier.updateTimerSettings(
-                              focusMin: st.defaultFocusMin - 1,
-                            ),
-                            onInc: () => notifier.updateTimerSettings(
-                              focusMin: st.defaultFocusMin + 1,
-                            ),
-                            onTapValue: () async {
-                              final v = await showNumberInputDialog(
-                                context,
-                                title: '집중 시간 (기본값)',
-                                initial: st.defaultFocusMin,
-                                min: 5,
-                                max: 180,
-                              );
-                              if (v != null) {
-                                notifier.updateTimerSettings(focusMin: v);
-                              }
-                            },
+                            value: st.defaultFocusMin,
+                            unit: '분',
+                            onChanged: (v) =>
+                                notifier.updateTimerSettings(focusMin: v),
                           ),
-                          _StepperRow(
+                          _WheelRow(
+                            wheelKey: const ValueKey('settings_break_min'),
                             label: '휴식 시간 (기본값)',
-                            valueText: '${st.defaultBreakMin}분',
-                            onDec: () => notifier.updateTimerSettings(
-                              breakMin: st.defaultBreakMin - 1,
-                            ),
-                            onInc: () => notifier.updateTimerSettings(
-                              breakMin: st.defaultBreakMin + 1,
-                            ),
-                            onTapValue: () async {
-                              final v = await showNumberInputDialog(
-                                context,
-                                title: '휴식 시간 (기본값)',
-                                initial: st.defaultBreakMin,
-                                min: 1,
-                                max: 60,
-                              );
-                              if (v != null) {
-                                notifier.updateTimerSettings(breakMin: v);
-                              }
-                            },
+                            value: st.defaultBreakMin,
+                            unit: '분',
+                            onChanged: (v) =>
+                                notifier.updateTimerSettings(breakMin: v),
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -697,55 +669,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          _StepperRow(
+                          _WheelRow(
+                            wheelKey: const ValueKey('settings_max_postpone'),
                             label: '연속 미루기 제한 횟수',
-                            valueText: '${st.maxPostponements}번',
-                            onDec: () => notifier.updateReminderSettings(
-                              maxPostponements: st.maxPostponements - 1,
+                            value: st.maxPostponements,
+                            unit: '번',
+                            onChanged: (v) => notifier.updateReminderSettings(
+                              maxPostponements: v,
                             ),
-                            onInc: () => notifier.updateReminderSettings(
-                              maxPostponements: st.maxPostponements + 1,
-                            ),
-                            onTapValue: () async {
-                              final v = await showNumberInputDialog(
-                                context,
-                                title: '연속 미루기 제한 횟수',
-                                initial: st.maxPostponements,
-                                min: 1,
-                                max: 10,
-                                unit: '번',
-                              );
-                              if (v != null) {
-                                notifier.updateReminderSettings(
-                                  maxPostponements: v,
-                                );
-                              }
-                            },
                           ),
-                          _StepperRow(
+                          _WheelRow(
+                            wheelKey: const ValueKey('settings_miss_delay'),
                             label: '미루거나 놓친 복습을 미루는 간격',
-                            valueText: '${st.missDelayDays}일',
-                            onDec: () => notifier.updateReminderSettings(
-                              missDelayDays: st.missDelayDays - 1,
+                            value: st.missDelayDays,
+                            unit: '일',
+                            onChanged: (v) => notifier.updateReminderSettings(
+                              missDelayDays: v,
                             ),
-                            onInc: () => notifier.updateReminderSettings(
-                              missDelayDays: st.missDelayDays + 1,
-                            ),
-                            onTapValue: () async {
-                              final v = await showNumberInputDialog(
-                                context,
-                                title: '미루거나 놓친 복습을 미루는 간격',
-                                initial: st.missDelayDays,
-                                min: 1,
-                                max: 7,
-                                unit: '일',
-                              );
-                              if (v != null) {
-                                notifier.updateReminderSettings(
-                                  missDelayDays: v,
-                                );
-                              }
-                            },
                           ),
                         ],
                       ),
@@ -803,62 +743,43 @@ class _SectionContainer extends StatelessWidget {
   }
 }
 
-class _StepperRow extends StatelessWidget {
-  const _StepperRow({
+/// 이름 + 오른쪽 숫자 휠 한 줄(issues_1208b AS). 휠 가운데를 누르면 숫자로
+/// 고쳐 쓴다. 범위 밖 값은 저장할 때 상태 쪽에서 끝 값으로 되돌린다.
+class _WheelRow extends StatelessWidget {
+  const _WheelRow({
+    required this.wheelKey,
     required this.label,
-    required this.valueText,
-    required this.onDec,
-    required this.onInc,
-    this.onTapValue,
+    required this.value,
+    required this.unit,
+    required this.onChanged,
   });
 
+  /// 휠 키(테스트)
+  final Key wheelKey;
   final String label;
-  final String valueText;
-  final VoidCallback onDec;
-  final VoidCallback onInc;
-
-  /// 있으면 숫자를 눌러 직접 입력할 수 있다.
-  final VoidCallback? onTapValue;
+  final int value;
+  final String unit;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-          Row(
-            children: [
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: onDec,
-                icon: const Icon(LucideIcons.minus, size: 16),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: onTapValue,
-                child: SizedBox(
-                  width: 56,
-                  height: 36,
-                  child: Center(
-                    child: Text(
-                      valueText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: onInc,
-                icon: const Icon(LucideIcons.plus, size: 16),
-              ),
-            ],
+          const SizedBox(width: 8),
+          SizedBox(
+            width: numberWheelWidth,
+            height: dayStartWheelHeight,
+            child: AppNumberWheel(
+              key: wheelKey,
+              value: value,
+              unit: unit,
+              onChanged: onChanged,
+            ),
           ),
         ],
       ),
@@ -1422,102 +1343,6 @@ class _NumberSaveFieldState extends State<_NumberSaveField> {
         ),
       ],
     ),
-  );
-}
-
-/// 숫자 입력 창. 기존 값이 들어 있고 커서는 끝에 있다.
-/// 저장하면 값을, 취소하면 null을 돌려준다.
-Future<int?> showNumberInputDialog(
-  BuildContext context, {
-  required String title,
-  required int initial,
-  required int min,
-  required int max,
-  String unit = '분',
-}) {
-  return showDialog<int>(
-    context: context,
-    builder: (_) => _NumberInputDialog(
-      title: title,
-      initial: initial,
-      min: min,
-      max: max,
-      unit: unit,
-    ),
-  );
-}
-
-class _NumberInputDialog extends StatefulWidget {
-  const _NumberInputDialog({
-    required this.title,
-    required this.initial,
-    required this.min,
-    required this.max,
-    required this.unit,
-  });
-
-  final String title;
-  final int initial;
-  final int min;
-  final int max;
-  final String unit;
-
-  @override
-  State<_NumberInputDialog> createState() => _NumberInputDialogState();
-}
-
-class _NumberInputDialogState extends State<_NumberInputDialog> {
-  late final _ctrl = AppTextEditingController.fromValue(
-    TextEditingValue(
-      text: '${widget.initial}',
-      selection: TextSelection.collapsed(offset: '${widget.initial}'.length),
-    ),
-  );
-  String? _error;
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final v = int.tryParse(_ctrl.text.trim());
-    if (v == null || v < widget.min || v > widget.max) {
-      setState(
-        () => _error = '${widget.min}~${widget.max}${widget.unit} 사이로 적어 주세요.',
-      );
-      return;
-    }
-    Navigator.of(context).pop(v);
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-    content: TextField(
-      controller: _ctrl,
-      autofocus: true,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(
-        suffixText: widget.unit,
-        errorText: _error,
-        errorMaxLines: 1,
-        border: const OutlineInputBorder(),
-      ),
-      onChanged: (_) {
-        if (_error != null) setState(() => _error = null);
-      },
-      onSubmitted: (_) => _save(),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('취소'),
-      ),
-      FilledButton(onPressed: _save, child: const Text('저장')),
-    ],
   );
 }
 

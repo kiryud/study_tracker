@@ -302,6 +302,16 @@ class AppState {
   AppState withTimedBarDays() =>
       copyWith(bars: [for (final b in bars) b.withDaysFrom(dayOf)]);
 
+  /// 숫자 칸의 최소·최대(issues_1208b AS). 휠은 0~999를 돌고, 저장할 때 이
+  /// 범위 밖이면 끝 값으로 되돌린다.
+  static const focusMinRange = (min: 5, max: 180);
+  static const breakMinRange = (min: 1, max: 60);
+  static const maxPostponementsRange = (min: 1, max: 10);
+  static const missDelayDaysRange = (min: 1, max: 7);
+
+  /// 루틴 수량의 최소(최대는 없음)
+  static const routineQtyMin = 0;
+
   /// [day]가 속한 주의 첫날(주 시작 요일 기준)
   int weekStartOf(int day) => StudyDateUtils.weekStartOf(day, weekStartDay);
   final bool pushReviewEnabled;

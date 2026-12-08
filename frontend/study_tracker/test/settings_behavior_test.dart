@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study_tracker/ui/widget/common/app_wheel_picker.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
@@ -82,50 +83,53 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('타이머 기본값: ±는 1분씩, 숫자를 누르면 기존 값이 든 입력 창(커서 끝)', (t) async {
+  // issues_1208b AS: −/+ 대신 숫자 휠. 가운데를 누르면 지금 값이 든 숫자
+  // 입력칸, 범위 밖 값은 저장할 때 최소·최대로 되돌린다.
+  Future<void> wheelType(WidgetTester t, String key, String text) async {
+    final f = find.byKey(ValueKey(key));
+    await t.ensureVisible(f);
+    await _settle(t);
+    await t.tap(f);
+    await _settle(t);
+    await t.enterText(find.byKey(AppWheelPicker.editKey), text);
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await _settle(t);
+  }
+
+  testWidgets('타이머 기본값: 숫자 휠, −/+ 없음, 범위 밖은 최소·최대로', (t) async {
     final st = await _launch(t, AppPage.settings);
     final focus0 = st().defaultFocusMin;
     final row = _rowOf('집중 시간 (기본값)');
-
-    await _tapVisible(
-      t,
-      find.descendant(of: row, matching: find.byType(IconButton)).first,
+    expect(
+      find.descendant(of: row, matching: find.byType(IconButton)),
+      findsNothing,
     );
-    expect(st().defaultFocusMin, focus0 - 1);
-    await _tapVisible(
-      t,
-      find.descendant(of: row, matching: find.byType(IconButton)).last,
-    );
-    expect(st().defaultFocusMin, focus0);
-
-    await _tapVisible(
-      t,
-      find.descendant(of: row, matching: find.text('$focus0분')),
-    );
-    final input = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.byType(TextField),
-    );
-    final dialogSave = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.widgetWithText(FilledButton, '저장'),
-    );
-    final ctrl = t.widget<TextField>(input).controller!;
-    expect(ctrl.text, '$focus0');
-    expect(ctrl.selection, TextSelection.collapsed(offset: '$focus0'.length));
-
-    // 범위 밖이면 저장되지 않고 창이 남는다.
-    await t.enterText(input, '999');
-    await t.tap(dialogSave);
+    final wheel = find.byKey(const ValueKey('settings_focus_min'));
+    await t.ensureVisible(wheel);
     await _settle(t);
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(st().defaultFocusMin, focus0);
-
-    await t.enterText(input, '40');
-    await t.tap(dialogSave);
+    await t.tap(wheel);
     await _settle(t);
-    expect(find.byType(AlertDialog), findsNothing);
+    final edit = find.byKey(AppWheelPicker.editKey);
+    expect(t.widget<TextField>(edit).controller!.text, '$focus0');
+    await t.enterText(edit, '40');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await _settle(t);
     expect(st().defaultFocusMin, 40);
+    await wheelType(t, 'settings_focus_min', '999');
+    expect(st().defaultFocusMin, AppState.focusMinRange.max);
+    await wheelType(t, 'settings_focus_min', '1');
+    expect(st().defaultFocusMin, AppState.focusMinRange.min);
+    // 되돌린 값이 휠에도 보인다
+    expect(
+      t
+          .widget<AppWheelPicker>(
+            find.descendant(of: wheel, matching: find.byType(AppWheelPicker)),
+          )
+          .value,
+      AppState.focusMinRange.min,
+    );
+    await wheelType(t, 'settings_break_min', '0');
+    expect(st().defaultBreakMin, AppState.breakMinRange.min);
     await _teardown(t);
   });
 
@@ -166,73 +170,32 @@ void main() {
     await _teardown(t);
   });
 
-  testWidgets('미루기 제한 횟수·미루는 간격: ±1, 숫자를 누르면 기존 값이 든 입력 창', (t) async {
+  testWidgets('미루기 제한 횟수·미루는 간격: 숫자 휠, 범위 밖은 최대로', (t) async {
     final st = await _launch(t, AppPage.settings);
-
-    Future<void> check({
-      required String label,
-      required int Function() read,
-      required String unit,
-      required int max,
-    }) async {
-      final v0 = read();
-      final row = _rowOf(label);
-      // 값이 범위 끝이면 반대로 먼저 움직인다.
-      final buttons = find.descendant(
-        of: row,
-        matching: find.byType(IconButton),
+    for (final (key, label, read, range) in [
+      (
+        'settings_max_postpone',
+        '연속 미루기 제한 횟수',
+        () => st().maxPostponements,
+        AppState.maxPostponementsRange,
+      ),
+      (
+        'settings_miss_delay',
+        '미루거나 놓친 복습을 미루는 간격',
+        () => st().missDelayDays,
+        AppState.missDelayDaysRange,
+      ),
+    ]) {
+      expect(
+        find.descendant(of: _rowOf(label), matching: find.byType(IconButton)),
+        findsNothing,
       );
-      if (v0 > 1) {
-        await _tapVisible(t, buttons.first);
-        expect(read(), v0 - 1);
-        await _tapVisible(t, buttons.last);
-        expect(read(), v0);
-      } else {
-        await _tapVisible(t, buttons.last);
-        expect(read(), v0 + 1);
-        await _tapVisible(t, buttons.first);
-        expect(read(), v0);
-      }
-
-      await _tapVisible(
-        t,
-        find.descendant(of: row, matching: find.text('$v0$unit')),
-      );
-      final input = find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextField),
-      );
-      final ctrl = t.widget<TextField>(input).controller!;
-      expect(ctrl.text, '$v0');
-      expect(ctrl.selection, TextSelection.collapsed(offset: '$v0'.length));
-      final save = find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, '저장'),
-      );
-      await t.enterText(input, '${max + 1}');
-      await t.tap(save);
-      await _settle(t);
-      expect(find.text('1~$max$unit 사이로 적어 주세요.'), findsOneWidget);
-      final next = v0 == 2 ? 3 : 2;
-      await t.enterText(input, '$next');
-      await t.tap(save);
-      await _settle(t);
-      expect(find.byType(AlertDialog), findsNothing);
+      final next = read() == 2 ? 3 : 2;
+      await wheelType(t, key, '$next');
       expect(read(), next);
+      await wheelType(t, key, '${range.max + 1}');
+      expect(read(), range.max);
     }
-
-    await check(
-      label: '연속 미루기 제한 횟수',
-      read: () => st().maxPostponements,
-      unit: '번',
-      max: 10,
-    );
-    await check(
-      label: '미루거나 놓친 복습을 미루는 간격',
-      read: () => st().missDelayDays,
-      unit: '일',
-      max: 7,
-    );
     await _teardown(t);
   });
 
