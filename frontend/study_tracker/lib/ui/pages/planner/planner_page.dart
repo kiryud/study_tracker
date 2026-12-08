@@ -35,6 +35,7 @@ class _ActivePlannerInput {
     this.defaultKind,
     this.at,
     this.linkedCheck,
+    this.returnTo,
   });
 
   final String type;
@@ -47,6 +48,9 @@ class _ActivePlannerInput {
   /// 끝 시각은 빈칸.
   final EpochRange? at;
   final PlanCheckItem? linkedCheck;
+
+  /// 닫으면 돌아갈 탭(플래너 밖에서 열었을 때)
+  final MainNavTab? returnTo;
 }
 
 class PlannerPage extends ConsumerStatefulWidget {
@@ -243,15 +247,28 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
   void _takePlanRequest() {
     if (!mounted) return;
     final st = ref.read(appStateProvider);
-    if (st.plannerRequest case PlanInputRequest(:final laneId)) {
+    if (st.plannerRequest case PlanInputRequest(
+      :final laneId,
+      :final returnTo,
+    )) {
       ref.read(appStateProvider.notifier).clearPlannerRequest();
       setState(
         () => _activeInput = _ActivePlannerInput(
           type: 'plan',
           day: st.todayIndex,
           laneId: laneId,
+          returnTo: returnTo,
         ),
       );
+    }
+  }
+
+  /// 입력을 닫고(저장·나가기) 연 곳으로: 플래너 밖에서 열었으면 그 탭
+  void _closeInput() {
+    final back = _activeInput?.returnTo;
+    setState(() => _activeInput = null);
+    if (back != null && ref.read(appStateProvider).mainTab == .planner) {
+      ref.read(appStateProvider.notifier).selectMainTab(back);
     }
   }
 
@@ -267,10 +284,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     }
 
     if (_activeInput != null) {
-      return _PlannerInputScreen(
-        spec: _activeInput!,
-        onClose: () => setState(() => _activeInput = null),
-      );
+      return _PlannerInputScreen(spec: _activeInput!, onClose: _closeInput);
     }
 
     if (st.plannerSubTab == .areas) {
@@ -674,8 +688,6 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
       return CustomInputScaffold(
         title: '계획 입력',
         saveEnabled: _laneId != null && _rangeError == null,
-        leadText:
-            '${StudyDateUtils.formatMonthDayWeek(_startDay)}부터 시작하는 계획이에요. 영역만 있어도 세울 수 있어요.',
         onExit: _handleExit,
         onSave: _handleSave,
         child: Column(
@@ -685,7 +697,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
               isExpanded: true,
               initialValue: _laneId,
               decoration: const InputDecoration(
-                labelText: '영역 (1층)',
+                labelText: '영역·노드',
                 border: OutlineInputBorder(),
               ),
               items: [
@@ -713,7 +725,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
             TextField(
               controller: _titleCtrl,
               decoration: const InputDecoration(
-                labelText: '무엇을 (2층 해야 할 일, 선택)',
+                labelText: '무엇을 (선택)',
                 hintText: '예: 미적분 개념교재 4~5단원',
                 border: OutlineInputBorder(),
               ),
@@ -892,7 +904,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                 isExpanded: true,
                 initialValue: _laneId,
                 decoration: const InputDecoration(
-                  labelText: '영역 (1층)',
+                  labelText: '영역·노드',
                   border: OutlineInputBorder(),
                 ),
                 items: [

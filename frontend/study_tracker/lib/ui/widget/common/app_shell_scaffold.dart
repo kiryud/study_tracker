@@ -10,6 +10,7 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import 'coachmark.dart';
 import 'help_texts.dart';
+import 'input_host.dart';
 import 'nav_drawer_rows.dart';
 import 'nav_icons.dart';
 import 'nav_tab_bar.dart';
@@ -33,6 +34,42 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   bool _endDrawerOpen = false;
+
+  /// 본문에 열린 입력 화면(issues_1208 Y)
+  final _inputHost = InputHost();
+
+  @override
+  void initState() {
+    super.initState();
+    _inputHost.addListener(_onInputChanged);
+  }
+
+  void _onInputChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _inputHost
+      ..removeListener(_onInputChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  /// 내비·앱 바로 다른 곳에 가기. 입력 화면이 열려 있으면 시험 중 막힘이
+  /// 먼저, 그다음 손댄 내용이 있으면 버릴지 묻고, 나가면 입력을 버린 뒤 간다.
+  Future<void> _leave(VoidCallback go) async {
+    if (_inputHost.open != null) {
+      final block = ref.read(appStateProvider).leaveBlock;
+      if (block != null) {
+        context.showLeaveBlocked(block);
+        return;
+      }
+      if (!await _inputHost.leave(context) || !mounted) return;
+    }
+    go();
+  }
+
   final Set<MainNavTab> _expandedDrawerSections = {
     .tracker,
     .planner,
@@ -126,13 +163,20 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     // 시험 중에는 뒤로가기(안드로이드·웹)로도 트래커를 벗어나지 않는다(J-5)
+    // 입력 화면이 열려 있으면 뒤로가기는 입력에서 나가기(손댔으면 확인)
     final block = ref.watch(appStateProvider.select((s) => s.leaveBlock));
+    final inputOpen = _inputHost.open != null;
     return PopScope(
-      canPop: block == null,
+      canPop: block == null && !inputOpen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && block != null) context.showLeaveBlocked(block);
+        if (didPop) return;
+        if (block != null) {
+          context.showLeaveBlocked(block);
+        } else if (inputOpen) {
+          _inputHost.leave(context);
+        }
       },
-      child: _buildShell(context),
+      child: InputHostScope(host: _inputHost, child: _buildShell(context)),
     );
   }
 
@@ -141,11 +185,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     final isPhone = context.windowSize.isCompact;
-
-    // 회고 편집 중이면 전용 커스텀 입력 화면을 전체 표시
-    if (st.editingRetroDraft != null) {
-      return const RetroEditScreen();
-    }
+    // 입력 화면이 열리면 앱 바 제목은 그 이름, 하위 탭 줄·뒤로는 숨김
+    final input = _inputHost.open;
 
     // 전체 화면 타이머 모드 (앱바, 내비, 상태표시줄 덮기)
     final showFullscreenTimer =
@@ -200,7 +241,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                   child: Row(
                     children: [
-                      if (_isSubPage(st))
+                      if (input == null && _isSubPage(st))
                         IconButton(
                           tooltip: '뒤로',
                           icon: const Icon(LucideIcons.chevronLeft),
@@ -210,7 +251,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                         const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          _appBarTitle(st),
+                          input?.title ?? _appBarTitle(st),
+                          key: const ValueKey('app_bar_title'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
@@ -244,8 +286,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       IconButton(
                         tooltip: '알림',
-                        onPressed: () =>
-                            context.push(AppPage.notifications.path),
+                        onPressed: () => _leave(
+                          () => context.push(AppPage.notifications.path),
+                        ),
                         icon: Badge(
                           // ∞ 보기 처리할 것 개수와 같은 진한 회색
                           backgroundColor: c.mute,
@@ -257,7 +300,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       IconButton(
                         tooltip: '프로필',
-                        onPressed: () => context.push(AppPage.profile.path),
+                        onPressed: () =>
+                            _leave(() => context.push(AppPage.profile.path)),
                         icon: Container(
                           width: 34,
                           height: 34,
@@ -286,11 +330,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
 
                 // 2) 폰 세로에서 트래커 / 플래너 / 분석 서브 페이지 전환용 상단 미니 내비
-                if (isPhone && st.mainTab == .tracker)
+                if (isPhone && input == null && st.mainTab == .tracker)
                   _buildPhoneTrackerTabs(c, st, notifier),
-                if (isPhone && st.mainTab == .planner)
+                if (isPhone && input == null && st.mainTab == .planner)
                   _buildPhonePlannerTabs(c, st, notifier),
-                if (isPhone && st.mainTab == .analysis)
+                if (isPhone && input == null && st.mainTab == .analysis)
                   _buildPhoneAnalysisTabs(c, st, notifier),
 
                 // 3) 본문 (태블릿·가로: 좌측 StartDrawer/Rail + 우측 콘텐츠)
@@ -354,13 +398,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildMainBody(AppState st) => switch (st.mainTab) {
-    .dash => const DashboardPage(),
-    .tracker => const TrackerPage(),
-    .planner => const PlannerPage(),
-    .reminder => const ReminderPage(),
-    .analysis => const AnalysisPage(),
-  };
+  Widget _buildMainBody(AppState st) => st.editingRetroDraft != null
+      // 회고 작성도 다른 입력 화면처럼 본문 자리에(앱 바·내비 그대로)
+      ? const RetroEditScreen()
+      : switch (st.mainTab) {
+          .dash => const DashboardPage(),
+          .tracker => const TrackerPage(),
+          .planner => const PlannerPage(),
+          .reminder => const ReminderPage(),
+          .analysis => const AnalysisPage(),
+        };
 
   /// 트래커 밖으로 옮기려다 막혔으면 이유를 알린다(issues_1208 J-5)
   void _notifyLeave(LeaveBlock? block) {
@@ -375,7 +422,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       context.showLeaveBlocked(block);
       return;
     }
-    context.push(page.path);
+    _leave(() => context.push(page.path));
   }
 
   /// 트래커 칸 열기(서랍·캡슐 공통). 막히면 이유를 알린다.
@@ -505,7 +552,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                     onToggleExpand: _hasSubMenu(tab)
                         ? () => _toggleSection(_expandedDrawerSections, tab)
                         : null,
-                    onTap: () => _notifyLeave(notifier.selectMainTab(tab)),
+                    onTap: () =>
+                        _leave(() => _notifyLeave(notifier.selectMainTab(tab))),
                   ),
                   if (!collapsed && _expandedDrawerSections.contains(tab))
                     ..._subRows(st, notifier, tab),
@@ -620,7 +668,8 @@ class _HomePageState extends ConsumerState<HomePage> {
             icon: icon,
             label: tab.label,
             selected: st.mainTab == tab,
-            onTap: () => _notifyLeave(notifier.selectMainTab(tab)),
+            onTap: () =>
+                _leave(() => _notifyLeave(notifier.selectMainTab(tab))),
           ),
       ],
     );
@@ -702,7 +751,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 : null,
                             onTap: () {
                               setState(() => _endDrawerOpen = false);
-                              _notifyLeave(notifier.selectMainTab(tab));
+                              _leave(
+                                () => _notifyLeave(notifier.selectMainTab(tab)),
+                              );
                             },
                           ),
                           if (_expandedEndSections.contains(tab))
@@ -766,7 +817,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }) {
     void go(void Function() open) {
       beforeOpen?.call();
-      open();
+      _leave(open);
     }
 
     return switch (tab) {

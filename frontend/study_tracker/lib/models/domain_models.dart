@@ -2041,10 +2041,12 @@ sealed class PlannerRequest {
   const PlannerRequest();
 }
 
-/// 계획 입력을 [laneId] 노드로 연다
+/// 계획 입력을 [laneId] 노드로 연다. 닫으면 [returnTo] 탭으로 돌아간다
+/// (플래너 밖에서 열었을 때, 연 곳으로).
 final class PlanInputRequest extends PlannerRequest {
-  const PlanInputRequest(this.laneId);
+  const PlanInputRequest(this.laneId, {this.returnTo});
   final String laneId;
+  final MainNavTab? returnTo;
 }
 
 /// 영역 관리 목표 그래프에서 [areaId] 영역을 보인다

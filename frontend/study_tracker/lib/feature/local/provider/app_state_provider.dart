@@ -732,17 +732,25 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  /// 플래너로 옮기며 [request]를 연다(계획 입력은 플래너 칸, 영역 요청은
-  /// 영역 관리 칸). 메인 탭이 막히면 그대로 두고 이유를 돌려준다.
+  /// 플래너로 옮기며 [request]를 연다(계획 입력은 지금 플래너 칸 위에, 닫으면
+  /// 연 탭으로 돌아감. 영역 요청은 영역 관리 칸). 메인 탭이 막히면 그대로
+  /// 두고 이유를 돌려준다.
   LeaveBlock? requestPlanner(PlannerRequest request) {
+    final from = state.mainTab;
     final block = navigateTo(
       mainTab: .planner,
       plannerSub: switch (request) {
-        PlanInputRequest() => .planner,
+        PlanInputRequest() => null,
         AreaFocusRequest() || AreaAddRequest() => .areas,
       },
     );
     if (block != null) return block;
+    if (request case PlanInputRequest(
+      :final laneId,
+      returnTo: null,
+    ) when from != .planner) {
+      request = PlanInputRequest(laneId, returnTo: from);
+    }
     if (request case AreaFocusRequest(:final areaId)) setGoalGraphArea(areaId);
     state = state.copyWith(plannerRequest: request);
     return null;

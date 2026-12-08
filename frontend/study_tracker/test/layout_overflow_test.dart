@@ -54,6 +54,7 @@ const landscapeScenarios = [
   '대시보드',
   '대시보드/모든 위젯',
   '대시보드/모든 위젯',
+  '입력/셸 안 계획',
   '트래커/기록',
   '트래커/기록 노드별 합계',
   '트래커/시험',
@@ -458,6 +459,15 @@ final scenarios = <Scenario>[
 
   // ── 입력 화면 ──
   Scenario('입력/계획', _noop, standalone: () => debugPlannerInputScreen('plan')),
+  // issues_1208 Y: 셸 안에서 연 입력 화면(앱 바 제목·하위 탭 숨김)
+  Scenario('입력/셸 안 계획', (t, n) async {
+    n.navigateTo(mainTab: .planner, plannerSub: .areas);
+    await _settle(t);
+    final st = n.state;
+    n.requestPlanner(
+      PlanInputRequest(st.lanes.firstWhere((l) => st.isPickableNode(l.id)).id),
+    );
+  }),
   Scenario('입력/기록', _noop, standalone: () => debugPlannerInputScreen('record')),
   Scenario(
     '입력/계획 일정식',

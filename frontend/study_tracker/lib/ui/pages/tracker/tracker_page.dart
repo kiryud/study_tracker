@@ -2135,7 +2135,7 @@ class _CreateExamTemplateScreenState
             isExpanded: true,
             initialValue: laneId,
             decoration: const InputDecoration(
-              labelText: '과목 노드 (1층)',
+              labelText: '과목 노드',
               border: OutlineInputBorder(),
             ),
             items: [

@@ -1,10 +1,16 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../../core/extensions/context_extensions.dart';
 import 'allow_wrap.dart';
+import 'input_host.dart';
+import 'preview_frame.dart';
 
-/// ver.1.0.1 입력 화면 전용 틀:
-/// 메인 앱바와 하단 내비게이션을 숨기고 오른쪽 위에 '나가기'와 '저장'만 있는 작은 커스텀 바 제공
-class CustomInputScaffold extends StatelessWidget {
+/// 입력 화면 공통 틀: 오른쪽 위에 '나가기'와 '저장'만 있는 작은 바와 내용
+/// 스크롤. 셸 안에서 열리면 셸의 입력 화면 자리([InputHost])에 자기를 올려,
+/// 셸 앱 바 제목이 [title]이 되고 하위 탭 줄이 숨고, 내비로 나갈 때 손댄
+/// 내용이 있으면 확인한다(issues_1208 Y). 그때 본문에는 큰 제목을 다시 쓰지
+/// 않는다.
+class CustomInputScaffold extends StatefulWidget {
   const CustomInputScaffold({
     super.key,
     required this.title,
@@ -23,8 +29,54 @@ class CustomInputScaffold extends StatelessWidget {
   final Widget child;
 
   @override
+  State<CustomInputScaffold> createState() => _CustomInputScaffoldState();
+}
+
+class _CustomInputScaffoldState extends State<CustomInputScaffold> {
+  /// 셸의 입력 화면 자리와 거기 올린 이 화면(셸 밖·미리보기면 null)
+  InputHost? _host;
+  OpenInput? _open;
+
+  /// 누르기와 끌기(스크롤)를 가르는 눌린 자리
+  Offset? _downAt;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_host != null || PreviewScope.of(context)) return;
+    final host = InputHostScope.maybeOf(context);
+    if (host == null) return;
+    final open = OpenInput(title: widget.title, discard: widget.onExit);
+    host.register(open);
+    _host = host;
+    _open = open;
+  }
+
+  @override
+  void didUpdateWidget(CustomInputScaffold old) {
+    super.didUpdateWidget(old);
+    final open = _open;
+    if (open == null) return;
+    open.discard = widget.onExit;
+    _host!.update(open, widget.title);
+  }
+
+  @override
+  void dispose() {
+    if (_open case final open?) _host!.unregister(open);
+    super.dispose();
+  }
+
+  void _touch() {
+    if (_open case final open?) _host!.touch(open);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final widget = this.widget;
+    // 셸 안이면 제목은 앱 바에 한 번만(본문 큰 제목 없음)
+    final hosted = _open != null;
     // 안전 영역: 위만 비우고, 본문 스크롤은 좌우·아래 화면 끝까지 그린다.
     // 인셋은 누르는 요소(위 바의 버튼)와 내용의 안쪽 여백으로만 피한다.
     final inset = MediaQuery.paddingOf(context);
@@ -50,12 +102,12 @@ class CustomInputScaffold extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: onExit,
+                    onPressed: widget.onExit,
                     child: Text('나가기', style: TextStyle(color: c.priText)),
                   ),
                   const SizedBox(width: 6),
                   FilledButton(
-                    onPressed: saveEnabled ? onSave : null,
+                    onPressed: widget.saveEnabled ? widget.onSave : null,
                     style: FilledButton.styleFrom(
                       backgroundColor: c.pri,
                       foregroundColor: c.onPri,
@@ -66,45 +118,68 @@ class CustomInputScaffold extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  22 + inset.left,
-                  20,
-                  22 + inset.right,
-                  40 + inset.bottom,
-                ),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 596),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: c.ink,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        if (leadText != null) ...[
-                          const SizedBox(height: 6),
-                          AllowWrap(
-                            child: Text(
-                              leadText!,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: c.mute,
-                                height: 1.5,
+              // 입력 칸을 누르거나 글자를 치면 '손댐'(나갈 때 확인). 끌기
+              // (스크롤)는 손댐이 아니다.
+              child: Listener(
+                onPointerDown: (e) => _downAt = e.position,
+                onPointerUp: (e) {
+                  final down = _downAt;
+                  _downAt = null;
+                  if (down != null &&
+                      (e.position - down).distance < kTouchSlop) {
+                    _touch();
+                  }
+                },
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: (_, _) {
+                    _touch();
+                    return KeyEventResult.ignored;
+                  },
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      22 + inset.left,
+                      20,
+                      22 + inset.right,
+                      40 + inset.bottom,
+                    ),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 596),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (!hosted)
+                              Text(
+                                widget.title,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.ink,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                        child,
-                      ],
+                            if (widget.leadText case final lead?) ...[
+                              if (!hosted) const SizedBox(height: 6),
+                              AllowWrap(
+                                child: Text(
+                                  lead,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: c.mute,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (!hosted || widget.leadText != null)
+                              const SizedBox(height: 20),
+                            widget.child,
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
