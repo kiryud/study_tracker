@@ -90,13 +90,12 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
     final selectedLanes = <String>{};
 
     Future<int?> pickDay(BuildContext ctx, int initial) async {
+      final (first, last) = StudyDateUtils.pickerBounds(initial);
       final d = await showDatePicker(
         context: ctx,
         initialDate: StudyDateUtils.dateFromDayIndex(initial),
-        firstDate: StudyDateUtils.dateFromDayIndex(0),
-        lastDate: StudyDateUtils.dateFromDayIndex(
-          StudyDateUtils.totalWeeks * 7 - 1,
-        ),
+        firstDate: first,
+        lastDate: last,
       );
       return d == null ? null : StudyDateUtils.dayIndexFromDate(d);
     }
@@ -1457,11 +1456,12 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
             children: [
               OutlinedButton.icon(
                 onPressed: () async {
+                  final (first, last) = StudyDateUtils.pickerBounds(draft.date);
                   final picked = await showDatePicker(
                     context: context,
                     initialDate: StudyDateUtils.dateFromDayIndex(draft.date),
-                    firstDate: DateTime(2025, 1, 1),
-                    lastDate: DateTime(2029, 12, 31),
+                    firstDate: first,
+                    lastDate: last,
                   );
                   if (picked != null) {
                     notifier.updateRetroDraft(

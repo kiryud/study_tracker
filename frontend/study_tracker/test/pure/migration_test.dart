@@ -659,4 +659,33 @@ void main() {
     expect(saved['pomoBreak'], isTrue);
     expect(saved['examView'], ExamView.bar.key);
   });
+
+  test('v20 → v21: 주 단위 7칸 열(wideSevenLanes)을 열별 칸 수 7로, 나머지는 기본', () {
+    final j = migrateAppStateJson({
+      'schemaVersion': 20,
+      'wideSevenLanes': {'a': true, 'b': false},
+    });
+    expect(j.containsKey('wideSevenLanes'), isFalse);
+    expect(j['laneCells'], {'a': 7});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    final st = AppState.initial().mergePersisted(j);
+    expect((st.laneCellsOf('a'), st.laneCellsOf('b')), (7, 3));
+    expect(st.infiniteAnchorLine, 0);
+    expect(migrateAppStateJson(Map.of(j)), j);
+    // 1·3·7이 아닌 값은 버리고, 기준점은 음수가 될 수 없다
+    final bad = AppState.initial().mergePersisted({
+      'schemaVersion': AppState.schemaVersion,
+      'infiniteLaneCells': 5,
+      'laneCells': {'a': 2, 'b': 1},
+      'infiniteAnchorLine': -4,
+    });
+    expect(bad.infiniteLaneCells, 3);
+    expect(bad.laneCells, {'b': 1});
+    expect(bad.infiniteAnchorLine, 0);
+    // 저장하면 새 키
+    final saved = AppState.initial().toPersistJson();
+    expect(saved.containsKey('wideSevenLanes'), isFalse);
+    expect(saved['infiniteLaneCells'], 3);
+    expect(saved['infiniteAnchorLine'], 0);
+  });
 }

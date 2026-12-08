@@ -3,10 +3,22 @@ import 'app_clock.dart';
 class StudyDateUtils {
   const StudyDateUtils._();
 
-  /// 그리드 시작일: 2024-12-30 (월요일) ~ 2029-12-31 주간 (총 262주)
+  /// 날짜 번호 0번 날(월요일). 날짜 번호를 세는 원점일 뿐 범위의 끝이 아니다:
+  /// 그 앞은 음수, 뒤는 양수 번호로 끝없이 이어진다.
   static final DateTime epochMondayUtc = DateTime.utc(2024, 12, 30);
-  static const int totalWeeks = 262;
-  static const int baseOffsetDay = 679;
+
+  /// 날짜 고르기 창이 [dayIndex] 앞뒤로 보여 주는 햇수. 창은 끝이 있어야
+  /// 하므로 고르던 날을 가운데 두고 넉넉히 연다(앱 데이터 범위 제한 아님).
+  static const int pickerSpanYears = 100;
+
+  /// [dayIndex]를 가운데 둔 날짜 고르기 범위 (firstDate, lastDate)
+  static (DateTime, DateTime) pickerBounds(int dayIndex) {
+    final d = dateFromDayIndex(dayIndex);
+    return (
+      DateTime(d.year - pickerSpanYears, 1, 1),
+      DateTime(d.year + pickerSpanYears, 12, 31),
+    );
+  }
 
   static const List<String> weekdaysKo = ['월', '화', '수', '목', '금', '토', '일'];
 

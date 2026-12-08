@@ -100,15 +100,14 @@ enum PlannerInputMode {
 }
 
 enum InfiniteRowUnit {
-  year('year', '연', 4),
-  month('month', '월', 3),
-  week('week', '주', 3),
-  day('day', '일', 3);
+  year('year', '연'),
+  month('month', '월'),
+  week('week', '주'),
+  day('day', '일');
 
-  const InfiniteRowUnit(this.key, this.label, this.defaultCells);
+  const InfiniteRowUnit(this.key, this.label);
   final String key;
   final String label;
-  final int defaultCells;
 
   static InfiniteRowUnit fromKey(String? key) => InfiniteRowUnit.values
       .firstWhere((e) => e.key == key, orElse: () => .week);

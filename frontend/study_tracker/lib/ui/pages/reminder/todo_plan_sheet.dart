@@ -47,13 +47,12 @@ class _TodoPlanSheetState extends ConsumerState<_TodoPlanSheet> {
   }
 
   Future<int?> _pickDay(int initial) async {
+    final (first, last) = StudyDateUtils.pickerBounds(initial);
     final picked = await showDatePicker(
       context: context,
       initialDate: StudyDateUtils.dateFromDayIndex(initial),
-      firstDate: StudyDateUtils.dateFromDayIndex(0),
-      lastDate: StudyDateUtils.dateFromDayIndex(
-        StudyDateUtils.totalWeeks * 7 - 1,
-      ),
+      firstDate: first,
+      lastDate: last,
     );
     return picked == null ? null : StudyDateUtils.dayIndexFromDate(picked);
   }

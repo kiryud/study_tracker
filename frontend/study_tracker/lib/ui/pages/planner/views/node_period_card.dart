@@ -264,14 +264,13 @@ class _DateButton extends StatelessWidget {
           foregroundColor: c.ink,
         ),
         onPressed: () async {
-          // 앱 달력이 다루는 범위(2024-12-30 ~ 2029-12-31) 안에서 고른다
           final d = StudyDateUtils.dateFromDayIndex(day);
-          final first = StudyDateUtils.epochMondayUtc;
+          final (first, last) = StudyDateUtils.pickerBounds(day);
           final picked = await showDatePicker(
             context: context,
             initialDate: DateTime(d.year, d.month, d.day),
-            firstDate: DateTime(first.year, first.month, first.day),
-            lastDate: DateTime(2029, 12, 31),
+            firstDate: first,
+            lastDate: last,
             helpText: label,
           );
           if (picked != null) onPicked(StudyDateUtils.dayIndexFromDate(picked));

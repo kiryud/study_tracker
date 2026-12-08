@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../core/enum/app_enums.dart';
 import '../core/utils/app_clock.dart';
 import '../core/utils/study_date_utils.dart';
@@ -48,7 +50,10 @@ class AppState {
     required this.infiniteHeaderLines,
     required this.infiniteCalExpanded,
     required this.collapsedColumns,
-    required this.wideSevenLanes,
+    required this.infiniteLaneCells,
+    required this.laneCells,
+    required this.infiniteAnchorLine,
+    this.todayJumpSeq = 0,
     required this.selectedHeaderKey,
     // 노드 & 플래너 데이터
     required this.nodes,
@@ -145,7 +150,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 20;
+  static const schemaVersion = 21;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -232,7 +237,27 @@ class AppState {
   final int infiniteHeaderLines; // 2 or 3
   final bool infiniteCalExpanded;
   final Map<String, bool> collapsedColumns;
-  final Map<String, bool> wideSevenLanes;
+
+  /// ∞ 보기 계획 열 한 칸(트랙)의 칸 수: [laneCellSteps] 중 하나. 좌측 상단
+  /// 버튼이 모든 열을 이 값으로 맞춘다.
+  final int infiniteLaneCells;
+
+  /// 열마다 따로 정한 칸 수(없으면 [infiniteLaneCells])
+  final Map<String, int> laneCells;
+
+  /// ∞ 보기 목차 기준점(노란 점): 머리를 뺀 본문 맨 위에서 몇 번째 가로 격자선
+  /// 인지(0 = 맨 위). 모든 단위가 같이 쓴다.
+  final int infiniteAnchorLine;
+
+  /// 오늘 버튼을 누른 횟수(저장하지 않음). ∞ 보기가 바뀌면 오늘로 옮긴다.
+  final int todayJumpSeq;
+
+  /// ∞ 보기 열 칸 수 단계
+  static const laneCellSteps = [1, 3, 7];
+
+  /// [laneId] 열의 칸 수
+  int laneCellsOf(String laneId) => laneCells[laneId] ?? infiniteLaneCells;
+
   final String? selectedHeaderKey;
 
   /// 1층 노드 트리 (영역 = 루트)
@@ -367,7 +392,9 @@ class AppState {
       infiniteHeaderLines: 2,
       infiniteCalExpanded: true,
       collapsedColumns: const {},
-      wideSevenLanes: const {},
+      infiniteLaneCells: 3,
+      laneCells: const {},
+      infiniteAnchorLine: 0,
       selectedHeaderKey: null,
       nodes: const [],
       lanes: const [],
@@ -524,7 +551,10 @@ class AppState {
     int? infiniteHeaderLines,
     bool? infiniteCalExpanded,
     Map<String, bool>? collapsedColumns,
-    Map<String, bool>? wideSevenLanes,
+    int? infiniteLaneCells,
+    Map<String, int>? laneCells,
+    int? infiniteAnchorLine,
+    int? todayJumpSeq,
     String? selectedHeaderKey,
     bool clearSelectedHeader = false,
     List<TreeNode>? nodes,
@@ -623,7 +653,10 @@ class AppState {
       infiniteHeaderLines: infiniteHeaderLines ?? this.infiniteHeaderLines,
       infiniteCalExpanded: infiniteCalExpanded ?? this.infiniteCalExpanded,
       collapsedColumns: collapsedColumns ?? this.collapsedColumns,
-      wideSevenLanes: wideSevenLanes ?? this.wideSevenLanes,
+      infiniteLaneCells: infiniteLaneCells ?? this.infiniteLaneCells,
+      laneCells: laneCells ?? this.laneCells,
+      infiniteAnchorLine: infiniteAnchorLine ?? this.infiniteAnchorLine,
+      todayJumpSeq: todayJumpSeq ?? this.todayJumpSeq,
       selectedHeaderKey: clearSelectedHeader
           ? null
           : (selectedHeaderKey ?? this.selectedHeaderKey),
@@ -705,7 +738,9 @@ class AppState {
     'infiniteHeaderLines': infiniteHeaderLines,
     'infiniteCalExpanded': infiniteCalExpanded,
     'collapsedColumns': collapsedColumns,
-    'wideSevenLanes': wideSevenLanes,
+    'infiniteLaneCells': infiniteLaneCells,
+    'laneCells': laneCells,
+    'infiniteAnchorLine': infiniteAnchorLine,
     'schemaVersion': schemaVersion,
     'nodes': nodes.map((e) => e.toJson()).toList(),
     'lanes': lanes.map((e) => e.toJson()).toList(),
@@ -750,6 +785,10 @@ class AppState {
 
   /// 저장된 JSON을 합친다. 예전 형식이면 먼저 지금 형식으로 옮긴다.
   /// 저장본을 합친다. 측정이 남아 있으면 그 칸을 연다(칸 자체는 저장하지 않음).
+  /// 저장된 칸 수가 [laneCellSteps] 중 하나면 그 값, 아니면 null
+  static int? _laneStep(Object? v) =>
+      v is int && laneCellSteps.contains(v) ? v : null;
+
   AppState mergePersisted(Map<String, dynamic> raw) {
     final merged = _mergePersisted(raw);
     // 처리하지 않은 결과 창이 있으면 그 칸을 연 트래커로(결과 창이 다시 뜸)
@@ -805,11 +844,16 @@ class AppState {
             (k, v) => MapEntry(k, v as bool),
           ) ??
           collapsedColumns,
-      wideSevenLanes:
-          (j['wideSevenLanes'] as Map<String, dynamic>?)?.map(
-            (k, v) => MapEntry(k, v as bool),
-          ) ??
-          wideSevenLanes,
+      infiniteLaneCells: _laneStep(j['infiniteLaneCells']) ?? infiniteLaneCells,
+      laneCells: {
+        for (final e
+            in ((j['laneCells'] as Map<String, dynamic>?) ?? const {}).entries)
+          e.key: ?_laneStep(e.value),
+      },
+      infiniteAnchorLine: math.max(
+        0,
+        (j['infiniteAnchorLine'] as int?) ?? infiniteAnchorLine,
+      ),
       nodes:
           (j['nodes'] as List<dynamic>?)
               ?.map((e) => TreeNode.fromJson(e as Map<String, dynamic>))

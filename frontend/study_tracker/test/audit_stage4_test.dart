@@ -351,6 +351,8 @@ void main() {
       h.n.setPlannerSubTab(.calendar);
       h.n.setCalendarViewMode(.infinite);
       h.n.setInfiniteUnit(.week);
+      // 기준점을 두 줄 내려 오늘 앞 줄(토요일)도 화면에 그려지게
+      h.n.setInfiniteAnchorLine(2);
       await AppHarness.settle(t);
       if (!h.st.infiniteCalExpanded) {
         h.n.toggleInfiniteCalendarFold();

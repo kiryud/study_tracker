@@ -163,28 +163,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                         )
                       else
                         const SizedBox(width: 12),
-                      // 제목과 (플래너 캘린더) 기간을 한 줄로: 제목이 먼저, 모자라면 뒤가 잘림
                       Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            text: _appBarTitle(st),
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                              color: c.ink,
-                            ),
-                            children: [
-                              if (st.mainTab == .planner &&
-                                  st.plannerSubTab == .calendar)
-                                TextSpan(
-                                  text: '  2025 ~ 2029',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w400,
-                                    color: c.mute,
-                                  ),
-                                ),
-                            ],
+                        child: Text(
+                          _appBarTitle(st),
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: c.ink,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

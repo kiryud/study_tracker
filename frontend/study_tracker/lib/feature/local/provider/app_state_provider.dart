@@ -1556,12 +1556,23 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(calendarCursorDay: day);
   }
 
+  /// 오늘 버튼: 커서·선택을 오늘로. ∞ 보기는 [AppState.todayJumpSeq]가 바뀌면
+  /// 오늘 줄을 목차 기준점(노란 점)으로 옮긴다.
   void jumpToToday() {
     state = state.copyWith(
       calendarCursorDay: state.todayIndex,
       selectedDayIndex: state.todayIndex,
       clearSelectedBar: true,
+      todayJumpSeq: state.todayJumpSeq + 1,
     );
+  }
+
+  /// ∞ 보기 목차 기준점(노란 점)을 본문 [line]번째 가로 격자선으로
+  void setInfiniteAnchorLine(int line) {
+    final v = line < 0 ? 0 : line;
+    if (v == state.infiniteAnchorLine) return;
+    state = state.copyWith(infiniteAnchorLine: v);
+    _persist();
   }
 
   void selectPlanBar(String? barId) {
@@ -1631,7 +1642,14 @@ class AppStateNotifier extends Notifier<AppState> {
     }
   }
 
-  /// ver.1.0.1 영역 색 점 클릭: 선택 없이 1칸(접힘) → 3칸 → 7칸 → 1칸 순환
+  /// [cells] 다음 칸 수 단계(1 → 3 → 7 → 1)
+  static int _nextLaneStep(int cells) {
+    const steps = AppState.laneCellSteps;
+    final i = steps.indexOf(cells);
+    return steps[(i + 1) % steps.length];
+  }
+
+  /// 영역 색 점: 영역 접힘(1칸) → 기본 칸 수 → 7칸 → 접힘 순환(모든 단위)
   void cycleAreaColumnWidth(String areaName) {
     final areaLaneIds = state.lanes
         .where((l) => l.area == areaName)
@@ -1639,55 +1657,61 @@ class AppStateNotifier extends Notifier<AppState> {
         .toList();
     final key = 'A:$areaName';
     final cols = {...state.collapsedColumns};
-    final wide = {...state.wideSevenLanes};
-    final isFolded = cols[key] == true;
+    final cells = {...state.laneCells};
     final allSeven =
-        state.infiniteUnit == .week &&
         areaLaneIds.isNotEmpty &&
-        areaLaneIds.every((id) => wide[id] == true);
+        areaLaneIds.every((id) => state.laneCellsOf(id) == 7);
 
-    if (isFolded) {
+    if (cols[key] == true) {
       cols.remove(key);
       for (final id in areaLaneIds) {
-        wide.remove(id);
+        cells.remove(id);
       }
-    } else if (!allSeven && state.infiniteUnit == .week) {
+    } else if (!allSeven) {
       for (final id in areaLaneIds) {
-        wide[id] = true;
+        cells[id] = 7;
       }
     } else {
       cols[key] = true;
       for (final id in areaLaneIds) {
-        wide.remove(id);
+        cells.remove(id);
       }
     }
-    state = state.copyWith(collapsedColumns: cols, wideSevenLanes: wide);
+    state = state.copyWith(collapsedColumns: cols, laneCells: cells);
     _persist();
   }
 
-  void toggleSingleLaneSevenWide(String laneId) {
-    if (state.infiniteUnit != .week) return;
-    final wide = {...state.wideSevenLanes};
-    if (wide[laneId] == true) {
-      wide.remove(laneId);
+  /// 열 하나의 칸 수를 다음 단계로(1 → 3 → 7 → 1, 모든 단위)
+  void cycleLaneCells(String laneId) =>
+      setLaneCells(laneId, _nextLaneStep(state.laneCellsOf(laneId)));
+
+  /// 열 하나의 칸 수를 한 단계 늘리거나(+1) 줄인다(-1). 끝에서는 그대로.
+  void stepLaneCells(String laneId, int delta) {
+    const steps = AppState.laneCellSteps;
+    final i = steps.indexOf(state.laneCellsOf(laneId)) + delta;
+    if (i < 0 || i >= steps.length) return;
+    setLaneCells(laneId, steps[i]);
+  }
+
+  void setLaneCells(String laneId, int cells) {
+    assert(AppState.laneCellSteps.contains(cells), '칸 수는 1·3·7: $cells');
+    final next = {...state.laneCells};
+    if (cells == state.infiniteLaneCells) {
+      next.remove(laneId);
     } else {
-      wide[laneId] = true;
+      next[laneId] = cells;
     }
-    state = state.copyWith(wideSevenLanes: wide);
+    state = state.copyWith(laneCells: next);
     _persist();
   }
 
-  void toggleAllLanesSevenWide() {
-    if (state.infiniteUnit != .week) return;
-    final allIds = state.lanes.map((l) => l.id).toList();
-    final alreadyAll = allIds.every((id) => state.wideSevenLanes[id] == true);
-    if (alreadyAll) {
-      state = state.copyWith(wideSevenLanes: const {});
-    } else {
-      state = state.copyWith(
-        wideSevenLanes: {for (final id in allIds) id: true},
-      );
-    }
+  /// 좌측 상단 버튼: 모든 열의 칸 수를 다음 단계로(1 → 3 → 7 → 1, 모든 단위).
+  /// 열마다 따로 정한 값은 지운다.
+  void cycleAllLaneCells() {
+    state = state.copyWith(
+      infiniteLaneCells: _nextLaneStep(state.infiniteLaneCells),
+      laneCells: const {},
+    );
     _persist();
   }
 

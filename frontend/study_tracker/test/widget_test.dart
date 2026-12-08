@@ -34,8 +34,8 @@ void main() {
     await tester.tap(find.text('플래너').first);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('∞'), findsOneWidget);
-    // 기간은 앱 바 제목 줄에 붙어 있음
-    expect(find.textContaining('2025 ~ 2029'), findsOneWidget);
+    // 연도 범위는 무한이라 제목에 기간을 적지 않는다(issues_1208 B-1)
+    expect(find.textContaining(' ~ 20'), findsNothing);
 
     // 4) 리마인더 이동 (루틴·복습·투두 확인)
     await tester.tap(find.text('리마인더').first);

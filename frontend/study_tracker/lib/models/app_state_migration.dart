@@ -29,6 +29,22 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 18) j = _v17ToV18(j);
   if (version < 19) j = _v18ToV19(j);
   if (version < 20) j = _v19ToV20(j);
+  if (version < 21) j = _v20ToV21(j);
+  return j;
+}
+
+/// 20 → 21: ∞ 보기 열 칸 수가 3↔7(주 단위만, wideSevenLanes: 열 → true)에서
+/// 모든 단위의 1·3·7로. 7칸이던 열은 laneCells에 7, 나머지는 기본 3칸.
+/// 목차 기준점(infiniteAnchorLine)은 예전처럼 본문 맨 위(0).
+Map<String, dynamic> _v20ToV21(Map<String, dynamic> j) {
+  final wide = j.remove('wideSevenLanes');
+  if (wide is Map) {
+    j['laneCells'] = {
+      for (final e in wide.entries)
+        if (e.value == true) '${e.key}': 7,
+    };
+  }
+  j['schemaVersion'] = 21;
   return j;
 }
 

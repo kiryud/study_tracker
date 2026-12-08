@@ -657,11 +657,14 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     final initDate = StudyDateUtils.dateFromDayIndex(
       isStart ? _startDay : _endDay,
     );
+    final (first, last) = StudyDateUtils.pickerBounds(
+      isStart ? _startDay : _endDay,
+    );
     final picked = await showDatePicker(
       context: context,
       initialDate: initDate,
-      firstDate: DateTime(2025, 1, 1),
-      lastDate: DateTime(2029, 12, 31),
+      firstDate: first,
+      lastDate: last,
     );
     if (picked == null) return;
     final idx = StudyDateUtils.dayIndexFromDate(picked);
