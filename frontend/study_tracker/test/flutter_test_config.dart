@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:study_tracker/core/utils/app_clock.dart';
+import 'package:study_tracker/ui/widget/common/coachmark.dart';
 
 /// 모든 테스트의 '지금'을 2026-12-01(화) 09:41 KST로 고정한다.
 /// 예시 데이터(assets/seed/app_state_seed.json)가 이 날짜 주변이다.
@@ -25,5 +26,8 @@ void resetTestClock() {
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   resetTestClock();
+  // 처음 사용 안내는 안내 테스트(test/coachmark_o_test.dart)에서만 띄운다.
+  // 다른 테스트는 화면을 바로 다룬다.
+  CoachmarkAutoStart.enabled = false;
   await testMain();
 }

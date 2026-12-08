@@ -16,6 +16,9 @@ import '../../../../models/domain_models.dart';
 import '../../../../models/inbox.dart';
 import '../../../../models/infinite_header.dart';
 import '../../../widget/common/allow_wrap.dart';
+import '../../../widget/common/coachmark.dart';
+import '../../../widget/common/help_texts.dart';
+import '../../../widget/common/preview_frame.dart';
 import '../../../widget/common/node_color.dart';
 import 'selection_ring.dart';
 import '../../../../models/plan_progress.dart';
@@ -53,6 +56,29 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   static const anchorDotSize = 12.0;
   static const anchorDotHit = 28.0;
   static const anchorDotKey = ValueKey('inf_anchor_dot');
+
+  /// 처음 사용 안내를 띄우려고 기다리거나 보여 주는 중
+  bool _tourPending = false;
+
+  /// 아직 안 본 ∞ 보기 안내를 그린 뒤 띄운다(issues_1208 O-9). 미리보기
+  /// 안이면 띄우지 않는다. 끝까지 보거나 건너뛰면 본 것으로 저장한다.
+  void _maybeStartTour(AppState st, AppStateNotifier notifier) {
+    if (_tourPending ||
+        !CoachmarkAutoStart.enabled ||
+        st.seenCoachmarks.contains(infiniteTourId) ||
+        PreviewScope.of(context)) {
+      return;
+    }
+    final scope = CoachScope.maybeOf(context);
+    if (scope == null) return;
+    _tourPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await scope.run(infiniteTourSteps);
+      notifier.markCoachmarkSeen(infiniteTourId);
+      if (mounted) _tourPending = false;
+    });
+  }
 
   late final ScrollController _vCalCtrl;
   late final ScrollController _vLaneCtrl;
@@ -354,6 +380,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       _lastTodayJump = st.todayJumpSeq;
       _jumpToDay(st, st.todayIndex);
     }
+    _maybeStartTour(st, notifier);
 
     final rowModel = _model;
     final isWeekUnit = st.infiniteUnit == .week;
@@ -430,13 +457,16 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                               child: SizedBox(
                                 width: totalLaneWidth,
                                 height: headerHeight,
-                                child: _buildClassificationHeader(
-                                  c,
-                                  st,
-                                  notifier,
-                                  layout,
-                                  headerRows,
-                                  totalLaneWidth,
+                                child: CoachTarget(
+                                  id: 'inf_header',
+                                  child: _buildClassificationHeader(
+                                    c,
+                                    st,
+                                    notifier,
+                                    layout,
+                                    headerRows,
+                                    totalLaneWidth,
+                                  ),
                                 ),
                               ),
                             ),
@@ -482,25 +512,28 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                                     notifier.stepInfiniteUnit(-1);
                                   }
                                 },
-                                child: SizedBox(
-                                  width: calWidth,
-                                  child: ListView.builder(
-                                    controller: _vCalCtrl,
-                                    // 안전 영역 여백을 넣지 않는다(계획
-                                    // 영역과 길이가 같아야 함께 움직임)
-                                    padding: EdgeInsets.zero,
-                                    itemExtent: cellSize,
-                                    itemCount: _InfiniteRowModel.rowCount,
-                                    itemBuilder: (ctx, rIdx) =>
-                                        _buildCalendarRow(
-                                          ctx,
-                                          c,
-                                          st,
-                                          rowModel,
-                                          rIdx,
-                                          calCols,
-                                          isWeekUnit,
-                                        ),
+                                child: CoachTarget(
+                                  id: 'inf_dates',
+                                  child: SizedBox(
+                                    width: calWidth,
+                                    child: ListView.builder(
+                                      controller: _vCalCtrl,
+                                      // 안전 영역 여백을 넣지 않는다(계획
+                                      // 영역과 길이가 같아야 함께 움직임)
+                                      padding: EdgeInsets.zero,
+                                      itemExtent: cellSize,
+                                      itemCount: _InfiniteRowModel.rowCount,
+                                      itemBuilder: (ctx, rIdx) =>
+                                          _buildCalendarRow(
+                                            ctx,
+                                            c,
+                                            st,
+                                            rowModel,
+                                            rIdx,
+                                            calCols,
+                                            isWeekUnit,
+                                          ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -508,20 +541,23 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
                             // 오른쪽 계획 레인 영역 (Ctrl+휠: 해당 계획 열 칸 수 1·3·7)
                             Expanded(
-                              child: SingleChildScrollView(
-                                controller: _hBodyCtrl,
-                                scrollDirection: Axis.horizontal,
-                                child: SizedBox(
-                                  width: totalLaneWidth,
-                                  child: SingleChildScrollView(
-                                    controller: _vLaneCtrl,
-                                    child: _buildLanesBodyCanvas(
-                                      c,
-                                      st,
-                                      notifier,
-                                      rowModel,
-                                      layout,
-                                      totalLaneWidth,
+                              child: CoachTarget(
+                                id: 'inf_body',
+                                child: SingleChildScrollView(
+                                  controller: _hBodyCtrl,
+                                  scrollDirection: Axis.horizontal,
+                                  child: SizedBox(
+                                    width: totalLaneWidth,
+                                    child: SingleChildScrollView(
+                                      controller: _vLaneCtrl,
+                                      child: _buildLanesBodyCanvas(
+                                        c,
+                                        st,
+                                        notifier,
+                                        rowModel,
+                                        layout,
+                                        totalLaneWidth,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -580,54 +616,58 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       // 점 위에서 누른 포인터는 바로 점이 가진다(issues_1208 H-1): 즉시 이기는
       // 인식기로 스크롤·핀치 같은 다른 제스처를 물리고, 움직임은 Listener로
       // 따라간다. 마우스·터치 모두 누르자마자 끈다.
-      child: RawGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        gestures: {
-          EagerGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
-                EagerGestureRecognizer.new,
-                (_) {},
-              ),
-        },
-        child: Listener(
+      child: CoachTarget(
+        id: 'inf_anchor',
+        child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (e) => setState(() {
-            _dragPointer = e.pointer;
-            _dragOriginY = e.position.dy;
-            _dragStartLine = line;
-            _dragLine = line;
-          }),
-          onPointerMove: (e) {
-            if (e.pointer != _dragPointer) return;
-            final next =
-                (_dragStartLine +
-                        ((e.position.dy - _dragOriginY) / cellSize).round())
-                    .clamp(0, _maxAnchorLine);
-            if (next != _dragLine) {
-              setState(() => _dragLine = next);
-              _updateFromScroll(_vCalCtrl.hasClients ? _vCalCtrl.offset : 0);
-            }
+          gestures: {
+            EagerGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                  EagerGestureRecognizer.new,
+                  (_) {},
+                ),
           },
-          onPointerUp: (e) => _endAnchorDrag(e.pointer, notifier, commit: true),
-          onPointerCancel: (e) =>
-              _endAnchorDrag(e.pointer, notifier, commit: false),
-          child: Center(
-            child: Container(
-              width: anchorDotSize,
-              height: anchorDotSize,
-              decoration: BoxDecoration(
-                color: anchorDotColor,
-                shape: BoxShape.circle,
-                border: Border.all(color: c.ink.withValues(alpha: 0.55)),
-                boxShadow: _dragLine != null
-                    ? [
-                        BoxShadow(
-                          color: anchorDotColor.withValues(alpha: 0.6),
-                          blurRadius: 8,
-                          spreadRadius: 2,
-                        ),
-                      ]
-                    : null,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (e) => setState(() {
+              _dragPointer = e.pointer;
+              _dragOriginY = e.position.dy;
+              _dragStartLine = line;
+              _dragLine = line;
+            }),
+            onPointerMove: (e) {
+              if (e.pointer != _dragPointer) return;
+              final next =
+                  (_dragStartLine +
+                          ((e.position.dy - _dragOriginY) / cellSize).round())
+                      .clamp(0, _maxAnchorLine);
+              if (next != _dragLine) {
+                setState(() => _dragLine = next);
+                _updateFromScroll(_vCalCtrl.hasClients ? _vCalCtrl.offset : 0);
+              }
+            },
+            onPointerUp: (e) =>
+                _endAnchorDrag(e.pointer, notifier, commit: true),
+            onPointerCancel: (e) =>
+                _endAnchorDrag(e.pointer, notifier, commit: false),
+            child: Center(
+              child: Container(
+                width: anchorDotSize,
+                height: anchorDotSize,
+                decoration: BoxDecoration(
+                  color: anchorDotColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.ink.withValues(alpha: 0.55)),
+                  boxShadow: _dragLine != null
+                      ? [
+                          BoxShadow(
+                            color: anchorDotColor.withValues(alpha: 0.6),
+                            blurRadius: 8,
+                            spreadRadius: 2,
+                          ),
+                        ]
+                      : null,
+                ),
               ),
             ),
           ),
@@ -665,37 +705,48 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             height: cellSize,
             child: Row(
               children: [
-                _HeaderGridButton(
-                  key: const ValueKey('inf_lane_cells'),
-                  width: cellSize,
-                  tooltip: '모든 계획 칸 $nextCells칸으로',
-                  onTap: notifier.cycleAllLaneCells,
-                  child: Text(
-                    '${st.infiniteLaneCells}',
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: c.mute,
-                    ),
-                  ),
-                ),
-                for (final u in InfiniteRowUnit.values)
-                  _HeaderGridButton(
+                CoachTarget(
+                  id: 'inf_lane_cells',
+                  child: _HeaderGridButton(
+                    key: const ValueKey('inf_lane_cells'),
                     width: cellSize,
-                    selected: st.infiniteUnit == u,
-                    onTap: () => notifier.setInfiniteUnit(u),
+                    tooltip: '모든 계획 칸 $nextCells칸으로',
+                    onTap: notifier.cycleAllLaneCells,
                     child: Text(
-                      u.label,
+                      '${st.infiniteLaneCells}',
+                      maxLines: 1,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: st.infiniteUnit == u
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                        color: st.infiniteUnit == u ? c.priText : c.mute,
+                        fontWeight: FontWeight.w700,
+                        color: c.mute,
                       ),
                     ),
                   ),
+                ),
+                CoachTarget(
+                  id: 'inf_units',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final u in InfiniteRowUnit.values)
+                        _HeaderGridButton(
+                          width: cellSize,
+                          selected: st.infiniteUnit == u,
+                          onTap: () => notifier.setInfiniteUnit(u),
+                          child: Text(
+                            u.label,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: st.infiniteUnit == u
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                              color: st.infiniteUnit == u ? c.priText : c.mute,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
                 if (calCols > 5)
                   Expanded(
                     child: Container(
@@ -797,6 +848,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     int headerRows,
     double totalLaneWidth,
   ) {
+    final boxes = layout.buildHeaderBoxes(st, cellSize);
+    final firstFold = boxes.where((b) => b.foldOf != null).firstOrNull;
     return Container(
       key: const ValueKey('inf_class_header'),
       width: totalLaneWidth,
@@ -806,7 +859,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
       child: Stack(
         children: [
-          for (final box in layout.buildHeaderBoxes(st, cellSize))
+          for (final box in boxes)
             if (box.foldOf case final foldKey?)
               // 접기 버튼(L-1): 영역·보이는 중간 노드 아래 빈 칸. 누르면 그
               // 노드의 하위를 가로로 접고 편다.
@@ -815,27 +868,33 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 top: box.row * cellSize,
                 width: box.width,
                 height: box.rowSpan * cellSize,
-                child: Tooltip(
-                  message: box.folded ? '하위 펼치기' : '하위 접기',
-                  child: InkWell(
-                    key: ValueKey('inf_fold_${box.key.substring(2)}'),
-                    onTap: () => notifier.toggleHeaderFold(foldKey),
-                    child: Container(
-                      alignment: Alignment.topCenter,
-                      padding: const EdgeInsets.only(top: 7),
-                      decoration: BoxDecoration(
-                        color: c.surf,
-                        border: Border(
-                          right: BorderSide(color: c.line),
-                          bottom: BorderSide(color: c.line),
+                // 처음 사용 안내는 첫 접기 버튼을 가리킨다
+                child: CoachTarget(
+                  id: identical(box, firstFold)
+                      ? 'inf_fold'
+                      : 'inf_fold_${box.key}',
+                  child: Tooltip(
+                    message: box.folded ? '하위 펼치기' : '하위 접기',
+                    child: InkWell(
+                      key: ValueKey('inf_fold_${box.key.substring(2)}'),
+                      onTap: () => notifier.toggleHeaderFold(foldKey),
+                      child: Container(
+                        alignment: Alignment.topCenter,
+                        padding: const EdgeInsets.only(top: 7),
+                        decoration: BoxDecoration(
+                          color: c.surf,
+                          border: Border(
+                            right: BorderSide(color: c.line),
+                            bottom: BorderSide(color: c.line),
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        box.folded
-                            ? LucideIcons.chevronRight
-                            : LucideIcons.chevronLeft,
-                        size: 14,
-                        color: c.mute,
+                        child: Icon(
+                          box.folded
+                              ? LucideIcons.chevronRight
+                              : LucideIcons.chevronLeft,
+                          size: 14,
+                          color: c.mute,
+                        ),
                       ),
                     ),
                   ),

@@ -105,3 +105,42 @@ const Map<String, List<String>> screenHelpTexts = {
     '달력 아이콘이 있는 기록은 플래너에 등록된 기록이에요. 아이콘을 누르면 플래너 캘린더의 그 날로 가요.',
   ],
 };
+
+/// 처음 사용 안내(코치마크) 단계 하나: 가리킬 대상 id([CoachTarget]),
+/// 요소 이름, 한 줄 설명. 같은 목록을 처음 안내와 ? 도움말이 같이 쓴다.
+typedef CoachStep = ({String target, String title, String text});
+
+/// ∞ 보기 처음 사용 안내(issues_1208 O-9)
+const String infiniteTourId = 'infinite';
+const List<CoachStep> infiniteTourSteps = [
+  (target: 'inf_dates', title: '날짜 열', text: '왼쪽은 날짜, 오른쪽 칸들이 그날의 계획과 기록이에요.'),
+  (target: 'inf_units', title: '연·월·주·일', text: '한 줄이 나타내는 기간을 바꿔요.'),
+  (
+    target: 'inf_lane_cells',
+    title: '1·3·7 버튼',
+    text: '노드 한 열의 칸 수를 바꿔요. 열마다 따로 바꿀 수도 있어요.',
+  ),
+  (
+    target: 'inf_header',
+    title: '머리줄',
+    text: '맨 위는 영역, 그 아래는 노드예요. 보일 노드는 디자인 설정에서 골라요.',
+  ),
+  (target: 'inf_fold', title: '머리줄 아래 빈 칸 버튼', text: '그 아래 노드들을 접고 펴요.'),
+  (
+    target: 'inf_anchor',
+    title: '노란 점',
+    text: '위쪽 목차가 어느 줄을 기준으로 나오는지 정해요. 꾹 눌러 위아래로 옮겨요.',
+  ),
+  (target: 'inf_body', title: '본문 칸', text: '여기에 계획을 그리고, 기록이 함께 보여요.'),
+  (
+    target: 'planner_mode',
+    title: '모드 버튼',
+    text: '보기 · 플래닝 · 기록 중 지금 하는 작업을 바꿔요.',
+  ),
+  (target: 'planner_today', title: '오늘 버튼', text: '오늘로 돌아와요.'),
+  (
+    target: 'planner_design',
+    title: '디자인 설정 버튼',
+    text: '주 시작, 하루 시작, 빨간 날, 머리줄 노드를 정해요.',
+  ),
+];

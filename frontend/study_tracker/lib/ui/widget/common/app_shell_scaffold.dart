@@ -8,6 +8,8 @@ import '../../../app/router/app_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
+import 'coachmark.dart';
+import 'help_texts.dart';
 import 'nav_icons.dart';
 import 'nav_tab_bar.dart';
 import 'tracker_block_message.dart';
@@ -86,6 +88,25 @@ class _HomePageState extends ConsumerState<HomePage> {
     .reminder => 'reminder',
     .analysis => 'analysis',
   };
+
+  /// ? 도움말. ∞ 보기는 처음 사용 안내와 같은 단계 목록(issues_1208 O-9).
+  void _showHelp(AppState st) {
+    final infinite =
+        st.mainTab == .planner &&
+        st.plannerSubTab == .calendar &&
+        st.calendarViewMode == .infinite;
+    if (!infinite) {
+      showScreenHelpSheet(context, _helpKey(st));
+      return;
+    }
+    showCoachHelpSheet(
+      context,
+      title: screenHelpTexts['calendar']!.first,
+      steps: infiniteTourSteps,
+      onReplay: () =>
+          ref.read(appStateProvider.notifier).replayCoachmark(infiniteTourId),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,8 +208,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       // 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴
                       IconButton(
                         tooltip: '도움말',
-                        onPressed: () =>
-                            showScreenHelpSheet(context, _helpKey(st)),
+                        onPressed: () => _showHelp(st),
                         icon: Container(
                           width: 34,
                           height: 34,

@@ -38,6 +38,14 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 26) j = _v25ToV26(j);
   if (version < 27) j = _v26ToV27(j);
   if (version < 28) j = _v27ToV28(j);
+  if (version < 29) j = _v28ToV29(j);
+  return j;
+}
+
+/// 28 → 29: 처음 사용 안내를 본 화면(issues_1208 O-9). 아직 본 것이 없다.
+Map<String, dynamic> _v28ToV29(Map<String, dynamic> j) {
+  j['seenCoachmarks'] ??= <String>[];
+  j['schemaVersion'] = 29;
   return j;
 }
 

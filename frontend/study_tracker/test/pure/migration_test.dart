@@ -741,6 +741,19 @@ void main() {
     );
   });
 
+  test('v28 → v29: 본 안내는 비어 있고 저장·불러오기 그대로', () {
+    final j = migrateAppStateJson({'schemaVersion': 28});
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect(j['seenCoachmarks'], isEmpty);
+    expect(migrateAppStateJson(Map.of(j)), j);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.seenCoachmarks, isEmpty);
+    final back = AppState.initial().mergePersisted(
+      st.copyWith(seenCoachmarks: ['infinite']).toPersistJson(),
+    );
+    expect(back.seenCoachmarks, ['infinite']);
+  });
+
   test('v27 → v28: 목표 그래프 영역은 비어 있고(첫 영역을 고름) 저장·불러오기 그대로', () {
     final j = migrateAppStateJson({'schemaVersion': 27});
     expect(j['schemaVersion'], AppState.schemaVersion);

@@ -11,6 +11,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
+import '../../widget/common/coachmark.dart';
 import '../../widget/common/preview_frame.dart';
 import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/date_time_range_fields.dart';
@@ -279,209 +280,229 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
       .recordAdd => c.rec,
     };
 
-    return Column(
-      children: [
-        // 툴바: 왼쪽 보기 전환(∞ 연 월 주 일 간트), 오른쪽 오늘 버튼 + 모드 버튼
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              // 왼쪽 보기 전환은 남는 폭 안에서만(넘치면 가로 스크롤).
-              // 날짜·기간 글자와 화살표는 아래 줄(issues_1208 H-3).
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: c.line),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final v in CalendarViewMode.values)
-                                InkWell(
-                                  onTap: () => notifier.setCalendarViewMode(v),
-                                  child: Container(
-                                    height: 34,
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: v == .infinite ? 13 : 10,
-                                    ),
-                                    alignment: Alignment.center,
-                                    color: st.calendarViewMode == v
-                                        ? c.ink
-                                        : c.bg,
-                                    child: Text(
-                                      v.label,
-                                      style: TextStyle(
-                                        fontSize: v == .infinite ? 17 : 13,
-                                        fontWeight: st.calendarViewMode == v
-                                            ? FontWeight.w600
-                                            : FontWeight.w400,
-                                        color: st.calendarViewMode == v
-                                            ? c.bg
-                                            : c.mute,
+    // 처음 사용 안내가 툴바 버튼과 ∞ 보기 요소를 함께 가리킨다(O-9)
+    return CoachScope(
+      child: Column(
+        children: [
+          // 툴바: 왼쪽 보기 전환(∞ 연 월 주 일 간트), 오른쪽 오늘 버튼 + 모드 버튼
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Row(
+              children: [
+                // 왼쪽 보기 전환은 남는 폭 안에서만(넘치면 가로 스크롤).
+                // 날짜·기간 글자와 화살표는 아래 줄(issues_1208 H-3).
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.line),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final v in CalendarViewMode.values)
+                                  InkWell(
+                                    onTap: () =>
+                                        notifier.setCalendarViewMode(v),
+                                    child: Container(
+                                      height: 34,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: v == .infinite ? 13 : 10,
+                                      ),
+                                      alignment: Alignment.center,
+                                      color: st.calendarViewMode == v
+                                          ? c.ink
+                                          : c.bg,
+                                      child: Text(
+                                        v.label,
+                                        style: TextStyle(
+                                          fontSize: v == .infinite ? 17 : 13,
+                                          fontWeight: st.calendarViewMode == v
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
+                                          color: st.calendarViewMode == v
+                                              ? c.bg
+                                              : c.mute,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              // 디자인 설정(트래커의 비주얼 설정 버튼과 같은 팔레트 아이콘)
-              Tooltip(
-                message: '디자인 설정',
-                child: InkWell(
-                  key: const ValueKey('planner_design'),
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => context.push(AppPage.plannerDesign.path),
-                  child: Container(
-                    width: 42,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
+                // 디자인 설정(트래커의 비주얼 설정 버튼과 같은 팔레트 아이콘)
+                CoachTarget(
+                  id: 'planner_design',
+                  child: Tooltip(
+                    message: '디자인 설정',
+                    child: InkWell(
+                      key: const ValueKey('planner_design'),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: c.line, width: 1.5),
-                    ),
-                    child: Icon(LucideIcons.palette, size: 19, color: c.mute),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              // 오늘 버튼
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () {
-                  notifier.jumpToToday();
-                  context.showAppSnackBar('오늘로 이동했어요.');
-                },
-                child: Container(
-                  width: 42,
-                  height: 38,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: c.line, width: 1.5),
-                  ),
-                  child: Icon(
-                    LucideIcons.calendarCheck,
-                    size: 19,
-                    color: c.mute,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              // 모드 순환 버튼 (보기 -> 계획 편집 -> 기록 추가) + 스낵바 알림
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () {
-                  final next = notifier.cyclePlannerInputMode();
-                  context.showAppSnackBar('${next.label} 모드');
-                },
-                child: Tooltip(
-                  message: '모드: ${st.plannerInputMode.label}',
-                  child: Container(
-                    width: 42,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: st.plannerInputMode == .view
-                          ? c.bg
-                          : modeColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: st.plannerInputMode == .view
-                            ? c.line
-                            : modeColor,
-                        width: 1.5,
+                      onTap: () => context.push(AppPage.plannerDesign.path),
+                      child: Container(
+                        width: 42,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: c.line, width: 1.5),
+                        ),
+                        child: Icon(
+                          LucideIcons.palette,
+                          size: 19,
+                          color: c.mute,
+                        ),
                       ),
                     ),
-                    child: Icon(modeIcon, size: 19, color: modeColor),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-
-        // 보기 줄: ‹ 날짜·기간 ›, 계획·기록 보이기, 나란히·겹쳐 보기
-        if (st.calendarViewMode.hasViewBar)
-          CalendarViewBar(
-            mode: st.calendarViewMode,
-            periodLabel: st.calendarViewMode.hasPeriodNav
-                ? _cursorPeriodLabel(st.calendarViewMode, st.calendarCursorDay)
-                : '',
-            onPrev: () => notifier.setCalendarCursorDay(
-              _stepCursor(st.calendarViewMode, st.calendarCursorDay, -1),
-            ),
-            onNext: () => notifier.setCalendarCursorDay(
-              _stepCursor(st.calendarViewMode, st.calendarCursorDay, 1),
-            ),
-          ),
-
-        // 선택된 캘린더 뷰 본문
-        Expanded(
-          child: switch (st.calendarViewMode) {
-            .infinite => InfiniteCalendarView(
-              onTapDay: (d) => _onTapDayInCalendar(st, d),
-              onTapBar: (b) => _onTapBar(st, b),
-              onTapEmptyLane: (laneId, d) => _onTapEmptyLane(st, laneId, d),
-              onTapCheck: (ck) => _onTapCheckItem(st, ck),
-            ),
-            .year => YearCalendarView(
-              cursorDay: st.calendarCursorDay,
-              onJumpView: (view, d) {
-                notifier.setCalendarViewMode(view);
-                notifier.setCalendarCursorDay(d);
-              },
-            ),
-            .month => MonthGridView(
-              cursorDay: st.calendarCursorDay,
-              onTapDay: (d) => _onTapDayInCalendar(st, d),
-              onOpenDay: (d) {
-                notifier.setCalendarViewMode(.day);
-                notifier.setCalendarCursorDay(d);
-              },
-              onTapBar: (b) => _onTapBar(st, b),
-              onTapCheck: (ck) => _onTapCheckItem(st, ck),
-            ),
-            .week || .day => TimeGridView(
-              daysCount: st.calendarViewMode == .week ? 7 : 1,
-              cursorDay: st.calendarCursorDay,
-              onJumpDayView: (d) {
-                notifier.setCalendarViewMode(.day);
-                notifier.setCalendarCursorDay(d);
-              },
-              onOpenRangeInput:
-                  ({required day, required isPlan, required at}) => setState(
-                    () => _activeInput = _ActivePlannerInput(
-                      type: isPlan ? 'plan' : 'record',
-                      day: day,
-                      defaultKind: isPlan ? '일정식' : null,
-                      at: at,
+                const SizedBox(width: 6),
+                // 오늘 버튼
+                CoachTarget(
+                  id: 'planner_today',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () {
+                      notifier.jumpToToday();
+                      context.showAppSnackBar('오늘로 이동했어요.');
+                    },
+                    child: Container(
+                      width: 42,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: c.line, width: 1.5),
+                      ),
+                      child: Icon(
+                        LucideIcons.calendarCheck,
+                        size: 19,
+                        color: c.mute,
+                      ),
                     ),
                   ),
-              onTapBar: (b) => _onTapBar(st, b),
+                ),
+                const SizedBox(width: 6),
+                // 모드 순환 버튼 (보기 -> 계획 편집 -> 기록 추가) + 스낵바 알림
+                CoachTarget(
+                  id: 'planner_mode',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () {
+                      final next = notifier.cyclePlannerInputMode();
+                      context.showAppSnackBar('${next.label} 모드');
+                    },
+                    child: Tooltip(
+                      message: '모드: ${st.plannerInputMode.label}',
+                      child: Container(
+                        width: 42,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: st.plannerInputMode == .view
+                              ? c.bg
+                              : modeColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: st.plannerInputMode == .view
+                                ? c.line
+                                : modeColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Icon(modeIcon, size: 19, color: modeColor),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            .gantt => GanttView(
-              onTapBar: (b) => _onTapBar(st, b),
-              onTapEmptyRowDay: (laneId, d) => _onTapEmptyLane(st, laneId, d),
+          ),
+
+          // 보기 줄: ‹ 날짜·기간 ›, 계획·기록 보이기, 나란히·겹쳐 보기
+          if (st.calendarViewMode.hasViewBar)
+            CalendarViewBar(
+              mode: st.calendarViewMode,
+              periodLabel: st.calendarViewMode.hasPeriodNav
+                  ? _cursorPeriodLabel(
+                      st.calendarViewMode,
+                      st.calendarCursorDay,
+                    )
+                  : '',
+              onPrev: () => notifier.setCalendarCursorDay(
+                _stepCursor(st.calendarViewMode, st.calendarCursorDay, -1),
+              ),
+              onNext: () => notifier.setCalendarCursorDay(
+                _stepCursor(st.calendarViewMode, st.calendarCursorDay, 1),
+              ),
             ),
-          },
-        ),
-      ],
+
+          // 선택된 캘린더 뷰 본문
+          Expanded(
+            child: switch (st.calendarViewMode) {
+              .infinite => InfiniteCalendarView(
+                onTapDay: (d) => _onTapDayInCalendar(st, d),
+                onTapBar: (b) => _onTapBar(st, b),
+                onTapEmptyLane: (laneId, d) => _onTapEmptyLane(st, laneId, d),
+                onTapCheck: (ck) => _onTapCheckItem(st, ck),
+              ),
+              .year => YearCalendarView(
+                cursorDay: st.calendarCursorDay,
+                onJumpView: (view, d) {
+                  notifier.setCalendarViewMode(view);
+                  notifier.setCalendarCursorDay(d);
+                },
+              ),
+              .month => MonthGridView(
+                cursorDay: st.calendarCursorDay,
+                onTapDay: (d) => _onTapDayInCalendar(st, d),
+                onOpenDay: (d) {
+                  notifier.setCalendarViewMode(.day);
+                  notifier.setCalendarCursorDay(d);
+                },
+                onTapBar: (b) => _onTapBar(st, b),
+                onTapCheck: (ck) => _onTapCheckItem(st, ck),
+              ),
+              .week || .day => TimeGridView(
+                daysCount: st.calendarViewMode == .week ? 7 : 1,
+                cursorDay: st.calendarCursorDay,
+                onJumpDayView: (d) {
+                  notifier.setCalendarViewMode(.day);
+                  notifier.setCalendarCursorDay(d);
+                },
+                onOpenRangeInput:
+                    ({required day, required isPlan, required at}) => setState(
+                      () => _activeInput = _ActivePlannerInput(
+                        type: isPlan ? 'plan' : 'record',
+                        day: day,
+                        defaultKind: isPlan ? '일정식' : null,
+                        at: at,
+                      ),
+                    ),
+                onTapBar: (b) => _onTapBar(st, b),
+              ),
+              .gantt => GanttView(
+                onTapBar: (b) => _onTapBar(st, b),
+                onTapEmptyRowDay: (laneId, d) => _onTapEmptyLane(st, laneId, d),
+              ),
+            },
+          ),
+        ],
+      ),
     );
   }
 }

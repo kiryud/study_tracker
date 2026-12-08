@@ -769,6 +769,25 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 처음 사용 안내 [id]를 본 것으로(끝까지 봤거나 건너뜀, issues_1208 O-9)
+  void markCoachmarkSeen(String id) {
+    if (state.seenCoachmarks.contains(id)) return;
+    state = state.copyWith(seenCoachmarks: [...state.seenCoachmarks, id]);
+    _persist();
+  }
+
+  /// 처음 사용 안내 [id]를 다시 보게(? 도움말의 안내 다시 보기)
+  void replayCoachmark(String id) {
+    if (!state.seenCoachmarks.contains(id)) return;
+    state = state.copyWith(
+      seenCoachmarks: [
+        for (final s in state.seenCoachmarks)
+          if (s != id) s,
+      ],
+    );
+    _persist();
+  }
+
   /// 목표 그래프에 보일 영역을 [rootId]로(issues_1208 O-4)
   void setGoalGraphArea(String rootId) {
     final root = state.tree.nodeOf(rootId);
