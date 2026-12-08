@@ -1,6 +1,7 @@
 // 감사(spec/audit_gemini_1207.md) 4단계: 시간·날짜 P1 재현 테스트
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:study_tracker/ui/widget/common/app_wheel_picker.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
@@ -229,9 +230,11 @@ void main() {
       await AppHarness.settle(t);
       await t.tap(find.text('일요일').last);
       await AppHarness.settle(t);
-      await t.tap(find.text(h.st.dayStartTime).last);
+      // 하루 시작 시각 휠(issues_1208b AE): 시를 5로
+      await t.tap(find.byKey(const ValueKey('onb_day_start_hour')));
       await AppHarness.settle(t);
-      await t.tap(find.text('05:00').last);
+      await t.enterText(find.byKey(AppWheelPicker.editKey), '5');
+      await t.testTextInput.receiveAction(TextInputAction.done);
       await AppHarness.settle(t);
       while (find.text('대시보드로').evaluate().isEmpty) {
         await t.tap(find.text('다음'));

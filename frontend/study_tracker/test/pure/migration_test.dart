@@ -389,7 +389,7 @@ void main() {
     expect(m('화', '23:00')['dayStartTime'], '06:00');
     final st = AppState.initial().mergePersisted(m('토', '1:30'));
     expect(st.weekStartDay, 5);
-    expect(AppState.dayStartChoices, contains(st.dayStartTime));
+    expect(st.dayStartTime, '00:00'); // 1:30은 00:00이 가장 가까움
   });
 
   test('v12 → v13: 하루 시작 시각 이력은 비어 있음, 저장 후 다시 읽어도 같음', () {

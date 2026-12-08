@@ -336,8 +336,8 @@ class AppStateNotifier extends Notifier<AppState> {
     String? motivationQuote,
   }) async {
     assert(
-      dayStart == null || AppState.dayStartChoices.contains(dayStart),
-      '하루 시작 시각은 고를 수 있는 값 중 하나: $dayStart',
+      dayStart == null || StudyDateUtils.isClockHm(dayStart),
+      '하루 시작 시각은 HH:MM: $dayStart',
     );
     // 첫 영역과 그 바로 아래 노드는 사용자가 적은 것만 만든다. 그 밖의
     // 노드·줄은 자동으로 넣지 않는다(issues_1208 O-1·O-6).
@@ -642,8 +642,8 @@ class AppStateNotifier extends Notifier<AppState> {
     bool? pushRoutine,
   }) {
     assert(
-      dayStartTime == null || AppState.dayStartChoices.contains(dayStartTime),
-      '하루 시작 시각은 고를 수 있는 값 중 하나: $dayStartTime',
+      dayStartTime == null || StudyDateUtils.isClockHm(dayStartTime),
+      '하루 시작 시각은 HH:MM: $dayStartTime',
     );
     if (dayStartTime != null) _setDayStart(dayStartTime);
     state = state.copyWith(

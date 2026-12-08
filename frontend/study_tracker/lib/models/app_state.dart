@@ -302,9 +302,6 @@ class AppState {
   AppState withTimedBarDays() =>
       copyWith(bars: [for (final b in bars) b.withDaysFrom(dayOf)]);
 
-  /// 하루 시작 시각으로 고를 수 있는 값(설정·나에게 맞추기가 같이 씀)
-  static const dayStartChoices = ['00:00', '03:00', '04:00', '05:00', '06:00'];
-
   /// [day]가 속한 주의 첫날(주 시작 요일 기준)
   int weekStartOf(int day) => StudyDateUtils.weekStartOf(day, weekStartDay);
   final bool pushReviewEnabled;

@@ -675,9 +675,9 @@ Map<String, dynamic> _v12ToV13(Map<String, dynamic> j) {
 }
 
 /// 11 → 12: 주 시작 요일을 글자('월', '월요일' 등)에서 요일 번호(0=월 …
-/// 6=일)로(알 수 없는 글자는 월요일). 하루 시작 시각은 고를 수 있는 값
-/// ([AppState.dayStartChoices]) 중 가장 가까운 것으로(예전 나에게 맞추기는
-/// 자유 입력이었다).
+/// 6=일)로(알 수 없는 글자는 월요일). 하루 시작 시각은 그때 고를 수 있던
+/// 값 중 가장 가까운 것으로(예전 나에게 맞추기는 자유 입력이었다). 지금은
+/// 1분 단위로 고르지만(issues_1208b AE) 이 옮기기는 그때 그대로 둔다.
 Map<String, dynamic> _v11ToV12(Map<String, dynamic> j) {
   final w = j['weekStartDay'];
   if (w is String) {
@@ -685,10 +685,11 @@ Map<String, dynamic> _v11ToV12(Map<String, dynamic> j) {
     final i = days.indexOf(w.trim().replaceAll('요일', ''));
     j['weekStartDay'] = i < 0 ? 0 : i;
   }
+  const v12Choices = ['00:00', '03:00', '04:00', '05:00', '06:00'];
   final d = j['dayStartTime'];
-  if (d is String && !AppState.dayStartChoices.contains(d)) {
+  if (d is String && !v12Choices.contains(d)) {
     final m = StudyDateUtils.parseMinutesOfDay(d);
-    j['dayStartTime'] = AppState.dayStartChoices.reduce(
+    j['dayStartTime'] = v12Choices.reduce(
       (a, b) =>
           (StudyDateUtils.parseMinutesOfDay(a) - m).abs() <=
               (StudyDateUtils.parseMinutesOfDay(b) - m).abs()

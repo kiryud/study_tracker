@@ -18,6 +18,7 @@ import '../../../models/node_tree.dart';
 import '../../../models/pomodoro_color_pair.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/app_date_time_picker.dart';
+import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/color_choice.dart';
 import '../../widget/common/node_color.dart';
 import '../../widget/common/help_texts.dart';
@@ -73,6 +74,9 @@ class OnboardingFitPage extends ConsumerStatefulWidget {
 class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   /// 미리보기 칸 높이: 본문 높이의 몫
   static const double _previewShare = 0.36;
+
+  /// 시각 휠 높이(세 줄)
+  static const double _wheelHeight = 96;
 
   /// 실제 화면 미리보기의 창 크기(폰 세로)
   static const Size _phone = Size(390, 760);
@@ -448,6 +452,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           ),
           _Purpose(onboardingStepHelp['week']!),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: DropdownButtonFormField<int>(
@@ -467,18 +472,26 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _dayStart,
-                  isExpanded: true,
+                child: InputDecorator(
                   decoration: const InputDecoration(
                     labelText: '하루 시작 시각',
                     border: OutlineInputBorder(),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
                   ),
-                  items: [
-                    for (final t in AppState.dayStartChoices)
-                      DropdownMenuItem(value: t, child: Text(t)),
-                  ],
-                  onChanged: (v) => setState(() => _dayStart = v ?? _dayStart),
+                  child: SizedBox(
+                    height: _wheelHeight,
+                    child: AppTimeWheel(
+                      key: const ValueKey('onb_day_start'),
+                      keyPrefix: 'onb_day_start',
+                      minuteOfDay: StudyDateUtils.parseMinutesOfDay(_dayStart),
+                      onChanged: (m) => setState(
+                        () => _dayStart = StudyDateUtils.formatMinutesOfDay(m),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -1,7 +1,7 @@
 // issues_1208 X: 앱 전용 일시 고르기 창(주 시작 요일, 빨간 날, 다음 날 새벽 시각)
-import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/ui/widget/common/app_wheel_picker.dart';
 import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/korean_holidays.dart';
@@ -93,17 +93,19 @@ void main() {
     final h = await _openPicker(t, const Size(390, 844));
     final today = h.st.todayIndex;
     expect(h.st.dayStartTime, '04:00');
-    final hour = t.widget<CupertinoPicker>(
-      find.byKey(const ValueKey('dtp_hour')),
+    // 시각 휠(issues_1208b AE): 오전 1시 30분. 가운데를 눌러 숫자로 고쳐 쓴다.
+    for (final (k, v) in [('dtp_hour', '1'), ('dtp_minute', '30')]) {
+      await t.tap(find.byKey(ValueKey(k)));
+      await AppHarness.settle(t);
+      await t.enterText(find.byKey(AppWheelPicker.editKey), v);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await AppHarness.settle(t);
+    }
+    // 하루 시작(04:00)보다 이른 시각이라 요약 줄은 다음 날짜
+    expect(
+      t.widget<Text>(find.byKey(const ValueKey('dtp_summary'))).data,
+      contains('01:30'),
     );
-    hour.scrollController!.jumpToItem(21); // 04시부터 21번째 = 01시
-    await AppHarness.settle(t);
-    expect(find.text('01시 (다음 날)'), findsOneWidget);
-    final minute = t.widget<CupertinoPicker>(
-      find.byKey(const ValueKey('dtp_minute')),
-    );
-    minute.scrollController!.jumpToItem(30);
-    await AppHarness.settle(t);
     await t.tap(find.byKey(const ValueKey('dtp_ok')));
     await AppHarness.settle(t);
     final end = t.widget<TextField>(
@@ -130,7 +132,13 @@ void main() {
           addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
           final h = await _openPicker(t, size);
           expect(t.takeException(), isNull);
-          for (final k in ['dtp_ok', 'dtp_cancel', 'dtp_hour', 'dtp_minute']) {
+          for (final k in [
+            'dtp_ok',
+            'dtp_cancel',
+            'dtp_ampm',
+            'dtp_hour',
+            'dtp_minute',
+          ]) {
             final r = t.getRect(find.byKey(ValueKey(k)));
             expect(r.bottom, lessThanOrEqualTo(size.height + 0.5), reason: k);
             expect(r.right, lessThanOrEqualTo(size.width + 0.5), reason: k);
@@ -138,7 +146,7 @@ void main() {
           if (size.width > size.height) {
             // 폰 가로: 달력 왼쪽, 시각 오른쪽
             expect(
-              t.getRect(find.byKey(const ValueKey('dtp_hour'))).left,
+              t.getRect(find.byKey(const ValueKey('dtp_ampm'))).left,
               greaterThan(
                 t.getRect(find.byKey(const ValueKey('dtp_month'))).right,
               ),

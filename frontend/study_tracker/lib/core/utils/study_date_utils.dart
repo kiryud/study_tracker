@@ -124,6 +124,13 @@ class StudyDateUtils {
     return '$h:$m';
   }
 
+  /// 하루 안 시각 'HH:MM'(00:00~23:59)인지
+  static bool isClockHm(String s) {
+    final m = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(s);
+    if (m == null) return false;
+    return int.parse(m[1]!) < 24 && int.parse(m[2]!) < 60;
+  }
+
   static int parseMinutesOfDay(String hhmm) {
     final parts = hhmm.split(':');
     final h = int.tryParse(parts.firstOrNull ?? '0') ?? 0;

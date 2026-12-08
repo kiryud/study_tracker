@@ -8,8 +8,8 @@ import '../../../core/enum/app_enums.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
-import '../../../models/app_state.dart';
 import '../../../models/pomodoro_color_pair.dart';
+import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
 import '../tracker/widgets/tracker_visuals.dart';
@@ -352,7 +352,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('하루 시작 시각'),
+                                    const Text(
+                                      '하루 시작 시각',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                     Text(
                                       '이 시각 전 기록은 전날로 계산',
                                       style: TextStyle(
@@ -365,19 +369,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                   ],
                                 ),
                               ),
-                              DropdownButton<String>(
-                                value: st.dayStartTime,
-                                items: [
-                                  for (final t in AppState.dayStartChoices)
-                                    DropdownMenuItem(value: t, child: Text(t)),
-                                ],
-                                onChanged: (v) {
-                                  if (v != null) {
-                                    notifier.updateGeneralPlannerSettings(
-                                      dayStartTime: v,
-                                    );
-                                  }
-                                },
+                              SizedBox(
+                                width: dayStartWheelWidth,
+                                height: dayStartWheelHeight,
+                                child: AppTimeWheel(
+                                  key: const ValueKey('settings_day_start'),
+                                  keyPrefix: 'settings_day_start',
+                                  minuteOfDay: StudyDateUtils.parseMinutesOfDay(
+                                    st.dayStartTime,
+                                  ),
+                                  onChanged: (m) =>
+                                      notifier.updateGeneralPlannerSettings(
+                                        dayStartTime:
+                                            StudyDateUtils.formatMinutesOfDay(
+                                              m,
+                                            ),
+                                      ),
+                                ),
                               ),
                             ],
                           ),

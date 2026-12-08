@@ -4,7 +4,6 @@
 // 넘긴 새벽 포함) 고르고, 고른 일시 하나(epoch ms)를 돌려준다.
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -14,6 +13,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/day_window.dart';
+import 'app_wheel_picker.dart';
 
 /// 날짜만 고른다. 고른 날(달력 날짜 번호), 취소하면 null.
 Future<int?> pickAppDate(
@@ -86,45 +86,13 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
     return DateTime.utc(d.year, d.month);
   }();
 
-  late final FixedExtentScrollController _hourCtrl;
-  late final FixedExtentScrollController _minuteCtrl;
-
   bool get _withTime => widget.initialOffset != null;
 
-  /// 하루 시작 시각(시계 분). 시각 목록은 이 시각의 시부터 24시간.
-  int get _startMin => DayWindow.of(ref.read(appStateProvider), _day).startMin;
-
-  @override
-  void initState() {
-    super.initState();
-    final st = ref.read(appStateProvider);
-    final w = DayWindow.of(st, _day);
-    final clock = w.clockOfOffset(_offset ?? 0);
-    _hourCtrl = FixedExtentScrollController(
-      initialItem: _hourIndexOf(clock ~/ 60, w.startMin),
-    );
-    _minuteCtrl = FixedExtentScrollController(initialItem: clock % 60);
-  }
-
-  @override
-  void dispose() {
-    _hourCtrl.dispose();
-    _minuteCtrl.dispose();
-    super.dispose();
-  }
-
-  /// 시 목록은 하루 시작 시각의 시부터: [hour]가 놓이는 자리
-  static int _hourIndexOf(int hour, int startMin) =>
-      (hour - startMin ~/ 60 + 24) % 24;
-
-  static int _hourAt(int index, int startMin) => (startMin ~/ 60 + index) % 24;
-
-  /// 지금 고른 시·분 → 하루 창 안 자리
-  void _setClock({int? hour, int? minute}) {
+  /// 고른 시각(시계 분) → 하루 창 안 자리. 하루 시작보다 이른 시각은 자정을
+  /// 넘긴 다음 날 새벽이다(위 요약 줄에 그 날짜가 보인다).
+  void _setClock(int clockMin) {
     final w = DayWindow.of(ref.read(appStateProvider), _day);
-    final clock = w.clockOfOffset(_offset ?? 0);
-    final h = hour ?? clock ~/ 60, m = minute ?? clock % 60;
-    setState(() => _offset = w.offsetOfClock(h * 60 + m));
+    setState(() => _offset = w.offsetOfClock(clockMin));
   }
 
   void _shiftMonth(int by) =>
@@ -222,65 +190,15 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
       return height == null ? grid : SizedBox(height: height, child: grid);
     }
 
-    Widget timeWheels(double height) {
-      final startMin = _startMin;
-      Widget wheel({
-        required Key key,
-        required FixedExtentScrollController controller,
-        required int count,
-        required String Function(int) label,
-        required ValueChanged<int> onChanged,
-      }) => SizedBox(
-        height: height,
-        child: CupertinoPicker(
-          key: key,
-          scrollController: controller,
-          itemExtent: 32,
-          onSelectedItemChanged: onChanged,
-          children: [
-            for (var i = 0; i < count; i++)
-              Center(
-                child: Text(
-                  label(i),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, color: c.ink),
-                ),
-              ),
-          ],
-        ),
-      );
-
-      return Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: wheel(
-              key: const ValueKey('dtp_hour'),
-              controller: _hourCtrl,
-              count: 24,
-              label: (i) {
-                final h = _hourAt(i, startMin);
-                // 하루 시작보다 이른 시는 자정을 넘긴 다음 날 새벽
-                final next = h * 60 + 59 < startMin;
-                return '${h.toString().padLeft(2, '0')}시${next ? ' (다음 날)' : ''}';
-              },
-              onChanged: (i) => _setClock(hour: _hourAt(i, startMin)),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: wheel(
-              key: const ValueKey('dtp_minute'),
-              controller: _minuteCtrl,
-              count: 60,
-              label: (i) => '${i.toString().padLeft(2, '0')}분',
-              onChanged: (i) => _setClock(minute: i),
-            ),
-          ),
-        ],
-      );
-    }
+    Widget timeWheels(double height) => SizedBox(
+      height: height,
+      child: AppTimeWheel(
+        key: const ValueKey('dtp_time'),
+        keyPrefix: 'dtp',
+        minuteOfDay: DayWindow.of(st, _day).clockOfOffset(_offset ?? 0),
+        onChanged: _setClock,
+      ),
+    );
 
     final head = Text(
       summary,

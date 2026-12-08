@@ -11,6 +11,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/node_tree.dart';
+import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/node_color.dart';
 import 'calendar_marks_editor.dart';
 import 'views/tree_row.dart';
@@ -110,13 +111,28 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
                     onChanged: (v) =>
                         notifier.updateGeneralPlannerSettings(weekStartDay: v),
                   ),
-                  dropdownRow<String>(
-                    key: const ValueKey('design_day_start'),
-                    label: '하루 시작 시각',
-                    value: st.dayStartTime,
-                    items: [for (final t in AppState.dayStartChoices) (t, t)],
-                    onChanged: (v) =>
-                        notifier.updateGeneralPlannerSettings(dayStartTime: v),
+                  Row(
+                    children: [
+                      Expanded(child: oneLine('하루 시작 시각')),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: dayStartWheelWidth,
+                        height: dayStartWheelHeight,
+                        child: AppTimeWheel(
+                          key: const ValueKey('design_day_start'),
+                          keyPrefix: 'design_day_start',
+                          minuteOfDay: StudyDateUtils.parseMinutesOfDay(
+                            st.dayStartTime,
+                          ),
+                          onChanged: (m) =>
+                              notifier.updateGeneralPlannerSettings(
+                                dayStartTime: StudyDateUtils.formatMinutesOfDay(
+                                  m,
+                                ),
+                              ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

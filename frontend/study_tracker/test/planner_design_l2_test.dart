@@ -2,6 +2,7 @@
 // 빨간 날)
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_tracker/ui/widget/common/app_wheel_picker.dart';
 import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/red_days.dart';
@@ -74,11 +75,13 @@ void main() {
     await t.tap(find.text('일요일').last);
     await AppHarness.settle(t);
     expect(h.st.weekStartDay, 6);
-    final day = find.byKey(const ValueKey('design_day_start'));
-    await t.ensureVisible(day);
-    await t.tap(day);
+    // 하루 시작 시각 휠(issues_1208b AE): 시를 6으로
+    final hour = find.byKey(const ValueKey('design_day_start_hour'));
+    await t.ensureVisible(hour);
+    await t.tap(hour);
     await AppHarness.settle(t);
-    await t.tap(find.text('06:00').last);
+    await t.enterText(find.byKey(AppWheelPicker.editKey), '6');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await AppHarness.settle(t);
     expect(h.st.dayStartTime, '06:00');
     await h.dispose();
