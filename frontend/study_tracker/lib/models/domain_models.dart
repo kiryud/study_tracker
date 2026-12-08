@@ -372,7 +372,12 @@ class PlanBar {
     this.isNew = false,
     this.connectReviewCycle = false,
     this.todoId,
-  });
+    this.startMin,
+    this.endMin,
+  }) : assert(
+         (startMin == null) == (endMin == null),
+         '시각은 시작·끝이 둘 다 있거나 둘 다 없어야 한다',
+       );
 
   final String id;
   final String laneId;
@@ -380,6 +385,14 @@ class PlanBar {
   final String kind;
   final int startDay;
   final int endDay;
+
+  /// 하루 중 시각(시계 분, 선택, issues_1208 F-0). 있으면 기간의 날마다 이
+  /// 시각에 놓이고, 없으면 주·일 보기의 종일 줄에 놓인다. 끝이 시작보다
+  /// 이르면 자정을 넘긴 구간(DayWindow).
+  final int? startMin;
+  final int? endMin;
+
+  bool get isTimed => startMin != null;
 
   /// 직접 넣은 양. 이은 한 일 기록의 양은 더하지 않고 계산한다
   /// (PlanProgress.doneOf).
@@ -417,6 +430,8 @@ class PlanBar {
       isNew: isNew ?? this.isNew,
       connectReviewCycle: connectReviewCycle ?? this.connectReviewCycle,
       todoId: todoId,
+      startMin: startMin,
+      endMin: endMin,
     );
   }
 
@@ -433,6 +448,8 @@ class PlanBar {
     'isNew': isNew,
     'connectReviewCycle': connectReviewCycle,
     if (todoId != null) 'todoId': todoId,
+    'startMin': startMin,
+    'endMin': endMin,
   };
 
   factory PlanBar.fromJson(Map<String, dynamic> j) => PlanBar(
@@ -448,6 +465,13 @@ class PlanBar {
     isNew: (j['isNew'] as bool?) ?? false,
     connectReviewCycle: (j['connectReviewCycle'] as bool?) ?? false,
     todoId: j['todoId'] as String?,
+    // 시각은 둘 다 있을 때만(하나만 남은 값은 버림)
+    startMin: j['startMin'] is int && j['endMin'] is int
+        ? j['startMin'] as int
+        : null,
+    endMin: j['startMin'] is int && j['endMin'] is int
+        ? j['endMin'] as int
+        : null,
   );
 }
 

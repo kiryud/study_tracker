@@ -53,6 +53,9 @@ class AppState {
     required this.infiniteLaneCells,
     required this.laneCells,
     required this.infiniteAnchorLine,
+    this.calendarShow = CalendarShow.both,
+    this.calendarOverlay = false,
+    this.ganttOpen = const {},
     this.todayJumpSeq = 0,
     required this.selectedHeaderKey,
     // 노드 & 플래너 데이터
@@ -150,7 +153,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 21;
+  static const schemaVersion = 22;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -248,6 +251,16 @@ class AppState {
   /// ∞ 보기 목차 기준점(노란 점): 머리를 뺀 본문 맨 위에서 몇 번째 가로 격자선
   /// 인지(0 = 맨 위). 모든 단위가 같이 쓴다.
   final int infiniteAnchorLine;
+
+  /// 주·일·월·간트 보기: 계획만 / 기록만 / 둘 다
+  final CalendarShow calendarShow;
+
+  /// 주·일 보기: true면 계획·기록을 한 칸에 겹쳐(색·테두리로 구분), false면
+  /// 계획 | 기록 나란히
+  final bool calendarOverlay;
+
+  /// 간트 보기에서 펼친 노드 id. 처음은 비어 있어 영역 단위로 접혀 있다.
+  final Set<String> ganttOpen;
 
   /// 오늘 버튼을 누른 횟수(저장하지 않음). ∞ 보기가 바뀌면 오늘로 옮긴다.
   final int todayJumpSeq;
@@ -554,6 +567,9 @@ class AppState {
     int? infiniteLaneCells,
     Map<String, int>? laneCells,
     int? infiniteAnchorLine,
+    CalendarShow? calendarShow,
+    bool? calendarOverlay,
+    Set<String>? ganttOpen,
     int? todayJumpSeq,
     String? selectedHeaderKey,
     bool clearSelectedHeader = false,
@@ -656,6 +672,9 @@ class AppState {
       infiniteLaneCells: infiniteLaneCells ?? this.infiniteLaneCells,
       laneCells: laneCells ?? this.laneCells,
       infiniteAnchorLine: infiniteAnchorLine ?? this.infiniteAnchorLine,
+      calendarShow: calendarShow ?? this.calendarShow,
+      calendarOverlay: calendarOverlay ?? this.calendarOverlay,
+      ganttOpen: ganttOpen ?? this.ganttOpen,
       todayJumpSeq: todayJumpSeq ?? this.todayJumpSeq,
       selectedHeaderKey: clearSelectedHeader
           ? null
@@ -741,6 +760,9 @@ class AppState {
     'infiniteLaneCells': infiniteLaneCells,
     'laneCells': laneCells,
     'infiniteAnchorLine': infiniteAnchorLine,
+    'calendarShow': calendarShow.key,
+    'calendarOverlay': calendarOverlay,
+    'ganttOpen': ganttOpen.toList()..sort(),
     'schemaVersion': schemaVersion,
     'nodes': nodes.map((e) => e.toJson()).toList(),
     'lanes': lanes.map((e) => e.toJson()).toList(),
@@ -854,6 +876,13 @@ class AppState {
         0,
         (j['infiniteAnchorLine'] as int?) ?? infiniteAnchorLine,
       ),
+      calendarShow: j.containsKey('calendarShow')
+          ? CalendarShow.fromKey(j['calendarShow'] as String?)
+          : calendarShow,
+      calendarOverlay: (j['calendarOverlay'] as bool?) ?? calendarOverlay,
+      ganttOpen: j['ganttOpen'] is List
+          ? {for (final e in j['ganttOpen'] as List) ?(e is String ? e : null)}
+          : ganttOpen,
       nodes:
           (j['nodes'] as List<dynamic>?)
               ?.map((e) => TreeNode.fromJson(e as Map<String, dynamic>))

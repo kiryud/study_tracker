@@ -688,4 +688,46 @@ void main() {
     expect(saved['infiniteLaneCells'], 3);
     expect(saved['infiniteAnchorLine'], 0);
   });
+
+  test('v21 → v22: 계획 시각은 없음(null), 보기 설정은 기본값', () {
+    final bar = {
+      'id': 'b',
+      'laneId': 'l',
+      'title': 't',
+      'kind': '투두',
+      'startDay': 1,
+      'endDay': 3,
+    };
+    final j = migrateAppStateJson({
+      'schemaVersion': 21,
+      'bars': [bar],
+    });
+    expect(j['schemaVersion'], AppState.schemaVersion);
+    expect((j['bars'] as List).single, {
+      ...bar,
+      'startMin': null,
+      'endMin': null,
+    });
+    expect(migrateAppStateJson(Map.of(j)), j);
+    final st = AppState.initial().mergePersisted(j);
+    expect(st.bars.single.isTimed, isFalse);
+    expect(st.calendarShow, CalendarShow.both);
+    expect(st.calendarOverlay, isFalse);
+    expect(st.ganttOpen, isEmpty);
+    // 저장·불러오기: 시각과 보기 설정이 그대로
+    final timed = PlanBar.fromJson({...bar, 'startMin': 540, 'endMin': 600});
+    final st2 = st.copyWith(
+      bars: [timed],
+      calendarShow: CalendarShow.records,
+      calendarOverlay: true,
+      ganttOpen: {'A:x'},
+    );
+    final back = AppState.initial().mergePersisted(st2.toPersistJson());
+    expect((back.bars.single.startMin, back.bars.single.endMin), (540, 600));
+    expect(back.calendarShow, CalendarShow.records);
+    expect(back.calendarOverlay, isTrue);
+    expect(back.ganttOpen, {'A:x'});
+    // 시각이 하나만 있으면 버림
+    expect(PlanBar.fromJson({...bar, 'startMin': 540}).isTimed, isFalse);
+  });
 }

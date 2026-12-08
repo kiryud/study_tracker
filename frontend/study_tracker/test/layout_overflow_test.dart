@@ -25,6 +25,7 @@ import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/domain_models.dart';
+import 'package:study_tracker/ui/pages/planner/views/calendar_card.dart';
 import 'package:study_tracker/ui/pages/planner/planner_page.dart';
 import 'package:study_tracker/ui/pages/reminder/reminder_page.dart';
 import 'package:study_tracker/ui/pages/planner/views/node_period_card.dart';
@@ -513,9 +514,8 @@ final scenarios = <Scenario>[
     n.setPlannerSubTab(.calendar);
     n.setCalendarViewMode(.day);
     await _settle(t);
-    final block = find.byWidgetPredicate(
-      (w) => w is GestureDetector && w.child is CustomPaint,
-    );
+    // 기록 카드(계획 막대가 아닌 것)를 누르면 상세 시트
+    final block = find.byWidgetPredicate((w) => w is CalendarCard && !w.isPlan);
     await _tapVisible(t, block.first);
   }),
   Scenario('플래너/이월 묻기 창', (t, n) async {

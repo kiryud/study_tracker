@@ -1566,6 +1566,26 @@ class AppStateNotifier extends Notifier<AppState> {
     state = state.copyWith(calendarViewMode: view);
   }
 
+  /// 주·일·월·간트: 계획·기록 보이기(issues_1208 F). 둘 다 끌 수 없다.
+  void setCalendarShow(CalendarShow show) {
+    state = state.copyWith(calendarShow: show);
+    _persist();
+  }
+
+  /// 주·일: 계획·기록 겹쳐 보기(true) / 나란히(false)
+  void setCalendarOverlay(bool overlay) {
+    state = state.copyWith(calendarOverlay: overlay);
+    _persist();
+  }
+
+  /// 간트: 노드 줄 펼치기·접기
+  void toggleGanttOpen(String nodeId) {
+    final open = {...state.ganttOpen};
+    if (!open.remove(nodeId)) open.add(nodeId);
+    state = state.copyWith(ganttOpen: open);
+    _persist();
+  }
+
   PlannerInputMode cyclePlannerInputMode() {
     final next = state.plannerInputMode.next;
     state = state.copyWith(plannerInputMode: next);
@@ -1763,6 +1783,7 @@ class AppStateNotifier extends Notifier<AppState> {
     bool connectReviewCycle = false,
     int total = 0,
     String unit = '',
+    ({int s, int e})? timeOfDay,
   }) {
     assert(total >= 0);
     final lane = state.laneById(laneId);
@@ -1802,6 +1823,8 @@ class AppStateNotifier extends Notifier<AppState> {
         unit: unit.trim(),
         isNew: true,
         connectReviewCycle: connectReviewCycle,
+        startMin: timeOfDay?.s,
+        endMin: timeOfDay?.e,
       );
       var updatedReviews = state.reviews;
       if (connectReviewCycle && state.reviewIntervals.isNotEmpty) {

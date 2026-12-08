@@ -11,7 +11,11 @@ import '../../../models/domain_models.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import 'area_and_templates_views.dart';
 import 'views/infinite_calendar_view.dart';
+import 'views/calendar_view_bar.dart';
+import 'views/gantt_view.dart';
+import 'views/month_view.dart';
 import 'views/standard_calendar_views.dart';
+import 'views/time_grid_view.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
@@ -24,8 +28,8 @@ class _ActivePlannerInput {
     this.laneId,
     this.barId,
     this.defaultKind,
-    this.startHhMm = '09:00',
-    this.endHhMm = '10:30',
+    this.startHhMm,
+    this.endHhMm,
     this.linkedCheck,
   });
 
@@ -34,8 +38,11 @@ class _ActivePlannerInput {
   final String? laneId;
   final String? barId;
   final String? defaultKind;
-  final String startHhMm;
-  final String endHhMm;
+
+  /// 시간 칸을 끌어 열면 그 시각. 없으면 기록·일정식은 기본 시각, 다른
+  /// 계획은 빈칸(시각 없음).
+  final String? startHhMm;
+  final String? endHhMm;
   final PlanCheckItem? linkedCheck;
 }
 
@@ -47,9 +54,6 @@ class PlannerPage extends ConsumerStatefulWidget {
 }
 
 class _PlannerPageState extends ConsumerState<PlannerPage> {
-  /// 툴바 아래 기간 줄 높이
-  static const double periodRowHeight = 36;
-
   _ActivePlannerInput? _activeInput;
 
   int _stepCursor(CalendarViewMode v, int cur, int dir) {
@@ -388,51 +392,18 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
           ),
         ),
 
-        // 기간 줄(연·월·주·일): ‹ 날짜·기간 ›
-        if (st.calendarViewMode.hasPeriodNav)
-          Container(
-            key: const ValueKey('cal_period_row'),
-            height: periodRowHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.line)),
+        // 보기 줄: ‹ 날짜·기간 ›, 계획·기록 보이기, 나란히·겹쳐 보기
+        if (st.calendarViewMode.hasViewBar)
+          CalendarViewBar(
+            mode: st.calendarViewMode,
+            periodLabel: st.calendarViewMode.hasPeriodNav
+                ? _cursorPeriodLabel(st.calendarViewMode, st.calendarCursorDay)
+                : '',
+            onPrev: () => notifier.setCalendarCursorDay(
+              _stepCursor(st.calendarViewMode, st.calendarCursorDay, -1),
             ),
-            child: Row(
-              children: [
-                IconButton(
-                  key: const ValueKey('cal_period_prev'),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => notifier.setCalendarCursorDay(
-                    _stepCursor(st.calendarViewMode, st.calendarCursorDay, -1),
-                  ),
-                  icon: const Icon(LucideIcons.chevronLeft, size: 18),
-                ),
-                Expanded(
-                  child: Text(
-                    _cursorPeriodLabel(
-                      st.calendarViewMode,
-                      st.calendarCursorDay,
-                    ),
-                    key: const ValueKey('cal_period_label'),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: c.ink,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  key: const ValueKey('cal_period_next'),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => notifier.setCalendarCursorDay(
-                    _stepCursor(st.calendarViewMode, st.calendarCursorDay, 1),
-                  ),
-                  icon: const Icon(LucideIcons.chevronRight, size: 18),
-                ),
-              ],
+            onNext: () => notifier.setCalendarCursorDay(
+              _stepCursor(st.calendarViewMode, st.calendarCursorDay, 1),
             ),
           ),
 
@@ -452,14 +423,18 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                 notifier.setCalendarCursorDay(d);
               },
             ),
-            .month => MonthCalendarView(
+            .month => MonthGridView(
               cursorDay: st.calendarCursorDay,
               onTapDay: (d) => _onTapDayInCalendar(st, d),
+              onOpenDay: (d) {
+                notifier.setCalendarViewMode(.day);
+                notifier.setCalendarCursorDay(d);
+              },
               onTapBar: (b) => _onTapBar(st, b),
               onTapCheck: (ck) => _onTapCheckItem(st, ck),
             ),
-            .week => WeekDayTimeView(
-              daysCount: 7,
+            .week || .day => TimeGridView(
+              daysCount: st.calendarViewMode == .week ? 7 : 1,
               cursorDay: st.calendarCursorDay,
               onJumpDayView: (d) {
                 notifier.setCalendarViewMode(.day);
@@ -481,33 +456,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                     ),
                   ),
               onTapBar: (b) => _onTapBar(st, b),
-              onTapCheck: (ck) => _onTapCheckItem(st, ck),
             ),
-            .day => WeekDayTimeView(
-              daysCount: 1,
-              cursorDay: st.calendarCursorDay,
-              onJumpDayView: (_) {},
-              onOpenRangeInput:
-                  ({
-                    required day,
-                    required isPlan,
-                    required startHhMm,
-                    required endHhMm,
-                  }) => setState(
-                    () => _activeInput = _ActivePlannerInput(
-                      type: isPlan ? 'plan' : 'record',
-                      day: day,
-                      defaultKind: isPlan ? '일정식' : null,
-                      startHhMm: startHhMm,
-                      endHhMm: endHhMm,
-                    ),
-                  ),
+            .gantt => GanttView(
               onTapBar: (b) => _onTapBar(st, b),
-              onTapCheck: (ck) => _onTapCheckItem(st, ck),
-            ),
-            .gantt => HorizontalGanttView(
-              onTapBar: (b) => _onTapBar(st, b),
-              onTapCheck: (ck) => _onTapCheckItem(st, ck),
               onTapEmptyRowDay: (laneId, d) => _onTapEmptyLane(st, laneId, d),
             ),
           },
@@ -566,8 +517,13 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _selectedBarId = widget.spec.barId;
 
     _titleCtrl = TextEditingController();
-    _startHhMmCtrl = TextEditingController(text: widget.spec.startHhMm);
-    _endHhMmCtrl = TextEditingController(text: widget.spec.endHhMm);
+    final defaultTimes = widget.spec.type != 'plan' || _kind == '일정식';
+    _startHhMmCtrl = TextEditingController(
+      text: widget.spec.startHhMm ?? (defaultTimes ? _defaultStart : ''),
+    );
+    _endHhMmCtrl = TextEditingController(
+      text: widget.spec.endHhMm ?? (defaultTimes ? _defaultEnd : ''),
+    );
     _amountCtrl = TextEditingController();
     _totalCtrl = TextEditingController();
     _unitCtrl = TextEditingController();
@@ -594,6 +550,24 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     super.dispose();
   }
 
+  static const _defaultStart = '09:00';
+  static const _defaultEnd = '10:30';
+  static final _hhmm = RegExp(r'^([01]?\d|2[0-4]):[0-5]\d$');
+
+  String _orDefault(TextEditingController c, String fallback) =>
+      c.text.trim().isEmpty ? fallback : c.text.trim();
+
+  /// 투두·해야 하는 것의 하루 중 시각(선택, issues_1208 F-0). 둘 다 바르게
+  /// 적고 서로 다를 때만.
+  ({int s, int e})? get _optionalTime {
+    if (_kind != '투두' && _kind != '해야 하는 것') return null;
+    final a = _startHhMmCtrl.text.trim(), b = _endHhMmCtrl.text.trim();
+    if (!_hhmm.hasMatch(a) || !_hhmm.hasMatch(b)) return null;
+    final s = StudyDateUtils.parseMinutesOfDay(a);
+    final e = StudyDateUtils.parseMinutesOfDay(b);
+    return s == e ? null : (s: s, e: e);
+  }
+
   void _handleExit() {
     final notifier = ref.read(appStateProvider.notifier);
     if (widget.spec.type == 'reason' && widget.spec.linkedCheck != null) {
@@ -613,8 +587,9 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           title: _titleCtrl.text,
           startDay: _startDay,
           endDay: _endDay,
-          startHhMm: _startHhMmCtrl.text,
-          endHhMm: _endHhMmCtrl.text,
+          startHhMm: _orDefault(_startHhMmCtrl, _defaultStart),
+          endHhMm: _orDefault(_endHhMmCtrl, _defaultEnd),
+          timeOfDay: _optionalTime,
           connectReviewCycle: _connectReviewCycle,
           total: _kind == '해야 하는 것'
               ? (int.tryParse(_totalCtrl.text.trim()) ?? 0)
@@ -856,15 +831,22 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                 ),
               ],
             ),
-            if (_kind == '일정식' || _kind == '시간식') ...[
+            ...[
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: TextField(
+                      key: const ValueKey('plan_start_time'),
                       controller: _startHhMmCtrl,
+                      maxLines: 1,
                       decoration: InputDecoration(
-                        labelText: _kind == '일정식' ? '시작 시각 (HH:MM)' : '시간 양',
+                        labelText: switch (_kind) {
+                          '일정식' => '시작 시각 (HH:MM)',
+                          '시간식' => '시간 양',
+                          _ => '시작 시각 (선택)',
+                        },
+                        hintText: _kind == '시간식' ? null : '예: 09:00',
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -872,9 +854,16 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
+                      key: const ValueKey('plan_end_time'),
                       controller: _endHhMmCtrl,
+                      maxLines: 1,
                       decoration: InputDecoration(
-                        labelText: _kind == '일정식' ? '끝 시각 (HH:MM)' : '반복',
+                        labelText: switch (_kind) {
+                          '일정식' => '끝 시각 (HH:MM)',
+                          '시간식' => '반복',
+                          _ => '끝 시각 (선택)',
+                        },
+                        hintText: _kind == '시간식' ? null : '예: 10:30',
                         border: const OutlineInputBorder(),
                       ),
                     ),

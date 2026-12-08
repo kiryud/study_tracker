@@ -302,3 +302,32 @@ J-6 issues_1208 "확인 필요" 확정 처리 (코드 변경 없음, 문서만 �
 2. 콘솔에 overflow, RenderFlex, "no size", 예외 로그가 나오면 원인을 고친다.
 3. 지시와 다르면 고치고 커밋한다. 못 고치면 이유를 적는다.
 4. spec/issues_1208.md 끝에 "I. 실제 점검 결과" 표(항목 / 확인 방법 / 결과(정상·고침·안 됨) / 커밋)를 붙인다.
+
+──────────────── H·F·J 처리 결과 ────────────────
+
+| 항목 | 결과 | 변경 파일 | 커밋 |
+|---|---|---|---|
+| H-1 노란 점 끌기 | 처리: 점 위 포인터는 `EagerGestureRecognizer`로 경쟁을 바로 이기고 `Listener`로 움직임을 따른다. 누르자마자 끌 수 있고 꾹 눌러 끌어도 된다(마우스·터치). 크롬 빌드에서 마우스·터치로 세 칸 끌어 확인, 본문은 안 움직임. 위젯 테스트 '스크롤 영역 위에서 바로 끌어도 점만 움직임(touch/mouse)' | views/infinite_calendar_view.dart, test/infinite_view_stage_b_test.dart | a0d9e5a |
+| H-2 주·일 하루 시작 시각 | 처리: `models/day_window.dart`(DayWindow) 한 곳에서 시계 분·순간 ↔ 하루 창 안 자리. 축 글자·지금 선·블록·끌어 만들기·기록 겹침 검사·일정식 확인 필요 시각이 모두 이것을 쓴다. 하루 시작보다 이른 시각은 그 하루 아래쪽, 끝이 시작보다 이르면 자정을 넘긴 구간(`StudyDateUtils.clockSpanMinutes`) | day_window.dart, study_date_utils.dart, domain_models.dart, plan_checks.dart, app_state_provider.dart, 캘린더 보기 | dd065f6 |
+| H-3 툴바 줄 날짜 글자 | 처리: ‹ 날짜·기간 ›을 툴바 아래 보기 줄로(연·월·주·일). 4크기 위젯 테스트 | planner_page.dart, views/calendar_view_bar.dart, app_enums.dart | 1a76603 |
+| H-4 단일 과목 시험 타임라인 | 처리: 과목(isTest)이 둘 이상일 때만 타임라인 | tracker_page.dart | 1fb5738 |
+| H-5 열 칸 수 | 처리: 원인은 1칸 폭 줄 머리에 색 점이 안 보여 열마다 다시 넓힐 수 없던 것. 1칸 폭이면 골랐을 때 점을 보인다. 기본 3칸(예시 데이터에도 칸 수 값 없음). 네 단위 테스트 | infinite_calendar_view.dart | 20eac90 |
+| F-0 계획 시각 | 처리: `PlanBar.startMin/endMin`(둘 다 있거나 없음), v22 마이그레이션(기존 null). 투두·해야 하는 것 입력에 '시작 시각 (선택)'·'끝 시각 (선택)' 칸(일정식·시간식 칸 자리 그대로). 보기 설정 `calendarShow`·`calendarOverlay`·`ganttOpen`도 v22 | domain_models.dart, app_state.dart, app_state_migration.dart, planner_page.dart | (F 커밋) |
+| F-1 주 | 처리: 세로 시간축 × 요일 열, 종일 줄(칸마다 2줄, 넘치면 '+N' → 그날 일 보기), 오늘 열 강조, 지금 선 + 축의 시각 배지. 카드는 제목·시각·노드 색만, 계획은 테두리·기록은 채움. 보기 줄 오른쪽 토글: 계획·기록(보이기), 나란히·겹쳐(둘 다 볼 때만) — SQLite 저장 | views/time_grid_view.dart, calendar_card.dart, calendar_view_bar.dart, models/calendar_entries.dart | (F 커밋) |
+| F-2 일 | 처리: 같은 TimeGridView(1열), 종일 줄은 한 줄 칩(가로 스크롤) | time_grid_view.dart | (F 커밋) |
+| F-3 월 | 처리: 요일 × 주 격자, '시각 제목' 칩 + 왼쪽 색 띠, 넘치면 '+N'(→ 그날 일 보기), 오늘 강조. 이은 기록은 계획 칩에 체크로 합침, 계획 없는 기록은 따로 칩. 보기 토글만 | views/month_view.dart | (F 커밋) |
+| F-4 간트 | 처리: 영역 머리줄 → 하위 노드 줄(모든 단계 접기, 처음은 영역 단위로 접힘, 접힘 상태 SQLite). 가로 날짜축, 오늘 열 강조, 달 이름은 왼쪽 끝에 붙음. 보기 토글 | views/gantt_view.dart | (F 커밋) |
+| F-5 크기 | 처리: 360·700·1280·844×390, 배율 1·1.3, 나란히·겹쳐 위젯 테스트 | test/calendar_redesign_f_test.dart | (F 커밋) |
+
+### F-4 간트 줄에 그리는 것
+- 노드 기간(TreeNode.startDay~endDay): 줄 바탕의 옅은 띠(노드 색).
+- 계획: 기간 계획(PlanBar)은 시작~끝 날 막대, 일정식(ScheduleBlock)은 그날 하루 막대. 겹치면 아래 트랙으로.
+- 기록: 직접 남긴 기록·측정 기록이 있는 날, 줄 아래쪽 작은 점(노드 색).
+- 접힌 줄은 하위 노드의 계획·기록까지 모아 그림. 펼친 줄은 자기 것만(하위는 아래 줄).
+- 막대를 누르면 계획 상세(기간 계획만). 계획을 둘 수 있는 줄의 빈 날을 누르면 그날 계획 입력(예전과 같음).
+
+### F에서 없앤 것 (확인 필요)
+- 주·일 보기 종일 줄의 확인 필요·사유 칸, '루틴 n/m', 아래 범례 줄(측정 채움·직접 기록 점선·일정식 굵은 선), '계획 | 시간 | 기록' 열 이름 줄. 카드에 '제목·시각·노드 색만'이라는 지시에 따라 뺌. 측정 기록과 직접 남긴 기록은 같은 채움 카드.
+- 월 보기 칸의 그날 공부 시간·사유 칩. 확인 필요 점(날짜 옆)은 남김.
+- 간트의 연·월·주·일 축척 버튼, '특이사항' 줄, 진도 채움 막대, '막대를 누르면 정확한 날짜가 보여요' 글자. 날짜축은 하루 한 칸(28px)만.
+- 연 보기는 F 범위 밖이라 그대로(날마다 공부 시간은 통계 함수 `totalMinutes`로 바꿈).

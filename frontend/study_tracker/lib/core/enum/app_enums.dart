@@ -86,6 +86,18 @@ enum CalendarViewMode {
     .year || .month || .week || .day => true,
     .infinite || .gantt => false,
   };
+
+  /// 툴바 아래 보기 줄을 쓰는 보기(∞ 말고 모두)
+  bool get hasViewBar => this != .infinite;
+
+  /// 계획·기록 보이기 토글을 쓰는 보기(issues_1208 F)
+  bool get hasShowToggle => switch (this) {
+    .month || .week || .day || .gantt => true,
+    .infinite || .year => false,
+  };
+
+  /// 나란히·겹쳐 보기 토글을 쓰는 보기
+  bool get hasLayoutToggle => this == .week || this == .day;
 }
 
 enum PlannerInputMode {
@@ -117,6 +129,28 @@ enum InfiniteRowUnit {
 
   static InfiniteRowUnit fromKey(String? key) => InfiniteRowUnit.values
       .firstWhere((e) => e.key == key, orElse: () => .week);
+}
+
+/// 주·일·월·간트 보기에 무엇을 보일지(issues_1208 F)
+enum CalendarShow {
+  plans('plans'),
+  records('records'),
+  both('both');
+
+  const CalendarShow(this.key);
+  final String key;
+
+  bool get showsPlans => this != .records;
+  bool get showsRecords => this != .plans;
+
+  /// 계획·기록 켬/끔에서. 둘 다 끌 수는 없다.
+  static CalendarShow of({required bool plans, required bool records}) {
+    assert(plans || records, '계획·기록 중 하나는 보여야 한다');
+    return plans && records ? .both : (plans ? .plans : .records);
+  }
+
+  static CalendarShow fromKey(String? key) =>
+      CalendarShow.values.firstWhere((e) => e.key == key, orElse: () => .both);
 }
 
 enum BarPrecision {

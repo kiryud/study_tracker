@@ -1,0 +1,297 @@
+// 주·일·월 보기가 하루에 놓는 항목(issues_1208 F). 계획(기간 계획·일정식)과
+// 기록(직접 남긴 기록·측정 기록)을 한 모양으로 모은다. 저장하지 않고
+// 상태에서 계산한다.
+import 'dart:math' as math;
+
+import '../core/enum/app_enums.dart';
+import 'app_state.dart';
+import 'app_stats.dart';
+import 'day_window.dart';
+import 'domain_models.dart';
+import 'node_tree.dart';
+
+/// 항목이 어디서 왔는지
+enum CalSource {
+  /// 기간 계획([PlanBar])
+  bar,
+
+  /// 일정식 계획([ScheduleBlock])
+  schedule,
+
+  /// 직접 남긴 기록([PlannerRecord])
+  record,
+
+  /// 측정 기록([TrackerLogEntry])
+  log;
+
+  bool get isPlan => this == bar || this == schedule;
+}
+
+typedef CalSpan = ({int s, int e});
+
+/// 하루에 놓이는 항목 하나
+class CalEntry {
+  const CalEntry({
+    required this.id,
+    required this.source,
+    required this.title,
+    required this.nodeId,
+    required this.span,
+    this.planId,
+  });
+
+  /// 원래 항목 id(계획·기록·측정 기록)
+  final String id;
+  final CalSource source;
+  final String title;
+
+  /// 색을 정할 노드
+  final String? nodeId;
+
+  /// 하루 창 안 시각(하루 시작부터 지난 분). null이면 종일.
+  final CalSpan? span;
+
+  /// 기록이면 이은 계획 id(없으면 null). 계획이면 자기 id.
+  final String? planId;
+
+  bool get isPlan => source.isPlan;
+  bool get isTimed => span != null;
+}
+
+/// [day] 하루(하루 시작 시각 기준)에 놓을 항목. [show]가 고른 것만, 시각 있는
+/// 것은 시작 순, 종일은 그 뒤.
+List<CalEntry> calendarEntriesOn(AppState st, int day, CalendarShow show) {
+  final w = DayWindow.of(st, day);
+  final out = <CalEntry>[];
+  if (show.showsPlans) {
+    for (final b in st.bars) {
+      if (b.startDay > day || b.endDay < day) continue;
+      out.add(
+        CalEntry(
+          id: b.id,
+          source: .bar,
+          title: b.title,
+          nodeId: b.laneId,
+          span: b.isTimed ? w.spanOfClock(b.startMin!, b.endMin!) : null,
+          planId: b.id,
+        ),
+      );
+    }
+    for (final sc in st.schedules) {
+      if (sc.day != day) continue;
+      out.add(
+        CalEntry(
+          id: sc.id,
+          source: .schedule,
+          title: sc.title,
+          nodeId: sc.laneId,
+          span: w.spanOfClock(sc.startMin, sc.endMin),
+          planId: sc.id,
+        ),
+      );
+    }
+  }
+  if (show.showsRecords) {
+    for (final r in st.plannerRecords) {
+      if (r.day != day) continue;
+      out.add(
+        CalEntry(
+          id: r.id,
+          source: .record,
+          title: r.title,
+          nodeId: r.laneId,
+          span: r.isUntimedDid ? null : w.spanOfClock(r.startMin, r.endMin),
+          planId: r.barId,
+        ),
+      );
+    }
+    // 측정 기록은 이 하루 창에 걸친 부분만(경계를 넘긴 기록은 두 날에 나뉨)
+    for (final log in st.trackerLogs) {
+      final end = log.endMs;
+      if (end == null) continue;
+      final span = w.spanOfEpoch(log.startMs, end);
+      if (span == null) continue;
+      out.add(
+        CalEntry(
+          id: log.id,
+          source: .log,
+          title: trackerLogTitle(st, log),
+          nodeId: log.nodeId,
+          span: span,
+          planId: log.barId,
+        ),
+      );
+    }
+  }
+  out.sort((a, b) {
+    final sa = a.span, sb = b.span;
+    if (sa == null || sb == null) {
+      return (sa == null ? 1 : 0).compareTo(sb == null ? 1 : 0);
+    }
+    final c = sa.s.compareTo(sb.s);
+    return c != 0 ? c : (sb.e - sb.s).compareTo(sa.e - sa.s);
+  });
+  return out;
+}
+
+/// 월 보기 칩 하나: 계획(이은 기록이 있으면 [recorded]) 또는 계획 없는 기록
+typedef MonthChip = ({CalEntry entry, bool recorded});
+
+/// 월 보기 칩: 계획에 이은 기록은 그 계획 칩에 합친다(그날 그 계획이 보일
+/// 때). 계획 없는(또는 그날 계획이 안 보이는) 기록은 따로 칩.
+List<MonthChip> monthChipsOf(List<CalEntry> entries) {
+  final planIds = {
+    for (final e in entries)
+      if (e.isPlan) e.id,
+  };
+  final recordedPlans = {
+    for (final e in entries)
+      if (!e.isPlan && e.planId != null && planIds.contains(e.planId)) e.planId,
+  };
+  return [
+    for (final e in entries)
+      if (e.isPlan)
+        (entry: e, recorded: recordedPlans.contains(e.id))
+      else if (e.planId == null || !planIds.contains(e.planId))
+        (entry: e, recorded: false),
+  ];
+}
+
+/// 겹치는 시각 항목을 나란히 놓을 자리: 항목마다 (몇 번째 칸, 그 묶음의 칸 수).
+/// 서로 이어 겹치는 항목끼리 한 묶음이고, 앞 칸부터 빈 칸에 넣는다.
+List<({int col, int cols})> packColumns(List<CalSpan> spans) {
+  final order = List.generate(spans.length, (i) => i)
+    ..sort((a, b) {
+      final c = spans[a].s.compareTo(spans[b].s);
+      return c != 0 ? c : spans[b].e.compareTo(spans[a].e);
+    });
+  final col = List.filled(spans.length, 0);
+  final cols = List.filled(spans.length, 1);
+  var group = <int>[];
+  var colEnds = <int>[];
+  var groupEnd = -1;
+
+  void closeGroup() {
+    for (final i in group) {
+      cols[i] = math.max(1, colEnds.length);
+    }
+    group = [];
+    colEnds = [];
+  }
+
+  for (final i in order) {
+    final sp = spans[i];
+    if (group.isNotEmpty && sp.s >= groupEnd) closeGroup();
+    var c = colEnds.indexWhere((end) => end <= sp.s);
+    if (c < 0) {
+      c = colEnds.length;
+      colEnds.add(sp.e);
+    } else {
+      colEnds[c] = sp.e;
+    }
+    col[i] = c;
+    group.add(i);
+    groupEnd = group.length == 1 ? sp.e : math.max(groupEnd, sp.e);
+  }
+  closeGroup();
+  return [for (var i = 0; i < spans.length; i++) (col: col[i], cols: cols[i])];
+}
+
+/// 간트 보기 줄 하나: 노드, 깊이(영역 0), 하위가 있는지, 펼쳤는지
+typedef GanttRow = ({TreeNode node, int depth, bool hasKids, bool open});
+
+/// 간트 보기 줄: 영역(루트)부터 펼친 노드의 하위를 차례로. 숨긴 노드는 뺀다.
+List<GanttRow> ganttRows(AppState st) {
+  final t = st.tree;
+  final out = <GanttRow>[];
+  void walk(TreeNode n, int depth) {
+    final kids = t.kidsOf(n.id);
+    final open = kids.isNotEmpty && st.ganttOpen.contains(n.id);
+    out.add((node: n, depth: depth, hasKids: kids.isNotEmpty, open: open));
+    if (open) {
+      for (final k in kids) {
+        walk(k, depth + 1);
+      }
+    }
+  }
+
+  for (final r in t.roots) {
+    walk(r, 0);
+  }
+  return out;
+}
+
+/// 간트 막대 하나(계획): 날짜 [s]‥[e](끝 포함)
+typedef GanttBar = ({
+  String id,
+  CalSource source,
+  String title,
+  String nodeId,
+  int s,
+  int e,
+});
+
+/// 간트 한 줄에 그릴 것: 계획 막대와 기록이 있는 날. 접힌 줄은 하위 노드의
+/// 것까지 모은다(펼친 줄은 자기 것만, 하위는 아래 줄에).
+({List<GanttBar> bars, Set<int> recordDays}) ganttItemsOf(
+  AppState st,
+  GanttRow row,
+  CalendarShow show,
+) {
+  final ids = {
+    row.node.id,
+    if (!row.open)
+      for (final d in st.tree.descendants(row.node.id)) d.id,
+  };
+  final bars = <GanttBar>[
+    if (show.showsPlans) ...[
+      for (final b in st.bars)
+        if (ids.contains(b.laneId))
+          (
+            id: b.id,
+            source: CalSource.bar,
+            title: b.title,
+            nodeId: b.laneId,
+            s: b.startDay,
+            e: b.endDay,
+          ),
+      for (final sc in st.schedules)
+        if (ids.contains(sc.laneId))
+          (
+            id: sc.id,
+            source: CalSource.schedule,
+            title: sc.title,
+            nodeId: sc.laneId,
+            s: sc.day,
+            e: sc.day,
+          ),
+    ],
+  ]..sort((a, b) => a.s != b.s ? a.s.compareTo(b.s) : b.e.compareTo(a.e));
+  final days = <int>{
+    if (show.showsRecords) ...[
+      for (final r in st.plannerRecords)
+        if (ids.contains(r.laneId)) r.day,
+      for (final l in st.trackerLogs)
+        if (l.endMs != null && ids.contains(l.nodeId)) st.dayOf(l.startMs),
+    ],
+  };
+  return (bars: bars, recordDays: days);
+}
+
+/// 날짜 구간들을 겹치지 않는 트랙에 나눈다: 항목마다 트랙 번호
+List<int> packDayTracks(List<({int s, int e})> spans) {
+  final ends = <int>[];
+  return [
+    for (final sp in spans)
+      () {
+        var t = ends.indexWhere((end) => end < sp.s);
+        if (t < 0) {
+          t = ends.length;
+          ends.add(sp.e);
+        } else {
+          ends[t] = sp.e;
+        }
+        return t;
+      }(),
+  ];
+}

@@ -30,6 +30,25 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 19) j = _v18ToV19(j);
   if (version < 20) j = _v19ToV20(j);
   if (version < 21) j = _v20ToV21(j);
+  if (version < 22) j = _v21ToV22(j);
+  return j;
+}
+
+/// 21 → 22: 계획에 하루 중 시각(startMin·endMin, 선택)이 생김. 기존 계획은
+/// 시각 없음(null). 주·일·월·간트 보기 설정(calendarShow·calendarOverlay·
+/// ganttOpen)은 없으면 기본값(둘 다 · 나란히 · 모두 접힘).
+Map<String, dynamic> _v21ToV22(Map<String, dynamic> j) {
+  final bars = j['bars'];
+  if (bars is List) {
+    j['bars'] = [
+      for (final b in bars)
+        if (b is Map)
+          {...Map<String, dynamic>.from(b), 'startMin': null, 'endMin': null}
+        else
+          b,
+    ];
+  }
+  j['schemaVersion'] = 22;
   return j;
 }
 
