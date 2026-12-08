@@ -139,7 +139,7 @@ void main() {
     expect(st.lanes.every((l) => identical(l.tree, st.tree)), isTrue);
   });
 
-  test('저장하면 v2: nodes가 있고 줄에는 area·path가 없음', () {
+  test('저장하면 v2: nodes가 있고 줄에는 area·path가 없음', skip: needsSeedFile, () {
     final j = TestData.seedState().toPersistJson();
     expect(j['schemaVersion'], AppState.schemaVersion);
     expect(j['nodes'], isNotEmpty);
@@ -236,21 +236,25 @@ void main() {
     });
   });
 
-  test('예시 데이터: 계획·기록·측정이 가리키는 줄은 모두 있음(bio→bio27, lin 없음)', () {
-    final st = TestData.seedState();
-    final ids = {for (final l in st.lanes) l.id};
-    final refs = {
-      ...st.bars.map((b) => b.laneId),
-      ...st.plannerRecords.map((r) => r.laneId),
-      ...st.trackerLogs.map((r) => r.nodeId).whereType<String>(),
-      ...st.schedules.map((s) => s.laneId).whereType<String>(),
-    };
-    expect(refs.difference(ids), isEmpty);
-    expect(ids, contains('bio27'));
-    expect(ids, isNot(contains('lin')));
-    expect(ids, isNot(contains('bio')));
-    expect(TestData.seedLanesRaw().length, 24);
-  });
+  test(
+    '예시 데이터: 계획·기록·측정이 가리키는 줄은 모두 있음(bio→bio27, lin 없음)',
+    skip: needsSeedFile,
+    () {
+      final st = TestData.seedState();
+      final ids = {for (final l in st.lanes) l.id};
+      final refs = {
+        ...st.bars.map((b) => b.laneId),
+        ...st.plannerRecords.map((r) => r.laneId),
+        ...st.trackerLogs.map((r) => r.nodeId).whereType<String>(),
+        ...st.schedules.map((s) => s.laneId).whereType<String>(),
+      };
+      expect(refs.difference(ids), isEmpty);
+      expect(ids, contains('bio27'));
+      expect(ids, isNot(contains('lin')));
+      expect(ids, isNot(contains('bio')));
+      expect(TestData.seedLanesRaw().length, 24);
+    },
+  );
 
   group('v5 → v6: 오늘 측정 패널 접힘 상태 삭제', () {
     test('trackerPanelCollapsed 키를 버리고 버전을 올림, 두 번 불러도 같음', () {
@@ -265,7 +269,7 @@ void main() {
       expect(migrateAppStateJson(Map.of(j)), j);
     });
 
-    test('저장 JSON에 trackerPanelCollapsed가 없음', () {
+    test('저장 JSON에 trackerPanelCollapsed가 없음', skip: needsSeedFile, () {
       final j = TestData.seedState().toPersistJson();
       expect(j.containsKey('trackerPanelCollapsed'), isFalse);
     });

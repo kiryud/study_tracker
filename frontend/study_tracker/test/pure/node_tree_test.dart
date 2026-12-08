@@ -170,8 +170,8 @@ void main() {
     });
   });
 
-  group('예시 트리(목업)', () {
-    final t = NodeTree(TestData.seedNodes());
+  group('예시 트리(목업)', skip: needsSeedFile, () {
+    late final t = NodeTree(TestData.seedNodes());
 
     test('줄은 모두 같은 id의 트리 노드를 가리킴', () {
       for (final l in TestData.seedLanesRaw()) {

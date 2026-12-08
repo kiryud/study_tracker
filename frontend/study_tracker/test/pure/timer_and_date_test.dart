@@ -56,29 +56,33 @@ void main() {
       return (f, b);
     }
 
-    test('노드 -> 가장 가까운 부모(중간 노드 포함) -> 설정 기본값 순서로 상속한다', () {
-      final rootId = NodeTree(TestData.seedNodes()).rootNamed('수능')!.id;
-      final area = treeWith({
-        rootId: const NodeTimer(focusMin: 50, breakMin: 10),
-      });
-      // 1) 직접 고치지 않은 자손은 영역 값
-      expect(resolve(area, 'math'), (50, 10));
-      // 2) 중간 노드(수학)에 정하면 그 아래는 중간 노드 값
-      final mid = treeWith({
-        rootId: const NodeTimer(focusMin: 50, breakMin: 10),
-        'n_math': const NodeTimer(focusMin: 45, breakMin: 9),
-      });
-      expect(resolve(mid, 'math'), (45, 9));
-      expect(resolve(mid, 'kor'), (50, 10));
-      // 3) 직접 고친 노드는 자기 값
-      final own = treeWith({
-        'n_math': const NodeTimer(focusMin: 45, breakMin: 9),
-        'math': const NodeTimer(focusMin: 40, breakMin: 8),
-      });
-      expect(resolve(own, 'math'), (40, 8));
-      // 4) 어디에도 없으면 설정 기본값
-      expect(resolve(mid, 'gym'), (25, 5));
-    });
+    test(
+      '노드 -> 가장 가까운 부모(중간 노드 포함) -> 설정 기본값 순서로 상속한다',
+      skip: needsSeedFile,
+      () {
+        final rootId = NodeTree(TestData.seedNodes()).rootNamed('수능')!.id;
+        final area = treeWith({
+          rootId: const NodeTimer(focusMin: 50, breakMin: 10),
+        });
+        // 1) 직접 고치지 않은 자손은 영역 값
+        expect(resolve(area, 'math'), (50, 10));
+        // 2) 중간 노드(수학)에 정하면 그 아래는 중간 노드 값
+        final mid = treeWith({
+          rootId: const NodeTimer(focusMin: 50, breakMin: 10),
+          'n_math': const NodeTimer(focusMin: 45, breakMin: 9),
+        });
+        expect(resolve(mid, 'math'), (45, 9));
+        expect(resolve(mid, 'kor'), (50, 10));
+        // 3) 직접 고친 노드는 자기 값
+        final own = treeWith({
+          'n_math': const NodeTimer(focusMin: 45, breakMin: 9),
+          'math': const NodeTimer(focusMin: 40, breakMin: 8),
+        });
+        expect(resolve(own, 'math'), (40, 8));
+        // 4) 어디에도 없으면 설정 기본값
+        expect(resolve(mid, 'gym'), (25, 5));
+      },
+    );
 
     test('무중단 모드의 한 바퀴는 집중+휴식의 합(30분)이며 십자별은 최대 24개까지 증가한다', () {
       const startMs = 1000000;

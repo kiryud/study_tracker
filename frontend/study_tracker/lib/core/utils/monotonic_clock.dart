@@ -51,11 +51,13 @@ class MonotonicClock {
     }
   }
 
+  /// 이 실행의 식별값: 보안 난수 16바이트를 16진수로. 웹(JS)의 정수는
+  /// 비트 연산이 32비트라 `1 << 32` 같은 상한을 쓰지 않고 바이트로 만든다.
   static String _runToken() {
-    final r = math.Random();
+    final r = math.Random.secure();
     return [
-      DateTime.now().microsecondsSinceEpoch.toRadixString(36),
-      for (var i = 0; i < 4; i++) r.nextInt(1 << 32).toRadixString(36),
-    ].join('-');
+      for (var i = 0; i < 16; i++)
+        r.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ].join();
   }
 }
