@@ -19,6 +19,7 @@ import '../../../widget/common/allow_wrap.dart';
 import '../../../widget/common/node_color.dart';
 import 'selection_ring.dart';
 import '../../../../models/plan_progress.dart';
+import '../../../widget/common/calendar_marks_ui.dart';
 
 /// ver.1.0.1 수직 ∞ 보기:
 /// - 왼쪽 달력(고정) + 특이사항 열 1칸(고정) + 영역 묶음(영역 열 1칸 + 대상 열 1·3·7칸)
@@ -1453,53 +1454,65 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final isSelected = dayIdx == st.selectedDayIndex;
     final inFill =
         planFill != null && dayIdx >= planFill.s && dayIdx <= planFill.e;
+    final marks = st.marksOn(dayIdx);
     return _ringed(
       rings,
-      InkWell(
-        key: ValueKey('inf_day_$dayIdx'),
-        onTap: () => widget.onTapDay(dayIdx),
-        child: Container(
-          width: cellSize,
-          height: cellSize,
-          decoration: BoxDecoration(
-            color: inFill ? planFill.color.withValues(alpha: 0.28) : c.bg,
-            border: Border(
-              right: BorderSide(color: c.line),
-              bottom: BorderSide(color: c.line),
+      CalendarMarkTooltip(
+        marks: marks,
+        child: InkWell(
+          key: ValueKey('inf_day_$dayIdx'),
+          onTap: () => widget.onTapDay(dayIdx),
+          child: Container(
+            width: cellSize,
+            height: cellSize,
+            decoration: BoxDecoration(
+              color: inFill ? planFill.color.withValues(alpha: 0.28) : c.bg,
+              border: Border(
+                right: BorderSide(color: c.line),
+                bottom: BorderSide(color: c.line),
+              ),
             ),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              if (isSelected)
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: c.sel, width: 2),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (isSelected)
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: c.sel, width: 2),
+                      ),
                     ),
                   ),
-                ),
-              if (isToday)
-                Container(
-                  width: 21,
-                  height: 21,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.pri, width: 1.5),
+                if (isToday)
+                  Container(
+                    width: 21,
+                    height: 21,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: c.pri, width: 1.5),
+                    ),
+                  ),
+                Text(
+                  '$d',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: isToday || isSelected
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                    color: st.isRedDay(dayIdx) ? c.redDay : c.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-              Text(
-                '$d',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: isToday || isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w400,
-                  color: st.isRedDay(dayIdx) ? c.redDay : c.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+                if (marks.isNotEmpty)
+                  Positioned(
+                    bottom: 2,
+                    child: CalendarMarkDot(
+                      key: ValueKey('inf_mark_$dayIdx'),
+                      color: c.pri,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

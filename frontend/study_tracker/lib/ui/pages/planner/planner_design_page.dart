@@ -1,4 +1,4 @@
-// 플래너 디자인 설정(issues_1208 L-2). 여기 설정은 ∞ 보기와 연·월·주·일·간트
+// 플래너 디자인 설정(issues_1208 L-2, L-4 반복 일정·D-day). 여기 설정은 ∞ 보기와 연·월·주·일·간트
 // 캘린더에 똑같이 적용된다. 주 시작 요일·하루 시작 시각은 앱 설정과 같은 값.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +12,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/node_tree.dart';
 import '../../widget/common/node_color.dart';
+import 'calendar_marks_editor.dart';
 import 'views/tree_row.dart';
 
 class PlannerDesignPage extends ConsumerStatefulWidget {
@@ -145,6 +146,41 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
                     '대체공휴일',
                     red.substitute,
                     (v) => notifier.setRedDays(red.copyWith(substitute: v)),
+                  ),
+                ],
+              ),
+              _Section(
+                title: 'D-day',
+                children: [
+                  for (final d in st.ddays)
+                    CalendarMarkRow(
+                      key: ValueKey('dday_row_${d.id}'),
+                      title: d.name,
+                      detail: ddayRuleText(d),
+                      onTap: () => editDDay(context, ref, existing: d),
+                    ),
+                  CalendarMarkAddButton(
+                    key: const ValueKey('dday_add'),
+                    label: 'D-day 추가',
+                    onPressed: () => editDDay(context, ref),
+                  ),
+                ],
+              ),
+              _Section(
+                title: '반복 일정',
+                children: [
+                  for (final e in st.recurringEvents)
+                    CalendarMarkRow(
+                      key: ValueKey('event_row_${e.id}'),
+                      title: e.name,
+                      detail: recurringRuleText(e),
+                      onTap: () =>
+                          editRecurringEvent(context, ref, existing: e),
+                    ),
+                  CalendarMarkAddButton(
+                    key: const ValueKey('event_add'),
+                    label: '반복 일정 추가',
+                    onPressed: () => editRecurringEvent(context, ref),
                   ),
                 ],
               ),

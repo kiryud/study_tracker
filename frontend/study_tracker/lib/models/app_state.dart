@@ -11,6 +11,7 @@ import 'node_tree.dart';
 import 'pomodoro_color_pair.dart';
 import 'korean_holidays.dart';
 import 'red_days.dart';
+import 'calendar_marks.dart';
 
 class AppState {
   AppState({
@@ -42,6 +43,8 @@ class AppState {
     required this.dayStartTime,
     this.pastDayStarts = const [],
     this.redDays = const RedDaySettings(),
+    this.recurringEvents = const [],
+    this.ddays = const [],
     required this.pushReviewEnabled,
     required this.pushRoutineEnabled,
     required this.calendarViewMode,
@@ -166,7 +169,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 25;
+  static const schemaVersion = 26;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -225,6 +228,15 @@ class AppState {
 
   /// 하루 [day]를 빨간 날로 칠하는가(∞ 보기·모든 캘린더 공통)
   bool isRedDay(int day) => redDays.isRed(day, KoreanHolidays.kindOf(day));
+
+  /// 반복 일정(사용자 입력, issues_1208 L-4)
+  final List<RecurringEvent> recurringEvents;
+
+  /// D-day(사용자 입력, issues_1208 L-4)
+  final List<DDay> ddays;
+
+  /// 하루 [day] 날짜 칸에 보일 글자(D-day 먼저, 그다음 반복 일정)
+  List<String> marksOn(int day) => calendarMarksOn(day, ddays, recurringEvents);
 
   /// [epochMs] 순간에 쓰던 하루 시작 시각
   String dayStartAt(int epochMs) {
@@ -634,6 +646,8 @@ class AppState {
     String? dayStartTime,
     List<DayStartSpan>? pastDayStarts,
     RedDaySettings? redDays,
+    List<RecurringEvent>? recurringEvents,
+    List<DDay>? ddays,
     bool? pushReviewEnabled,
     bool? pushRoutineEnabled,
     CalendarViewMode? calendarViewMode,
@@ -737,6 +751,8 @@ class AppState {
       dayStartTime: dayStartTime ?? this.dayStartTime,
       pastDayStarts: pastDayStarts ?? this.pastDayStarts,
       redDays: redDays ?? this.redDays,
+      recurringEvents: recurringEvents ?? this.recurringEvents,
+      ddays: ddays ?? this.ddays,
       pushReviewEnabled: pushReviewEnabled ?? this.pushReviewEnabled,
       pushRoutineEnabled: pushRoutineEnabled ?? this.pushRoutineEnabled,
       calendarViewMode: calendarViewMode ?? this.calendarViewMode,
@@ -834,6 +850,8 @@ class AppState {
     'dayStartTime': dayStartTime,
     'pastDayStarts': [for (final s in pastDayStarts) s.toJson()],
     'redDays': redDays.toJson(),
+    'recurringEvents': [for (final e in recurringEvents) e.toJson()],
+    'ddays': [for (final d in ddays) d.toJson()],
     'pushReviewEnabled': pushReviewEnabled,
     'pushRoutineEnabled': pushRoutineEnabled,
     'infiniteUnit': infiniteUnit.key,
@@ -940,6 +958,14 @@ class AppState {
               Map<String, dynamic>.from(j['redDays'] as Map),
             )
           : redDays,
+      recurringEvents: [
+        for (final e in (j['recurringEvents'] as List?) ?? const [])
+          RecurringEvent.fromJson(Map<String, dynamic>.from(e as Map)),
+      ],
+      ddays: [
+        for (final d in (j['ddays'] as List?) ?? const [])
+          DDay.fromJson(Map<String, dynamic>.from(d as Map)),
+      ],
       pushReviewEnabled: (j['pushReviewEnabled'] as bool?) ?? pushReviewEnabled,
       pushRoutineEnabled:
           (j['pushRoutineEnabled'] as bool?) ?? pushRoutineEnabled,

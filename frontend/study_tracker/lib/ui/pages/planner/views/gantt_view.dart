@@ -197,6 +197,11 @@ class _GanttViewState extends ConsumerState<GanttView> {
                         for (var d = from; d <= to; d++)
                           if (st.isRedDay(d)) d,
                       },
+                      mark: c.pri,
+                      markDays: {
+                        for (var d = from; d <= to; d++)
+                          if (st.marksOn(d).isNotEmpty) d,
+                      },
                     ),
                   ),
                 ),
@@ -407,6 +412,8 @@ class _DateHeaderPainter extends CustomPainter {
     required this.textScaler,
     required this.red,
     required this.redDays,
+    required this.mark,
+    required this.markDays,
   }) : super(repaint: scroll);
 
   /// 본문 가로 스크롤(달 이름을 보이는 왼쪽 끝에 붙이려고)
@@ -425,6 +432,10 @@ class _DateHeaderPainter extends CustomPainter {
   /// 빨간 날 글자 색과 그 날들(플래너 디자인 설정)
   final Color red;
   final Set<int> redDays;
+
+  /// 반복 일정·D-day가 있는 날(날짜 아래 점)
+  final Color mark;
+  final Set<int> markDays;
 
   TextPainter _tp(String s, double size, Color color, {bool bold = false}) =>
       TextPainter(
@@ -500,6 +511,13 @@ class _DateHeaderPainter extends CustomPainter {
           monthH + (size.height - monthH - tp.height) / 2 - 1,
         ),
       );
+      if (markDays.contains(d)) {
+        canvas.drawCircle(
+          Offset(x + dayWidth / 2, size.height - 5),
+          2,
+          Paint()..color = isToday ? onToday : mark,
+        );
+      }
     }
   }
 
@@ -511,6 +529,8 @@ class _DateHeaderPainter extends CustomPainter {
       old.ink != ink ||
       old.red != red ||
       !setEquals(old.redDays, redDays) ||
+      old.mark != mark ||
+      !setEquals(old.markDays, markDays) ||
       old.textScaler != textScaler;
 }
 

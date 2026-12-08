@@ -25,6 +25,8 @@ import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/domain_models.dart';
+import 'package:study_tracker/models/calendar_marks.dart';
+import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/ui/pages/planner/views/calendar_card.dart';
 import 'package:study_tracker/ui/pages/planner/planner_page.dart';
 import 'package:study_tracker/ui/pages/reminder/reminder_page.dart';
@@ -98,6 +100,9 @@ const Map<String, String> screenMarkers = {
   '페이지/알림 비어 있음': '알림이 없어요.',
   '페이지/설정': '∞ 보기 반 칸 모양',
   '페이지/플래너 디자인 설정': '대체공휴일',
+  '페이지/플래너 디자인 반복 일정·D-day': 'D-day 추가',
+  '디자인/D-day 창': 'D-day 고치기',
+  '디자인/반복 일정 창': '반복 일정 고치기',
   '설정/분 입력 창': '취소',
   '설정/미루기 입력 창': '취소',
   '설정/리마인더 간격 없음': '복습 알림이 작동하지 않아요',
@@ -168,6 +173,61 @@ Setup _calendar(CalendarViewMode mode) => _tab(.planner, (n) {
   n.setPlannerSubTab(.calendar);
   n.setCalendarViewMode(mode);
 });
+
+/// 오늘 둘레에 보이는 긴 이름의 D-day·반복 일정(L-4)
+void _addMarks(AppStateNotifier n) {
+  final today = n.state.todayIndex;
+  final day = StudyDateUtils.dateFromDayIndex(today).day;
+  n.saveDDay(
+    DDay(
+      id: 'ov_dd',
+      name: '아주 긴 이름의 디데이 기준일 표시가 넘치는지 보기',
+      baseDay: today + 3,
+      step: 1,
+    ),
+  );
+  n.saveRecurringEvent(
+    RecurringEvent(
+      id: 'ov_ev',
+      name: '아주 긴 이름의 반복 일정 표시가 칸을 넘치는지 보기',
+      repeat: .everyN,
+      step: 2,
+      startMonth: 1,
+      day: day > 28 ? 28 : day,
+    ),
+  );
+  n.saveRecurringEvent(
+    RecurringEvent(
+      id: 'ov_ev2',
+      name: '매월 마지막 날',
+      repeat: .monthly,
+      day: 0,
+      fromEnd: true,
+    ),
+  );
+}
+
+Setup _calendarMarks(CalendarViewMode mode) => (t, n) async {
+  _addMarks(n);
+  await _calendar(mode)(t, n);
+};
+
+Setup _designDialog(String row) => (t, n) async {
+  _addMarks(n);
+  appRouter.go(AppPage.plannerDesign.path);
+  await _settle(t);
+  final f = find.byKey(ValueKey(row));
+  await t.scrollUntilVisible(
+    f,
+    200,
+    scrollable: find.descendant(
+      of: find.byKey(const ValueKey('planner_design_list')),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await t.tap(f);
+  await _settle(t);
+};
 
 BuildContext _homeContext(WidgetTester t) => t.element(find.byType(HomePage));
 
@@ -397,6 +457,18 @@ final scenarios = <Scenario>[
   // ── 설정 등 별도 페이지 ──
   Scenario('페이지/설정', _route(.settings)),
   Scenario('페이지/플래너 디자인 설정', _route(.plannerDesign)),
+  Scenario('페이지/플래너 디자인 반복 일정·D-day', (t, n) async {
+    _addMarks(n);
+    appRouter.go(AppPage.plannerDesign.path);
+  }),
+  Scenario('디자인/D-day 창', _designDialog('dday_row_ov_dd')),
+  Scenario('디자인/반복 일정 창', _designDialog('event_row_ov_ev')),
+  Scenario('플래너/∞ 반복 일정·D-day', _calendarMarks(.infinite)),
+  Scenario('플래너/연 반복 일정·D-day', _calendarMarks(.year)),
+  Scenario('플래너/월 반복 일정·D-day', _calendarMarks(.month)),
+  Scenario('플래너/주 반복 일정·D-day', _calendarMarks(.week)),
+  Scenario('플래너/일 반복 일정·D-day', _calendarMarks(.day)),
+  Scenario('플래너/간트 반복 일정·D-day', _calendarMarks(.gantt)),
   Scenario('페이지/알림', (t, n) async {
     n.updateGeneralPlannerSettings(pushRoutine: true);
     appRouter.go(AppPage.notifications.path);

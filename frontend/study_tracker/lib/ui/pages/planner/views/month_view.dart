@@ -135,6 +135,7 @@ class MonthGridView extends ConsumerWidget {
     final isToday = d == st.todayIndex;
     final chips = monthChipsOf(calendarEntriesOn(st, d, st.calendarShow));
     final cks = openChecks.where((x) => x.day == d).toList();
+    final marks = st.marksOn(d);
     final w = DayWindow.of(st, d);
 
     final scaler = MediaQuery.textScalerOf(context);
@@ -223,6 +224,25 @@ class MonthGridView extends ConsumerWidget {
                               ? c.need
                               : c.amber,
                           shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  if (marks.isNotEmpty)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Text(
+                          marks.join(' · '),
+                          key: ValueKey('month_marks_$d'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: c.priText.withValues(
+                              alpha: inMonth ? 1 : 0.5,
+                            ),
+                          ),
                         ),
                       ),
                     ),

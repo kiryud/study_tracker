@@ -13,6 +13,7 @@ import '../../../models/node_lifecycle.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/plan_checks.dart';
 import '../../../models/red_days.dart';
+import '../../../models/calendar_marks.dart';
 import '../../../models/plan_progress.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
@@ -665,6 +666,52 @@ class AppStateNotifier extends Notifier<AppState> {
   void setRedDays(RedDaySettings value) {
     if (value == state.redDays) return;
     state = state.copyWith(redDays: value);
+    _persist();
+  }
+
+  /// 반복 일정 넣기·고치기(같은 id면 그 자리에서 바꿈)
+  void saveRecurringEvent(RecurringEvent e) {
+    final list = [...state.recurringEvents];
+    final i = list.indexWhere((x) => x.id == e.id);
+    if (i < 0) {
+      list.add(e);
+    } else {
+      list[i] = e;
+    }
+    state = state.copyWith(recurringEvents: list);
+    _persist();
+  }
+
+  void deleteRecurringEvent(String id) {
+    state = state.copyWith(
+      recurringEvents: [
+        for (final x in state.recurringEvents)
+          if (x.id != id) x,
+      ],
+    );
+    _persist();
+  }
+
+  /// D-day 넣기·고치기(같은 id면 그 자리에서 바꿈)
+  void saveDDay(DDay d) {
+    final list = [...state.ddays];
+    final i = list.indexWhere((x) => x.id == d.id);
+    if (i < 0) {
+      list.add(d);
+    } else {
+      list[i] = d;
+    }
+    state = state.copyWith(ddays: list);
+    _persist();
+  }
+
+  void deleteDDay(String id) {
+    state = state.copyWith(
+      ddays: [
+        for (final x in state.ddays)
+          if (x.id != id) x,
+      ],
+    );
     _persist();
   }
 

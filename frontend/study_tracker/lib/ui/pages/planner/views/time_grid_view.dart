@@ -294,6 +294,7 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
   }
 
   Widget _buildHeader(AppColors c, AppState st, List<int> days) {
+    final anyMarks = days.any((d) => st.marksOn(d).isNotEmpty);
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.line)),
@@ -350,6 +351,23 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                           ),
                         ),
                       ),
+                      // 반복 일정·D-day: 보이는 날 중 하나라도 있으면 모든
+                      // 칸에 한 줄(머리 높이를 칸마다 같게)
+                      if (anyMarks)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Text(
+                            st.marksOn(d).join(' · '),
+                            key: ValueKey('grid_marks_$d'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: c.priText,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

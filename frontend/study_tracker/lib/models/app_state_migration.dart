@@ -35,6 +35,16 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 23) j = _v22ToV23(j);
   if (version < 24) j = _v23ToV24(j);
   if (version < 25) j = _v24ToV25(j);
+  if (version < 26) j = _v25ToV26(j);
+  return j;
+}
+
+/// 25 → 26: 반복 일정·D-day(issues_1208 L-4). 사용자가 넣는 것이라 빈 목록으로
+/// 시작한다.
+Map<String, dynamic> _v25ToV26(Map<String, dynamic> j) {
+  j['recurringEvents'] ??= <Object>[];
+  j['ddays'] ??= <Object>[];
+  j['schemaVersion'] = 26;
   return j;
 }
 

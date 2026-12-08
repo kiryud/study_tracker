@@ -5,6 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
 import '../../../../models/app_stats.dart';
+import '../../../widget/common/calendar_marks_ui.dart';
 
 /// 1) 연 보기 (12개월 히트맵)
 class YearCalendarView extends ConsumerWidget {
@@ -102,28 +103,46 @@ class YearCalendarView extends ConsumerWidget {
                         final bg = lv == 0
                             ? c.surf2
                             : c.pri.withValues(alpha: 0.2 * lv + 0.15);
-                        return InkWell(
-                          onTap: () => onJumpView(.day, d),
-                          child: Container(
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: bg,
-                              borderRadius: BorderRadius.circular(4),
-                              border: d == st.todayIndex
-                                  ? Border.all(color: c.pri, width: 1.5)
-                                  : null,
-                            ),
-                            child: Text(
-                              '${k + 1}',
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: st.isRedDay(d)
-                                    ? FontWeight.w700
+                        final marks = st.marksOn(d);
+                        return CalendarMarkTooltip(
+                          marks: marks,
+                          child: InkWell(
+                            key: ValueKey('year_day_$d'),
+                            onTap: () => onJumpView(.day, d),
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: bg,
+                                borderRadius: BorderRadius.circular(4),
+                                border: d == st.todayIndex
+                                    ? Border.all(color: c.pri, width: 1.5)
                                     : null,
-                                color: lv >= 3
-                                    ? c.onPri
-                                    : (st.isRedDay(d) ? c.redDay : c.ink),
+                              ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Text(
+                                    '${k + 1}',
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: st.isRedDay(d)
+                                          ? FontWeight.w700
+                                          : null,
+                                      color: lv >= 3
+                                          ? c.onPri
+                                          : (st.isRedDay(d) ? c.redDay : c.ink),
+                                    ),
+                                  ),
+                                  if (marks.isNotEmpty)
+                                    Positioned(
+                                      bottom: 1,
+                                      child: CalendarMarkDot(
+                                        key: ValueKey('year_mark_$d'),
+                                        color: lv >= 3 ? c.onPri : c.pri,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
