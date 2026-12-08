@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/rendering.dart';
 
 import 'allow_wrap.dart';
@@ -52,7 +53,9 @@ class _TruncatedTextRevealState extends State<TruncatedTextReveal> {
     for (final entry in result.path) {
       final target = entry.target;
       if (target is RenderParagraph) {
-        if (!target.attached || target.debugNeedsLayout) return null;
+        // 배치가 끝난 뒤에만 불린다([_revealAt]). debugNeedsLayout은 배포
+        // 빌드에서 읽으면 예외라 쓰지 않는다.
+        if (!target.attached) return null;
         if (!target.didExceedMaxLines) return null;
         final text = target.text.toPlainText(includeSemanticsLabels: false);
         return text.trim().isEmpty ? null : text;
@@ -63,15 +66,28 @@ class _TruncatedTextRevealState extends State<TruncatedTextReveal> {
 
   void _arm(Offset global) {
     _timer?.cancel();
-    _timer = Timer(TruncatedTextReveal.delay, () {
-      if (!mounted) return;
-      final text = _truncatedTextAt(global);
-      if (text == null) return;
-      _hideTimer?.cancel();
-      setState(() {
-        _text = text;
-        _at = global;
-      });
+    _timer = Timer(TruncatedTextReveal.delay, () => _revealAt(global));
+  }
+
+  /// 화면이 다 그려진 뒤에만 찾는다. 다시 그릴 차례가 남아 있으면 배치가
+  /// 끝나지 않은 렌더 객체를 건드리게 되므로(배포 빌드에서는 debugNeedsLayout
+  /// 검사가 없음) 그 프레임이 끝난 뒤로 미룬다.
+  /// [laidOut]: 프레임이 막 끝난 뒤(배치 완료)라 바로 찾아도 됨
+  void _revealAt(Offset global, {bool laidOut = false}) {
+    if (!mounted) return;
+    final scheduler = SchedulerBinding.instance;
+    if (!laidOut &&
+        (scheduler.hasScheduledFrame ||
+            scheduler.schedulerPhase != SchedulerPhase.idle)) {
+      scheduler.addPostFrameCallback((_) => _revealAt(global, laidOut: true));
+      return;
+    }
+    final text = _truncatedTextAt(global);
+    if (text == null) return;
+    _hideTimer?.cancel();
+    setState(() {
+      _text = text;
+      _at = global;
     });
   }
 

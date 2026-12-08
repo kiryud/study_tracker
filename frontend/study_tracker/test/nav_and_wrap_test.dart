@@ -294,6 +294,8 @@ void main() {
       await pumpHost(t);
       final g = await t.startGesture(t.getCenter(find.text(long)));
       await t.pump(const Duration(milliseconds: 600));
+      // 다시 그릴 차례가 남아 있으면 그 프레임 뒤에 찾는다(한 프레임 늦음)
+      await t.pump();
       expect(bubble, findsOneWidget);
       expect(t.widget<Text>(bubble).data, long);
       await g.up();
@@ -327,6 +329,8 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(t.getCenter(find.text(long)));
       await t.pump(const Duration(milliseconds: 600));
+      // 다시 그릴 차례가 남아 있으면 그 프레임 뒤에 찾는다(한 프레임 늦음)
+      await t.pump();
       expect(bubble, findsOneWidget);
       await mouse.moveTo(t.getCenter(find.text('짧음')));
       await t.pump(const Duration(milliseconds: 100));
