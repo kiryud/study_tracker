@@ -63,3 +63,18 @@
 - 뼈대 설계 (최신, 작업 트리) 66행: 리마인더 설정 "복습 간격, 미루기 횟수, 놓친 복습을 미룰 간격 … (시각은 시각 휠)" — 숫자 칸의 입력 방식은 적혀 있지 않음.
 - 기존 숫자 입력칸(새 모양을 만들지 않기 위해 따르는 것): settings_pages.dart `_NumberSaveField` — `keyboardType: TextInputType.number`, `FilteringTextInputFormatter.digitsOnly`, `InputDecoration(border: OutlineInputBorder(), isDense: true)`.
 - 지금 코드(c3b55cd 이후): settings_pages.dart `_WheelRow`(집중·휴식 시간, 연속 미루기 제한 횟수, 미루는 간격), area_and_templates_views.dart 포모도로 창, routine_quantity_sheet.dart가 `AppNumberWheel`(0~999 이어 도는 휠, 가운데를 누르면 키보드 입력칸). "복습 간격 추가 (일)"은 이미 `_NumberSaveField`(휠 아님).
+
+### BE 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 새 입력칸 | `lib/ui/widget/common/app_number_field.dart` `AppNumberField`(폭 96). 평소에는 값(+단위)만, 위아래 숫자 없음. 누르면 지금 값이 든 숫자 키보드(`TextInputType.number`, 숫자만), 값 전체가 골라진 채. 모양은 설정의 기존 숫자 입력칸 `_NumberSaveField`와 같은 `OutlineInputBorder` + `isDense`; 평소(고치지 않을 때)는 테두리 선만 없앰(`enabledBorder: borderSide none`, 같은 외곽 종류라 누를 때 높이·자리 그대로). −/+ 없음 |
+| 값 규칙 | 적는 대로 알림(0~999 밖은 끝 값). 칸마다 최소·최대는 기존대로 상태 쪽에서 되돌리고, 입력을 마치면(완료·포커스 잃음) 칸에 되돌린 값이 보임. 비우고 마치면 원래 값 |
+| 바꾼 곳 | 설정 `_WheelRow` → `_NumberRow`(집중 시간, 휴식 시간, 연속 미루기 제한 횟수, 미루거나 놓친 복습을 미루는 간격), 영역 관리 포모도로 창(`area_and_templates_views.dart`), 루틴 수량 시트(`routine_quantity_sheet.dart`, 키 `routine_qty_field`). `AppNumberWheel`·`numberWheelWidth` 삭제. 시각 휠(`AppTimeWheel`, `AppWheelPicker`)은 그대로 |
+| 테스트 | test/number_field_be_test.dart(이름 바꿈, 3개: 포모도로 창 범위 밖 저장·휠 없음, 루틴 시트 완료 없이 저장, 0~999·비우면 원래 값), settings_behavior_test(집중 시간 평소 테두리 없음·키보드·최소·최대·비우기·완료 없이 반영, 미루기 두 칸), layout_overflow '설정/분 숫자 입력'·'설정/미루기 숫자 입력'(4폭 × 1.0·1.3). 전체 2615 통과 |
+| 검증 | flutter analyze 통과 |
+| 스크린샷 | 설정 BE_{before,after}_settings_timer.png, BE_{before,after}_settings_timer2.png, BE_{before,after}_settings_reminder.png, 고치는 중 BE_after_settings_editing.png / 영역 관리 BE_{before,after}_area_pomodoro_dialog.png, 고치는 중 BE_after_area_pomodoro_editing.png / 루틴 수량 BE_{before,after}_routine_qty_sheet.png, 고치는 중 BE_after_routine_qty_editing.png |
+| 커밋 | d64939d(근거 먼저), d99524c |
+| 보고 | ① 대상 1의 "복습 간격 추가(일)"은 휠이 아니라 이미 기존 숫자 입력칸(`_NumberSaveField`)이라 바꾸지 않음. ② 앱 최상단 `TruncatedTextReveal`의 `MouseRegion(opaque: false)`가 hitTest에서 false를 돌려 입력칸 바깥 누르기(`onTapOutside`)가 앱 전체에서 불리지 않음(전부터, BE 밖이라 고치지 않음). 그래서 숫자 칸은 바깥 누르기에 기대지 않고 적는 대로 값을 알림 — 창·시트에서 완료 없이 저장을 눌러도 적은 값이 들어감. 다만 설정에서 다른 곳을 눌러도 입력칸 포커스·테두리가 남음(다른 입력칸과 같음). ③ 값이 오른쪽 정렬 + 기존 입력칸 안쪽 여백(12)이라 아래 '휴식 없이 한 바퀴 30분'의 오른쪽 끝과 맞지 않음(BE_after_settings_timer2.png). 고치지 않음. ④ 단위는 suffixText라 숫자와 단위 사이가 '25 분'처럼 벌어짐 |
+| 목업과 다른 점 | 목업(12/3)의 −/+ 버튼 줄 대신 숫자 입력칸(사용자 12/9 결정) |
+| 문서와 다른 점 | 없음(문서에 입력 방식 없음) |
+| 점검 | 통과(1 지운 휠 자리에 새 선·바탕 없음, 입력칸 모양은 기존 것 / 2 해당 없음 / 3 해당 없음 / 4 색은 테마 기본 / 5 4폭·1.3 통과 / 6 해당 없음) |
