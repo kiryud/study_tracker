@@ -1,0 +1,584 @@
+{"page": "auth", "screen": "login", "size": "phoneP", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneP_seed.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "phoneP", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneP_seed.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "phoneP", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneP_seed.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "phoneP", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneP_seed.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "phoneP", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneP_seed.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "phoneP", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneP_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "phoneP", "data": "seed", "how": "앱 바 프로필", "files": ["shell_profile_phoneP_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "phoneP", "data": "seed", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_phoneP_seed.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "phoneP", "data": "seed", "how": "프로필 > 동기화", "files": ["shell_sync_phoneP_seed.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "phoneP", "data": "seed", "how": "전체 메뉴 > 설정", "files": ["settings_main_phoneP_seed.png", "settings_main_phoneP_seed_s1.png", "settings_main_phoneP_seed_s2.png", "settings_main_phoneP_seed_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "phoneP", "data": "seed", "how": "하단 내비 대시보드", "files": ["dashboard_main_phoneP_seed.png", "dashboard_main_phoneP_seed_s1.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "phoneP", "data": "seed", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_phoneP_seed.png", "dashboard_widget_settings_phoneP_seed_s1.png", "dashboard_widget_settings_phoneP_seed_s2.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "phoneP", "data": "seed", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "phoneP", "data": "seed", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "phoneP", "data": "seed", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "phoneP", "data": "seed", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "phoneP", "data": "seed", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "phoneP", "data": "seed", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "phoneP", "data": "seed", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "phoneP", "data": "seed", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "phoneP", "data": "seed", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "phoneP", "data": "seed", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "phoneP", "data": "seed", "how": "트래커 > 시험", "files": ["tracker_exam_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "phoneP", "data": "seed", "how": "시험 > 템플릿 고르고 시작", "files": ["tracker_exam_running_phoneP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "log", "size": "phoneP", "data": "seed", "how": "트래커 > 기록", "files": ["tracker_log_phoneP_seed.png", "tracker_log_phoneP_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "phoneP", "data": "seed", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "phoneP", "data": "seed", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "phoneP", "data": "seed", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "phoneP", "data": "seed", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "phoneP", "data": "seed", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "phoneP", "data": "seed", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "phoneP", "data": "seed", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "phoneP", "data": "seed", "how": "플래너 > 보기 연", "files": ["planner_view_year_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "phoneP", "data": "seed", "how": "플래너 > 보기 월", "files": ["planner_view_month_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "phoneP", "data": "seed", "how": "플래너 > 보기 주", "files": ["planner_view_week_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "phoneP", "data": "seed", "how": "플래너 > 보기 일", "files": ["planner_view_day_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "phoneP", "data": "seed", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "phoneP", "data": "seed", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "phoneP", "data": "seed", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_phoneP_seed.png", "planner_design_phoneP_seed_s1.png", "planner_design_phoneP_seed_s2.png", "planner_design_phoneP_seed_s3.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "phoneP", "data": "seed", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "phoneP", "data": "seed", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "phoneP", "data": "seed", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "phoneP", "data": "seed", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_phoneP_seed.png", "planner_plan_input_phoneP_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "phoneP", "data": "seed", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "phoneP", "data": "seed", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "phoneP", "data": "seed", "how": "플래너 > 템플릿", "files": ["planner_templates_phoneP_seed.png", "planner_templates_phoneP_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "phoneP", "data": "seed", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "phoneP", "data": "seed", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_phoneP_seed.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "phoneP", "data": "seed", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "phoneP", "data": "seed", "how": "리마인더 > 전체", "files": ["reminder_all_phoneP_seed.png", "reminder_all_phoneP_seed_s1.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "phoneP", "data": "seed", "how": "리마인더 > 투두", "files": ["reminder_todo_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "phoneP", "data": "seed", "how": "리마인더 > 루틴", "files": ["reminder_routine_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "phoneP", "data": "seed", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "phoneP", "data": "seed", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "phoneP", "data": "seed", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "phoneP", "data": "seed", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "phoneP", "data": "seed", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "phoneP", "data": "seed", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_phoneP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "phoneP", "data": "seed", "how": "투두 줄 > 기한 정하기", "files": ["reminder_todo_plan_sheet_phoneP_seed.png"], "errors": []}
+{"page": "analysis", "screen": "views", "size": "phoneP", "data": "seed", "how": "분석 > 기본 보기", "files": ["analysis_views_phoneP_seed.png", "analysis_views_phoneP_seed_s1.png", "analysis_views_phoneP_seed_s2.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "phoneP", "data": "seed", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_phoneP_seed.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "phoneP", "data": "seed", "how": "분석 > 회고", "files": ["analysis_retro_phoneP_seed.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "phoneL", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneL_seed.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "phoneL", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneL_seed.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "phoneL", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneL_seed.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "phoneL", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneL_seed.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "phoneL", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneL_seed.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "phoneL", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneL_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "phoneL", "data": "seed", "how": "앱 바 프로필", "files": ["shell_profile_phoneL_seed.png", "shell_profile_phoneL_seed_s1.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "phoneL", "data": "seed", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_phoneL_seed.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "phoneL", "data": "seed", "how": "프로필 > 동기화", "files": ["shell_sync_phoneL_seed.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "phoneL", "data": "seed", "how": "전체 메뉴 > 설정", "files": ["settings_main_phoneL_seed.png", "settings_main_phoneL_seed_s1.png", "settings_main_phoneL_seed_s2.png", "settings_main_phoneL_seed_s3.png", "settings_main_phoneL_seed_s4.png", "settings_main_phoneL_seed_s5.png", "settings_main_phoneL_seed_s6.png", "settings_main_phoneL_seed_s7.png", "settings_main_phoneL_seed_s8.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "phoneL", "data": "seed", "how": "하단 내비 대시보드", "files": ["dashboard_main_phoneL_seed.png", "dashboard_main_phoneL_seed_s1.png", "dashboard_main_phoneL_seed_s2.png", "dashboard_main_phoneL_seed_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "phoneL", "data": "seed", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_phoneL_seed.png", "dashboard_widget_settings_phoneL_seed_s1.png", "dashboard_widget_settings_phoneL_seed_s2.png", "dashboard_widget_settings_phoneL_seed_s3.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "phoneL", "data": "seed", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "phoneL", "data": "seed", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "phoneL", "data": "seed", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "phoneL", "data": "seed", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "phoneL", "data": "seed", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "phoneL", "data": "seed", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "phoneL", "data": "seed", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "phoneL", "data": "seed", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "phoneL", "data": "seed", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "phoneL", "data": "seed", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "phoneL", "data": "seed", "how": "트래커 > 시험", "files": ["tracker_exam_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "phoneL", "data": "seed", "how": "시험 > 템플릿 고르고 시작", "files": ["tracker_exam_running_phoneL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "log", "size": "phoneL", "data": "seed", "how": "트래커 > 기록", "files": ["tracker_log_phoneL_seed.png", "tracker_log_phoneL_seed_s1.png", "tracker_log_phoneL_seed_s2.png", "tracker_log_phoneL_seed_s3.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "phoneL", "data": "seed", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "phoneL", "data": "seed", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "phoneL", "data": "seed", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "phoneL", "data": "seed", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "phoneL", "data": "seed", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "phoneL", "data": "seed", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "phoneL", "data": "seed", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "phoneL", "data": "seed", "how": "플래너 > 보기 연", "files": ["planner_view_year_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "phoneL", "data": "seed", "how": "플래너 > 보기 월", "files": ["planner_view_month_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "phoneL", "data": "seed", "how": "플래너 > 보기 주", "files": ["planner_view_week_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "phoneL", "data": "seed", "how": "플래너 > 보기 일", "files": ["planner_view_day_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "phoneL", "data": "seed", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "phoneL", "data": "seed", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "phoneL", "data": "seed", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_phoneL_seed.png", "planner_design_phoneL_seed_s1.png", "planner_design_phoneL_seed_s2.png", "planner_design_phoneL_seed_s3.png", "planner_design_phoneL_seed_s4.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "phoneL", "data": "seed", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_phoneL_seed.png", "planner_special_list_phoneL_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "phoneL", "data": "seed", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "phoneL", "data": "seed", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "phoneL", "data": "seed", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_phoneL_seed.png", "planner_plan_input_phoneL_seed_s1.png", "planner_plan_input_phoneL_seed_s2.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "phoneL", "data": "seed", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_phoneL_seed.png", "planner_areas_phoneL_seed_s1.png", "planner_areas_phoneL_seed_s2.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "phoneL", "data": "seed", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "phoneL", "data": "seed", "how": "플래너 > 템플릿", "files": ["planner_templates_phoneL_seed.png", "planner_templates_phoneL_seed_s1.png", "planner_templates_phoneL_seed_s2.png", "planner_templates_phoneL_seed_s3.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "phoneL", "data": "seed", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "phoneL", "data": "seed", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_phoneL_seed.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "phoneL", "data": "seed", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_phoneL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "phoneL", "data": "seed", "how": "리마인더 > 전체", "files": ["reminder_all_phoneL_seed.png", "reminder_all_phoneL_seed_s1.png", "reminder_all_phoneL_seed_s2.png", "reminder_all_phoneL_seed_s3.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "phoneL", "data": "seed", "how": "리마인더 > 투두", "files": ["reminder_todo_phoneL_seed.png", "reminder_todo_phoneL_seed_s1.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "phoneL", "data": "seed", "how": "리마인더 > 루틴", "files": ["reminder_routine_phoneL_seed.png", "reminder_routine_phoneL_seed_s1.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "phoneL", "data": "seed", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_phoneL_seed.png", "reminder_review_interval_phoneL_seed_s1.png", "reminder_review_interval_phoneL_seed_s2.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "phoneL", "data": "seed", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_phoneL_seed.png", "reminder_review_daily_phoneL_seed_s1.png", "reminder_review_daily_phoneL_seed_s2.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "phoneL", "data": "seed", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_phoneL_seed.png", "reminder_review_weekly_phoneL_seed_s1.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "phoneL", "data": "seed", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_phoneL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "phoneL", "data": "seed", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_phoneL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "phoneL", "data": "seed", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_phoneL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "phoneL", "data": "seed", "how": "투두 줄 > 기한 정하기", "files": ["reminder_todo_plan_sheet_phoneL_seed.png"], "errors": []}
+{"page": "analysis", "screen": "views", "size": "phoneL", "data": "seed", "how": "분석 > 기본 보기", "files": ["analysis_views_phoneL_seed.png", "analysis_views_phoneL_seed_s1.png", "analysis_views_phoneL_seed_s2.png", "analysis_views_phoneL_seed_s3.png", "analysis_views_phoneL_seed_s4.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "phoneL", "data": "seed", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_phoneL_seed.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "phoneL", "data": "seed", "how": "분석 > 회고", "files": ["analysis_retro_phoneL_seed.png", "analysis_retro_phoneL_seed_s1.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "tabletP", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletP_seed.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "tabletP", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletP_seed.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "tabletP", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletP_seed.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "tabletP", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletP_seed.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "tabletP", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletP_seed.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "tabletP", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletP_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "tabletP", "data": "seed", "how": "앱 바 프로필", "files": ["shell_profile_tabletP_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "tabletP", "data": "seed", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_tabletP_seed.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "tabletP", "data": "seed", "how": "프로필 > 동기화", "files": ["shell_sync_tabletP_seed.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "tabletP", "data": "seed", "how": "전체 메뉴 > 설정", "files": ["settings_main_tabletP_seed.png", "settings_main_tabletP_seed_s1.png", "settings_main_tabletP_seed_s2.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "tabletP", "data": "seed", "how": "하단 내비 대시보드", "files": ["dashboard_main_tabletP_seed.png", "dashboard_main_tabletP_seed_s1.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "tabletP", "data": "seed", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_tabletP_seed.png", "dashboard_widget_settings_tabletP_seed_s1.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "tabletP", "data": "seed", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "tabletP", "data": "seed", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "tabletP", "data": "seed", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "tabletP", "data": "seed", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "tabletP", "data": "seed", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "tabletP", "data": "seed", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "tabletP", "data": "seed", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "tabletP", "data": "seed", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "tabletP", "data": "seed", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "tabletP", "data": "seed", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "tabletP", "data": "seed", "how": "트래커 > 시험", "files": ["tracker_exam_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "tabletP", "data": "seed", "how": "시험 > 템플릿 고르고 시작", "files": ["tracker_exam_running_tabletP_seed.png"], "errors": []}
+{"page": "tracker", "screen": "log", "size": "tabletP", "data": "seed", "how": "트래커 > 기록", "files": ["tracker_log_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "tabletP", "data": "seed", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "tabletP", "data": "seed", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "tabletP", "data": "seed", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "tabletP", "data": "seed", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "tabletP", "data": "seed", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "tabletP", "data": "seed", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "tabletP", "data": "seed", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "tabletP", "data": "seed", "how": "플래너 > 보기 연", "files": ["planner_view_year_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "tabletP", "data": "seed", "how": "플래너 > 보기 월", "files": ["planner_view_month_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "tabletP", "data": "seed", "how": "플래너 > 보기 주", "files": ["planner_view_week_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "tabletP", "data": "seed", "how": "플래너 > 보기 일", "files": ["planner_view_day_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "tabletP", "data": "seed", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "tabletP", "data": "seed", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "tabletP", "data": "seed", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_tabletP_seed.png", "planner_design_tabletP_seed_s1.png", "planner_design_tabletP_seed_s2.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "tabletP", "data": "seed", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "tabletP", "data": "seed", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "tabletP", "data": "seed", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "tabletP", "data": "seed", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "tabletP", "data": "seed", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "tabletP", "data": "seed", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "tabletP", "data": "seed", "how": "플래너 > 템플릿", "files": ["planner_templates_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "tabletP", "data": "seed", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "tabletP", "data": "seed", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "tabletP", "data": "seed", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "tabletP", "data": "seed", "how": "리마인더 > 전체", "files": ["reminder_all_tabletP_seed.png", "reminder_all_tabletP_seed_s1.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "tabletP", "data": "seed", "how": "리마인더 > 투두", "files": ["reminder_todo_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "tabletP", "data": "seed", "how": "리마인더 > 루틴", "files": ["reminder_routine_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "tabletP", "data": "seed", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "tabletP", "data": "seed", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "tabletP", "data": "seed", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "tabletP", "data": "seed", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "tabletP", "data": "seed", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "tabletP", "data": "seed", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_tabletP_seed.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "tabletP", "data": "seed", "how": "투두 줄 > 기한 정하기", "files": ["reminder_todo_plan_sheet_tabletP_seed.png"], "errors": []}
+{"page": "analysis", "screen": "views", "size": "tabletP", "data": "seed", "how": "분석 > 기본 보기", "files": ["analysis_views_tabletP_seed.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "tabletP", "data": "seed", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_tabletP_seed.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "tabletP", "data": "seed", "how": "분석 > 회고", "files": ["analysis_retro_tabletP_seed.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "tabletL", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletL_seed.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "tabletL", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletL_seed.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "tabletL", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletL_seed.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "tabletL", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletL_seed.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "tabletL", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletL_seed.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "tabletL", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletL_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "tabletL", "data": "seed", "how": "앱 바 프로필", "files": ["shell_profile_tabletL_seed.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "tabletL", "data": "seed", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_tabletL_seed.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "tabletL", "data": "seed", "how": "프로필 > 동기화", "files": ["shell_sync_tabletL_seed.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "tabletL", "data": "seed", "how": "전체 메뉴 > 설정", "files": ["settings_main_tabletL_seed.png", "settings_main_tabletL_seed_s1.png", "settings_main_tabletL_seed_s2.png", "settings_main_tabletL_seed_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "tabletL", "data": "seed", "how": "하단 내비 대시보드", "files": ["dashboard_main_tabletL_seed.png", "dashboard_main_tabletL_seed_s1.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "tabletL", "data": "seed", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_tabletL_seed.png", "dashboard_widget_settings_tabletL_seed_s1.png", "dashboard_widget_settings_tabletL_seed_s2.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "tabletL", "data": "seed", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "tabletL", "data": "seed", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "tabletL", "data": "seed", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "tabletL", "data": "seed", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "tabletL", "data": "seed", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "tabletL", "data": "seed", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "tabletL", "data": "seed", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "tabletL", "data": "seed", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "tabletL", "data": "seed", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "tabletL", "data": "seed", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "tabletL", "data": "seed", "how": "트래커 > 시험", "files": ["tracker_exam_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "tabletL", "data": "seed", "how": "시험 > 템플릿 고르고 시작", "files": ["tracker_exam_running_tabletL_seed.png"], "errors": []}
+{"page": "tracker", "screen": "log", "size": "tabletL", "data": "seed", "how": "트래커 > 기록", "files": ["tracker_log_tabletL_seed.png", "tracker_log_tabletL_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "tabletL", "data": "seed", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "tabletL", "data": "seed", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "tabletL", "data": "seed", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "tabletL", "data": "seed", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "tabletL", "data": "seed", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "tabletL", "data": "seed", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "tabletL", "data": "seed", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "tabletL", "data": "seed", "how": "플래너 > 보기 연", "files": ["planner_view_year_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "tabletL", "data": "seed", "how": "플래너 > 보기 월", "files": ["planner_view_month_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "tabletL", "data": "seed", "how": "플래너 > 보기 주", "files": ["planner_view_week_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "tabletL", "data": "seed", "how": "플래너 > 보기 일", "files": ["planner_view_day_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "tabletL", "data": "seed", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "tabletL", "data": "seed", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "tabletL", "data": "seed", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_tabletL_seed.png", "planner_design_tabletL_seed_s1.png", "planner_design_tabletL_seed_s2.png", "planner_design_tabletL_seed_s3.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "tabletL", "data": "seed", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "tabletL", "data": "seed", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "tabletL", "data": "seed", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "tabletL", "data": "seed", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "tabletL", "data": "seed", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "tabletL", "data": "seed", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "tabletL", "data": "seed", "how": "플래너 > 템플릿", "files": ["planner_templates_tabletL_seed.png", "planner_templates_tabletL_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "tabletL", "data": "seed", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "tabletL", "data": "seed", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_tabletL_seed.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "tabletL", "data": "seed", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "tabletL", "data": "seed", "how": "리마인더 > 전체", "files": ["reminder_all_tabletL_seed.png", "reminder_all_tabletL_seed_s1.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "tabletL", "data": "seed", "how": "리마인더 > 투두", "files": ["reminder_todo_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "tabletL", "data": "seed", "how": "리마인더 > 루틴", "files": ["reminder_routine_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "tabletL", "data": "seed", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "tabletL", "data": "seed", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "tabletL", "data": "seed", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "tabletL", "data": "seed", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "tabletL", "data": "seed", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "tabletL", "data": "seed", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_tabletL_seed.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "tabletL", "data": "seed", "how": "투두 줄 > 기한 정하기", "files": ["reminder_todo_plan_sheet_tabletL_seed.png"], "errors": []}
+{"page": "analysis", "screen": "views", "size": "tabletL", "data": "seed", "how": "분석 > 기본 보기", "files": ["analysis_views_tabletL_seed.png", "analysis_views_tabletL_seed_s1.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "tabletL", "data": "seed", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_tabletL_seed.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "tabletL", "data": "seed", "how": "분석 > 회고", "files": ["analysis_retro_tabletL_seed.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "phoneP", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneP_empty.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "phoneP", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneP_empty.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "phoneP", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneP_empty.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "phoneP", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneP_empty.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "phoneP", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneP_empty.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "phoneP", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneP_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "phoneP", "data": "empty", "how": "앱 바 프로필", "files": ["shell_profile_phoneP_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "phoneP", "data": "empty", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_phoneP_empty.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "phoneP", "data": "empty", "how": "프로필 > 동기화", "files": ["shell_sync_phoneP_empty.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "phoneP", "data": "empty", "how": "전체 메뉴 > 설정", "files": ["settings_main_phoneP_empty.png", "settings_main_phoneP_empty_s1.png", "settings_main_phoneP_empty_s2.png", "settings_main_phoneP_empty_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "phoneP", "data": "empty", "how": "하단 내비 대시보드", "files": ["dashboard_main_phoneP_empty.png", "dashboard_main_phoneP_empty_s1.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "phoneP", "data": "empty", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_phoneP_empty.png", "dashboard_widget_settings_phoneP_empty_s1.png", "dashboard_widget_settings_phoneP_empty_s2.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "phoneP", "data": "empty", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "phoneP", "data": "empty", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "phoneP", "data": "empty", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "phoneP", "data": "empty", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "phoneP", "data": "empty", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "phoneP", "data": "empty", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "phoneP", "data": "empty", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "phoneP", "data": "empty", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "phoneP", "data": "empty", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "phoneP", "data": "empty", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "phoneP", "data": "empty", "how": "트래커 > 시험", "files": ["tracker_exam_phoneP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "phoneP", "data": "empty", "how": "시험 > 템플릿 고르고 시작", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "tracker", "screen": "log", "size": "phoneP", "data": "empty", "how": "트래커 > 기록", "files": ["tracker_log_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "phoneP", "data": "empty", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "phoneP", "data": "empty", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "phoneP", "data": "empty", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "phoneP", "data": "empty", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "phoneP", "data": "empty", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "phoneP", "data": "empty", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "phoneP", "data": "empty", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "phoneP", "data": "empty", "how": "플래너 > 보기 연", "files": ["planner_view_year_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "phoneP", "data": "empty", "how": "플래너 > 보기 월", "files": ["planner_view_month_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "phoneP", "data": "empty", "how": "플래너 > 보기 주", "files": ["planner_view_week_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "phoneP", "data": "empty", "how": "플래너 > 보기 일", "files": ["planner_view_day_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "phoneP", "data": "empty", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "phoneP", "data": "empty", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "phoneP", "data": "empty", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "phoneP", "data": "empty", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "phoneP", "data": "empty", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "phoneP", "data": "empty", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "phoneP", "data": "empty", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "phoneP", "data": "empty", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "phoneP", "data": "empty", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "phoneP", "data": "empty", "how": "플래너 > 템플릿", "files": ["planner_templates_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "phoneP", "data": "empty", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "phoneP", "data": "empty", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "phoneP", "data": "empty", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "phoneP", "data": "empty", "how": "리마인더 > 전체", "files": ["reminder_all_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "phoneP", "data": "empty", "how": "리마인더 > 투두", "files": ["reminder_todo_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "phoneP", "data": "empty", "how": "리마인더 > 루틴", "files": ["reminder_routine_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "phoneP", "data": "empty", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "phoneP", "data": "empty", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "phoneP", "data": "empty", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "phoneP", "data": "empty", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "phoneP", "data": "empty", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "phoneP", "data": "empty", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_phoneP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "phoneP", "data": "empty", "how": "투두 줄 > 기한 정하기", "files": [], "blocked": "Bad state: 누를 것이 화면에 없음: Found 0 widgets with text \"기한 정하기\": []", "errors": []}
+{"page": "analysis", "screen": "views", "size": "phoneP", "data": "empty", "how": "분석 > 기본 보기", "files": ["analysis_views_phoneP_empty.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "phoneP", "data": "empty", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_phoneP_empty.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "phoneP", "data": "empty", "how": "분석 > 회고", "files": ["analysis_retro_phoneP_empty.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "phoneL", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneL_empty.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "phoneL", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneL_empty.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "phoneL", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneL_empty.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "phoneL", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneL_empty.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "phoneL", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneL_empty.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "phoneL", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneL_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "phoneL", "data": "empty", "how": "앱 바 프로필", "files": ["shell_profile_phoneL_empty.png", "shell_profile_phoneL_empty_s1.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "phoneL", "data": "empty", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_phoneL_empty.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "phoneL", "data": "empty", "how": "프로필 > 동기화", "files": ["shell_sync_phoneL_empty.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "phoneL", "data": "empty", "how": "전체 메뉴 > 설정", "files": ["settings_main_phoneL_empty.png", "settings_main_phoneL_empty_s1.png", "settings_main_phoneL_empty_s2.png", "settings_main_phoneL_empty_s3.png", "settings_main_phoneL_empty_s4.png", "settings_main_phoneL_empty_s5.png", "settings_main_phoneL_empty_s6.png", "settings_main_phoneL_empty_s7.png", "settings_main_phoneL_empty_s8.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "phoneL", "data": "empty", "how": "하단 내비 대시보드", "files": ["dashboard_main_phoneL_empty.png", "dashboard_main_phoneL_empty_s1.png", "dashboard_main_phoneL_empty_s2.png", "dashboard_main_phoneL_empty_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "phoneL", "data": "empty", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_phoneL_empty.png", "dashboard_widget_settings_phoneL_empty_s1.png", "dashboard_widget_settings_phoneL_empty_s2.png", "dashboard_widget_settings_phoneL_empty_s3.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "phoneL", "data": "empty", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "phoneL", "data": "empty", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "phoneL", "data": "empty", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "phoneL", "data": "empty", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "phoneL", "data": "empty", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "phoneL", "data": "empty", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "phoneL", "data": "empty", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "phoneL", "data": "empty", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "phoneL", "data": "empty", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "phoneL", "data": "empty", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "phoneL", "data": "empty", "how": "트래커 > 시험", "files": ["tracker_exam_phoneL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "phoneL", "data": "empty", "how": "시험 > 템플릿 고르고 시작", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "tracker", "screen": "log", "size": "phoneL", "data": "empty", "how": "트래커 > 기록", "files": ["tracker_log_phoneL_empty.png", "tracker_log_phoneL_empty_s1.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "phoneL", "data": "empty", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "phoneL", "data": "empty", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "phoneL", "data": "empty", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "phoneL", "data": "empty", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "phoneL", "data": "empty", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "phoneL", "data": "empty", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "phoneL", "data": "empty", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "phoneL", "data": "empty", "how": "플래너 > 보기 연", "files": ["planner_view_year_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "phoneL", "data": "empty", "how": "플래너 > 보기 월", "files": ["planner_view_month_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "phoneL", "data": "empty", "how": "플래너 > 보기 주", "files": ["planner_view_week_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "phoneL", "data": "empty", "how": "플래너 > 보기 일", "files": ["planner_view_day_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "phoneL", "data": "empty", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "phoneL", "data": "empty", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "phoneL", "data": "empty", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_phoneL_empty.png", "planner_design_phoneL_empty_s1.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "phoneL", "data": "empty", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "phoneL", "data": "empty", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "phoneL", "data": "empty", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "phoneL", "data": "empty", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_phoneL_empty.png", "planner_plan_input_phoneL_empty_s1.png", "planner_plan_input_phoneL_empty_s2.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "phoneL", "data": "empty", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_phoneL_empty.png", "planner_areas_phoneL_empty_s1.png", "planner_areas_phoneL_empty_s2.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "phoneL", "data": "empty", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "phoneL", "data": "empty", "how": "플래너 > 템플릿", "files": ["planner_templates_phoneL_empty.png", "planner_templates_phoneL_empty_s1.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "phoneL", "data": "empty", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_phoneL_empty.png", "planner_template_add_phoneL_empty_s1.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "phoneL", "data": "empty", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_phoneL_empty.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "phoneL", "data": "empty", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_phoneL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "phoneL", "data": "empty", "how": "리마인더 > 전체", "files": ["reminder_all_phoneL_empty.png", "reminder_all_phoneL_empty_s1.png", "reminder_all_phoneL_empty_s2.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "phoneL", "data": "empty", "how": "리마인더 > 투두", "files": ["reminder_todo_phoneL_empty.png", "reminder_todo_phoneL_empty_s1.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "phoneL", "data": "empty", "how": "리마인더 > 루틴", "files": ["reminder_routine_phoneL_empty.png", "reminder_routine_phoneL_empty_s1.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "phoneL", "data": "empty", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_phoneL_empty.png", "reminder_review_interval_phoneL_empty_s1.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "phoneL", "data": "empty", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_phoneL_empty.png", "reminder_review_daily_phoneL_empty_s1.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "phoneL", "data": "empty", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_phoneL_empty.png", "reminder_review_weekly_phoneL_empty_s1.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "phoneL", "data": "empty", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_phoneL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "phoneL", "data": "empty", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_phoneL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "phoneL", "data": "empty", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_phoneL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "phoneL", "data": "empty", "how": "투두 줄 > 기한 정하기", "files": [], "blocked": "Bad state: 누를 것이 화면에 없음: Found 0 widgets with text \"기한 정하기\": []", "errors": []}
+{"page": "analysis", "screen": "views", "size": "phoneL", "data": "empty", "how": "분석 > 기본 보기", "files": ["analysis_views_phoneL_empty.png", "analysis_views_phoneL_empty_s1.png", "analysis_views_phoneL_empty_s2.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "phoneL", "data": "empty", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_phoneL_empty.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "phoneL", "data": "empty", "how": "분석 > 회고", "files": ["analysis_retro_phoneL_empty.png", "analysis_retro_phoneL_empty_s1.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "tabletP", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletP_empty.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "tabletP", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletP_empty.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "tabletP", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletP_empty.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "tabletP", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletP_empty.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "tabletP", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletP_empty.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "tabletP", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletP_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "tabletP", "data": "empty", "how": "앱 바 프로필", "files": ["shell_profile_tabletP_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "tabletP", "data": "empty", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_tabletP_empty.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "tabletP", "data": "empty", "how": "프로필 > 동기화", "files": ["shell_sync_tabletP_empty.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "tabletP", "data": "empty", "how": "전체 메뉴 > 설정", "files": ["settings_main_tabletP_empty.png", "settings_main_tabletP_empty_s1.png", "settings_main_tabletP_empty_s2.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "tabletP", "data": "empty", "how": "하단 내비 대시보드", "files": ["dashboard_main_tabletP_empty.png", "dashboard_main_tabletP_empty_s1.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "tabletP", "data": "empty", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_tabletP_empty.png", "dashboard_widget_settings_tabletP_empty_s1.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "tabletP", "data": "empty", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "tabletP", "data": "empty", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "tabletP", "data": "empty", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "tabletP", "data": "empty", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "tabletP", "data": "empty", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "tabletP", "data": "empty", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "tabletP", "data": "empty", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "tabletP", "data": "empty", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "tabletP", "data": "empty", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "tabletP", "data": "empty", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "tabletP", "data": "empty", "how": "트래커 > 시험", "files": ["tracker_exam_tabletP_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "tabletP", "data": "empty", "how": "시험 > 템플릿 고르고 시작", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "tracker", "screen": "log", "size": "tabletP", "data": "empty", "how": "트래커 > 기록", "files": ["tracker_log_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "tabletP", "data": "empty", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "tabletP", "data": "empty", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "tabletP", "data": "empty", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "tabletP", "data": "empty", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "tabletP", "data": "empty", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "tabletP", "data": "empty", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "tabletP", "data": "empty", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "tabletP", "data": "empty", "how": "플래너 > 보기 연", "files": ["planner_view_year_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "tabletP", "data": "empty", "how": "플래너 > 보기 월", "files": ["planner_view_month_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "tabletP", "data": "empty", "how": "플래너 > 보기 주", "files": ["planner_view_week_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "tabletP", "data": "empty", "how": "플래너 > 보기 일", "files": ["planner_view_day_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "tabletP", "data": "empty", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "tabletP", "data": "empty", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "tabletP", "data": "empty", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "tabletP", "data": "empty", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "tabletP", "data": "empty", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "tabletP", "data": "empty", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "tabletP", "data": "empty", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "tabletP", "data": "empty", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "tabletP", "data": "empty", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "tabletP", "data": "empty", "how": "플래너 > 템플릿", "files": ["planner_templates_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "tabletP", "data": "empty", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "tabletP", "data": "empty", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "tabletP", "data": "empty", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "tabletP", "data": "empty", "how": "리마인더 > 전체", "files": ["reminder_all_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "tabletP", "data": "empty", "how": "리마인더 > 투두", "files": ["reminder_todo_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "tabletP", "data": "empty", "how": "리마인더 > 루틴", "files": ["reminder_routine_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "tabletP", "data": "empty", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "tabletP", "data": "empty", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "tabletP", "data": "empty", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "tabletP", "data": "empty", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "tabletP", "data": "empty", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "tabletP", "data": "empty", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_tabletP_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "tabletP", "data": "empty", "how": "투두 줄 > 기한 정하기", "files": [], "blocked": "Bad state: 누를 것이 화면에 없음: Found 0 widgets with text \"기한 정하기\": []", "errors": []}
+{"page": "analysis", "screen": "views", "size": "tabletP", "data": "empty", "how": "분석 > 기본 보기", "files": ["analysis_views_tabletP_empty.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "tabletP", "data": "empty", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_tabletP_empty.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "tabletP", "data": "empty", "how": "분석 > 회고", "files": ["analysis_retro_tabletP_empty.png"], "errors": []}
+{"page": "auth", "screen": "login", "size": "tabletL", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletL_empty.png"], "errors": []}
+{"page": "auth", "screen": "signup", "size": "tabletL", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletL_empty.png"], "errors": []}
+{"page": "auth", "screen": "find_account", "size": "tabletL", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step1", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step2", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step3", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step4", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step5", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step6", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step7", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "step8", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletL_empty.png"], "errors": []}
+{"page": "shell", "screen": "full_menu", "size": "tabletL", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletL_empty.png"], "errors": []}
+{"page": "shell", "screen": "help_sheet", "size": "tabletL", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletL_empty.png"], "errors": []}
+{"page": "shell", "screen": "inbox", "size": "tabletL", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletL_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile", "size": "tabletL", "data": "empty", "how": "앱 바 프로필", "files": ["shell_profile_tabletL_empty.png"], "errors": []}
+{"page": "shell", "screen": "profile_reset_confirm", "size": "tabletL", "data": "empty", "how": "프로필 > 데이터 초기화", "files": ["shell_profile_reset_confirm_tabletL_empty.png"], "errors": []}
+{"page": "shell", "screen": "sync", "size": "tabletL", "data": "empty", "how": "프로필 > 동기화", "files": ["shell_sync_tabletL_empty.png"], "errors": []}
+{"page": "settings", "screen": "main", "size": "tabletL", "data": "empty", "how": "전체 메뉴 > 설정", "files": ["settings_main_tabletL_empty.png", "settings_main_tabletL_empty_s1.png", "settings_main_tabletL_empty_s2.png", "settings_main_tabletL_empty_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "main", "size": "tabletL", "data": "empty", "how": "하단 내비 대시보드", "files": ["dashboard_main_tabletL_empty.png", "dashboard_main_tabletL_empty_s1.png"], "errors": []}
+{"page": "dashboard", "screen": "widget_settings", "size": "tabletL", "data": "empty", "how": "대시보드 > 위젯 설정", "files": ["dashboard_widget_settings_tabletL_empty.png", "dashboard_widget_settings_tabletL_empty_s1.png", "dashboard_widget_settings_tabletL_empty_s2.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_disc", "size": "tabletL", "data": "empty", "how": "트래커 > 포모도로(원판)", "files": ["tracker_pomo_disc_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_countdown", "size": "tabletL", "data": "empty", "how": "포모도로 > 보기 캡슐 카운트다운", "files": ["tracker_pomo_countdown_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_running", "size": "tabletL", "data": "empty", "how": "포모도로 > 시작", "files": ["tracker_pomo_running_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "pomo_fullscreen", "size": "tabletL", "data": "empty", "how": "포모도로 측정 중 > 전체 화면", "files": ["tracker_pomo_fullscreen_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stop_result", "size": "tabletL", "data": "empty", "how": "측정 중 > 정지(결과 창)", "files": ["tracker_stop_result_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "discard_confirm", "size": "tabletL", "data": "empty", "how": "측정 중 > 취소(확인 창)", "files": ["tracker_discard_confirm_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "target_picker", "size": "tabletL", "data": "empty", "how": "트래커 대상 칸 누르기(노드 고르기)", "files": ["tracker_target_picker_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "timer_settings", "size": "tabletL", "data": "empty", "how": "트래커 > 타이머 설정 버튼", "files": ["tracker_timer_settings_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch", "size": "tabletL", "data": "empty", "how": "트래커 > 스톱워치", "files": ["tracker_stopwatch_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "stopwatch_laps", "size": "tabletL", "data": "empty", "how": "스톱워치 > 시작 > 구간 기록 3번", "files": ["tracker_stopwatch_laps_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam", "size": "tabletL", "data": "empty", "how": "트래커 > 시험", "files": ["tracker_exam_tabletL_empty.png"], "errors": []}
+{"page": "tracker", "screen": "exam_running", "size": "tabletL", "data": "empty", "how": "시험 > 템플릿 고르고 시작", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "tracker", "screen": "log", "size": "tabletL", "data": "empty", "how": "트래커 > 기록", "files": ["tracker_log_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_year", "size": "tabletL", "data": "empty", "how": "플래너 > ∞ > year 단위", "files": ["planner_infinite_year_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_month", "size": "tabletL", "data": "empty", "how": "플래너 > ∞ > month 단위", "files": ["planner_infinite_month_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_week", "size": "tabletL", "data": "empty", "how": "플래너 > ∞ > week 단위", "files": ["planner_infinite_week_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_day", "size": "tabletL", "data": "empty", "how": "플래너 > ∞ > day 단위", "files": ["planner_infinite_day_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells1", "size": "tabletL", "data": "empty", "how": "∞ > 1·3·7 버튼으로 1칸", "files": ["planner_infinite_cells1_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cells7", "size": "tabletL", "data": "empty", "how": "∞ > 1·3·7 버튼으로 7칸", "files": ["planner_infinite_cells7_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "infinite_cal_unfolded", "size": "tabletL", "data": "empty", "how": "∞ > 달력 펴기(>)", "files": ["planner_infinite_cal_unfolded_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_year", "size": "tabletL", "data": "empty", "how": "플래너 > 보기 연", "files": ["planner_view_year_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_month", "size": "tabletL", "data": "empty", "how": "플래너 > 보기 월", "files": ["planner_view_month_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_week", "size": "tabletL", "data": "empty", "how": "플래너 > 보기 주", "files": ["planner_view_week_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_day", "size": "tabletL", "data": "empty", "how": "플래너 > 보기 일", "files": ["planner_view_day_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_gantt", "size": "tabletL", "data": "empty", "how": "플래너 > 보기 간트", "files": ["planner_view_gantt_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "view_menu", "size": "tabletL", "data": "empty", "how": "플래너 툴바 보기 버튼", "files": ["planner_view_menu_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "design", "size": "tabletL", "data": "empty", "how": "플래너 툴바 > 디자인 설정", "files": ["planner_design_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "special_list", "size": "tabletL", "data": "empty", "how": "∞ 머리 특이사항 아이콘(특이사항 목록)", "files": ["planner_special_list_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_plan_edit", "size": "tabletL", "data": "empty", "how": "플래너 툴바 모드 > 계획 편집", "files": ["planner_mode_plan_edit_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "mode_record_add", "size": "tabletL", "data": "empty", "how": "플래너 툴바 모드 > 기록 추가", "files": ["planner_mode_record_add_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "plan_input", "size": "tabletL", "data": "empty", "how": "대시보드 내 영역 > 계획 추가(계획 입력 화면)", "files": ["planner_plan_input_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas", "size": "tabletL", "data": "empty", "how": "플래너 > 영역 관리(목표 그래프)", "files": ["planner_areas_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas_add", "size": "tabletL", "data": "empty", "how": "영역 관리 > 구조 편집 > 영역 추가", "files": ["planner_areas_add_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "templates", "size": "tabletL", "data": "empty", "how": "플래너 > 템플릿", "files": ["planner_templates_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "template_add", "size": "tabletL", "data": "empty", "how": "템플릿 > 기간 템플릿 추가", "files": ["planner_template_add_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "date_item_add", "size": "tabletL", "data": "empty", "how": "템플릿 > 날짜 항목 추가", "files": ["planner_date_item_add_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "dday_add", "size": "tabletL", "data": "empty", "how": "템플릿 > D-day 추가", "files": ["planner_dday_add_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "all", "size": "tabletL", "data": "empty", "how": "리마인더 > 전체", "files": ["reminder_all_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo", "size": "tabletL", "data": "empty", "how": "리마인더 > 투두", "files": ["reminder_todo_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "routine", "size": "tabletL", "data": "empty", "how": "리마인더 > 루틴", "files": ["reminder_routine_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_interval", "size": "tabletL", "data": "empty", "how": "리마인더 > 복습 > 간격", "files": ["reminder_review_interval_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_daily", "size": "tabletL", "data": "empty", "how": "리마인더 > 복습 > 일일", "files": ["reminder_review_daily_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "review_weekly", "size": "tabletL", "data": "empty", "how": "리마인더 > 복습 > 주간", "files": ["reminder_review_weekly_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_todo", "size": "tabletL", "data": "empty", "how": "리마인더 > 투두 구역 + 투두", "files": ["reminder_input_todo_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_routine", "size": "tabletL", "data": "empty", "how": "리마인더 > 루틴 구역 + 루틴", "files": ["reminder_input_routine_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "input_review", "size": "tabletL", "data": "empty", "how": "리마인더 > 복습 구역 + 복습", "files": ["reminder_input_review_tabletL_empty.png"], "errors": []}
+{"page": "reminder", "screen": "todo_plan_sheet", "size": "tabletL", "data": "empty", "how": "투두 줄 > 기한 정하기", "files": [], "blocked": "Bad state: 누를 것이 화면에 없음: Found 0 widgets with text \"기한 정하기\": []", "errors": []}
+{"page": "analysis", "screen": "views", "size": "tabletL", "data": "empty", "how": "분석 > 기본 보기", "files": ["analysis_views_tabletL_empty.png"], "errors": []}
+{"page": "analysis", "screen": "graph", "size": "tabletL", "data": "empty", "how": "분석 > 그래프 뷰", "files": ["analysis_graph_tabletL_empty.png"], "errors": []}
+{"page": "analysis", "screen": "retro", "size": "tabletL", "data": "empty", "how": "분석 > 회고", "files": ["analysis_retro_tabletL_empty.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "phoneP", "data": "seed", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_phoneP_seed.png", "dashboard_all_widgets_phoneP_seed_s1.png", "dashboard_all_widgets_phoneP_seed_s2.png", "dashboard_all_widgets_phoneP_seed_s3.png", "dashboard_all_widgets_phoneP_seed_s4.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "phoneL", "data": "seed", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_phoneL_seed.png", "dashboard_all_widgets_phoneL_seed_s1.png", "dashboard_all_widgets_phoneL_seed_s2.png", "dashboard_all_widgets_phoneL_seed_s3.png", "dashboard_all_widgets_phoneL_seed_s4.png", "dashboard_all_widgets_phoneL_seed_s5.png", "dashboard_all_widgets_phoneL_seed_s6.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "tabletP", "data": "seed", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_tabletP_seed.png", "dashboard_all_widgets_tabletP_seed_s1.png", "dashboard_all_widgets_tabletP_seed_s2.png", "dashboard_all_widgets_tabletP_seed_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "tabletL", "data": "seed", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_tabletL_seed.png", "dashboard_all_widgets_tabletL_seed_s1.png", "dashboard_all_widgets_tabletL_seed_s2.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "phoneP", "data": "empty", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_phoneP_empty.png", "dashboard_all_widgets_phoneP_empty_s1.png", "dashboard_all_widgets_phoneP_empty_s2.png", "dashboard_all_widgets_phoneP_empty_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "phoneL", "data": "empty", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_phoneL_empty.png", "dashboard_all_widgets_phoneL_empty_s1.png", "dashboard_all_widgets_phoneL_empty_s2.png", "dashboard_all_widgets_phoneL_empty_s3.png", "dashboard_all_widgets_phoneL_empty_s4.png", "dashboard_all_widgets_phoneL_empty_s5.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "tabletP", "data": "empty", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_tabletP_empty.png", "dashboard_all_widgets_tabletP_empty_s1.png", "dashboard_all_widgets_tabletP_empty_s2.png", "dashboard_all_widgets_tabletP_empty_s3.png"], "errors": []}
+{"page": "dashboard", "screen": "all_widgets", "size": "tabletL", "data": "empty", "how": "대시보드 > 위젯 설정에서 모든 위젯 추가", "files": ["dashboard_all_widgets_tabletL_empty.png", "dashboard_all_widgets_tabletL_empty_s1.png", "dashboard_all_widgets_tabletL_empty_s2.png"], "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "phoneP", "data": "seed", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_phoneP_seed.png", "planner_areas_tree_phoneP_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "phoneP", "data": "seed", "how": "구조 편집 > 첫 영역 줄 누르기", "files": ["planner_areas_node_detail_phoneP_seed.png", "planner_areas_node_detail_phoneP_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "phoneL", "data": "seed", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_phoneL_seed.png", "planner_areas_tree_phoneL_seed_s1.png", "planner_areas_tree_phoneL_seed_s2.png", "planner_areas_tree_phoneL_seed_s3.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "phoneL", "data": "seed", "how": "구조 편집 > 첫 영역 줄 누르기", "files": ["planner_areas_node_detail_phoneL_seed.png", "planner_areas_node_detail_phoneL_seed_s1.png", "planner_areas_node_detail_phoneL_seed_s2.png"], "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "tabletP", "data": "seed", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "tabletP", "data": "seed", "how": "구조 편집 > 첫 영역 줄 누르기", "files": ["planner_areas_node_detail_tabletP_seed.png"], "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "tabletL", "data": "seed", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_tabletL_seed.png", "planner_areas_tree_tabletL_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "tabletL", "data": "seed", "how": "구조 편집 > 첫 영역 줄 누르기", "files": ["planner_areas_node_detail_tabletL_seed.png", "planner_areas_node_detail_tabletL_seed_s1.png"], "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "phoneP", "data": "empty", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_phoneP_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "phoneP", "data": "empty", "how": "구조 편집 > 첫 영역 줄 누르기", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "phoneL", "data": "empty", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_phoneL_empty.png", "planner_areas_tree_phoneL_empty_s1.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "phoneL", "data": "empty", "how": "구조 편집 > 첫 영역 줄 누르기", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "tabletP", "data": "empty", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_tabletP_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "tabletP", "data": "empty", "how": "구조 편집 > 첫 영역 줄 누르기", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "planner", "screen": "areas_tree", "size": "tabletL", "data": "empty", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_tabletL_empty.png"], "errors": []}
+{"page": "planner", "screen": "areas_node_detail", "size": "tabletL", "data": "empty", "how": "구조 편집 > 첫 영역 줄 누르기", "files": [], "blocked": "Bad state: No element", "errors": []}
