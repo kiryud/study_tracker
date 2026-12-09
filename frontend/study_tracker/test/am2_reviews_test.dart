@@ -185,7 +185,8 @@ void main() {
     final missed = h.st.dueDailyReviews.firstWhere((x) => x.day == day);
     expect(missed.isMissedAt(h.st.todayIndex), isTrue);
     expect(missed.effectivePostponementsAt(h.st.todayIndex), 1);
-    expect(find.textContaining('놓침 → 미룬 것으로 셈'), findsOne);
+    // 설명 문구는 두지 않는다(미룬 횟수와 경고 색으로만)
+    expect(find.textContaining('미룬 것으로 셈'), findsNothing);
     expect(find.textContaining('미룸 1/${h.st.maxPostponements}'), findsOne);
   });
 

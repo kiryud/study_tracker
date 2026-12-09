@@ -49,9 +49,7 @@ void main() {
         ),
       ),
     );
-    scopeKey.currentState!.run([
-      (target: 'a', title: '제목', text: '설명'),
-    ]);
+    scopeKey.currentState!.run([(target: 'a', title: '제목', text: '설명')]);
     await t.pumpAndSettle();
     final overlay = find.byKey(const ValueKey('coach_overlay'));
     expect(overlay, findsOneWidget);

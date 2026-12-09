@@ -305,6 +305,61 @@ void main() {
       expect(bubble, findsNothing);
     });
 
+    // 2026-12-10 사용자 화면(기기 미리보기 틀): 말풍선이 누른 자리에 안 뜸
+    testWidgets('앱이 창 안의 틀에서 옮겨지고 줄어도 말풍선은 누른 자리 바로 위', (t) async {
+      t.view.physicalSize = const Size(1000, 1400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 300, top: 400),
+            child: Transform.scale(
+              scale: 0.8,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 390,
+                height: 844,
+                child: MaterialApp(
+                  builder: (context, child) =>
+                      TruncatedTextReveal(child: child!),
+                  home: const Scaffold(
+                    body: Padding(
+                      padding: EdgeInsets.only(left: 150, top: 300),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: SizedBox(
+                          width: 80,
+                          child: Text(
+                            long,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final at = t.getCenter(find.text(long));
+      final g = await t.startGesture(at);
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump();
+      expect(bubble, findsOneWidget);
+      final r = t.getRect(bubble);
+      expect(r.bottom, lessThanOrEqualTo(at.dy), reason: '손가락 위');
+      expect(at.dy - r.bottom, lessThan(60));
+      expect(r.left, lessThanOrEqualTo(at.dx));
+      expect(r.right, greaterThanOrEqualTo(at.dx));
+      await g.up();
+      await t.pump(const Duration(seconds: 2));
+    });
+
     testWidgets('잘리지 않은 글자는 말풍선 없음', (t) async {
       await pumpHost(t);
       final g = await t.startGesture(t.getCenter(find.text('짧음')));

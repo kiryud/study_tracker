@@ -162,16 +162,20 @@ class _TruncatedTextRevealState extends State<TruncatedTextReveal> {
 
   Widget _bubble(BuildContext context, String text) {
     const maxW = 280.0;
-    final size = MediaQuery.sizeOf(context);
+    // [_at]은 창 좌표다. 말풍선은 이 위젯 안에 그리므로 이 위젯 기준으로
+    // 옮긴다(앱이 기기 미리보기 틀 안에서 옮겨지고 줄어도 손가락 자리에).
+    final box = this.context.findRenderObject()! as RenderBox;
+    final size = box.size;
+    final at = box.globalToLocal(_at);
     final w = maxW.clamp(0.0, size.width - 16);
-    final left = (_at.dx - w / 2).clamp(8.0, size.width - w - 8);
+    final left = (at.dx - w / 2).clamp(8.0, size.width - w - 8);
     // 손가락·커서에 가리지 않게 위쪽에, 위가 모자라면 아래쪽에
-    final above = _at.dy > 90;
+    final above = at.dy > 90;
     return Positioned(
       left: left,
       width: w,
-      top: above ? null : _at.dy + 28,
-      bottom: above ? size.height - _at.dy + 20 : null,
+      top: above ? null : at.dy + 28,
+      bottom: above ? size.height - at.dy + 20 : null,
       child: IgnorePointer(
         child: Semantics(
           liveRegion: true,

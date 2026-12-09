@@ -437,7 +437,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
       color: AppColors.parseHex(st.laneById(v.laneId)?.colorHex ?? '#9BA2B0'),
       title: v.title,
       subtitle:
-          '${v.stage + 1}회차${missed ? ' · 어제 놓침 → 미룬 것으로 셈' : ''}${postCnt > 0 ? ' · 미룸 $postCnt/${st.maxPostponements}' : ''}${!actionable && v.dueDay != null ? ' · ${StudyDateUtils.formatMonthDayWeek(v.dueDay!)}' : ''}',
+          '${v.stage + 1}회차${postCnt > 0 ? ' · 미룸 $postCnt/${st.maxPostponements}' : ''}${!actionable && v.dueDay != null ? ' · ${StudyDateUtils.formatMonthDayWeek(v.dueDay!)}' : ''}',
       warn: missed,
       actions: [
         if (actionable) ...[
@@ -495,7 +495,6 @@ class _PeriodicReviewBlock extends ConsumerWidget {
           title: st.periodicReviewTitle(r),
           subtitle: [
             '노드 ${r.checkedCount}/${r.nodeIds.length}',
-            if (missed) '놓침 → 미룬 것으로 셈',
             if (post > 0) '미룸 $post/${st.maxPostponements}',
             if (!actionable) StudyDateUtils.formatMonthDayWeek(r.dueDay),
           ].join(' · '),
