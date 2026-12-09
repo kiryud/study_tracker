@@ -41,15 +41,26 @@ class CoachScopeState extends State<CoachScope> {
     if (identical(_targets[id], ctx)) _targets.remove(id);
   }
 
-  /// [id] 요소가 화면에 그려진 자리(전역 좌표). 없거나 화면 밖이면 null.
+  /// 안내 막이 그려지는 상자(막을 올리는 내비게이터). 막은 이 상자를 꽉
+  /// 채우므로 대상 자리도 이 상자 기준으로 잰다. 앱이 창 안의 틀(기기
+  /// 미리보기)에 들어가 옮겨지거나 줄어도 창 좌표와 어긋나지 않는다.
+  RenderBox? get _stage {
+    final box = Navigator.of(context).context.findRenderObject();
+    return box is RenderBox && box.attached && box.hasSize ? box : null;
+  }
+
+  /// [id] 요소가 그려진 자리(안내 막 기준 좌표). 없거나 막 밖이면 null.
   Rect? rectOf(String id) {
     final ctx = _targets[id];
-    if (ctx == null || !ctx.mounted) return null;
+    final stage = _stage;
+    if (ctx == null || !ctx.mounted || stage == null) return null;
     final box = ctx.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
-    final r = box.localToGlobal(Offset.zero) & box.size;
-    final screen = Offset.zero & MediaQuery.sizeOf(context);
-    final shown = r.intersect(screen);
+    final r = MatrixUtils.transformRect(
+      box.getTransformTo(stage),
+      Offset.zero & box.size,
+    );
+    final shown = r.intersect(Offset.zero & stage.size);
     if (shown.width <= 0 || shown.height <= 0) return null;
     return shown;
   }
