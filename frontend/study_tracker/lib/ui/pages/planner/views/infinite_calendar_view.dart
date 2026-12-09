@@ -2020,6 +2020,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   laneLocalX: col.barsX(cellSize),
                   cellsInTrack: col.cells,
                   trackIndex: layout.trackPos[bar.id] ?? 0,
+                  columnLabel: col.label,
                   bar: bar,
                 ),
           ],
@@ -2120,6 +2121,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     required double laneLocalX,
     required int cellsInTrack,
     required int trackIndex,
+    required String columnLabel,
     required PlanBar bar,
   }) {
     final lane = st.laneById(bar.laneId);
@@ -2181,51 +2183,75 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 ),
               ),
             ),
-            Positioned(
-              left: 5,
-              right: 5,
-              top: (rowsCount > 1 ? cellSize : 0) + 3,
-              child: IgnorePointer(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bar.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            // 1칸 폭 열: 머리에는 색 점뿐이라 열 이름을 막대 안에 한 글자씩
+            // 세로로 쌓는다(막대 높이를 넘으면 잘라 숨김, 줄바꿈 허용 구역).
+            if (cellsInTrack == 1)
+              Positioned(
+                key: ValueKey('inf_bar_stacked_${bar.id}'),
+                left: 0,
+                right: 0,
+                top: (rowsCount > 1 ? cellSize : 0) + 3,
+                bottom: 3,
+                child: IgnorePointer(
+                  child: AllowWrap(
+                    child: _StackedChars(
+                      text: columnLabel,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: c.ink,
+                        height: 1.15,
                       ),
                     ),
-                    if (rowsCount >= 3 && bar.total > 0) ...[
-                      const SizedBox(height: 3),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          minHeight: 3,
-                          value: progress,
-                          backgroundColor: c.ink.withValues(alpha: 0.1),
-                          color: laneColor,
-                        ),
-                      ),
-                    ],
-                    if (rowsCount >= 3) ...[
-                      const SizedBox(height: 2),
+                  ),
+                ),
+              )
+            else
+              Positioned(
+                left: 5,
+                right: 5,
+                top: (rowsCount > 1 ? cellSize : 0) + 3,
+                child: IgnorePointer(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        bar.total > 0
-                            ? '${st.doneOf(bar)}/${bar.total}${bar.unit}'
-                            : bar.kind,
+                        bar.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10, color: c.mute),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: c.ink,
+                        ),
                       ),
+                      if (rowsCount >= 3 && bar.total > 0) ...[
+                        const SizedBox(height: 3),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: LinearProgressIndicator(
+                            minHeight: 3,
+                            value: progress,
+                            backgroundColor: c.ink.withValues(alpha: 0.1),
+                            color: laneColor,
+                          ),
+                        ),
+                      ],
+                      if (rowsCount >= 3) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          bar.total > 0
+                              ? '${st.doneOf(bar)}/${bar.total}${bar.unit}'
+                              : bar.kind,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 10, color: c.mute),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

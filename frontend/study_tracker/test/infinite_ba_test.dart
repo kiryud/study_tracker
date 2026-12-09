@@ -53,6 +53,57 @@ Future<void> _dragDot(WidgetTester t, double dy) async {
 }
 
 void main() {
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('1칸 폭 열: 머리는 색 점, 열 이름은 막대 안에 세로로 (s=$scale)', (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final h = await _open(t);
+      final btn = find.byKey(const ValueKey('inf_lane_cells'));
+      while (h.st.infiniteLaneCells != 1) {
+        await t.tap(btn);
+        await AppHarness.settle(t);
+      }
+      final today = h.st.todayIndex;
+      // 오늘부터 여러 주 이어지는, 화면에 보이는 계획
+      final shown = [
+        for (final b in h.st.bars)
+          if (b.startDay <= today && b.endDay >= today + 21)
+            if (find.byKey(ValueKey('inf_bar_stacked_${b.id}')).evaluate()
+                case final e when e.isNotEmpty)
+              (b, e.first),
+      ];
+      expect(shown, isNotEmpty, reason: '시드: 오늘부터 3주 넘게 이어지는 계획');
+      final (bar, _) = shown.first;
+      final stacked = find.byKey(ValueKey('inf_bar_stacked_${bar.id}'));
+      expect(t.getSize(stacked).width, closeTo(_cell, 0.5));
+      final chars = t
+          .widgetList<Text>(
+            find.descendant(of: stacked, matching: find.byType(Text)),
+          )
+          .map((x) => x.data!)
+          .toList();
+      expect(chars.every((ch) => ch.characters.length == 1), isTrue);
+      // 열 이름(계획이 모이는 줄의 머리 이름)을 한 글자씩
+      final names = {
+        for (final n in h.st.tree.nodes)
+          n.headerName.replaceAll(RegExp(r'\s+'), ''),
+      };
+      expect(names, contains(chars.join()));
+      // 머리에는 그 줄의 색 점
+      expect(
+        find.byWidgetPredicate(
+          (w) => switch (w.key) {
+            ValueKey(value: final String v) => v.startsWith('inf_leaf_dot_'),
+            _ => false,
+          },
+        ),
+        findsWidgets,
+      );
+      expect(t.takeException(), isNull);
+      await h.dispose();
+    });
+  }
+
   for (final unit in PlannerUnit.values) {
     testWidgets('기간 줄(주차·D-day)은 영역마다 한 줄: 가운데 단계에는 없음 (${unit.name})', (
       t,
