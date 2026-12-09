@@ -7,6 +7,7 @@ import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
+import '../../../models/plan_hours.dart';
 import '../../widget/common/custom_input_scaffold.dart';
 import '../../widget/common/coachmark.dart';
 import '../../widget/common/preview_frame.dart';
@@ -578,6 +579,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     final notifier = ref.read(appStateProvider.notifier);
     switch (widget.spec.type) {
       case 'plan':
+        final hours = planHoursAmount(_hoursCtrl.text);
         notifier.addPlanFromInput(
           laneId: _laneId!,
           kind: _kind,
@@ -586,10 +588,16 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
           endDay: _endDay,
           at: _planUsesRange ? _range.range : null,
           connectReviewCycle: _connectReviewCycle,
-          total: _kind == '해야 하는 것'
-              ? (int.tryParse(_totalCtrl.text.trim()) ?? 0)
-              : 0,
-          unit: _kind == '해야 하는 것' ? _unitCtrl.text : '',
+          total: switch (_kind) {
+            '해야 하는 것' => int.tryParse(_totalCtrl.text.trim()) ?? 0,
+            '시간식' => hours.total,
+            _ => 0,
+          },
+          unit: switch (_kind) {
+            '해야 하는 것' => _unitCtrl.text,
+            '시간식' => hours.unit,
+            _ => '',
+          },
         );
         context.showAppSnackBar(
           _kind == '일정식' ? '일정식 계획을 시간 위에 놓았어요.' : '계획을 플래너에 놓았어요.',
