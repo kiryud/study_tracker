@@ -247,7 +247,13 @@ void main() {
       appRouter.go(AppPage.settings.path);
       await AppHarness.settle(t);
       expect(t.takeException(), isNull);
-      expect(find.text('일요일'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('settings_week_start')),
+          matching: find.text('일요일'),
+        ),
+        findsOneWidget,
+      );
       await h.dispose();
     });
   });

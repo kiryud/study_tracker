@@ -12,6 +12,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/app_state.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/inbox.dart';
+import '../../../models/periodic_review.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../widget/common/routine_quantity_sheet.dart';
 
@@ -24,6 +25,7 @@ class NotificationInboxPage extends ConsumerWidget {
     final st = ref.watch(appStateProvider);
     final checks = st.openChecksSorted;
     final reviews = st.inboxReviews;
+    final periodic = st.inboxPeriodicReviews;
     final routines = st.inboxRoutines;
 
     Widget header(String label, int n) => Padding(
@@ -71,9 +73,10 @@ class NotificationInboxPage extends ConsumerWidget {
                 header('처리할 것', checks.length),
                 for (final ck in checks) _CheckRow(st: st, ck: ck),
               ],
-              if (reviews.isNotEmpty) ...[
-                header('복습', reviews.length),
+              if (reviews.isNotEmpty || periodic.isNotEmpty) ...[
+                header('복습', reviews.length + periodic.length),
                 for (final v in reviews) _ReviewRow(st: st, v: v),
+                for (final r in periodic) _PeriodicReviewRow(st: st, r: r),
               ],
               if (routines.isNotEmpty) ...[
                 header('루틴', routines.length),
@@ -192,6 +195,44 @@ class _ReviewRow extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 일일·주간 복습 한 줄: 누르면 리마인더 복습 칸의 그 종류로 간다(노드
+/// 체크는 거기서).
+class _PeriodicReviewRow extends ConsumerWidget {
+  const _PeriodicReviewRow({required this.st, required this.r});
+
+  final AppState st;
+  final PeriodicReview r;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final missed = r.isMissedAt(st.todayIndex);
+    return ListTile(
+      key: ValueKey('inbox_${r.kind.key}_review_${r.day}'),
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(LucideIcons.rotateCcw, size: 18, color: c.mute),
+      title: Text(
+        st.periodicReviewTitle(r),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        '노드 ${r.checkedCount}/${r.nodeIds.length}${missed ? ' · 놓침' : ''}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: missed ? c.amber : null),
+      ),
+      onTap: () {
+        ref.read(appStateProvider.notifier)
+          ..selectMainTab(.reminder)
+          ..setReminderBranch(.review)
+          ..setReminderReviewKind(r.kind);
+        context.pop();
+      },
     );
   }
 }

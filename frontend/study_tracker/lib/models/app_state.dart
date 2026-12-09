@@ -12,6 +12,7 @@ import 'pomodoro_color_pair.dart';
 import 'korean_holidays.dart';
 import 'red_days.dart';
 import 'calendar_marks.dart';
+import 'periodic_review.dart';
 
 class AppState {
   AppState({
@@ -27,6 +28,7 @@ class AppState {
     required this.trackerSubTab,
     required this.analysisSubTab,
     required this.reminderBranch,
+    this.reminderReviewKind = ReviewKind.interval,
     required this.railCollapsed,
     this.railCollapsedCompact = true,
     required this.pinnedPlannerMain,
@@ -112,6 +114,11 @@ class AppState {
     required this.reviewIntervals,
     required this.maxPostponements,
     required this.missDelayDays,
+    this.weeklyReviewWeekday = defaultWeeklyReviewWeekday,
+    this.dailyReviewMinute = defaultReviewMinute,
+    this.weeklyReviewMinute = defaultReviewMinute,
+    this.periodicReviewSinceDay,
+    this.reviewMarks = const [],
     required this.routines,
     required this.reviews,
     required this.todos,
@@ -177,7 +184,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 36;
+  static const schemaVersion = 37;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -202,6 +209,9 @@ class AppState {
   final TrackerSubTab trackerSubTab;
   final AnalysisSubTab analysisSubTab;
   final ReminderBranch reminderBranch;
+
+  /// 리마인더 복습 칸에서 보고 있는 종류(간격 / 일일 / 주간)
+  final ReviewKind reminderReviewKind;
   final bool railCollapsed;
 
   /// 가로 폰(heightCompact)의 서랍 접힘. 처음엔 아이콘 레일. 저장하지 않는다
@@ -382,6 +392,11 @@ class AppState {
 
   /// [day]가 속한 주의 첫날(주 시작 요일 기준)
   int weekStartOf(int day) => StudyDateUtils.weekStartOf(day, weekStartDay);
+
+  /// 일일·주간 복습 시작 날이 없으면 오늘로(처음 읽을 때·초기화 때 한 번)
+  AppState withPeriodicReviewStart() => periodicReviewSinceDay != null
+      ? this
+      : copyWith(periodicReviewSinceDay: todayIndex);
   final bool pushReviewEnabled;
   final bool pushRoutineEnabled;
 
@@ -606,6 +621,23 @@ class AppState {
   final List<int> reviewIntervals;
   final int maxPostponements;
   final int missDelayDays;
+
+  /// 주간 복습 요일(0=월 … 6=일)
+  final int weeklyReviewWeekday;
+
+  /// 일일·주간 복습 알림 시각(시계 분, 매일·매주 되풀이되는 시각)
+  final int dailyReviewMinute;
+  final int weeklyReviewMinute;
+
+  /// 일일·주간 복습을 쓰기 시작한 날. 이 앞 날·주에는 일일·주간 복습이
+  /// 없다(기능이 없던 때를 놓친 것·안 함으로 세지 않는다). 처음 읽을 때 정함.
+  final int? periodicReviewSinceDay;
+
+  /// 일일·주간 복습에서 사용자가 한 것(체크, 미루기)
+  final List<PeriodicReviewMark> reviewMarks;
+
+  static const defaultWeeklyReviewWeekday = 6;
+  static const defaultReviewMinute = 21 * 60;
   final List<RoutineEntry> routines;
   final List<ReviewEntry> reviews;
   final List<TodoEntry> todos;
@@ -797,6 +829,7 @@ class AppState {
     TrackerSubTab? trackerSubTab,
     AnalysisSubTab? analysisSubTab,
     ReminderBranch? reminderBranch,
+    ReviewKind? reminderReviewKind,
     bool? railCollapsed,
     bool? railCollapsedCompact,
     String? pinnedPlannerMain,
@@ -889,6 +922,11 @@ class AppState {
     List<int>? reviewIntervals,
     int? maxPostponements,
     int? missDelayDays,
+    int? weeklyReviewWeekday,
+    int? dailyReviewMinute,
+    int? weeklyReviewMinute,
+    int? periodicReviewSinceDay,
+    List<PeriodicReviewMark>? reviewMarks,
     List<RoutineEntry>? routines,
     List<ReviewEntry>? reviews,
     List<TodoEntry>? todos,
@@ -910,6 +948,7 @@ class AppState {
       trackerSubTab: trackerSubTab ?? this.trackerSubTab,
       analysisSubTab: analysisSubTab ?? this.analysisSubTab,
       reminderBranch: reminderBranch ?? this.reminderBranch,
+      reminderReviewKind: reminderReviewKind ?? this.reminderReviewKind,
       railCollapsed: railCollapsed ?? this.railCollapsed,
       railCollapsedCompact: railCollapsedCompact ?? this.railCollapsedCompact,
       pinnedPlannerMain: pinnedPlannerMain ?? this.pinnedPlannerMain,
@@ -1013,6 +1052,12 @@ class AppState {
       reviewIntervals: reviewIntervals ?? this.reviewIntervals,
       maxPostponements: maxPostponements ?? this.maxPostponements,
       missDelayDays: missDelayDays ?? this.missDelayDays,
+      weeklyReviewWeekday: weeklyReviewWeekday ?? this.weeklyReviewWeekday,
+      dailyReviewMinute: dailyReviewMinute ?? this.dailyReviewMinute,
+      weeklyReviewMinute: weeklyReviewMinute ?? this.weeklyReviewMinute,
+      periodicReviewSinceDay:
+          periodicReviewSinceDay ?? this.periodicReviewSinceDay,
+      reviewMarks: reviewMarks ?? this.reviewMarks,
       routines: routines ?? this.routines,
       reviews: reviews ?? this.reviews,
       todos: todos ?? this.todos,
@@ -1095,6 +1140,11 @@ class AppState {
     'reviewIntervals': reviewIntervals,
     'maxPostponements': maxPostponements,
     'missDelayDays': missDelayDays,
+    'weeklyReviewWeekday': weeklyReviewWeekday,
+    'dailyReviewMinute': dailyReviewMinute,
+    'weeklyReviewMinute': weeklyReviewMinute,
+    'periodicReviewSinceDay': periodicReviewSinceDay,
+    'reviewMarks': reviewMarks.map((e) => e.toJson()).toList(),
     'routines': routines.map((e) => e.toJson()).toList(),
     'reviews': reviews.map((e) => e.toJson()).toList(),
     'todos': todos.map((e) => e.toJson()).toList(),
@@ -1354,6 +1404,20 @@ class AppState {
           reviewIntervals,
       maxPostponements: (j['maxPostponements'] as int?) ?? maxPostponements,
       missDelayDays: (j['missDelayDays'] as int?) ?? missDelayDays,
+      weeklyReviewWeekday:
+          (j['weeklyReviewWeekday'] as int?) ?? weeklyReviewWeekday,
+      dailyReviewMinute: (j['dailyReviewMinute'] as int?) ?? dailyReviewMinute,
+      weeklyReviewMinute:
+          (j['weeklyReviewMinute'] as int?) ?? weeklyReviewMinute,
+      periodicReviewSinceDay:
+          (j['periodicReviewSinceDay'] as int?) ?? periodicReviewSinceDay,
+      reviewMarks:
+          (j['reviewMarks'] as List<dynamic>?)
+              ?.map(
+                (e) => PeriodicReviewMark.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          reviewMarks,
       routines:
           (j['routines'] as List<dynamic>?)
               ?.map((e) => RoutineEntry.fromJson(e as Map<String, dynamic>))

@@ -336,10 +336,27 @@ enum ReminderBranch {
   final String label;
 }
 
+/// 복습 종류(issues_1208b AM2). 리마인더 복습 칸 안에서 나눠 보인다.
+enum ReviewKind {
+  interval('interval', '간격'),
+  daily('daily', '일일'),
+  weekly('weekly', '주간');
+
+  const ReviewKind(this.key, this.label);
+  final String key;
+  final String label;
+
+  static ReviewKind fromKey(String? k) =>
+      ReviewKind.values.firstWhere((e) => e.key == k, orElse: () => interval);
+}
+
 enum ReviewItemStatus {
   inProgress('ing', '진행 중'),
   succeeded('ok', '성공'),
-  expired('exp', '만료');
+  expired('exp', '만료'),
+
+  /// 주간 복습만: 그 주가 지나도록 다 하지 않음(미룰 수 없어서 남는 기록)
+  skipped('skip', '안 함');
 
   const ReviewItemStatus(this.key, this.label);
   final String key;

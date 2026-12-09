@@ -722,6 +722,82 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               missDelayDays: v,
                             ),
                           ),
+                          // 일일·주간 복습(issues_1208b AM2)
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  '주간 복습 요일',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Flexible(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: AppSelect<int>(
+                                    key: const ValueKey(
+                                      'settings_weekly_review_day',
+                                    ),
+                                    value: st.weeklyReviewWeekday,
+                                    items: [
+                                      for (var k = 0; k < 7; k++)
+                                        if ((st.weekStartDay + k) % 7
+                                            case final d)
+                                          (
+                                            d,
+                                            '${StudyDateUtils.weekdaysKo[d]}요일',
+                                          ),
+                                    ],
+                                    onChanged: (v) =>
+                                        notifier.updateReminderSettings(
+                                          weeklyReviewWeekday: v,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          for (final (label, key, minute, save)
+                              in <(String, String, int, void Function(int))>[
+                                (
+                                  '일일 복습 알림 시각',
+                                  'settings_daily_review_time',
+                                  st.dailyReviewMinute,
+                                  (m) => notifier.updateReminderSettings(
+                                    dailyReviewMinute: m,
+                                  ),
+                                ),
+                                (
+                                  '주간 복습 알림 시각',
+                                  'settings_weekly_review_time',
+                                  st.weeklyReviewMinute,
+                                  (m) => notifier.updateReminderSettings(
+                                    weeklyReviewMinute: m,
+                                  ),
+                                ),
+                              ])
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: dayStartWheelWidth,
+                                  height: dayStartWheelHeight,
+                                  child: AppTimeWheel(
+                                    key: ValueKey(key),
+                                    keyPrefix: key,
+                                    minuteOfDay: minute,
+                                    onChanged: save,
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ],

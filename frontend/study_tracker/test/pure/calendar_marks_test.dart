@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
+import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/calendar_marks.dart';
 
 int _d(String iso) => StudyDateUtils.dayIndexFromIso(iso);
@@ -212,7 +213,7 @@ void main() {
         },
       ],
     });
-    expect(out['schemaVersion'], 36);
+    expect(out['schemaVersion'], AppState.schemaVersion);
     final items = [
       for (final e in out['dateItems'] as List)
         DateItem.fromJson(Map<String, dynamic>.from(e as Map)),

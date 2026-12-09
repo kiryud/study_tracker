@@ -14,6 +14,7 @@ import '../../../models/plan_checks.dart';
 import '../../../models/red_days.dart';
 import '../../../models/calendar_marks.dart';
 import '../../../models/plan_progress.dart';
+import '../../../models/periodic_review.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/tracker_levels.dart';
 import '../../timer/service/timer_service.dart';
@@ -241,7 +242,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final loaded = saved is Map<String, dynamic>
         ? base.mergePersisted(saved)
         : base;
-    return loaded.copyWith(user: user);
+    return loaded.copyWith(user: user).withPeriodicReviewStart();
   }
 
   /// 프로필 바꾸기(로그인·로그아웃): 지금 프로필 DB에 저장 → 대상 DB 열기
@@ -279,11 +280,13 @@ class AppStateNotifier extends Notifier<AppState> {
     final db = ref.read(sqliteServiceProvider);
     await db.openForUser(isGuest: state.user.isGuest, uuid: state.user.uuid);
     await db.clearAppData();
-    state = AppState.initial().copyWith(
-      initialized: true,
-      user: state.user,
-      hasCompletedOnboarding: state.hasCompletedOnboarding,
-    );
+    state = AppState.initial()
+        .copyWith(
+          initialized: true,
+          user: state.user,
+          hasCompletedOnboarding: state.hasCompletedOnboarding,
+        )
+        .withPeriodicReviewStart();
     await _persist();
   }
 
@@ -577,6 +580,9 @@ class AppStateNotifier extends Notifier<AppState> {
 
   void setReminderBranch(ReminderBranch branch) =>
       state = state.copyWith(reminderBranch: branch);
+
+  void setReminderReviewKind(ReviewKind kind) =>
+      state = state.copyWith(reminderReviewKind: kind);
 
   /// 서랍 접기·펼치기. [compact]면 가로 폰 서랍(저장 안 함).
   void toggleRailCollapsed({bool compact = false}) {
@@ -2478,40 +2484,70 @@ class AppStateNotifier extends Notifier<AppState> {
     if (v == null) return '';
     // 놓친 것도 미룬 것과 똑같이 센다: 놓친 복습을 미루는 것은 그 놓침과
     // 같은 한 번이라 저장된 횟수에 1만 더한다(놓침 1 + 미루기 1이 아님).
-    final nextPost = v.postponements + 1;
+    final step = _postponeStep(v.postponements);
+    state = state.copyWith(
+      reviews: [
+        for (final x in state.reviews)
+          x.id == reviewId
+              ? x.copyWith(
+                  status: step.expired ? .expired : null,
+                  dueDay: step.dueDay,
+                  clearDueDay: step.expired,
+                  postponements: step.postponements,
+                )
+              : x,
+      ],
+    );
+    _persist();
+    return _postponeMessage(step);
+  }
 
-    if (nextPost > state.maxPostponements) {
-      state = state.copyWith(
-        reviews: state.reviews
-            .map(
-              (x) => x.id == reviewId
-                  ? x.copyWith(
-                      status: .expired,
-                      clearDueDay: true,
-                      postponements: nextPost,
-                    )
-                  : x,
-            )
-            .toList(),
-      );
-      _persist();
-      return '미루기 ${state.maxPostponements}번을 넘겨서 만료됐어요.';
-    } else {
-      state = state.copyWith(
-        reviews: state.reviews
-            .map(
-              (x) => x.id == reviewId
-                  ? x.copyWith(
-                      dueDay: state.todayIndex + state.missDelayDays,
-                      postponements: nextPost,
-                    )
-                  : x,
-            )
-            .toList(),
-      );
-      _persist();
-      return '${state.missDelayDays}일 뒤로 미뤘어요. (미룸 $nextPost/${state.maxPostponements})';
-    }
+  PostponeStep _postponeStep(int postponements) => postponeStep(
+    postponements: postponements,
+    today: state.todayIndex,
+    max: state.maxPostponements,
+    delay: state.missDelayDays,
+  );
+
+  String _postponeMessage(PostponeStep step) => postponeMessage(
+    step,
+    max: state.maxPostponements,
+    delay: state.missDelayDays,
+  );
+
+  /// 일일·주간 복습의 노드 하나 체크(issues_1208b AM2)
+  void toggleReviewNode(ReviewKind kind, int day, String nodeId, bool done) {
+    final m =
+        state.reviewMarkOf(kind, day) ??
+        PeriodicReviewMark(kind: kind, day: day);
+    _putReviewMark(
+      m.copyWith(
+        checked: done
+            ? {...m.checked, nodeId}
+            : ({...m.checked}..remove(nodeId)),
+      ),
+    );
+  }
+
+  /// 일일 복습 미루기(간격 복습과 같은 규칙). 주간 복습은 미룰 수 없다.
+  String postponeDailyReview(int day) {
+    final m =
+        state.reviewMarkOf(.daily, day) ??
+        PeriodicReviewMark(kind: .daily, day: day);
+    final step = _postponeStep(m.postponements);
+    _putReviewMark(m.copyWith(postponed: step));
+    return _postponeMessage(step);
+  }
+
+  void _putReviewMark(PeriodicReviewMark m) {
+    state = state.copyWith(
+      reviewMarks: [
+        for (final x in state.reviewMarks)
+          if (!x.isFor(m.kind, m.day)) x,
+        m,
+      ],
+    );
+    _persist();
   }
 
   void toggleTodo(String todoId, bool done) {
@@ -2638,7 +2674,11 @@ class AppStateNotifier extends Notifier<AppState> {
   /// (플래너 투두)을 [nodeId] 줄에 같이 만든다(issues_1208 U-1). 기한이 있으면
   /// 노드는 줄이 있는 노드여야 하고, 기한은 지금보다 뒤여야 한다.
   String addTodoEntry(String title, {String? nodeId, int? deadlineMs}) {
-    final item = TodoEntry(id: newId('td'), title: title.trim(), nodeId: nodeId);
+    final item = TodoEntry(
+      id: newId('td'),
+      title: title.trim(),
+      nodeId: nodeId,
+    );
     state = state.copyWith(todos: [...state.todos, item]);
     if (deadlineMs != null) {
       assert(nodeId != null && state.laneById(nodeId) != null, '줄 없는 노드');
@@ -2657,8 +2697,14 @@ class AppStateNotifier extends Notifier<AppState> {
     List<int>? intervals,
     int? maxPostponements,
     int? missDelayDays,
+    int? weeklyReviewWeekday,
+    int? dailyReviewMinute,
+    int? weeklyReviewMinute,
   }) {
     state = state.copyWith(
+      weeklyReviewWeekday: weeklyReviewWeekday,
+      dailyReviewMinute: dailyReviewMinute,
+      weeklyReviewMinute: weeklyReviewMinute,
       reviewIntervals: intervals,
       maxPostponements: maxPostponements?.clamp(
         AppState.maxPostponementsRange.min,

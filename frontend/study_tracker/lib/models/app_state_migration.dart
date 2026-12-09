@@ -50,6 +50,16 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 34) j = _v33ToV34(j);
   if (version < 35) j = _v34ToV35(j);
   if (version < 36) j = _v35ToV36(j);
+  if (version < 37) j = _v36ToV37(j);
+  return j;
+}
+
+/// 36 → 37: 일일·주간 복습(issues_1208b AM2). 새 칸만 늘고 옮길 값은 없다.
+/// 시작 날(periodicReviewSinceDay)은 비워 두어 처음 읽는 날로 정해진다
+/// (AppState.withPeriodicReviewStart): 그 앞 날·주는 놓친 것으로 세지 않는다.
+Map<String, dynamic> _v36ToV37(Map<String, dynamic> j) {
+  j.remove('periodicReviewSinceDay');
+  j['schemaVersion'] = 37;
   return j;
 }
 

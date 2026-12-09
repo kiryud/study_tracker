@@ -1699,8 +1699,7 @@ class RoutineEntry {
       for (final d in (j['doneDays'] as List<dynamic>? ?? const [])) d as int,
     },
     weekdays: {
-      for (final d in (j['weekdays'] as List<dynamic>? ?? const []))
-        d as int,
+      for (final d in (j['weekdays'] as List<dynamic>? ?? const [])) d as int,
     }.ifEmpty(everyDay),
     qtyUnit: j['qtyUnit'] as String?,
     qtyGoal: j['qtyGoal'] as int?,

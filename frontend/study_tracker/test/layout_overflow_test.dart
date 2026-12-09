@@ -153,6 +153,8 @@ const Map<String, String> screenMarkers = {
   '온보딩/첫 영역 하위 노드': '첫 영역 만들기',
   '온보딩/하위 노드 색 창': '닫기',
   '플래너/월 날짜 작은 창': '일 보기',
+  '리마인더/복습 일일': '일일 복습',
+  '리마인더/복습 주간': '주간 복습',
   '온보딩/측정 방식 시험': '측정 방식',
   '영역 관리/타이머 창': '휴식 시간',
   '분석/보기 만들기 시트': '보기 만들기',
@@ -508,6 +510,22 @@ final scenarios = <Scenario>[
   Scenario('플래너/기간 템플릿', _tab(.planner, (n) => n.setPlannerSubTab(.templates))),
   for (final b in ReminderBranch.values)
     Scenario('리마인더/${b.label}', _tab(.reminder, (n) => n.setReminderBranch(b))),
+  // issues_1208b AM2: 복습 칸 일일·주간(오늘 기록한 노드 목록과 체크)
+  for (final k in [ReviewKind.daily, ReviewKind.weekly])
+    Scenario('리마인더/복습 ${k.label}', (t, n) async {
+      final st = n.state;
+      for (final l in st.lanes.where((l) => st.isPickableNode(l.id)).take(3)) {
+        n.addPlannerRecordFromInput(
+          day: st.todayIndex,
+          laneId: l.id,
+          title: '기록',
+        );
+      }
+      n.updateReminderSettings(weeklyReviewWeekday: st.todayIndex % 7);
+      n.selectMainTab(.reminder);
+      n.setReminderBranch(.review);
+      n.setReminderReviewKind(k);
+    }),
   Scenario('분석/기본 보기', _tab(.analysis, (n) => n.setAnalysisSubTab(.views))),
   Scenario('분석/그래프 뷰', _tab(.analysis, (n) => n.setAnalysisSubTab(.graph))),
   Scenario('분석/회고', _tab(.analysis, (n) => n.setAnalysisSubTab(.retro))),

@@ -2,6 +2,7 @@
 // 리마인더·플래너 어디서 처리해도 똑같이 사라진다.
 import 'app_state.dart';
 import 'domain_models.dart';
+import 'periodic_review.dart';
 
 extension AppStateInbox on AppState {
   /// 처리할 것: 열린 확인 항목. 사유 필요 먼저, 그다음 확인 필요, 각각 날짜 순.
@@ -27,6 +28,13 @@ extension AppStateInbox on AppState {
             .toList()
           ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!)));
 
+  /// 일일·주간 복습(issues_1208b AM2): 놓친 일일 복습, 오늘 것은 정한 알림
+  /// 시각부터. 주간은 정한 요일의 알림 시각부터 그 주 끝까지. '복습 알림'을
+  /// 끄면 없음.
+  List<PeriodicReview> get inboxPeriodicReviews => !pushReviewEnabled
+      ? const []
+      : [...alarmedDailyReviews, ?alarmedWeeklyReview];
+
   /// 루틴: 오늘 해당하고 아직 안 한 것(수량 루틴은 목표에 닿으면 했음이 된다).
   /// '루틴 알림'을 끄면 없음.
   List<RoutineEntry> get inboxRoutines => !pushRoutineEnabled
@@ -37,7 +45,10 @@ extension AppStateInbox on AppState {
 
   /// 알림함 전체 개수(앱 바 배지)
   int get inboxCount =>
-      openChecksSorted.length + inboxReviews.length + inboxRoutines.length;
+      openChecksSorted.length +
+      inboxReviews.length +
+      inboxPeriodicReviews.length +
+      inboxRoutines.length;
 }
 
 /// 배지 숫자: 100 이상은 99+
