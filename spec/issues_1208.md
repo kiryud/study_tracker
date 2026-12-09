@@ -63,3 +63,21 @@
 - 뼈대 설계 (최신, 작업 트리) 234행: "타이머 화면에는 설명 문장(…)을 쓰지 않는다. 화면을 보고 알 수 있는 것이고, 설명은 ? 도움말에 둔다. (2026-12-01 추가)"
 - 뼈대 설계 (최신, 작업 트리) 665행: "설명 문구: 화면에 두지 않고 ? 도움말로 옮겼다."
 - BF와 겹치는 곳: 목록 3번 '누르면 분석으로'(dash_week_bottom)는 BF 지시에 같은 내용이 있어 BF 커밋에서 지운다. 목록 6번 '누르면 분석으로 이동'(지난 기간 통계)은 BF에 "이번 범위가 아니다(답 대기)"로 적혀 있어 두 지시가 다르다 → 지우지 않고 보고.
+
+### BG 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 지운 것 | 목록 1–2, 4–5, 7–55(아래 두 줄 빼고) 전부. 위젯은 그 글자를 그리는 Text와 그것만 감싼 AllowWrap·Container·바로 위 간격(SizedBox)까지 지움 |
+| 설명 부분만 지운 것 | 32 '기록 둘러보기 · 누르면 플래너의 그 날로' → '기록 둘러보기'. 39·40 '집중/휴식 시간 (기본값)' → '집중 시간'·'휴식 시간'. 41 '휴식 없이 한 바퀴 (집중 + 휴식)' → '휴식 없이 한 바퀴'. 24 '… ${f+b}분 (집중 + 휴식 합산)' → '휴식 없이 한 바퀴 시간: N분'. 51 '… · 눌러서 고치기' → '앱이 꺼져서 끝 시간이 비어 있어요' |
+| 값만 남긴 것 | 2 '눌러서 고르기 (N개)' → 'N개'(1 '한 번 더 누르면 등록'은 값이 없어 고른 동안 줄이 없음). 31 '목표 N단위. 목표에 닿으면 …' → '목표 N단위'. 21 '${날짜}에 한 일을 남겨요. …' → 날짜('12월 3일(목)')만. 47 '내 SQLite DB(guest.db)의 내용을 파일로 저장' → 'guest.db'(로그인 시 user_….db) |
+| 줄을 지운 것(값 없음) | 10·49·50 대상 칸 부제(대상 칸 부제를 `String?`로 바꿔 없으면 그리지 않음. 제목 위치는 그대로), 12 기록 줄 부제(제목도 노드도 없을 때 줄 없음, 시험 표시는 남김), 42 게스트 프로필 부제, 45 게스트 동기화 상자, 55 회고 생각 칸 힌트 |
+| 지우지 않은 것 | 3 '누르면 분석으로'(dash_week_bottom): BF 지시에 같은 삭제가 있어 BF 커밋에서 지움. 6 '누르면 분석으로 이동'(지난 기간 통계, dashboard_page.dart:888): BF에 "이번 범위가 아니다(답 대기)"로 적혀 있어 두 지시가 달라 그대로 둠 |
+| 테스트 | 문구를 찾던 테스트 2곳 고침: settings_behavior_test(‘집중 시간 (기본값)’ → ‘집중 시간’), layout_overflow_test 장면 '설정/분 휠 입력' 기준 글자. reminder_input_u_test의 '지금 등록하면 …' 문장은 AllowWrap 줄바꿈 단위 시험용 글자라 그대로 |
+| 검증 | flutter analyze 통과, flutter test 2564 통과(layout_overflow 320/600/840/1280·가로 폰·배율 1.3 포함) |
+| 스크린샷 | 전·후 26쌍(BG_before_* / BG_after_*): phone_dashboard_widgets, phone_dashboard_log_selected, phone_tracker_pomo_color_sheet, phone_tracker_exam_target, phone_tracker_log_list, phone_tracker_number_skin_sheet, phone_tracker_node_picker, phone_tracker_stop_result, phone_exam_template_input, phone_settings_app, phone_settings_planner_timer, phone_profile, phone_sync, phone_analysis_graph, phone_analysis_browse, phone_routine_input, phone_review_input, phone_routine_qty_sheet, phone_todo_deadline_sheet, phone_reason_input, phone_retro_input, phone_template_input, phone_templates_list, tablet_area_structure, tablet_node_timer_dialog, tablet_record_input |
+| 커밋 | 6c2eab7(근거 먼저), 0b03271 |
+| 보고: 어색해진 곳 | ① 대시보드 '옮길 측정 기록'에서 기록을 하나 고르면 아래 줄('한 번 더 누르면 등록')이 없어져 카드 아래가 빔(BG_after_phone_dashboard_log_selected). 고르기 전에는 'N개'. ② 기록 입력 화면 맨 위 안내 자리에 날짜 '12월 3일(목)'만 남음(BG_after_tablet_record_input). ③ 동기화 화면(게스트)은 '백업' 구역만 남아 위가 바로 시작(BG_after_phone_sync). 모두 고치지 않음 |
+| 보고: 목록에 없는 같은 종류 | `pages/planner/area_and_templates_views.dart:1227` '진도가 끝까지 갔어요. 끝났는지는 직접 정해요.'(완료 표시 줄 부제) / `pages/tracker/tracker_page.dart:2391` '시험 (공부 시간 아님)'의 '(공부 시간 아님)' / `pages/reminder/reminder_page.dart:439` '· 어제 놓침 → 미룬 것으로 셈', 같은 파일 :497 '놓침 → 미룬 것으로 셈' / `pages/auth/auth_pages.dart:432` '가입할 때 적은 이메일로 아이디와 비밀번호 재설정 링크를 보내요.'(계정 찾기 화면 상시 문장) / 입력 힌트 `pages/planner/area_and_templates_views.dart:1296` '공부법, 자주 틀리는 곳, 걸린 시간', `pages/tracker/tracker_page.dart:1114` '구간 N에 한 것'('예: …' 형식 아님). 지우지 않음 |
+| 목업과 다른 점 | 목업에 있던 설명 줄(대상 칸 '눌러서 대상 고르기 …', 설정 부제, 사유 입력 안내 상자 등)이 화면에서 빠짐 |
+| 문서와 다른 점 | 없음(뼈대 설계 "설명은 ? 도움말에 둔다"를 따름) |
+| 점검 | 통과(1 지운 자리에 새 글자·선·바탕 없음 / 2 남은 글자 한 줄 + 말줄임 그대로 / 3 해당 없음 / 4 값은 데이터에서 만든 것만 남김 / 5 overflow 테스트 통과 / 6 시트·창 버튼 고정 구조 그대로) |
