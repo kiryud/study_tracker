@@ -49,3 +49,20 @@
 - 뼈대 설계 (최신) 153행 "기본값은 명언이고, "공부해야 하는/노력해야 하는 이유를 적어주세요" 같은 안내를 넣는다." → AP·AX 지시로 바뀜(기본값 빈 값 + 힌트). 문서 수정은 BD.
 - 뼈대 설계 (최신) 87행 "목적: 왜 하는가. 대시보드 동기부여 띠에 적는 이유가 여기에 해당한다." (힌트 문장의 뜻과 맞음)
 - CLAUDE.md "문구 속 숫자·이름·날짜는 데이터에서 만든다. 예외: 입력칸의 '예: …' 힌트, 도움말 문장(help_texts.dart)." / "줄바꿈 허용: … 여러 줄 입력칸".
+
+### AX 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 힌트 문장 | help_texts.dart `motivationQuoteHint = '노력하기로 한 이유를 적어주세요'` 한 곳. 예시 힌트 목록(`motivationQuoteHints`) 삭제 |
+| 설정 입력칸 | 힌트 = 위 문장, `hintMaxLines: 1`(한 줄 + 말줄임). 입력은 지금처럼 최대 3줄(여러 줄 입력칸이라 AllowWrap 유지) |
+| 나에게 맞추기 8/8 | 1줄 입력칸에 같은 힌트. 2·3줄 입력칸은 힌트 없음(회색 한 줄 하나) |
+| 공자 문구 | lib·test·assets에서 '공자'·'천천히 가도' 0건(test/layout_overflow_test.dart longQuote 첫 문장을 바꿈) |
+| 기본값 | 그대로 빈 값(AP). 비면 대시보드 띠 없음 |
+| 힌트 색 | 테마 기본 힌트 색(다른 입력칸 힌트와 같은 회색). 따로 색을 박지 않음 |
+| 테스트 | test/motivation_hint_ax_test.dart(문장 하나·'예:' 없음, 320/600/840/1280에서 두 입력칸 힌트가 같은 한 줄), motivation_empty_ap_test 힌트 기대값 갱신 |
+| 검증 | flutter analyze 통과, flutter test 2413 통과, flutter build web 통과, chrome test/pure 191 통과 |
+| 스크린샷 | spec/shots/AX_phone_portrait_settings_quote_hint.png, AX_tablet_landscape_settings_quote_hint.png, AX_phone_portrait_onb8_quote_hint.png, AX_tablet_landscape_onb8_quote_hint.png |
+| 커밋 | cb3751e(근거 먼저), 50953d0 |
+| 목업과 다른 점 | 목업은 기본 문구가 명언(공자). 지시대로 빈 값 + 회색 힌트 한 줄 |
+| 문서와 다른 점 | 뼈대 153행 "기본값은 명언 …" → BD에서 고침 |
+| 점검 | 통과(1 새 요소 없음 / 2 힌트 한 줄 / 3 해당 없음 / 4 문장은 help_texts 한 곳 / 5 4폭 테스트·layout_overflow 1.3 통과 / 6 설정 저장 버튼 자리 그대로) |
