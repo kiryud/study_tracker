@@ -20,12 +20,9 @@ const Map<String, String> onboardingStepHelp = {
   'band': '대시보드 맨 위에 보일 문장을 최대 3줄까지 정합니다.',
 };
 
-/// 동기부여 문구 입력칸의 '예: …' 힌트(줄마다). 기본 문구는 비어 있고 이
-/// 힌트로만 보인다(issues_1208b AP).
-const List<String> motivationQuoteHints = [
-  '예: "천천히 가도 멈추지만 않으면 된다." — 공자',
-  '예: 왜 공부하는지 적어 보세요',
-];
+/// 동기부여 문구 입력칸의 회색 한 줄 힌트(설정·나에게 맞추기 8/8 공통).
+/// 기본 문구는 비어 있고 이 힌트로만 보인다(issues_1208b AP·AX).
+const String motivationQuoteHint = '노력하기로 한 이유를 적어주세요';
 
 /// 나에게 맞추기 첫 영역 단계의 하위 노드 설명(issues_1208 O-6)
 const String onboardingAreaKidsHelp =

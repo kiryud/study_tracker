@@ -44,7 +44,7 @@ void main() {
     await t.ensureVisible(field);
     await AppHarness.settle(t);
     expect(t.widget<TextField>(field).controller!.text, isEmpty);
-    expect(find.text(motivationQuoteHints.join('\n')), findsOneWidget);
+    expect(find.text(motivationQuoteHint), findsOneWidget);
     await h.dispose();
   });
 
@@ -60,9 +60,7 @@ void main() {
       await AppHarness.settle(t);
     }
     expect(now(), '공부하는 이유');
-    for (final hint in motivationQuoteHints) {
-      expect(find.text(hint), findsOneWidget);
-    }
+    expect(find.text(motivationQuoteHint), findsOneWidget);
     expect(find.byType(MotivationBand), findsNothing);
 
     final line0 = find.descendant(

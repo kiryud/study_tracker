@@ -275,21 +275,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 notifier.updateMotivationBand(visible: v),
                           ),
                           const SizedBox(height: 6),
-                          // 여러 줄 입력칸(힌트 두 줄 포함)은 줄바꿈 허용 구역
+                          // 여러 줄 입력칸은 줄바꿈 허용 구역(힌트는 한 줄)
                           AllowWrap(
                             child: TextField(
                               controller: _quoteCtrl,
                               minLines: 1,
                               maxLines: kMotivationMaxLines,
                               inputFormatters: const [MaxLinesInputFormatter()],
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                 labelText: '동기부여 문구',
-                                hintText: motivationQuoteHints.join('\n'),
-                                hintMaxLines: kMotivationMaxLines,
+                                hintText: motivationQuoteHint,
+                                hintMaxLines: 1,
                                 // 비어 있어도 힌트가 보이게 이름은 늘 위에
                                 floatingLabelBehavior:
                                     FloatingLabelBehavior.always,
-                                border: const OutlineInputBorder(),
+                                border: OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),
                             ),

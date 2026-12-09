@@ -608,7 +608,8 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                 style: motivationLineStyle(context, i),
                 decoration: InputDecoration(
                   labelText: '${i + 1}줄',
-                  hintText: motivationQuoteHints.elementAtOrNull(i),
+                  // 힌트는 첫 줄에 한 줄만(설정 입력칸과 같은 문장)
+                  hintText: i == 0 ? motivationQuoteHint : null,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   filled: true,
                   fillColor: context.colors.priC,

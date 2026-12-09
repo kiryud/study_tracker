@@ -315,7 +315,7 @@ Setup _templateDialog(String row) => (t, n) async {
 BuildContext _homeContext(WidgetTester t) => t.element(find.byType(HomePage));
 
 const longQuote =
-    '천천히 가도 멈추지만 않으면 된다. 오늘 한 시간이 내일의 나를 만든다.\n'
+    '멈추지 않고 이어 가면 된다. 오늘 한 시간이 내일의 나를 만든다.\n'
     '계획이 틀어져도 기록은 남는다. 이유가 있었다는 걸 확인하면 된다.\n'
     '숫자는 그대로 두고 옆에 사유를 단다. 앱은 판단하지 않는다.';
 
