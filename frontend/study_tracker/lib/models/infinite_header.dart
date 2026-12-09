@@ -107,9 +107,12 @@ class AreaHeader {
 class InfiniteHeader {
   const InfiniteHeader({required this.rows, required this.areas});
 
-  /// 머리줄 행 수(최소 2: 영역 행 + 줄 행)
+  /// 머리줄 행 수(최소 [minRows], 깊은 영역은 그 단계 수만큼)
   final int rows;
   final List<AreaHeader> areas;
+
+  /// 머리 최소 행 수(issues_1208b BC). 영역이 없거나 얕아도 3행이다.
+  static const minRows = 3;
 
   /// 노드를 접는 키(접힘 저장·머리 고르기에 같이 쓴다). 영역은 예전과 같은
   /// 'A:<영역 이름>'을 쓴다.
@@ -156,7 +159,7 @@ class InfiniteHeader {
       for (final r in roots)
         if (!(gone?.call(r) ?? false)) r,
     ];
-    var rows = 2;
+    var rows = minRows;
     for (final r in live) {
       final d = _depth(t, r, gone);
       if (d > rows) rows = d;

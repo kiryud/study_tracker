@@ -114,16 +114,17 @@ void main() {
     expect(a.colOfNode['A:운동'], 0);
   });
 
-  test('2행 머리줄에서도 하위 없는 영역은 한 칸', () {
+  // issues_1208b BC: 머리는 최소 3행(이전: 2행)
+  test('얕은 영역만 있어도 3행, 하위 없는 영역은 한 칸', () {
     final t2 = NodeTree([
       _n('A:x', null, 'x'),
       _n('k', 'A:x', 'k'),
       _n('A:y', null, 'y'),
     ]);
     final h = InfiniteHeader.build(t2, t2.roots, const {});
-    expect(h.rows, 2);
+    expect(h.rows, 3);
     final y = h.areas.last;
-    expect(y.boxes.single.rowSpan, 2);
+    expect(y.boxes.single.rowSpan, 3);
     expectNoBlank(h.areas.first);
     expectNoBlank(y);
   });
@@ -158,9 +159,9 @@ void main() {
     expect((lim.row, lim.rowSpan), (3, 2));
   });
 
-  test('노드가 없으면 빈 머리줄(오류 없음)', () {
+  test('노드가 없으면 빈 머리줄 3행(오류 없음)', () {
     final h = InfiniteHeader.build(NodeTree(const []), const [], const {});
-    expect(h.rows, 2);
+    expect(h.rows, 3);
     expect(h.areas, isEmpty);
   });
 }

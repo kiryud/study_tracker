@@ -421,7 +421,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                               st,
                               notifier,
                               calWidth,
-                              headerRows,
                               isWeekUnit,
                             ),
                             Expanded(
@@ -676,7 +675,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   /// 2줄 = 연 | 월 | 요일(요일 칸 병합) | 특이사항 아이콘(글자 없음),
   /// 3줄 = 빈칸 | 빈칸 | 요일 이름(접으면 시작·끝 요일) | 빈칸.
   /// 1줄은 맨 위, 3줄은 본문 바로 위에 붙고, 분류 머리가 3줄보다 높으면 2줄이
-  /// 남는 높이를 차지한다. 분류 머리가 2줄이면 2줄 자리가 없다. 주가 아닌
+  /// 남는 높이를 차지한다(분류 머리는 최소 3줄, issues_1208b BC). 주가 아닌
   /// 단위는 2줄에 그 단위의 열 이름을 두고 3줄은 빈칸.
   Widget _buildLeftCalendarHeader(
     BuildContext context,
@@ -684,7 +683,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     AppState st,
     AppStateNotifier notifier,
     double calWidth,
-    int headerRows,
     bool isWeekUnit,
   ) {
     // 모든 열 칸 수 단계(1 → 3 → 7 → 1). 모든 단위에서 쓴다.
@@ -842,17 +840,14 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           width: cellSize * dayCols,
           child: Column(
             children: [
-              if (headerRows >= 3) ...[
-                Expanded(
-                  child: cell(
-                    cellSize * dayCols,
-                    key: const ValueKey('inf_head_weekday'),
-                    child: label('요일'),
-                  ),
+              Expanded(
+                child: cell(
+                  cellSize * dayCols,
+                  key: const ValueKey('inf_head_weekday'),
+                  child: label('요일'),
                 ),
-                SizedBox(height: cellSize, child: weekdayNames),
-              ] else
-                Expanded(child: weekdayNames),
+              ),
+              SizedBox(height: cellSize, child: weekdayNames),
             ],
           ),
         ),

@@ -37,12 +37,18 @@ Size _boxOf(WidgetTester t, String name) {
 
 void main() {
   for (final deep in [false, true]) {
-    testWidgets('하위 없는 영역: 빈 줄 칸 없이 영역 칸 병합(${deep ? '3행 이상' : '2행'})', (
+    testWidgets('하위 없는 영역: 빈 줄 칸 없이 영역 칸 병합(${deep ? '4행 이상' : '3행'})', (
       t,
     ) async {
       final h = await _open(t);
-      if (!deep) {
-        // 보이는 노드를 모두 끄면 머리는 2행
+      if (deep) {
+        // 4단계 영역을 넣어 머리를 최소(3행)보다 높게
+        final r = h.n.addNode(name: '깊은영역');
+        final m = h.n.addNode(parentId: r, name: '가운데');
+        final k = h.n.addNode(parentId: m, name: '아래');
+        h.n.addNode(parentId: k, name: '대상');
+      } else {
+        // 보이는 노드를 모두 끄면 머리는 최소 3행(issues_1208b BC)
         for (final n in h.st.tree.nodes.where((n) => !n.isRoot)) {
           h.n.setNodeInHeader(n.id, false);
         }
@@ -50,7 +56,8 @@ void main() {
       final id = h.n.addNode(name: '혼자영역');
       await AppHarness.settle(t);
       final rows = _rows(h);
-      expect(rows >= 3, deep);
+      expect(rows > InfiniteHeader.minRows, deep);
+      if (!deep) expect(rows, InfiniteHeader.minRows);
       final size = _boxOf(t, '혼자영역');
       expect(size.height, closeTo(rows * _cell, 0.5));
       // 이 영역 열의 이름 없는 줄 칸(색 점)은 없다
