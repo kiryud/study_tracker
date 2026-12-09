@@ -2155,12 +2155,15 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  /// 좌측 상단 버튼: 모든 열의 칸 수를 다음 단계로(1 → 3 → 7 → 1, 모든 단위).
-  /// 열마다 따로 정한 값은 지운다.
+  /// 좌측 상단 버튼: 모든 계획 열의 칸 수를 다음 단계로(1 → 3 → 7 → 1, 모든
+  /// 단위). 열마다 따로 정한 칸 수와 가로 접힘(영역·가운데 단계·줄)을 모두
+  /// 지워 모든 계획 열이 같은 칸 수가 된다(issues_1208b BA-1, 가로 접힘
+  /// 초기화 버튼의 역할을 겸한다).
   void cycleAllLaneCells() {
     state = state.copyWith(
       infiniteLaneCells: _nextLaneStep(state.infiniteLaneCells),
       laneCells: const {},
+      collapsedColumns: const {},
     );
     _persist();
   }

@@ -228,20 +228,14 @@ class InfiniteHeader {
       // 접기 칸(이 노드 자기 계획, 숨긴 중간 노드의 계획도 여기)
       cols.add(HeaderCol(.fold, n.id));
       own(n, first);
-      if (collapsed[foldKey(n)] == true) {
+      final folded = collapsed[foldKey(n)] == true;
+      if (folded) {
+        // 접으면 하위 계획이 묶음 열 하나에 모인다. 묶음 열 위에 이름 없는
+        // 칸을 따로 만들지 않고, 이 노드의 이름 칸이 묶음 열까지 맨 아래
+        // 행으로 세로 병합된다(issues_1208b BA-4, AR 규칙). 접기 칸의 버튼은
+        // 그 병합 칸의 왼쪽 아래에 그대로 놓인다.
         cols.add(HeaderCol(.bundle, n.id));
         own(n, first + 1);
-        boxes.add(
-          HeaderBox(
-            kind: .line,
-            nodeId: n.id,
-            title: '',
-            row: row + 1,
-            rowSpan: rows - row - 1,
-            firstCol: first + 1,
-            lastCol: first + 1,
-          ),
-        );
       } else {
         for (final k in kids) {
           place(k, row + 1);
@@ -253,7 +247,7 @@ class InfiniteHeader {
           nodeId: n.id,
           title: n.isRoot ? n.name : n.headerName,
           row: row,
-          rowSpan: 1,
+          rowSpan: folded ? rows - row : 1,
           firstCol: first,
           lastCol: cols.length - 1,
         ),

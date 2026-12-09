@@ -403,42 +403,50 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
                 return Column(
                   children: [
-                    // 1) 상단 고정 헤더 행 (왼쪽 달력 머리 + 오른쪽 분류 머리)
+                    // 1) 상단 고정 헤더 행 (왼쪽 달력 머리 + 오른쪽 분류 머리).
+                    // 머리 버튼의 툴팁은 위로 띄운다: 아래로 뜨면 본문 첫 줄의
+                    // 노란 점을 덮고, 툴팁 상자가 누르기를 받아 가 점을 다시
+                    // 끌 수 없다(issues_1208b BA-2).
                     SizedBox(
                       height: headerHeight,
-                      child: Row(
-                        children: [
-                          _buildLeftCalendarHeader(
-                            context,
-                            c,
-                            st,
-                            notifier,
-                            calWidth,
-                            headerRows,
-                            isWeekUnit,
-                          ),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              controller: _hHeaderCtrl,
-                              scrollDirection: Axis.horizontal,
-                              child: SizedBox(
-                                width: totalLaneWidth,
-                                height: headerHeight,
-                                child: CoachTarget(
-                                  id: 'inf_header',
-                                  child: _buildClassificationHeader(
-                                    c,
-                                    st,
-                                    notifier,
-                                    layout,
-                                    headerRows,
-                                    totalLaneWidth,
+                      child: TooltipTheme(
+                        data: TooltipTheme.of(
+                          context,
+                        ).copyWith(preferBelow: false),
+                        child: Row(
+                          children: [
+                            _buildLeftCalendarHeader(
+                              context,
+                              c,
+                              st,
+                              notifier,
+                              calWidth,
+                              headerRows,
+                              isWeekUnit,
+                            ),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                controller: _hHeaderCtrl,
+                                scrollDirection: Axis.horizontal,
+                                child: SizedBox(
+                                  width: totalLaneWidth,
+                                  height: headerHeight,
+                                  child: CoachTarget(
+                                    id: 'inf_header',
+                                    child: _buildClassificationHeader(
+                                      c,
+                                      st,
+                                      notifier,
+                                      layout,
+                                      headerRows,
+                                      totalLaneWidth,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
 
@@ -590,9 +598,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   ) {
     final line = _anchorLine(st);
     const half = anchorDotHit / 2;
+    // 왼쪽 고정 영역(달력 + 특이사항 열, 폭 calWidth)의 가장 오른쪽 세로선은
+    // 특이사항 칸 안쪽 오른쪽 끝 1px([calWidth − 1, calWidth])이다. 점 중심을
+    // 그 선 가운데에 둔다(issues_1208b BA-3).
+    const gridLine = 1.0;
     return Positioned(
       key: anchorDotKey,
-      left: calWidth - half,
+      left: calWidth - gridLine / 2 - half,
       top: headerHeight + line * cellSize - half,
       width: anchorDotHit,
       height: anchorDotHit,
@@ -960,110 +972,119 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                             border: Border.all(color: c.sel, width: 2),
                           )
                         : null,
-                    child: Row(
-                      mainAxisAlignment: box.width <= cellSize
-                          ? MainAxisAlignment.center
-                          : MainAxisAlignment.start,
-                      children: [
-                        if (box.areaDotColor != null)
-                          GestureDetector(
-                            onTap: () =>
-                                notifier.cycleAreaColumnWidth(box.title),
-                            child: Container(
-                              width: 18,
-                              height: 18,
-                              alignment: Alignment.center,
+                    alignment: box.nameOnTop ? Alignment.topLeft : null,
+                    child: SizedBox(
+                      height: box.nameOnTop ? cellSize - 1 : null,
+                      child: Row(
+                        mainAxisAlignment: box.width <= cellSize
+                            ? MainAxisAlignment.center
+                            : MainAxisAlignment.start,
+                        children: [
+                          if (box.areaDotColor != null)
+                            GestureDetector(
+                              onTap: () =>
+                                  notifier.cycleAreaColumnWidth(box.title),
                               child: Container(
-                                width: 9,
-                                height: 9,
-                                decoration: BoxDecoration(
-                                  color: box.areaDotColor,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: c.sel.withValues(alpha: 0.6),
-                                      spreadRadius: 2.5,
-                                    ),
-                                  ],
+                                width: 18,
+                                height: 18,
+                                alignment: Alignment.center,
+                                child: Container(
+                                  width: 9,
+                                  height: 9,
+                                  decoration: BoxDecoration(
+                                    color: box.areaDotColor,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: c.sel.withValues(alpha: 0.6),
+                                        spreadRadius: 2.5,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          )
-                        else if (leafDot)
-                          GestureDetector(
-                            key: ValueKey('inf_leaf_dot_${box.laneId}'),
-                            onTap:
-                                (st.selectedHeaderKey == box.key &&
-                                    box.laneId != null)
-                                ? () => notifier.cycleLaneCells(box.laneId!)
-                                : null,
-                            child: Container(
-                              width: 16,
-                              height: 16,
-                              alignment: Alignment.center,
+                            )
+                          else if (leafDot)
+                            GestureDetector(
+                              key: ValueKey('inf_leaf_dot_${box.laneId}'),
+                              onTap:
+                                  (st.selectedHeaderKey == box.key &&
+                                      box.laneId != null)
+                                  ? () => notifier.cycleLaneCells(box.laneId!)
+                                  : null,
                               child: Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: box.leafColor,
-                                  shape: BoxShape.circle,
-                                  boxShadow: st.selectedHeaderKey == box.key
-                                      ? [
-                                          BoxShadow(
-                                            color: c.sel.withValues(
-                                              alpha: 0.65,
+                                width: 16,
+                                height: 16,
+                                alignment: Alignment.center,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: box.leafColor,
+                                    shape: BoxShape.circle,
+                                    boxShadow: st.selectedHeaderKey == box.key
+                                        ? [
+                                            BoxShadow(
+                                              color: c.sel.withValues(
+                                                alpha: 0.65,
+                                              ),
+                                              spreadRadius: 2.5,
                                             ),
-                                            spreadRadius: 2.5,
-                                          ),
-                                        ]
-                                      : null,
+                                          ]
+                                        : null,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        // 1칸 폭에서는 점과 이름 중 하나만(점이 보이면 이름 숨김)
-                        if (box.title.isNotEmpty &&
-                            !(box.areaDotColor != null &&
-                                box.width <= cellSize) &&
-                            !(leafDot && box.width <= cellSize))
-                          Flexible(
-                            child: Builder(
-                              builder: (context) {
-                                // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
-                                // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
-                                final narrow = box.width <= cellSize;
-                                final hasDot =
-                                    box.areaDotColor != null ||
-                                    (box.leafColor != null && !narrow);
-                                final avail =
-                                    box.width -
-                                    (narrow ? 6 : 16) -
-                                    (hasDot ? 14 : 0);
-                                final style = TextStyle(
-                                  fontSize: box.isArea ? 12.5 : 12,
-                                  fontWeight: box.isArea
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: box.isLeaf || box.isArea
-                                      ? c.ink
-                                      : c.mute,
-                                );
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                    left: narrow ? 0 : 3,
-                                  ),
-                                  child: Text(
-                                    fitLabel(context, box.title, avail, style),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.clip,
-                                    style: style,
-                                  ),
-                                );
-                              },
+                          // 1칸 폭에서는 점과 이름 중 하나만(점이 보이면 이름 숨김)
+                          if (box.title.isNotEmpty &&
+                              !(box.areaDotColor != null &&
+                                  box.width <= cellSize) &&
+                              !(leafDot && box.width <= cellSize))
+                            Flexible(
+                              child: Builder(
+                                builder: (context) {
+                                  // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
+                                  // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
+                                  final narrow = box.width <= cellSize;
+                                  final hasDot =
+                                      box.areaDotColor != null ||
+                                      (box.leafColor != null && !narrow);
+                                  final avail =
+                                      box.width -
+                                      (narrow ? 6 : 16) -
+                                      (hasDot ? 14 : 0);
+                                  final style = TextStyle(
+                                    fontSize: box.isArea ? 12.5 : 12,
+                                    fontWeight: box.isArea
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: box.isLeaf || box.isArea
+                                        ? c.ink
+                                        : c.mute,
+                                  );
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                      left: narrow ? 0 : 3,
+                                    ),
+                                    child: Text(
+                                      fitLabel(
+                                        context,
+                                        box.title,
+                                        avail,
+                                        style,
+                                      ),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.clip,
+                                      style: style,
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -2508,6 +2529,7 @@ class _HeaderBoxSpec {
     this.areaDotColor,
     this.leafColor,
     this.laneId,
+    this.nameOnTop = false,
   });
 
   final String key;
@@ -2530,6 +2552,10 @@ class _HeaderBoxSpec {
 
   /// 칸 수(1·3·7)를 바꾸는 열의 id(줄·묶음 열)
   final String? laneId;
+
+  /// 접힌 노드의 이름 칸: 묶음 열까지 맨 아래 행으로 병합되고 왼쪽 아래에
+  /// 접기 버튼이 놓이므로 이름은 첫 행에 쓴다(issues_1208b BA-4)
+  final bool nameOnTop;
 }
 
 class _InfiniteGridLayout {
@@ -2684,6 +2710,10 @@ class _InfiniteGridLayout {
     return j >= box.firstCol && j <= box.lastCol;
   }
 
+  /// 이름 칸 [b]가 접혀 아래로 병합된 칸인가(첫 열이 접기 칸이고 여러 행)
+  static bool _foldedName(AreaHeader area, HeaderBox b) =>
+      b.rowSpan > 1 && area.cols[b.firstCol].kind == .fold;
+
   List<_HeaderBoxSpec> buildHeaderBoxes(AppState st, double cellSize) {
     final out = <_HeaderBoxSpec>[];
     for (final g in groups) {
@@ -2706,6 +2736,7 @@ class _InfiniteGridLayout {
                 isArea: true,
                 selectable: true,
                 areaDotColor: g.color,
+                nameOnTop: _foldedName(g.header, b),
               ),
             );
           case .mid:
@@ -2720,6 +2751,7 @@ class _InfiniteGridLayout {
                 rowSpan: b.rowSpan,
                 title: b.title,
                 selectable: true,
+                nameOnTop: _foldedName(g.header, b),
               ),
             );
           case .fold:
