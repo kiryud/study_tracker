@@ -94,12 +94,14 @@ void main() {
     await _tap(t, 'dday_add');
     await _name(t, 'dday_name', '시험');
     final save = find.byKey(const ValueKey('dday_save'));
-    expect(t.widget<FilledButton>(save).onPressed, isNull);
-    await _name(t, 'dday_step', '7');
+    // D-day 창에는 간격 칸이 없다(간격은 날짜 항목의 n일마다 반복)
+    expect(find.byKey(const ValueKey('dday_step')), findsNothing);
+    expect(find.textContaining('간격'), findsNothing);
     await t.tap(save);
     await AppHarness.settle(t);
     final d = h.st.ddays.single;
-    expect((d.baseDay, d.step, d.count), (today, 7, DDayCount.before));
+    expect((d.baseDay, d.count), (today, DDayCount.before));
+    expect(h.st.marksOn(today - 3), ['D-3 시험'], reason: '날마다 센다');
     expect(h.st.marksOn(today - 7), ['D-7 시험']);
     expect(h.st.marksOn(today + 7), isEmpty);
     await _tap(t, 'dday_row_${d.id}');
@@ -116,6 +118,47 @@ void main() {
     await AppHarness.settle(t);
     expect(h.st.marksOn(today - 7), ['D-7 시험']);
     expect(h.st.marksOn(today + 7), ['D+7 시험']);
+    await h.dispose();
+  });
+
+  testWidgets('날짜 항목 n일마다: 기준일부터 간격(일)마다, 숫자만 받는다', (t) async {
+    final h = await _open(t);
+    final today = h.st.todayIndex;
+    await _tap(t, 'item_add');
+    await _name(t, 'item_name', '만난 날');
+    await t.tap(find.byKey(const ValueKey('item_repeat')));
+    await AppHarness.settle(t);
+    await t.tap(find.text('n일마다').last);
+    await AppHarness.settle(t);
+    final save = find.byKey(const ValueKey('item_save'));
+    // 간격을 적기 전에는 저장할 수 없다
+    expect(t.widget<FilledButton>(save).onPressed, isNull);
+    expect(find.byKey(const ValueKey('item_base')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_day')), findsNothing);
+    // 숫자가 아닌 글자는 들어가지 않는다
+    await _name(t, 'item_step_days', 'ㅇ');
+    expect(
+      t
+          .widget<TextField>(find.byKey(const ValueKey('item_step_days')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    await _name(t, 'item_step_days', '100');
+    await t.tap(save);
+    await AppHarness.settle(t);
+    final e = h.st.dateItems.single;
+    expect(e.when, EveryNDays(baseDay: today, stepDays: 100));
+    expect(h.st.dateItemsOn(today), [e]);
+    expect(h.st.dateItemsOn(today + 100), [e]);
+    expect(h.st.dateItemsOn(today + 200), [e]);
+    expect(h.st.dateItemsOn(today + 99), isEmpty);
+    expect(h.st.dateItemsOn(today - 100), isEmpty, reason: '기준일 전에는 없다');
+    // 다시 열면 같은 값이 보인다
+    await _tap(t, 'item_row_${e.id}');
+    expect(find.text('n일마다'), findsOneWidget);
+    expect(find.text('100'), findsOneWidget);
+    expect(t.takeException(), isNull);
     await h.dispose();
   });
 

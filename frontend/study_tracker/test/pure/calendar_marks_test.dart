@@ -105,25 +105,22 @@ void main() {
 
   group('D-day', () {
     final base = _d('2027-11-18');
-    DDay dd(DDayCount c) =>
-        DDay(id: 'd', name: '수능', baseDay: base, step: 50, count: c);
+    DDay dd(DDayCount c) => DDay(id: 'd', name: '수능', baseDay: base, count: c);
 
-    test('남은 날: 기준일 D-day, 전 D-n·D-2n, 후는 없음', () {
+    test('남은 날: 기준일 D-day, 전에는 날마다 D-n, 후는 없음', () {
       final d = dd(DDayCount.before);
       expect(d.countOn(base), 'D-day');
-      expect(d.countOn(base - 50), 'D-50');
-      expect(d.countOn(base - 100), 'D-100');
-      expect(d.countOn(base - 49), isNull);
+      expect(d.countOn(base - 1), 'D-1');
+      expect(d.countOn(base - 49), 'D-49');
       expect(d.countOn(base + 50), isNull);
     });
 
     test('지난 날: 후 D+n만', () {
       final d = dd(DDayCount.after);
       expect(d.countOn(base), 'D-day');
-      expect(d.countOn(base + 50), 'D+50');
+      expect(d.countOn(base + 1), 'D+1');
       expect(d.countOn(base + 100), 'D+100');
       expect(d.countOn(base - 50), isNull);
-      expect(d.countOn(base + 1), isNull);
     });
 
     test('둘 다', () {
@@ -131,7 +128,53 @@ void main() {
       expect(d.countOn(base - 50), 'D-50');
       expect(d.countOn(base + 50), 'D+50');
       expect(DDay.fromJson(d.toJson()), d);
+      expect(d.toJson().containsKey('step'), isFalse);
     });
+  });
+
+  group('날짜 항목 n일마다', () {
+    final base = _d('2026-12-01');
+    DateItem item(int span) => DateItem(
+      id: 'e',
+      name: '만난 날',
+      colorHex: '#2F63D8',
+      when: EveryNDays(baseDay: base, stepDays: 100, spanDays: span),
+    );
+
+    test('기준일, 기준일 + n, + 2n …에만 들고 기준일 전에는 없다', () {
+      final e = item(1);
+      for (final k in [0, 100, 200, 1000]) {
+        expect(e.occursOn(base + k), isTrue, reason: '$k');
+      }
+      for (final k in [1, 99, 101, -100, -1]) {
+        expect(e.occursOn(base + k), isFalse, reason: '$k');
+      }
+    });
+
+    test('길이 2일이면 드는 날과 그다음 날', () {
+      final e = item(2);
+      expect(e.occursOn(base + 100), isTrue);
+      expect(e.occursOn(base + 101), isTrue);
+      expect(e.occursOn(base + 102), isFalse);
+      expect(e.occursOn(base - 1), isFalse);
+    });
+
+    test('저장했다 읽어도 같다', () {
+      expect(DateItem.fromJson(item(3).toJson()), item(3));
+    });
+  });
+
+  test('37 → 38: D-day의 간격(step)을 뺀다', () {
+    final out = migrateAppStateJson({
+      'schemaVersion': 37,
+      'ddays': [
+        {'id': 'd', 'name': '수능', 'baseDay': 700, 'step': 7, 'count': 'before'},
+      ],
+    });
+    expect(out['schemaVersion'], AppState.schemaVersion);
+    expect(out['ddays'], [
+      {'id': 'd', 'name': '수능', 'baseDay': 700, 'count': 'before'},
+    ]);
   });
 
   test('v25 → 지금은 빈 목록', () {

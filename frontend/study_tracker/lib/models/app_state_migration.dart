@@ -51,6 +51,18 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 35) j = _v34ToV35(j);
   if (version < 36) j = _v35ToV36(j);
   if (version < 37) j = _v36ToV37(j);
+  if (version < 38) j = _v37ToV38(j);
+  return j;
+}
+
+/// 37 → 38: D-day에서 표시 간격(step)을 뺀다. 간격은 D-day가 아니라 날짜
+/// 항목의 'n일마다' 반복이 갖는다(2026-12-09 사용자 결정).
+Map<String, dynamic> _v37ToV38(Map<String, dynamic> j) {
+  j['ddays'] = [
+    for (final d in (j['ddays'] as List?) ?? const [])
+      Map<String, dynamic>.from(d as Map)..remove('step'),
+  ];
+  j['schemaVersion'] = 38;
   return j;
 }
 

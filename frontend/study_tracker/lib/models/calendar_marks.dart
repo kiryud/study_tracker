@@ -115,8 +115,8 @@ class RepeatRule {
   );
 }
 
-/// 날짜 항목이 드는 때. 반복 안 함(하루·기간, 또는 시각 있는 일시 범위)
-/// 또는 반복(규칙 + 길이).
+/// 날짜 항목이 드는 때. 반복 안 함(하루·기간), 달로 정하는 반복(규칙 + 길이),
+/// 기준일부터 n일마다 반복.
 sealed class DateItemWhen {
   const DateItemWhen();
 
@@ -127,6 +127,11 @@ sealed class DateItemWhen {
     'repeat' => Repeating(
       RepeatRule.fromJson(Map<String, dynamic>.from(j['rule'] as Map)),
       (j['spanDays'] as int?) ?? 1,
+    ),
+    'everyDays' => EveryNDays(
+      baseDay: j['baseDay'] as int,
+      stepDays: j['stepDays'] as int,
+      spanDays: (j['spanDays'] as int?) ?? 1,
     ),
     final k => throw FormatException('날짜 항목 때 종류: $k'),
   };
@@ -178,6 +183,43 @@ final class Repeating extends DateItemWhen {
   int get hashCode => Object.hash(rule, spanDays);
 }
 
+/// 기준일부터 n일마다 반복(기념일의 '특정 일 기준 간격'): [baseDay],
+/// [baseDay] + [stepDays], [baseDay] + 2·[stepDays] …에 들고 그날부터
+/// [spanDays]일(1이면 하루). 기준일 전에는 들지 않는다.
+final class EveryNDays extends DateItemWhen {
+  const EveryNDays({
+    required this.baseDay,
+    required this.stepDays,
+    this.spanDays = 1,
+  }) : assert(stepDays >= 1, '간격은 하루 이상'),
+       assert(spanDays >= 1, '길이는 하루 이상');
+
+  final int baseDay;
+  final int stepDays;
+  final int spanDays;
+
+  /// 하루 [day]가 드는 날(시작일)인가
+  bool startsOn(int day) => day >= baseDay && (day - baseDay) % stepDays == 0;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'kind': 'everyDays',
+    'baseDay': baseDay,
+    'stepDays': stepDays,
+    'spanDays': spanDays,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is EveryNDays &&
+      other.baseDay == baseDay &&
+      other.stepDays == stepDays &&
+      other.spanDays == spanDays;
+
+  @override
+  int get hashCode => Object.hash(baseDay, stepDays, spanDays);
+}
+
 /// 날짜 항목 하나(기념일·이벤트·일정을 종류로 나누지 않음)
 class DateItem {
   DateItem({
@@ -201,6 +243,9 @@ class DateItem {
     Repeating(:final rule, :final spanDays) => [
       for (var k = 0; k < spanDays; k++) day - k,
     ].any(rule.occursOn),
+    EveryNDays(:final spanDays, :final startsOn) => [
+      for (var k = 0; k < spanDays; k++) day - k,
+    ].any(startsOn),
   };
 
   DateItem copyWith({String? name, String? colorHex, DateItemWhen? when}) =>
@@ -258,16 +303,14 @@ enum DDayCount {
       values.firstWhere((v) => v.key == k, orElse: () => both);
 }
 
-/// D-day 하나. 기준일 [count] 방향으로 [step]일마다 표시한다.
+/// D-day 하나. 기준일에서 [count] 방향으로 날을 센다.
 class DDay {
   DDay({
     required this.id,
     required this.name,
     required this.baseDay,
-    required this.step,
     this.count = DDayCount.both,
-  }) : assert(name.trim().isNotEmpty),
-       assert(step >= 1);
+  }) : assert(name.trim().isNotEmpty);
 
   final String id;
   final String name;
@@ -275,17 +318,13 @@ class DDay {
   /// 기준 날짜(하루 번호)
   final int baseDay;
 
-  /// 표시 간격 n(일): 전에는 D-n, D-2n …, 후에는 D+n, D+2n …
-  final int step;
-
   /// 세는 방향
   final DDayCount count;
 
-  /// 하루 [dayIndex]의 표시 글자(기준일은 'D-day'). 표시할 날이 아니면 null.
+  /// 하루 [dayIndex]의 표시 글자(기준일은 'D-day'). 세지 않는 방향이면 null.
   String? countOn(int dayIndex) {
     final diff = dayIndex - baseDay;
     if (diff == 0) return 'D-day';
-    if (diff % step != 0) return null;
     if (diff < 0) return count.showsBefore ? 'D-${-diff}' : null;
     return count.showsAfter ? 'D+$diff' : null;
   }
@@ -294,7 +333,6 @@ class DDay {
     'id': id,
     'name': name,
     'baseDay': baseDay,
-    'step': step,
     'count': count.key,
   };
 
@@ -302,7 +340,6 @@ class DDay {
     id: j['id'] as String,
     name: j['name'] as String,
     baseDay: j['baseDay'] as int,
-    step: j['step'] as int,
     count: DDayCount.fromKey(j['count'] as String?),
   );
 
@@ -312,11 +349,10 @@ class DDay {
       other.id == id &&
       other.name == name &&
       other.baseDay == baseDay &&
-      other.step == step &&
       other.count == count;
 
   @override
-  int get hashCode => Object.hash(id, name, baseDay, step, count);
+  int get hashCode => Object.hash(id, name, baseDay, count);
 }
 
 bool _listEq(List<int> a, List<int> b) {

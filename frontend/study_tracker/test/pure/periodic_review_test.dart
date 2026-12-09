@@ -12,7 +12,7 @@ void main() {
       'maxPostponements': 2,
       'reviews': <Object>[],
     });
-    expect(out['schemaVersion'], 37);
+    expect(out['schemaVersion'], AppState.schemaVersion);
     expect(out.containsKey('periodicReviewSinceDay'), isFalse);
 
     final st = AppState.initial().mergePersisted(out);

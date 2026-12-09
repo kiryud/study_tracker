@@ -48,6 +48,10 @@ String dateItemWhenText(DateItem e) => switch (e.when) {
     spanDays == 1
         ? repeatRuleText(rule)
         : '${repeatRuleText(rule)}부터 $spanDays일',
+  EveryNDays(:final baseDay, :final stepDays, :final spanDays) =>
+    spanDays == 1
+        ? '${_dayText(baseDay)}부터 $stepDays일마다'
+        : '${_dayText(baseDay)}부터 $stepDays일마다 $spanDays일',
 };
 
 /// D-day 방향 칸 글자
@@ -57,10 +61,10 @@ const _ddayCountChoices = [
   (DDayCount.both, '둘 다'),
 ];
 
-/// D-day 기준일·방향·간격을 한 줄 글로
+/// D-day 기준일·방향을 한 줄 글로
 String ddayRuleText(DDay d) {
   final dir = _ddayCountChoices.firstWhere((x) => x.$1 == d.count).$2;
-  return '${StudyDateUtils.isoFromDayIndex(d.baseDay)} · $dir · ${d.step}일마다';
+  return '${StudyDateUtils.isoFromDayIndex(d.baseDay)} · $dir';
 }
 
 /// 템플릿 탭의 목록 한 줄: [색 점] 이름(왼쪽) + 규칙(오른쪽 흐리게), 누르면 고치기
@@ -259,9 +263,6 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
   late final _name = AppTextEditingController(
     text: widget.existing?.name ?? '',
   );
-  late final _step = AppTextEditingController(
-    text: widget.existing?.step.toString() ?? '',
-  );
   late int _base =
       widget.existing?.baseDay ?? ref.read(appStateProvider).todayIndex;
   late DDayCount _count = widget.existing?.count ?? DDayCount.before;
@@ -269,7 +270,6 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
   @override
   void dispose() {
     _name.dispose();
-    _step.dispose();
     super.dispose();
   }
 
@@ -282,8 +282,7 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
   Widget build(BuildContext context) {
     final existing = widget.existing;
     final notifier = ref.read(appStateProvider.notifier);
-    final n = int.tryParse(_step.text.trim());
-    final valid = _name.text.trim().isNotEmpty && n != null && n >= 1;
+    final valid = _name.text.trim().isNotEmpty;
     return AlertDialog(
       key: const ValueKey('dday_dialog'),
       title: Text(
@@ -330,18 +329,6 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
                 onTap: (v) => setState(() => _count = v),
               ),
             ),
-            _field(
-              '간격(일)',
-              TextField(
-                key: const ValueKey('dday_step'),
-                controller: _step,
-                maxLines: 1,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(hintText: '예: 100'),
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
           ],
         ),
       ),
@@ -364,7 +351,6 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
                       id: existing?.id ?? newId('dd'),
                       name: _name.text.trim(),
                       baseDay: _base,
-                      step: n,
                       count: _count,
                     ),
                   );
@@ -397,6 +383,32 @@ class _DateItemDialog extends ConsumerStatefulWidget {
   ConsumerState<_DateItemDialog> createState() => _DateItemDialogState();
 }
 
+/// 날짜 항목 창의 반복 칸
+enum _RepeatChoice {
+  none('안 함', null),
+  yearly('매년', RepeatMonths.yearly),
+  monthly('매월', RepeatMonths.monthly),
+  months('고른 달', RepeatMonths.months),
+  everyNMonths('n개월마다', RepeatMonths.everyN),
+
+  /// 기준일부터 n일마다(100일, 200일 … 같은 기념일)
+  everyNDays('n일마다', null);
+
+  const _RepeatChoice(this.label, this.monthRule);
+  final String label;
+
+  /// 달로 정하는 반복이면 그 규칙 종류
+  final RepeatMonths? monthRule;
+
+  static _RepeatChoice of(DateItemWhen? when) => switch (when) {
+    null || OnceDays() => none,
+    EveryNDays() => everyNDays,
+    Repeating(:final rule) => values.firstWhere(
+      (v) => v.monthRule == rule.repeat,
+    ),
+  };
+}
+
 class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
   static const _monthsAll = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -414,8 +426,18 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
     _ => null,
   };
 
-  /// 반복(null = 안 함)
-  late RepeatMonths? _repeat = _rule0?.repeat;
+  late final EveryNDays? _days0 = switch (widget.existing?.when) {
+    final EveryNDays w => w,
+    _ => null,
+  };
+
+  late _RepeatChoice _repeat = _RepeatChoice.of(widget.existing?.when);
+
+  /// n일마다: 기준일과 간격(일)
+  late int _baseDay = _days0?.baseDay ?? _todayIdx;
+  late final _stepDays = AppTextEditingController(
+    text: _days0?.stepDays.toString() ?? '',
+  );
 
   /// 고른 달들(고른 달 반복). 처음엔 저장값, 없으면 이번 달.
   late final Set<int> _months = {
@@ -428,7 +450,7 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
   late bool _fromEnd = _rule0?.fromEnd ?? false;
   late int _day = _rule0?.day ?? _today.day;
   late int _span = switch (widget.existing?.when) {
-    Repeating(:final spanDays) => spanDays,
+    Repeating(:final spanDays) || EveryNDays(:final spanDays) => spanDays,
     _ => 1,
   };
 
@@ -445,6 +467,7 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _stepDays.dispose();
     super.dispose();
   }
 
@@ -454,33 +477,38 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
       if (e.id != widget.existing?.id) e.colorHex,
   ]);
 
+  /// 지금 입력으로 만든 때. 아직 모자라면(간격을 안 적음) null.
   DateItemWhen? get _when {
-    final r = _repeat;
-    if (r != null) {
-      return Repeating(
-        RepeatRule(
-          repeat: r,
-          monthList: switch (r) {
-            .yearly => [_yearMonth],
-            .months => (_months.toList()..sort()),
-            .monthly || .everyN => const <int>[],
-          },
-          // n개월마다만 쓰는 값은 다른 반복에서 기본값으로(같은 규칙은 같은 값)
-          step: r == RepeatMonths.everyN ? _step : 1,
-          startMonth: r == RepeatMonths.everyN ? _startMonth : 1,
-          day: _day,
-          fromEnd: _fromEnd,
-        ),
-        _span,
-      );
+    switch (_repeat) {
+      case .none:
+        return OnceDays(_startDay, _endDay);
+      case .everyNDays:
+        final n = int.tryParse(_stepDays.text.trim());
+        if (n == null || n < 1) return null;
+        return EveryNDays(baseDay: _baseDay, stepDays: n, spanDays: _span);
+      case .yearly || .monthly || .months || .everyNMonths:
+        final r = _repeat.monthRule!;
+        if (r == RepeatMonths.months && _months.isEmpty) return null;
+        return Repeating(
+          RepeatRule(
+            repeat: r,
+            monthList: switch (r) {
+              .yearly => [_yearMonth],
+              .months => (_months.toList()..sort()),
+              .monthly || .everyN => const <int>[],
+            },
+            // n개월마다만 쓰는 값은 다른 반복에서 기본값으로(같은 규칙은 같은 값)
+            step: r == RepeatMonths.everyN ? _step : 1,
+            startMonth: r == RepeatMonths.everyN ? _startMonth : 1,
+            day: _day,
+            fromEnd: _fromEnd,
+          ),
+          _span,
+        );
     }
-    return OnceDays(_startDay, _endDay);
   }
 
-  bool get _valid =>
-      _name.text.trim().isNotEmpty &&
-      (_repeat != RepeatMonths.months || _months.isNotEmpty) &&
-      _when != null;
+  bool get _valid => _name.text.trim().isNotEmpty && _when != null;
 
   void _save() {
     ref
@@ -526,7 +554,7 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
   @override
   Widget build(BuildContext context) {
     final existing = widget.existing;
-    final repeat = _repeat;
+    final repeat = _repeat.monthRule;
     return AlertDialog(
       key: const ValueKey('item_dialog'),
       title: Text(
@@ -561,20 +589,14 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
               ),
               _field(
                 '반복',
-                _dropdown<RepeatMonths?>(
+                _dropdown<_RepeatChoice>(
                   key: const ValueKey('item_repeat'),
-                  value: repeat,
-                  items: const [
-                    (null, '안 함'),
-                    (RepeatMonths.yearly, '매년'),
-                    (RepeatMonths.monthly, '매월'),
-                    (RepeatMonths.months, '고른 달'),
-                    (RepeatMonths.everyN, 'n개월마다'),
-                  ],
+                  value: _repeat,
+                  items: [for (final v in _RepeatChoice.values) (v, v.label)],
                   onChanged: (v) => setState(() => _repeat = v),
                 ),
               ),
-              if (repeat == null) ...[
+              if (_repeat == .none) ...[
                 _field(
                   '시작일',
                   _dayButton(
@@ -588,6 +610,31 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
                   _dayButton('item_end', _endDay, () => _pickDay(start: false)),
                 ),
               ] else ...[
+                if (_repeat == .everyNDays) ...[
+                  _field(
+                    '기준일',
+                    _dayButton('item_base', _baseDay, () async {
+                      final picked = await pickAppDate(
+                        context,
+                        initialDay: _baseDay,
+                        title: '기준일',
+                      );
+                      if (picked != null) setState(() => _baseDay = picked);
+                    }),
+                  ),
+                  _field(
+                    '간격(일)',
+                    TextField(
+                      key: const ValueKey('item_step_days'),
+                      controller: _stepDays,
+                      maxLines: 1,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(hintText: '예: 100'),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                ],
                 if (repeat == RepeatMonths.yearly)
                   _field(
                     '달',
@@ -635,32 +682,34 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
                     ),
                   ),
                 ],
-                _field(
-                  '날',
-                  _dropdown<bool>(
-                    key: const ValueKey('item_from_end'),
-                    value: _fromEnd,
-                    items: const [(false, '날짜'), (true, '달 끝에서')],
-                    onChanged: (v) => setState(() {
-                      _fromEnd = v;
-                      _day = v ? 0 : 1;
-                    }),
+                if (repeat != null) ...[
+                  _field(
+                    '날',
+                    _dropdown<bool>(
+                      key: const ValueKey('item_from_end'),
+                      value: _fromEnd,
+                      items: const [(false, '날짜'), (true, '달 끝에서')],
+                      onChanged: (v) => setState(() {
+                        _fromEnd = v;
+                        _day = v ? 0 : 1;
+                      }),
+                    ),
                   ),
-                ),
-                _field(
-                  '',
-                  _dropdown<int>(
-                    key: const ValueKey('item_day'),
-                    value: _day,
-                    items: _fromEnd
-                        ? [
-                            (0, '마지막 날'),
-                            for (var k = 1; k <= 27; k++) (k, '마지막 날 $k일 전'),
-                          ]
-                        : [for (var k = 1; k <= 31; k++) (k, '$k일')],
-                    onChanged: (v) => setState(() => _day = v),
+                  _field(
+                    '',
+                    _dropdown<int>(
+                      key: const ValueKey('item_day'),
+                      value: _day,
+                      items: _fromEnd
+                          ? [
+                              (0, '마지막 날'),
+                              for (var k = 1; k <= 27; k++) (k, '마지막 날 $k일 전'),
+                            ]
+                          : [for (var k = 1; k <= 31; k++) (k, '$k일')],
+                      onChanged: (v) => setState(() => _day = v),
+                    ),
                   ),
-                ),
+                ],
                 _field(
                   '기간',
                   _dropdown<int>(

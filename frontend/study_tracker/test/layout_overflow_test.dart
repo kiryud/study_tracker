@@ -225,12 +225,7 @@ void _addMarks(AppStateNotifier n) {
   final today = n.state.todayIndex;
   final day = StudyDateUtils.dateFromDayIndex(today).day;
   n.saveDDay(
-    DDay(
-      id: 'ov_dd',
-      name: '아주 긴 이름의 디데이 기준일 표시가 넘치는지 보기',
-      baseDay: today + 3,
-      step: 1,
-    ),
+    DDay(id: 'ov_dd', name: '아주 긴 이름의 디데이 기준일 표시가 넘치는지 보기', baseDay: today + 3),
   );
   n.saveDateItem(
     DateItem(
