@@ -1,4 +1,6 @@
-// 공통 휠(issues_1208b AE·AS). 가운데 줄이 고른 값이고 위아래는 흐리다.
+// 공통 휠(issues_1208b AE·AS·BI). 가운데 줄이 고른 값이다. 위아래 줄은
+// 평소에는 비어 있고, 만지거나 도는 동안만 앞뒤 값이 흐리게 보인다
+// ([neighboursVisible], 세 칸이 함께 보이도록 시각 휠이 정한다).
 // 끝에서 처음으로 이어서 돌고(끌기·관성), 가운데를 누르면 숫자 키보드
 // 입력칸이 떠 지금 값을 고쳐 쓴다. 값은 휠이 멈췄을 때 한 번 알린다(도는
 // 동안 지나간 값마다 저장하지 않게).
@@ -17,7 +19,9 @@ class AppWheelPicker extends StatefulWidget {
     required this.onChanged,
     this.loop = true,
     this.typeable = true,
-    this.itemExtent = 32,
+    this.itemExtent = itemExtentDefault,
+    this.neighboursVisible = false,
+    this.onTouching,
   }) : assert(values.length > 0, '휠 값이 비어 있음');
 
   /// 휠에 놓이는 값(위에서 아래 순서)
@@ -37,6 +41,16 @@ class AppWheelPicker extends StatefulWidget {
   final bool typeable;
   final double itemExtent;
 
+  /// 앞뒤 값을 흐리게 보이는지(false면 위아래 줄은 빈 자리)
+  final bool neighboursVisible;
+
+  /// 이 칸을 만지거나 돌기 시작하면 true, 손을 떼고 멈추면 false
+  final ValueChanged<bool>? onTouching;
+
+  /// 한 줄 높이. 휠 높이는 세 줄([wheelHeight]).
+  static const double itemExtentDefault = 28;
+  static const double wheelHeight = itemExtentDefault * 3;
+
   /// 가운데 입력칸 키(테스트)
   static const editKey = ValueKey('wheel_edit');
 
@@ -50,6 +64,17 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
   );
   AppTextEditingController? _edit;
   final _editFocus = FocusNode();
+  bool _pointerDown = false;
+  bool _touching = false;
+
+  void _setTouching(bool v) {
+    if (v == _touching) return;
+    _touching = v;
+    widget.onTouching?.call(v);
+  }
+
+  bool get _scrolling =>
+      _ctrl.hasClients && _ctrl.position.isScrollingNotifier.value;
 
   int get _n => widget.values.length;
 
@@ -92,6 +117,12 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
     }
   }
 
+  /// 손을 뗐을 때: 관성으로 도는 중이면 멈출 때(_settled) 숨긴다
+  void _released() {
+    _pointerDown = false;
+    if (!_scrolling) _setTouching(false);
+  }
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -101,6 +132,7 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
   }
 
   void _settled() {
+    if (!_pointerDown) _setTouching(false);
     final v = _valueAt(_ctrl.selectedItem);
     if (v != widget.value) widget.onChanged(v);
   }
@@ -158,18 +190,6 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
           height: h,
           child: Stack(
             children: [
-              // 가운데 줄(고른 값) 바탕
-              Positioned.fromRect(
-                rect: band,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.surf2,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              ),
               GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onTapUp: widget.typeable && _edit == null
@@ -177,20 +197,34 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
                         if (band.contains(d.localPosition)) _startEdit();
                       }
                     : null,
-                child: NotificationListener<ScrollEndNotification>(
-                  onNotification: (_) {
-                    _settled();
-                    return false;
+                child: Listener(
+                  onPointerDown: (_) {
+                    _pointerDown = true;
+                    _setTouching(true);
                   },
-                  child: ListWheelScrollView.useDelegate(
-                    controller: _ctrl,
-                    itemExtent: ext,
-                    physics: const FixedExtentScrollPhysics(),
-                    diameterRatio: 1.6,
-                    overAndUnderCenterOpacity: 0.35,
-                    childDelegate: widget.loop
-                        ? ListWheelChildLoopingListDelegate(children: children)
-                        : ListWheelChildListDelegate(children: children),
+                  onPointerUp: (_) => _released(),
+                  onPointerCancel: (_) => _released(),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      // 마우스 휠처럼 누르지 않고 돌 때도 앞뒤 값을 보인다
+                      if (n is ScrollStartNotification) _setTouching(true);
+                      if (n is ScrollEndNotification) _settled();
+                      return false;
+                    },
+                    child: ListWheelScrollView.useDelegate(
+                      controller: _ctrl,
+                      itemExtent: ext,
+                      physics: const FixedExtentScrollPhysics(),
+                      diameterRatio: 1.6,
+                      overAndUnderCenterOpacity: widget.neighboursVisible
+                          ? 0.35
+                          : 0,
+                      childDelegate: widget.loop
+                          ? ListWheelChildLoopingListDelegate(
+                              children: children,
+                            )
+                          : ListWheelChildListDelegate(children: children),
+                    ),
                   ),
                 ),
               ),
@@ -228,13 +262,13 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
   }
 }
 
-/// 설정 줄 오른쪽에 놓는 시각 휠 크기(설정·플래너 설정·창이 같이 씀)
+/// 설정 줄 오른쪽에 놓는 시각 휠 폭(설정·플래너 설정이 같이 씀). 높이는
+/// [AppWheelPicker.wheelHeight].
 const double dayStartWheelWidth = 168;
-const double dayStartWheelHeight = 96;
 
 /// 시각 휠: [오전/오후 | 시(1~12) | 분(0~59)]. 분은 1분 단위.
 /// [minuteOfDay]는 0~1439(자정부터 분).
-class AppTimeWheel extends StatelessWidget {
+class AppTimeWheel extends StatefulWidget {
   const AppTimeWheel({
     super.key,
     required this.minuteOfDay,
@@ -252,11 +286,29 @@ class AppTimeWheel extends StatelessWidget {
   static final _minutes = [for (var m = 0; m < 60; m++) m];
 
   @override
+  State<AppTimeWheel> createState() => _AppTimeWheelState();
+}
+
+/// 세 칸 중 하나라도 만지거나 도는 동안 세 칸 모두 앞뒤 값을 보인다.
+/// 도는 것은 만진 칸뿐이다.
+class _AppTimeWheelState extends State<AppTimeWheel> {
+  final _touching = <int>{};
+
+  ValueChanged<bool> _touch(int column) => (on) {
+    final was = _touching.isNotEmpty;
+    on ? _touching.add(column) : _touching.remove(column);
+    if (was != _touching.isNotEmpty) setState(() {});
+  };
+
+  @override
   Widget build(BuildContext context) {
+    final minuteOfDay = widget.minuteOfDay;
+    final keyPrefix = widget.keyPrefix;
+    final shown = _touching.isNotEmpty;
     final pm = minuteOfDay >= 12 * 60 ? 1 : 0;
     final h12 = (minuteOfDay ~/ 60) % 12;
     final minute = minuteOfDay % 60;
-    void emit({int? ampm, int? hour, int? min}) => onChanged(
+    void emit({int? ampm, int? hour, int? min}) => widget.onChanged(
       (ampm ?? pm) * 12 * 60 +
           ((hour ?? (h12 == 0 ? 12 : h12)) % 12) * 60 +
           (min ?? minute),
@@ -272,6 +324,8 @@ class AppTimeWheel extends StatelessWidget {
             label: (v) => v == 0 ? '오전' : '오후',
             loop: false,
             typeable: false,
+            neighboursVisible: shown,
+            onTouching: _touch(0),
             onChanged: (v) => emit(ampm: v),
           ),
         ),
@@ -279,9 +333,11 @@ class AppTimeWheel extends StatelessWidget {
           flex: 3,
           child: AppWheelPicker(
             key: ValueKey('${keyPrefix}_hour'),
-            values: _hours,
+            values: AppTimeWheel._hours,
             value: h12 == 0 ? 12 : h12,
             label: (v) => '$v',
+            neighboursVisible: shown,
+            onTouching: _touch(1),
             onChanged: (v) => emit(hour: v),
           ),
         ),
@@ -289,9 +345,11 @@ class AppTimeWheel extends StatelessWidget {
           flex: 3,
           child: AppWheelPicker(
             key: ValueKey('${keyPrefix}_minute'),
-            values: _minutes,
+            values: AppTimeWheel._minutes,
             value: minute,
             label: (v) => v.toString().padLeft(2, '0'),
+            neighboursVisible: shown,
+            onTouching: _touch(2),
             onChanged: (v) => emit(min: v),
           ),
         ),

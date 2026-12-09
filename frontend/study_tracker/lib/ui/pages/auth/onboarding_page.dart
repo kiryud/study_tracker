@@ -77,7 +77,6 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   static const double _previewShare = 0.36;
 
   /// 시각 휠 높이(세 줄)
-  static const double _wheelHeight = 96;
 
   /// 실제 화면 미리보기의 창 크기(폰 세로)
   static const Size _phone = Size(390, 760);
@@ -493,7 +492,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                     ),
                   ),
                   child: SizedBox(
-                    height: _wheelHeight,
+                    height: AppWheelPicker.wheelHeight,
                     child: AppTimeWheel(
                       key: const ValueKey('onb_day_start'),
                       keyPrefix: 'onb_day_start',

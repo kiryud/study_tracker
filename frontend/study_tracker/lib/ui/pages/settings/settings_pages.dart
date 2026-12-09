@@ -352,7 +352,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               ),
                               SizedBox(
                                 width: dayStartWheelWidth,
-                                height: dayStartWheelHeight,
+                                height: AppWheelPicker.wheelHeight,
                                 child: AppTimeWheel(
                                   key: const ValueKey('settings_day_start'),
                                   keyPrefix: 'settings_day_start',
@@ -760,7 +760,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 ),
                                 SizedBox(
                                   width: dayStartWheelWidth,
-                                  height: dayStartWheelHeight,
+                                  height: AppWheelPicker.wheelHeight,
                                   child: AppTimeWheel(
                                     key: ValueKey(key),
                                     keyPrefix: key,

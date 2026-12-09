@@ -249,7 +249,11 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
                           children: [
                             SizedBox(width: calW, child: calendar(calW, h)),
                             SizedBox(width: width * 0.03),
-                            Expanded(child: timeWheels(h)),
+                            Expanded(
+                              child: Center(
+                                child: timeWheels(AppWheelPicker.wheelHeight),
+                              ),
+                            ),
                           ],
                         ),
                       );
@@ -261,7 +265,7 @@ class _AppDateTimeDialogState extends ConsumerState<_AppDateTimeDialog> {
                           calendar(width),
                           if (_withTime) ...[
                             const SizedBox(height: 8),
-                            timeWheels(128),
+                            timeWheels(AppWheelPicker.wheelHeight),
                           ],
                         ],
                       ),

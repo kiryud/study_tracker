@@ -42,7 +42,11 @@ Future<void> _drag(WidgetTester t, String key, int items) async {
   await t.timedDrag(
     f,
     // 끌기 시작 전 문턱(kDragSlopDefault)만큼 더
-    Offset(0, -(32.0 * items + kDragSlopDefault * items.sign)),
+    Offset(
+      0,
+      -(AppWheelPicker.itemExtentDefault * items +
+          kDragSlopDefault * items.sign),
+    ),
     Duration(milliseconds: 300 * items.abs() + 300),
   );
   await t.pumpAndSettle();

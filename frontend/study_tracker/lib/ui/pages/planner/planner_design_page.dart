@@ -110,7 +110,7 @@ class _PlannerDesignPageState extends ConsumerState<PlannerDesignPage> {
                       const SizedBox(width: 8),
                       SizedBox(
                         width: dayStartWheelWidth,
-                        height: dayStartWheelHeight,
+                        height: AppWheelPicker.wheelHeight,
                         child: AppTimeWheel(
                           key: const ValueKey('design_day_start'),
                           keyPrefix: 'design_day_start',
