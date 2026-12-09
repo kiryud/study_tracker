@@ -59,3 +59,17 @@
 - CLAUDE.md 지켜야 할 것: 그림자·회색 처리 금지(사용자 말 2026-12-09 "옅은 채움도 포함이야. 회색을 왜 써 니가 멋대로."), 선택 표시는 프라임 컬러.
 - 지금 코드(고치기 전): `lib/ui/widget/chart/grouped_bar_chart.dart` `_GroupedBarPainter.paint`가 `i == selected`면 묶음 칸 전체에 `selTint`(c.ink 6%) 둥근 사각형을 그림. 대시보드(`dashboard_page.dart` 'week' 위젯)와 분석 '날짜별 시간'이 같은 `StudyTimeChart` → `GroupedBarChart`를 씀. 비교 없음일 때 아래 줄 '누르면 분석으로'(key dash_week_bottom).
 - BG 목록 3번('누르면 분석으로', dashboard_page.dart:620)도 같은 줄이라 이 항목에서 지운다.
+
+### BF 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 고른 날 표시 | `grouped_bar_chart.dart`에 표시 방법 인자 `BarSelectionMark { tint, baseLine }`(기본 tint). baseLine이면 회색 둥근 사각형을 그리지 않고, 기준선(1px, h−0.5)을 다 그린 뒤 고른 묶음 폭(x0~x0+gw)만 `c.pri`로 덧그림. `StudyTimeChart`가 인자를 넘기고, 대시보드 일주일 기록만 `.baseLine`. 분석 '날짜별 시간'은 tint 그대로 |
+| 아래 줄 | 비교 없음일 때의 '누르면 분석으로'(BG 목록 3번과 같음) 삭제. 비교 줄(compare == previous)은 그대로 key `dash_week_bottom`. 위젯 탭 동작은 그대로 |
+| 테스트 | test/bf_week_widget_test.dart 9개: 4폭(320/600/840/1280) × 배율 1.0·1.3에서 대시보드 차트가 baseLine, '누르면 분석으로'·dash_week_bottom 없음, 예외 없음 + 분석 차트는 tint. 관련 기존 테스트(dashboard_widgets_s, stage_d_charts, study_time_union_aa) 통과, layout_overflow 1663 통과 |
+| 검증 | flutter analyze 통과 |
+| 스크린샷 | BF_before_phone_dashboard_week.png / BF_after_phone_dashboard_week.png, 확대 BF_before_phone_dashboard_week_zoom.png / BF_after_phone_dashboard_week_zoom.png(오늘 수요일 아래 기준선만 프라임), 분석 그대로 BF_before_phone_analysis_daily_unchanged.png / BF_after_phone_analysis_daily_unchanged.png |
+| 커밋 | 9e0c70b(근거 먼저), 7eccacb |
+| 보고 | 아래 줄이 빠진 만큼 막대 영역이 아래로 늘어남(Expanded). 고치지 않음. '지난 기간 통계'의 '누르면 분석으로 이동'과 분석 '날짜별 시간' 표시는 지시대로 그대로(답 대기) |
+| 목업과 다른 점 | 목업 일주일 기록의 고른 날 바탕·아래 안내 줄이 없음 |
+| 문서와 다른 점 | 없음 |
+| 점검 | 통과(1 지운 자리에 새 요소 없음, 선은 지시한 기준선 덧그림뿐 / 2 해당 없음 / 3 선택 표시는 프라임 한 가지 / 4 색은 테마(c.pri, c.line) / 5 4폭·1.3 통과 / 6 해당 없음) |
