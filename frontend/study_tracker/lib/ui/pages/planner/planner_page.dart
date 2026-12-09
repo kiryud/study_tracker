@@ -27,7 +27,9 @@ import '../../widget/common/chip_row.dart';
 import '../../widget/common/check_resolve_dialog.dart';
 import '../../../models/plan_progress.dart';
 import '../../widget/common/app_text_controller.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../widget/common/app_select.dart';
+import '../../widget/common/node_picker_sheet.dart';
 
 class _ActivePlannerInput {
   const _ActivePlannerInput({
@@ -439,6 +441,47 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
   late final List<TextEditingController> _tplDayCtrls;
   late final TextEditingController _tplNoteCtrl;
 
+  /// '영역·노드' 칸: 목록에서 고르거나, 옆 버튼으로 고르기 트리를 열어 그
+  /// 자리에서 노드를 만들고 고른다(뼈대 설계 '대상 고르기'의 +).
+  Widget _laneField(AppState st, Key key) => Row(
+    children: [
+      Expanded(
+        child: AppSelect<String?>(
+          key: key,
+          value: _laneId,
+          label: '영역·노드',
+          items: [
+            for (final l in st.lanes)
+              if (st.isPickableNode(l.id) || l.id == _laneId) (l.id, l.path),
+          ],
+          onChanged: (v) => setState(() => _laneId = v),
+        ),
+      ),
+      IconButton(
+        key: const ValueKey('lane_tree'),
+        tooltip: '트리에서 고르기·만들기',
+        icon: const Icon(LucideIcons.listTree, size: 18),
+        onPressed: _pickLaneInTree,
+      ),
+    ],
+  );
+
+  Future<void> _pickLaneInTree() async {
+    final picked = await showNodePickerSheet(
+      context,
+      title: '영역·노드 고르기',
+      verb: '이 노드 고르기',
+      allowPlanLink: false,
+    );
+    final id = picked?.nodeId;
+    if (!mounted || id == null) return;
+    if (ref.read(appStateProvider).lanes.any((l) => l.id == id)) {
+      setState(() => _laneId = id);
+    } else {
+      context.showAppSnackBar('영역 아래 노드를 골라 주세요.');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -694,17 +737,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppSelect<String?>(
-              key: const ValueKey('plan_lane'),
-              value: _laneId,
-              label: '영역·노드',
-              items: [
-                for (final l in st.lanes)
-                  if (st.isPickableNode(l.id) || l.id == _laneId)
-                    (l.id, l.path),
-              ],
-              onChanged: (v) => setState(() => _laneId = v),
-            ),
+            _laneField(st, const ValueKey('plan_lane')),
             const SizedBox(height: 14),
             ChipRow(
               spacing: 8,
@@ -891,17 +924,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
             ),
             const SizedBox(height: 14),
             if (_selectedBarId == null) ...[
-              AppSelect<String?>(
-                key: const ValueKey('record_lane'),
-                value: _laneId,
-                label: '영역·노드',
-                items: [
-                  for (final l in st.lanes)
-                    if (st.isPickableNode(l.id) || l.id == _laneId)
-                      (l.id, l.path),
-                ],
-                onChanged: (v) => setState(() => _laneId = v),
-              ),
+              _laneField(st, const ValueKey('record_lane')),
               const SizedBox(height: 14),
             ],
             TextField(
