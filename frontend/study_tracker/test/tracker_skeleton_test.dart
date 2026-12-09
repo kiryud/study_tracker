@@ -416,6 +416,23 @@ void main() {
     testWidgets('포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜', (t) async {
       final (n, st) = await _launch(t);
       expect(st().pomoBreak, isTrue);
+      // 글자 없이 불 하나: 보기 캡슐이 본문 가운데, 불은 그 바로 왼쪽
+      final toggle = find.byKey(const ValueKey('pomo_break_toggle'));
+      final capsule = t.getRect(
+        find.descendant(
+          of: find.byKey(TrackerSkeleton.belowKey),
+          matching: find.byType(NavCapsuleBar),
+        ),
+      );
+      final below = t.getRect(find.byKey(TrackerSkeleton.belowKey));
+      expect(find.text('휴식'), findsNothing);
+      expect(find.byType(Switch), findsNothing);
+      expect(
+        capsule.center.dx,
+        moreOrLessEquals(below.center.dx, epsilon: 0.5),
+      );
+      expect(t.getRect(toggle).right, lessThan(capsule.left));
+      expect(t.getRect(toggle).center.dy, moreOrLessEquals(capsule.center.dy));
       await t.tap(find.byKey(const ValueKey('pomo_break_toggle')));
       await _settle(t);
       expect(st().pomoBreak, isFalse);

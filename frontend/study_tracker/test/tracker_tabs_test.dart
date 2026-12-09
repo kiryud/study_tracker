@@ -145,8 +145,8 @@ void main() {
     expect(st().activeRun!.startMs, run.startMs, reason: '같은 측정');
     expect(find.byType(PomodoroDiscWidget), findsNothing);
     expect(find.byType(DigitalClockDisplay), findsOneWidget);
-    // 시간 규격(휴식 켬·끔)은 두 보기 공통이라 카운트다운에서도 보인다
-    expect(find.text('휴식'), findsOneWidget);
+    // 휴식 불은 두 보기 공통이라 카운트다운에서도 보인다
+    expect(find.byKey(const ValueKey('pomo_break_toggle')), findsOneWidget);
 
     await t.tap(find.byTooltip('포모도로').last);
     await _settle(t);

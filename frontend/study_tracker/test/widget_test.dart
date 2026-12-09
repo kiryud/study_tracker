@@ -28,7 +28,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     // 왼쪽 메뉴의 포모도로 칸(보기 캡슐은 아이콘만)
     expect(find.text('포모도로'), findsOneWidget);
-    expect(find.text('휴식'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pomo_break_toggle')), findsOneWidget);
 
     // 3) 플래너 이동 (수직 ∞ 보기 및 보기 전환 툴바 확인)
     await tester.tap(find.text('플래너').first);

@@ -710,7 +710,7 @@ class _NormalTimerView extends ConsumerWidget {
 
     // 아래 영역
     // - 포모도로: 보기 캡슐(원판 | 카운트다운, 아이콘만). 눌러서 고르거나
-    //   캡슐·시계를 좌우로 밀어 옮긴다.
+    //   캡슐·시계를 좌우로 밀어 옮긴다. 캡슐 왼쪽에 휴식 불.
     // - 스톱워치: 실행 버튼 바로 아래 구간 기록 버튼, 그 아래 끊은 구간.
     //   새 구간이 맨 아래에 붙고 목록은 남는 높이 안에서만 스크롤한다.
     final Widget below;
@@ -724,16 +724,26 @@ class _NormalTimerView extends ConsumerWidget {
     } else {
       below = SingleChildScrollView(
         padding: EdgeInsets.only(bottom: bottomPad),
+        // 보기 캡슐이 정가운데, 휴식 불은 그 바로 왼쪽. 오른쪽에 같은 폭의 빈
+        // 자리를 둬서 캡슐이 가운데에서 밀리지 않는다.
         child: Center(
-          child: _CapsuleSwipe(
-            view: st.pomoView,
-            onViewChanged: notifier.setPomoView,
-            child: NavCapsuleBar(
-              iconOnly: true,
-              items: [
-                for (final v in PomoView.values) _viewItem(v, st, notifier),
-              ],
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _BreakToggle(st: st, notifier: notifier),
+              const SizedBox(width: _BreakToggle.gap),
+              _CapsuleSwipe(
+                view: st.pomoView,
+                onViewChanged: notifier.setPomoView,
+                child: NavCapsuleBar(
+                  iconOnly: true,
+                  items: [
+                    for (final v in PomoView.values) _viewItem(v, st, notifier),
+                  ],
+                ),
+              ),
+              const SizedBox(width: _BreakToggle.gap + _BreakToggle.size),
+            ],
           ),
         ),
       );
@@ -742,19 +752,17 @@ class _NormalTimerView extends ConsumerWidget {
     return TrackerSkeleton(
       clock: clock,
       target: targetRow,
-      // 옵션 줄(포모도로: 휴식 켬·끔, 스톱워치: 비움 — 구간 기록은 실행 버튼 아래)
-      options: isStopwatch
-          ? const SizedBox.shrink()
-          : Center(
-              child: _BreakToggle(st: st, notifier: notifier),
-            ),
+      // 옵션 줄은 비움(포모도로 휴식 불은 보기 캡슐 왼쪽, 스톱워치 구간 기록은
+      // 실행 버튼 아래)
+      options: const SizedBox.shrink(),
       controls: controls,
       below: below,
     );
   }
 }
 
-/// 포모도로 옵션 줄: 휴식 켬·끔(캡슐 높이 34). 켜면 집중 뒤 휴식, 끄면 쉬지
+/// 포모도로 휴식 켬·끔(보기 캡슐 바로 왼쪽). 글자 없이 찻잔 불 하나(지름 34)로, 켜면
+/// 프라임 색으로 채워지고 끄면 테두리만 남는다. 켜면 집중 뒤 휴식, 끄면 쉬지
 /// 않고 바퀴마다 별. 측정 중에는 바꾸지 않는다.
 class _BreakToggle extends StatelessWidget {
   const _BreakToggle({required this.st, required this.notifier});
@@ -763,59 +771,42 @@ class _BreakToggle extends StatelessWidget {
   final AppStateNotifier notifier;
 
   static const toggleKey = ValueKey('pomo_break_toggle');
+  static const size = 34.0;
+
+  /// 보기 캡슐과의 간격
+  static const gap = 12.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final on = st.pomoBreak;
-    void flip() {
-      if (st.activeRun != null) {
-        context.showAppSnackBar('측정 중에는 휴식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.');
-      } else {
-        notifier.setPomoBreak(!on);
-      }
-    }
-
     return Semantics(
+      label: '휴식',
       toggled: on,
       button: true,
       child: InkWell(
         key: toggleKey,
-        borderRadius: BorderRadius.circular(999),
-        onTap: flip,
-        child: Container(
-          height: 34,
-          padding: const EdgeInsets.only(left: 14, right: 6),
+        customBorder: const CircleBorder(),
+        onTap: () {
+          if (st.activeRun != null) {
+            context.showAppSnackBar('측정 중에는 휴식을 바꿀 수 없어요. 멈춘 뒤 바꿔 주세요.');
+          } else {
+            notifier.setPomoBreak(!on);
+          }
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: size,
+          height: size,
           decoration: BoxDecoration(
-            color: c.surf,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: c.line),
+            color: on ? c.pri : c.surf,
+            shape: BoxShape.circle,
+            border: Border.all(color: on ? c.pri : c.line),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.coffee, size: 16, color: on ? c.pri : c.mute),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '휴식',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                    color: c.ink,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 2),
-              SizedBox(
-                height: 30,
-                child: FittedBox(
-                  child: Switch(value: on, onChanged: (_) => flip()),
-                ),
-              ),
-            ],
+          child: Icon(
+            LucideIcons.coffee,
+            size: 16,
+            color: on ? Colors.white : c.mute,
           ),
         ),
       ),
