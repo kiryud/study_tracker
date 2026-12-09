@@ -161,7 +161,7 @@ class _TodayStudyLevelsState extends State<TodayStudyLevels> {
                 textAlign: TextAlign.end,
                 style: TextStyle(
                   fontSize: 11.5,
-                  color: measuring ? MeasuringDot.color : c.mute,
+                  color: measuring ? c.measuring : c.mute,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -173,16 +173,17 @@ class _TodayStudyLevelsState extends State<TodayStudyLevels> {
   }
 }
 
-/// 측정 중 표시(빨간 점). 위젯 아래 줄 '측정 중 · …'과 목록 줄이 같이 쓴다.
+/// 측정 중 표시(빨간 점, 색은 테마 AppColors.measuring). 위젯 아래 줄 '측정 중 · …'과 목록 줄이 같이 쓴다.
 class MeasuringDot extends StatelessWidget {
   const MeasuringDot({super.key});
-
-  static const Color color = Color(0xFFE53935);
 
   @override
   Widget build(BuildContext context) => Container(
     width: 7,
     height: 7,
-    decoration: const BoxDecoration(color: color, shape: BoxShape.circle),
+    decoration: BoxDecoration(
+      color: context.colors.measuring,
+      shape: BoxShape.circle,
+    ),
   );
 }

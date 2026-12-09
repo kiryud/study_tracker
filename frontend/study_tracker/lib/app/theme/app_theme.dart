@@ -28,6 +28,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.rest,
     required this.redDay,
     required this.satDay,
+    required this.measuring,
+    required this.anchorDot,
   });
 
   final Color bg;
@@ -61,6 +63,12 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// 토요일 날짜 글자 기본 색(파랑, issues_1208b AT-1)
   final Color satDay;
+
+  /// 측정 중 표시 점(대시보드 '오늘 공부 시간' 등, issues_1208b AV)
+  final Color measuring;
+
+  /// ∞ 보기 오늘 기준 줄 점(노란 점, issues_1208b AV)
+  final Color anchorDot;
 
   /// 앱 프라임 컬러(라이트·다크 공통). 여기 한 곳만 바꾸면 된다.
   /// 청록 #50BCDF. 내비 선택 표시(배경 + 흰 글자)도 이 색 그대로 쓴다.
@@ -100,6 +108,8 @@ class AppColors extends ThemeExtension<AppColors> {
     rest: Color(0xFF26A69A),
     redDay: Color(0xFFD32F2F),
     satDay: Color(0xFF2F63D8),
+    measuring: Color(0xFFE53935),
+    anchorDot: Color(0xFFF7C600),
   );
 
   static const dark = AppColors(
@@ -125,6 +135,8 @@ class AppColors extends ThemeExtension<AppColors> {
     rest: Color(0xFF4DB6AC),
     redDay: Color(0xFFFF7A7A),
     satDay: Color(0xFF7FA7FF),
+    measuring: Color(0xFFFF6E6A),
+    anchorDot: Color(0xFFFFD54F),
   );
 
   /// 영역 루트에 색이 없을 때 쓰는 기본 영역 색
@@ -169,6 +181,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? rest,
     Color? redDay,
     Color? satDay,
+    Color? measuring,
+    Color? anchorDot,
   }) {
     return AppColors(
       bg: bg ?? this.bg,
@@ -193,6 +207,8 @@ class AppColors extends ThemeExtension<AppColors> {
       rest: rest ?? this.rest,
       redDay: redDay ?? this.redDay,
       satDay: satDay ?? this.satDay,
+      measuring: measuring ?? this.measuring,
+      anchorDot: anchorDot ?? this.anchorDot,
     );
   }
 
@@ -222,6 +238,8 @@ class AppColors extends ThemeExtension<AppColors> {
       rest: Color.lerp(rest, other.rest, t)!,
       redDay: Color.lerp(redDay, other.redDay, t)!,
       satDay: Color.lerp(satDay, other.satDay, t)!,
+      measuring: Color.lerp(measuring, other.measuring, t)!,
+      anchorDot: Color.lerp(anchorDot, other.anchorDot, t)!,
     );
   }
 }

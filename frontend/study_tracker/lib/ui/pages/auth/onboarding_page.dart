@@ -93,6 +93,10 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
   final _areaCtrl = AppTextEditingController();
   final _kidCtrl = AppTextEditingController();
 
+  /// 하위 입력칸 포커스: Enter로 넣은 뒤에도 그대로 두어 다음 하위를 바로
+  /// 친다(issues_1208b AV)
+  final _kidFocus = FocusNode();
+
   /// 지금 만드는 영역의 하위: 이름과 따로 정한 색(null이면 영역 색을 따름)
   final List<({String name, String? colorHex})> _kids = [];
 
@@ -126,6 +130,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
 
   @override
   void dispose() {
+    _kidFocus.dispose();
     for (final ctl in [
       _areaCtrl,
       _kidCtrl,
@@ -815,8 +820,14 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
             child: TextField(
               key: const ValueKey('onb_kid_input'),
               controller: _kidCtrl,
+              focusNode: _kidFocus,
               enabled: area.isNotEmpty,
-              onSubmitted: (_) => _addKid(),
+              // 기본 동작(제출하면 포커스를 놓음) 대신 포커스를 유지한다
+              onEditingComplete: () {},
+              onSubmitted: (_) {
+                _addKid();
+                _kidFocus.requestFocus();
+              },
               decoration: const InputDecoration(
                 labelText: '하위 노드 (선택)',
                 hintText: '예: 운동',

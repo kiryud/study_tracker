@@ -965,6 +965,26 @@ class DashboardSettingsPage extends ConsumerStatefulWidget {
 class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
   String _filter = 'all';
 
+  /// 배치된 위젯 목록(끌어 놓은 자리가 이 목록 아래인지 재는 데 쓴다)
+  final _placedKey = GlobalKey();
+
+  /// 끌고 있는 배치된 위젯
+  String? _draggingId;
+
+  /// 끌고 있는 손가락·마우스의 마지막 화면 위치
+  Offset? _pointer;
+
+  /// 목록 아래로 끌어내려 뺀 위젯. 놓은 뒤 목록이 부르는 순서 바꾸기는 무시한다
+  String? _removedByDrag;
+
+  /// 끌기를 놓은 자리가 배치된 위젯 목록보다 아래(배치되지 않은 구역)인가
+  bool _droppedBelowList() {
+    final box = _placedKey.currentContext?.findRenderObject() as RenderBox?;
+    final p = _pointer;
+    if (box == null || !box.hasSize || p == null) return false;
+    return p.dy > box.localToGlobal(Offset(0, box.size.height)).dy;
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -993,208 +1013,244 @@ class _DashboardSettingsPageState extends ConsumerState<DashboardSettingsPage> {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-            children: [
-              Text(
-                '배치된 위젯',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: c.priText,
-                ),
-              ),
-              const SizedBox(height: 6),
-              ReorderableListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: placed.length,
-                onReorder: (oldIndex, newIndex) {
-                  if (newIndex > oldIndex) newIndex -= 1;
-                  final copy = [...placed];
-                  final moved = copy.removeAt(oldIndex);
-                  copy.insert(newIndex, moved);
-                  notifier.setDashboardWidgets(copy);
-                },
-                itemBuilder: (context, idx) {
-                  final id = placed[idx];
-                  final item = dashboardWidgetCatalog[id]!;
-                  final curPer = st.dashboardPeriods[id] ?? 'week';
-                  final curCmp = DashCompare.fromKey(st.dashboardCompare[id]);
-                  return Container(
-                    key: ValueKey(id),
-                    decoration: BoxDecoration(
-                      color: c.bg,
-                      border: Border(bottom: BorderSide(color: c.line)),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              LucideIcons.gripVertical,
-                              size: 18,
-                              color: c.mute,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.name,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: c.ink,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    '${item.pageLabel} · ${item.spanColumns == 2 ? '2×1' : '1×1'}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: c.mute,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: '${item.name} 빼기',
-                              icon: const Icon(LucideIcons.x, size: 18),
-                              onPressed: () {
-                                notifier.setDashboardWidgets(
-                                  placed.where((z) => z != id).toList(),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        // 기간형(분석) 위젯: 기간과 비교 대상(issues_1208 S-4)
-                        if (item.hasPeriodOption)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 26),
-                            child: ChipRow(
-                              key: ValueKey('dash_period_row_$id'),
-                              spacing: 6,
-                              children: [
-                                for (final (k, label) in const [
-                                  ('7d', '7일'),
-                                  ('week', '주'),
-                                  ('month', '월'),
-                                ])
-                                  ChoiceChip(
-                                    key: ValueKey('dash_period_${id}_$k'),
-                                    visualDensity: VisualDensity.compact,
-                                    label: Text(label, maxLines: 1),
-                                    selected: curPer == k,
-                                    onSelected: (_) => notifier
-                                        .setDashboardWidgetPeriod(id, k),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        if (item.hasPeriodOption)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 26, top: 2),
-                            child: ChipRow(
-                              key: ValueKey('dash_compare_row_$id'),
-                              spacing: 6,
-                              children: [
-                                for (final cmp in DashCompare.values)
-                                  ChoiceChip(
-                                    key: ValueKey(
-                                      'dash_compare_${id}_${cmp.key}',
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                    label: Text(cmp.label, maxLines: 1),
-                                    selected: curCmp == cmp,
-                                    onSelected: (_) => notifier
-                                        .setDashboardWidgetCompare(id, cmp),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 20),
-              Text(
-                '배치되지 않은 위젯',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: c.priText,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ChipRow(
-                spacing: 6,
-                children: [
-                  for (final chip in const [
-                    ('all', '전체'),
-                    ('tracker', '트래커'),
-                    ('planner', '플래너'),
-                    ('reminder', '리마인더'),
-                    ('analysis', '분석'),
-                  ])
-                    ChoiceChip(
-                      label: Text(chip.$2),
-                      selected: _filter == chip.$1,
-                      onSelected: (_) => setState(() => _filter = chip.$1),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (unplaced.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    '이 분류에 남은 위젯이 없어요.',
-                    style: TextStyle(fontSize: 13, color: c.mute),
+          child: Listener(
+            onPointerMove: (e) => _pointer = e.position,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+              children: [
+                Text(
+                  '배치된 위젯',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: c.priText,
                   ),
-                )
-              else
-                for (final id in unplaced)
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: c.line)),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                const SizedBox(height: 6),
+                // 순서는 왼쪽 손잡이로만 끈다. 기본 손잡이(오른쪽)는 ×와 겹쳐
+                // 끈다. 목록 아래(배치되지 않은 구역)로 끌어내려 놓으면 빠진다
+                // (뼈대 설계 (최신) 189행, issues_1208b AV).
+                ReorderableListView.builder(
+                  key: _placedKey,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  itemCount: placed.length,
+                  onReorderStart: (index) {
+                    _draggingId = placed[index];
+                    _removedByDrag = null;
+                    _pointer = null;
+                  },
+                  onReorderEnd: (_) {
+                    final id = _draggingId;
+                    _draggingId = null;
+                    if (id == null || !_droppedBelowList()) return;
+                    _removedByDrag = id;
+                    notifier.setDashboardWidgets(
+                      placed.where((z) => z != id).toList(),
+                    );
+                  },
+                  onReorder: (oldIndex, newIndex) {
+                    if (_removedByDrag != null) return;
+                    if (newIndex > oldIndex) newIndex -= 1;
+                    final copy = [...placed];
+                    final moved = copy.removeAt(oldIndex);
+                    copy.insert(newIndex, moved);
+                    notifier.setDashboardWidgets(copy);
+                  },
+                  itemBuilder: (context, idx) {
+                    final id = placed[idx];
+                    final item = dashboardWidgetCatalog[id]!;
+                    final curPer = st.dashboardPeriods[id] ?? 'week';
+                    final curCmp = DashCompare.fromKey(st.dashboardCompare[id]);
+                    return Container(
+                      key: ValueKey(id),
+                      decoration: BoxDecoration(
+                        color: c.bg,
+                        border: Border(bottom: BorderSide(color: c.line)),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                dashboardWidgetCatalog[id]!.name,
-                                style: TextStyle(fontSize: 14, color: c.ink),
+                              ReorderableDragStartListener(
+                                key: ValueKey('dash_grip_$id'),
+                                index: idx,
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.grab,
+                                  child: SizedBox(
+                                    width: 26,
+                                    height: 40,
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Icon(
+                                        LucideIcons.gripVertical,
+                                        size: 18,
+                                        color: c.mute,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
-                              Text(
-                                '${dashboardWidgetCatalog[id]!.pageLabel} · ${dashboardWidgetCatalog[id]!.spanColumns == 2 ? '2×1' : '1×1'}',
-                                style: TextStyle(fontSize: 12, color: c.mute),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: c.ink,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      '${item.pageLabel} · ${item.spanColumns == 2 ? '2×1' : '1×1'}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: c.mute,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: '${item.name} 빼기',
+                                icon: const Icon(LucideIcons.x, size: 18),
+                                onPressed: () {
+                                  notifier.setDashboardWidgets(
+                                    placed.where((z) => z != id).toList(),
+                                  );
+                                },
                               ),
                             ],
                           ),
-                        ),
-                        IconButton(
-                          tooltip: '넣기',
-                          icon: Icon(LucideIcons.plus, color: c.priText),
-                          onPressed: () =>
-                              notifier.setDashboardWidgets([...placed, id]),
-                        ),
-                      ],
-                    ),
+                          // 기간형(분석) 위젯: 기간과 비교 대상(issues_1208 S-4)
+                          if (item.hasPeriodOption)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 26),
+                              child: ChipRow(
+                                key: ValueKey('dash_period_row_$id'),
+                                spacing: 6,
+                                children: [
+                                  for (final (k, label) in const [
+                                    ('7d', '7일'),
+                                    ('week', '주'),
+                                    ('month', '월'),
+                                  ])
+                                    ChoiceChip(
+                                      key: ValueKey('dash_period_${id}_$k'),
+                                      visualDensity: VisualDensity.compact,
+                                      label: Text(label, maxLines: 1),
+                                      selected: curPer == k,
+                                      onSelected: (_) => notifier
+                                          .setDashboardWidgetPeriod(id, k),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          if (item.hasPeriodOption)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 26, top: 2),
+                              child: ChipRow(
+                                key: ValueKey('dash_compare_row_$id'),
+                                spacing: 6,
+                                children: [
+                                  for (final cmp in DashCompare.values)
+                                    ChoiceChip(
+                                      key: ValueKey(
+                                        'dash_compare_${id}_${cmp.key}',
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      label: Text(cmp.label, maxLines: 1),
+                                      selected: curCmp == cmp,
+                                      onSelected: (_) => notifier
+                                          .setDashboardWidgetCompare(id, cmp),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  '배치되지 않은 위젯',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: c.priText,
                   ),
-            ],
+                ),
+                const SizedBox(height: 8),
+                ChipRow(
+                  spacing: 6,
+                  children: [
+                    for (final chip in const [
+                      ('all', '전체'),
+                      ('tracker', '트래커'),
+                      ('planner', '플래너'),
+                      ('reminder', '리마인더'),
+                      ('analysis', '분석'),
+                    ])
+                      ChoiceChip(
+                        label: Text(chip.$2),
+                        selected: _filter == chip.$1,
+                        onSelected: (_) => setState(() => _filter = chip.$1),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (unplaced.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      '이 분류에 남은 위젯이 없어요.',
+                      style: TextStyle(fontSize: 13, color: c.mute),
+                    ),
+                  )
+                else
+                  for (final id in unplaced)
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border(bottom: BorderSide(color: c.line)),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  dashboardWidgetCatalog[id]!.name,
+                                  style: TextStyle(fontSize: 14, color: c.ink),
+                                ),
+                                Text(
+                                  '${dashboardWidgetCatalog[id]!.pageLabel} · ${dashboardWidgetCatalog[id]!.spanColumns == 2 ? '2×1' : '1×1'}',
+                                  style: TextStyle(fontSize: 12, color: c.mute),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: '넣기',
+                            icon: Icon(LucideIcons.plus, color: c.priText),
+                            onPressed: () =>
+                                notifier.setDashboardWidgets([...placed, id]),
+                          ),
+                        ],
+                      ),
+                    ),
+              ],
+            ),
           ),
         ),
       ),

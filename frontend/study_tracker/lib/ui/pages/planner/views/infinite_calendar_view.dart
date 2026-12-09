@@ -55,8 +55,7 @@ class InfiniteCalendarView extends ConsumerStatefulWidget {
 class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   static const double cellSize = 30.0;
 
-  /// 목차 기준점(노란 점) 색과 크기
-  static const anchorDotColor = Color(0xFFF7C600);
+  /// 목차 기준점(노란 점) 크기. 색은 테마 AppColors.anchorDot
   static const anchorDotSize = 12.0;
   static const anchorDotHit = 28.0;
   static const anchorDotKey = ValueKey('inf_anchor_dot');
@@ -639,13 +638,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 width: anchorDotSize,
                 height: anchorDotSize,
                 decoration: BoxDecoration(
-                  color: anchorDotColor,
+                  color: c.anchorDot,
                   shape: BoxShape.circle,
                   border: Border.all(color: c.ink.withValues(alpha: 0.55)),
                   boxShadow: _dragLine != null
                       ? [
                           BoxShadow(
-                            color: anchorDotColor.withValues(alpha: 0.6),
+                            color: c.anchorDot.withValues(alpha: 0.6),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),

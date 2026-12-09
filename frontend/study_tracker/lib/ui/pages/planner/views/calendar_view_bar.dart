@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../app/theme/selection_style.dart';
 import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
@@ -40,14 +41,14 @@ class CalendarViewBar extends ConsumerWidget {
             height: 26,
             padding: const EdgeInsets.symmetric(horizontal: 9),
             alignment: Alignment.center,
-            color: on ? c.pri : c.bg,
+            // 켜진 칸: 공통 선택 표시(프라임 바탕 + 흰 글자) 하나, 굵기 차이 없음
+            color: SelectionStyle.background(c, on) ?? c.bg,
             child: Text(
               label,
               maxLines: 1,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: on ? FontWeight.w600 : FontWeight.w400,
-                color: on ? c.onPri : c.mute,
+                color: SelectionStyle.foreground(c, on, c.mute),
               ),
             ),
           ),
