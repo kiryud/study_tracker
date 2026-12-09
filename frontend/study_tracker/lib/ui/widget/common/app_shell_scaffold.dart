@@ -25,6 +25,12 @@ import '../../pages/reminder/reminder_page.dart';
 import '../../pages/tracker/tracker_page.dart';
 import 'help_sheet.dart';
 
+/// 첫 실행 흐름으로 보내기. 화면을 바로 다루는 테스트는 끈다
+/// (`test/flutter_test_config.dart`).
+abstract final class FirstRunGate {
+  static bool enabled = true;
+}
+
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
@@ -166,6 +172,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     // 입력 화면이 열려 있으면 뒤로가기는 입력에서 나가기(손댔으면 확인)
     final block = ref.watch(appStateProvider.select((s) => s.leaveBlock));
     final inputOpen = _inputHost.open != null;
+    // 처음 켠 사람은 로그인 화면부터(페이지와 연결 '첫 실행 흐름'). 로그인
+    // 화면의 어느 갈래든 나에게 맞추기로 이어지고, 마치면 여기로 돌아온다.
+    final firstRun = ref.watch(
+      appStateProvider.select((s) => s.needsFirstRun),
+    );
+    if (firstRun && FirstRunGate.enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go(AppPage.login.path);
+      });
+    }
     return PopScope(
       canPop: block == null && !inputOpen,
       onPopInvokedWithResult: (didPop, _) {

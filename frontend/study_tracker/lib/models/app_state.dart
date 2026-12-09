@@ -199,6 +199,9 @@ class AppState {
 
   final bool initialized;
   final bool hasCompletedOnboarding;
+
+  /// 첫 실행 흐름(로그인 → 나에게 맞추기)을 아직 거치지 않았다
+  bool get needsFirstRun => initialized && !hasCompletedOnboarding;
   final UserAccount user;
   final ThemeSetting themeSetting;
   final int todayIndex;
@@ -655,7 +658,7 @@ class AppState {
     );
     return AppState(
       initialized: false,
-      hasCompletedOnboarding: true,
+      hasCompletedOnboarding: false,
       user: UserAccount.guest,
       themeSetting: .system,
       todayIndex: today,
@@ -1181,7 +1184,7 @@ class AppState {
     return copyWith(
       initialized: true,
       hasCompletedOnboarding:
-          (j['hasCompletedOnboarding'] as bool?) ?? hasCompletedOnboarding,
+          (j['hasCompletedOnboarding'] as bool?) ?? true,
       user: j['user'] != null
           ? UserAccount.fromJson(j['user'] as Map<String, dynamic>)
           : user,

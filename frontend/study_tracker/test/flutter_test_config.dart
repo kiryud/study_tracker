@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:study_tracker/core/utils/app_clock.dart';
+import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
 import 'package:study_tracker/ui/widget/common/coachmark.dart';
 
 /// 모든 테스트의 '지금'을 2026-12-01(화) 09:41 KST로 고정한다.
@@ -29,5 +30,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // 처음 사용 안내는 안내 테스트(test/coachmark_o_test.dart)에서만 띄운다.
   // 다른 테스트는 화면을 바로 다룬다.
   CoachmarkAutoStart.enabled = false;
+  // 첫 실행 흐름은 그 테스트(test/first_run_test.dart)에서만 켠다.
+  FirstRunGate.enabled = false;
   await testMain();
 }
