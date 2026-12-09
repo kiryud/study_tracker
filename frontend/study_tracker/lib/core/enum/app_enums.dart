@@ -326,10 +326,11 @@ enum ExamView {
 }
 
 enum ReminderBranch {
+  // 탭과 목록 구역의 순서(우선순위 순)
   all('all', '전체'),
+  todo('todo', '투두'),
   routine('routine', '루틴'),
-  review('review', '복습'),
-  todo('todo', '투두');
+  review('review', '복습');
 
   const ReminderBranch(this.key, this.label);
   final String key;

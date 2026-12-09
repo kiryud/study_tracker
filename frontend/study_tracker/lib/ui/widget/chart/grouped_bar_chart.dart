@@ -50,15 +50,6 @@ class BarGroup {
 /// 묶음마다 전체 막대 하나와 계열별 막대를 나란히(쌓지 않음) 놓는다. 막대는
 /// 얇고 그래프는 낮다. 범례는 그래프 밖(색 · 이름 · 값 · 비율), 한 줄에 다
 /// 안 들어가면 항목 사이에서 줄을 나눈다. 묶음을 누르면 범례가 그 묶음 값으로 바뀐다.
-/// 고른 묶음을 표시하는 방법
-enum BarSelectionMark {
-  /// 묶음 칸 전체에 옅은 바탕(분석 '날짜별 시간')
-  tint,
-
-  /// 묶음 폭만큼 기준선을 프라임 색으로(대시보드 일주일 기록, issues_1208b BF)
-  baseLine,
-}
-
 class GroupedBarChart extends StatefulWidget {
   const GroupedBarChart({
     super.key,
@@ -70,7 +61,6 @@ class GroupedBarChart extends StatefulWidget {
     required this.format,
     this.chartHeight = 64,
     this.expand = false,
-    this.selectionMark = BarSelectionMark.tint,
   }) : assert(groups.length > 0),
        assert(initialGroup >= 0 && initialGroup < groups.length);
 
@@ -90,9 +80,6 @@ class GroupedBarChart extends StatefulWidget {
 
   /// true면 막대 영역이 남는 높이를 모두 쓴다(높이가 정해진 카드 안)
   final bool expand;
-
-  /// 고른 묶음을 표시하는 방법
-  final BarSelectionMark selectionMark;
 
   /// 막대 가장 굵기·막대 사이
   static const double maxBarWidth = 6;
@@ -150,8 +137,6 @@ class _GroupedBarChartState extends State<GroupedBarChart> {
               series: widget.series,
               totalColor: widget.totalColor,
               selected: _sel,
-              selectionMark: widget.selectionMark,
-              selTint: c.ink.withValues(alpha: 0.06),
               selLine: c.pri,
               baseLine: c.line,
             ),
@@ -321,8 +306,6 @@ class _GroupedBarPainter extends CustomPainter {
     required this.series,
     required this.totalColor,
     required this.selected,
-    required this.selectionMark,
-    required this.selTint,
     required this.selLine,
     required this.baseLine,
   });
@@ -331,8 +314,6 @@ class _GroupedBarPainter extends CustomPainter {
   final List<BarSeries> series;
   final Color totalColor;
   final int selected;
-  final BarSelectionMark selectionMark;
-  final Color selTint;
   final Color selLine;
   final Color baseLine;
 
@@ -358,27 +339,17 @@ class _GroupedBarPainter extends CustomPainter {
         ..color = baseLine
         ..strokeWidth = 1,
     );
-    if (selectionMark == BarSelectionMark.baseLine) {
-      canvas.drawLine(
-        Offset(selected * gw, h - 0.5),
-        Offset((selected + 1) * gw, h - 0.5),
-        Paint()
-          ..color = selLine
-          ..strokeWidth = 1,
-      );
-    }
+    // 고른 묶음: 그 폭만큼 기준선을 프라임 색으로(대시보드·분석 같은 모양)
+    canvas.drawLine(
+      Offset(selected * gw, h - 0.5),
+      Offset((selected + 1) * gw, h - 0.5),
+      Paint()
+        ..color = selLine
+        ..strokeWidth = 1,
+    );
 
     for (final (i, g) in groups.indexed) {
       final x0 = i * gw;
-      if (i == selected && selectionMark == BarSelectionMark.tint) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(x0, 0, gw, h),
-            const Radius.circular(4),
-          ),
-          Paint()..color = selTint,
-        );
-      }
       if (g.empty || maxV <= 0) continue;
       final bars = <(double, Color)>[
         (g.total, totalColor),
@@ -410,7 +381,6 @@ class _GroupedBarPainter extends CustomPainter {
       old.groups != groups ||
       old.series != series ||
       old.selected != selected ||
-      old.selectionMark != selectionMark ||
       old.selLine != selLine ||
       old.totalColor != totalColor;
 }

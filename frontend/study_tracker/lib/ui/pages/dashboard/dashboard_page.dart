@@ -605,7 +605,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 days: days,
                 showDayLabels: per != 'month',
                 expand: true,
-                selectionMark: .baseLine,
               ),
             ),
             if (compare == .previous) ...[

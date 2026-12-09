@@ -83,11 +83,11 @@ class _HomePageState extends ConsumerState<HomePage> {
       if (_hasEndSubMenu(t)) t,
   };
 
-  /// 전체 메뉴의 리마인더 하위 항목(좌측 내비에는 없음)
-  static const _endReminderBranches = [
-    ReminderBranch.routine,
-    ReminderBranch.review,
-    ReminderBranch.todo,
+  /// 전체 메뉴의 리마인더 하위 항목(좌측 내비에는 없음). 순서는
+  /// ReminderBranch 한 곳에서 정한다('전체' 제외).
+  static final _endReminderBranches = [
+    for (final b in ReminderBranch.values)
+      if (b != ReminderBranch.all) b,
   ];
 
   static final _navItems = <(MainNavTab, IconData)>[

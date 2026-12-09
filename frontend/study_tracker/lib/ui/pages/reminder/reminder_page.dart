@@ -66,7 +66,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
 
     return Column(
       children: [
-        // 상단 미니 내비: 전체 | 루틴 | 복습 | 투두
+        // 상단 미니 내비: 전체 | 투두 | 루틴 | 복습(순서는 ReminderBranch)
         NavCapsuleBar(
           items: [
             for (final b in ReminderBranch.values)
@@ -92,7 +92,90 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
               child: ListView(
                 padding: const EdgeInsets.only(top: 8, bottom: 56),
                 children: [
-                  // 1) 루틴 구역
+                  // 1) 투두 구역(기한은 줄마다 정하거나 바꾼다)
+                  if (st.reminderBranch == .all ||
+                      st.reminderBranch == .todo) ...[
+                    _SectionHeader(
+                      title: '투두',
+                      subtitle:
+                          '완료 ${st.todos.where((x) => x.done).length}/${st.todos.length}',
+                      buttonLabel: '투두',
+                      onAdd: () => setState(() => _inputBranchType = 'todo'),
+                    ),
+                    for (final t in st.todos.where(
+                      (x) => _showCompletedTodos || !x.done,
+                    ))
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: c.line)),
+                        ),
+                        child: Row(
+                          children: [
+                            Checkbox(
+                              value: t.done,
+                              onChanged: (v) =>
+                                  notifier.toggleTodo(t.id, v ?? false),
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.title,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: t.done ? c.mute : c.ink,
+                                      decoration: t.done
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (st.todoPlanOf(t.id) case final plan?)
+                                    Text(
+                                      '기한 ${StudyDateUtils.formatMonthDayWeek(plan.endDay)} · 플래너에도 보여요',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        color: c.priText,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => showTodoPlanSheet(context, t),
+                              child: Text(
+                                st.todoPlanOf(t.id) != null
+                                    ? '기한 바꾸기'
+                                    : '기한 정하기',
+                                maxLines: 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (st.reminderBranch == .todo)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: TextButton(
+                            onPressed: () => setState(
+                              () => _showCompletedTodos = !_showCompletedTodos,
+                            ),
+                            child: Text(
+                              _showCompletedTodos ? '끝낸 것 숨기기' : '끝낸 것 보기',
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+
+                  // 2) 루틴 구역
                   if (st.reminderBranch == .all ||
                       st.reminderBranch == .routine) ...[
                     _SectionHeader(
@@ -205,7 +288,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                       ),
                   ],
 
-                  // 2) 복습 구역: 간격 / 일일 / 주간(issues_1208b AM2)
+                  // 3) 복습 구역: 간격 / 일일 / 주간(issues_1208b AM2)
                   if (st.reminderBranch == .all ||
                       st.reminderBranch == .review) ...[
                     _SectionHeader(
@@ -283,88 +366,6 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                           _emptyLine(c, '이번 주에 할 주간 복습이 없어요.'),
                       ],
                     },
-                  ],
-
-                  // 3) 기한 없는 투두 구역
-                  if (st.reminderBranch == .all ||
-                      st.reminderBranch == .todo) ...[
-                    _SectionHeader(
-                      title: '투두',
-                      subtitle: '기한 없는 할 일',
-                      buttonLabel: '투두',
-                      onAdd: () => setState(() => _inputBranchType = 'todo'),
-                    ),
-                    for (final t in st.todos.where(
-                      (x) => _showCompletedTodos || !x.done,
-                    ))
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                        decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: c.line)),
-                        ),
-                        child: Row(
-                          children: [
-                            Checkbox(
-                              value: t.done,
-                              onChanged: (v) =>
-                                  notifier.toggleTodo(t.id, v ?? false),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    t.title,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: t.done ? c.mute : c.ink,
-                                      decoration: t.done
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  if (st.todoPlanOf(t.id) case final plan?)
-                                    Text(
-                                      '기한 ${StudyDateUtils.formatMonthDayWeek(plan.endDay)} · 플래너에도 보여요',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: c.priText,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                ],
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => showTodoPlanSheet(context, t),
-                              child: Text(
-                                st.todoPlanOf(t.id) != null
-                                    ? '기한 바꾸기'
-                                    : '기한 정하기',
-                                maxLines: 1,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (st.reminderBranch == .todo)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: TextButton(
-                            onPressed: () => setState(
-                              () => _showCompletedTodos = !_showCompletedTodos,
-                            ),
-                            child: Text(
-                              _showCompletedTodos ? '끝낸 것 숨기기' : '끝낸 것 보기',
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 ],
               ),
