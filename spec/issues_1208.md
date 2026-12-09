@@ -61,3 +61,24 @@ AZ-8 나에게 맞추기 5/8 측정 방식: 고르는 값이 없는 단계이므
 - 뼈대 설계 (최신) 62행(AZ-6): "| 타이머 | 집중·휴식 시간(무중단 한 바퀴는 둘의 합으로 따라감), 기본 모드, 포모도로 색과 아우라, 화면 꺼짐 방지 |" — 설정 타이머 구역에 기본 모드가 이미 문서에 있음.
 - 뼈대 설계 (최신) 716행(AZ-7): "* ∞ 보기의 반 칸 표시: 대각선과 세로 중 고르기 (2026-12-01 추가)"
 - AZ-8: 측정 방식 단계는 고르는 값이 없다(미리보기 탭만). '지금 정하는 것' 상자만 빼고 설명 문장은 그대로.
+
+### AZ 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| AZ-1 | infinite_calendar_view.dart `_buildDayButtonCell`: 고른 날 c.sel 테두리와 굵은 글씨 삭제, 칸 배경 `SelectionStyle.background`(프라임), 날짜 글자 `SelectionStyle.foreground`(흰색). 굵게는 오늘만. 오늘 원은 그대로 두되 고른 날이면 흰색(프라임 바탕 위에서 안 보이므로), 표시 점도 같음 |
+| AZ-2 | 새 views/day_peek_popover.dart `showDayPeek`: 누른 칸 바로 아래(아래 자리가 모자라면 위)에 뜨는 작은 창. 그날 계획 → 기록 → 날짜 항목을 색 점 + 이름 한 줄(말줄임)로, 목록만 스크롤하고 [일 보기]는 고정. 창 밖을 누르면 닫힘. 연 보기 날짜(바로 일 보기였음)와 월 보기 날짜(선택 → 다시 누르면 일 보기였음)를 보기 모드에서 이 창으로 바꿈. 월 칸 안의 칩·+N도 보기 모드에서는 같은 창(바로 일 보기로 가지 않게). 창에 보이는 항목은 캘린더 '보기' 표시 설정(계획·기록)을 따름. 입력 모드(계획·기록 넣기)의 월 날짜 누르기와 주·일 보기는 그대로 |
+| AZ-3 | calendar_marks.dart `OnceTimed` 삭제('timed' 형식은 FormatException), `occursOn(day)`. calendar_marks_editor.dart 시각 켜기·DateTimeRangeFields 삭제. schemaVersion 35 → 36, `_v35ToV36`: 시각 항목은 그때의 하루 시작 시각으로 [시작이 든 날 ~ 끝 직전이 든 날] 날짜 항목으로 바꿈(날짜만 남김) |
+| AZ-4 | 바꾸지 않음(반복 + 기간, 영역 자유 색 HEX 그대로) |
+| AZ-5 | **하지 않음 — 확인 필요(아래)** |
+| AZ-6 | enum TrackerStartMode(포모도로/카운트다운/카운트업), AppState.trackerStartMode 저장(기본 포모도로). 설정 타이머 구역 '휴식' 아래에 '기본 모드' AppSelect(오른쪽 맞춤). 앱을 켤 때(프로필 DB 읽은 뒤, 측정 복구 전) 측정·시험·결과 대기 중이 아니면 그 방식으로 연다: 포모도로 → 포모도로 칸·원판, 카운트다운 → 포모도로 칸·카운트다운, 카운트업 → 스톱워치 칸 |
+| AZ-7 | BarPrecision 이름 '3칸' / '세로' / '대각' |
+| AZ-8 | onboarding_page.dart 측정 방식 단계의 `_Purpose` 상자 삭제, help_texts.dart의 쓰지 않게 된 'measure' 문장 삭제. 탭별 설명 문장은 그대로 |
+| 테스트 | test/az_decisions_test.dart 35개: 4폭(320/600/840/1280) × 배율 1.0·1.3 × {AZ-1 고른 날 색·굵기, AZ-2 월(창이 누른 칸에 붙고 화면 안, 줄 한 줄, [일 보기] → 일 보기), AZ-2 연(창 밖 누르면 닫힘), AZ-8 상자 없음·설명 있음} + AZ-7·AZ-6 설정, AZ-6 다시 켜기(카운트업 → 스톱워치, 카운트다운 → 카운트다운), AZ-3 'timed' 형식 거부. pure/calendar_marks_test에 v35→v36 이전 테스트. layout_overflow에 '플래너/월 날짜 작은 창' 장면. 바뀐 기존 테스트: calendar_marks_l4_test(시각 칸 → 시각 없음 확인), calendar_redesign_f_test(+N → 작은 창 → [일 보기]), onboarding_o_test(측정 단계 상자 없음), layout_overflow ov_tm(OnceDays로) |
+| 검증 | flutter analyze 통과, flutter test 2523 통과, flutter build web 통과, chrome test/pure 191 통과 |
+| 스크린샷 | AZ-1: spec/shots/AZ_phone_portrait_inf_selected_day.png(왼쪽: 17일 고름·오늘 9일 원, 오른쪽: 오늘을 고름 — 원이 흰색), AZ_tablet_landscape_inf_selected_day.png. AZ-2: AZ_phone_portrait_month_peek.png, AZ_phone_portrait_year_peek.png, AZ_tablet_landscape_month_peek.png. AZ-3: AZ_phone_portrait_date_item_no_time.png, AZ_tablet_landscape_date_item_no_time.png. AZ-6: AZ_phone_portrait_settings_start_mode.png, AZ_tablet_landscape_settings_start_mode.png. AZ-7: AZ_phone_portrait_settings_bar_labels.png, AZ_tablet_landscape_settings_bar_labels.png. AZ-8: AZ_phone_portrait_onboarding_measure_no_box.png, AZ_tablet_landscape_onboarding_measure_no_box.png |
+| 커밋 | 12c77d7(근거 먼저), 4297d49 |
+| 확인 필요 | **AZ-5**: 이 앱에는 카운트다운만의 시간이 없다. 카운트다운은 포모도로 칸의 보기 방식이고 시간은 포모도로 집중 시간을 함께 쓴다(마이그레이션 v2→v3에서 countdownMinutes를 없애고 집중 시간으로 합침). 화면에도 "−10 \| − \| N분 \| + \| +10" 줄이 없다. 휠을 달려면 카운트다운 전용 시간을 되살릴지(그 결정을 뒤집을지), 아니면 집중 시간을 고르는 휠을 카운트다운 화면에 둘지 정해야 해서 구현하지 않음. 문서(뼈대 233행, 연결 230행)도 그대로 둠 |
+| 확인 필요 | AZ-2: 창에 제목(날짜)·빈 날 문구는 지시에 없어 넣지 않음(빈 날은 [일 보기]만). AZ-3: 이전은 '지금' 하루 시작 시각으로 날을 정함(과거 하루 시작 시각 이력은 쓰지 않음). AZ-6: '트래커를 열 때'를 앱을 켤 때로 함(탭을 옮길 때마다 바꾸면 쓰던 칸이 바뀌므로). 측정 중이면 적용 안 함 |
+| 목업과 다른 점 | ∞ 고른 날은 목업의 테두리 대신 프라임 채움. 연·월 날짜는 목업에 없는 작은 창. 날짜 항목 창에 시각 켜기 없음. 설정에 '기본 모드' 줄(목업에 없음, 뼈대 62행에 있음). 반 칸 이름 3칸/세로/대각. 측정 방식 단계에 '지금 정하는 것' 상자 없음 |
+| 문서와 다른 점 | 뼈대 484·485행, 연결 280행(연·월 날짜 → 일 보기), 날짜 항목 시각 관련 문장, 설정 기본 모드의 동작은 BD에서 고친다. AZ-5 문서(뼈대 233, 연결 230)는 위 확인 필요 때문에 그대로 |
+| 점검 | 통과(1 새 요소는 지시한 작은 창·기본 모드뿐, 목업대로 되돌린 것 없음 / 2 창 줄·설정 라벨 한 줄 + 말줄임 / 3 고른 날·반 칸 고르기 모두 SelectionStyle 프라임 + 흰색 / 4 색은 테마 색, 창 크기는 남은 자리로 정함(여백 상수 8·4만, 고정 px 빼기 없음), 데이터 하드코딩 없음 / 5 4폭·1.3·layout_overflow 전체 통과 / 6 작은 창 [일 보기] 고정·목록만 스크롤) |
