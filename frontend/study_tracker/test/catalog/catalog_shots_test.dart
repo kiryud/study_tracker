@@ -137,11 +137,12 @@ final _scenes = <_Scene>[
     '로그인 화면 > 계정 찾기',
     (h, t) => _route(t, .findAccount),
   ),
-  for (var i = 1; i <= 8; i++)
+  // 1단계(둘러보기)가 여러 장이라 단계 번호가 아니라 '다음'을 누른 횟수로 센다
+  for (var i = 1; i <= 12; i++)
     _Scene(
       'onboarding',
-      'step$i',
-      '나에게 맞추기 $i/8(다음 버튼 ${i - 1}번)',
+      'next${i - 1}',
+      '나에게 맞추기에서 다음 버튼 ${i - 1}번',
       _onboarding(i),
     ),
 

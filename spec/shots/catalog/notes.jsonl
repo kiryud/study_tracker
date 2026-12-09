@@ -1,14 +1,6 @@
 {"page": "auth", "screen": "login", "size": "phoneP", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneP_seed.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "phoneP", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneP_seed.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "phoneP", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "phoneP", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneP_seed.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "phoneP", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneP_seed.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "phoneP", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneP_seed.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "phoneP", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneP_seed.png"], "errors": []}
@@ -71,14 +63,6 @@
 {"page": "auth", "screen": "login", "size": "phoneL", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneL_seed.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "phoneL", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneL_seed.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "phoneL", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "phoneL", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneL_seed.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "phoneL", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneL_seed.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "phoneL", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneL_seed.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "phoneL", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneL_seed.png"], "errors": []}
@@ -141,14 +125,6 @@
 {"page": "auth", "screen": "login", "size": "tabletP", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletP_seed.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "tabletP", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletP_seed.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "tabletP", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletP_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "tabletP", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletP_seed.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "tabletP", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletP_seed.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "tabletP", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletP_seed.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "tabletP", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletP_seed.png"], "errors": []}
@@ -211,14 +187,6 @@
 {"page": "auth", "screen": "login", "size": "tabletL", "data": "seed", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletL_seed.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "tabletL", "data": "seed", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletL_seed.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "tabletL", "data": "seed", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletL_seed.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "tabletL", "data": "seed", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletL_seed.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "tabletL", "data": "seed", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletL_seed.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "tabletL", "data": "seed", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletL_seed.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "tabletL", "data": "seed", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletL_seed.png"], "errors": []}
@@ -281,14 +249,6 @@
 {"page": "auth", "screen": "login", "size": "phoneP", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneP_empty.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "phoneP", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneP_empty.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "phoneP", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "phoneP", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneP_empty.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "phoneP", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneP_empty.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "phoneP", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneP_empty.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "phoneP", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneP_empty.png"], "errors": []}
@@ -351,14 +311,6 @@
 {"page": "auth", "screen": "login", "size": "phoneL", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_phoneL_empty.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "phoneL", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_phoneL_empty.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "phoneL", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_phoneL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "phoneL", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_phoneL_empty.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "phoneL", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_phoneL_empty.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "phoneL", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_phoneL_empty.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "phoneL", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_phoneL_empty.png"], "errors": []}
@@ -421,14 +373,6 @@
 {"page": "auth", "screen": "login", "size": "tabletP", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletP_empty.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "tabletP", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletP_empty.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "tabletP", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletP_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "tabletP", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletP_empty.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "tabletP", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletP_empty.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "tabletP", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletP_empty.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "tabletP", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletP_empty.png"], "errors": []}
@@ -491,14 +435,6 @@
 {"page": "auth", "screen": "login", "size": "tabletL", "data": "empty", "how": "로그아웃 상태 첫 화면", "files": ["auth_login_tabletL_empty.png"], "errors": []}
 {"page": "auth", "screen": "signup", "size": "tabletL", "data": "empty", "how": "로그인 화면 > 회원가입", "files": ["auth_signup_tabletL_empty.png"], "errors": []}
 {"page": "auth", "screen": "find_account", "size": "tabletL", "data": "empty", "how": "로그인 화면 > 계정 찾기", "files": ["auth_find_account_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step1", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 1/8(다음 버튼 0번)", "files": ["onboarding_step1_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step2", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 2/8(다음 버튼 1번)", "files": ["onboarding_step2_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step3", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 3/8(다음 버튼 2번)", "files": ["onboarding_step3_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step4", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 4/8(다음 버튼 3번)", "files": ["onboarding_step4_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step5", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 5/8(다음 버튼 4번)", "files": ["onboarding_step5_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step6", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 6/8(다음 버튼 5번)", "files": ["onboarding_step6_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step7", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 7/8(다음 버튼 6번)", "files": ["onboarding_step7_tabletL_empty.png"], "errors": []}
-{"page": "onboarding", "screen": "step8", "size": "tabletL", "data": "empty", "how": "나에게 맞추기 8/8(다음 버튼 7번)", "files": ["onboarding_step8_tabletL_empty.png"], "errors": []}
 {"page": "shell", "screen": "full_menu", "size": "tabletL", "data": "empty", "how": "앱 바 오른쪽 ≡(전체 메뉴)", "files": ["shell_full_menu_tabletL_empty.png"], "errors": []}
 {"page": "shell", "screen": "help_sheet", "size": "tabletL", "data": "empty", "how": "앱 바 ?(도움말)", "files": ["shell_help_sheet_tabletL_empty.png"], "errors": []}
 {"page": "shell", "screen": "inbox", "size": "tabletL", "data": "empty", "how": "앱 바 종(알림)", "files": ["shell_inbox_tabletL_empty.png"], "errors": []}
@@ -582,3 +518,99 @@
 {"page": "planner", "screen": "areas_node_detail", "size": "tabletP", "data": "empty", "how": "구조 편집 > 첫 영역 줄 누르기", "files": [], "blocked": "Bad state: No element", "errors": []}
 {"page": "planner", "screen": "areas_tree", "size": "tabletL", "data": "empty", "how": "영역 관리 > 구조 편집", "files": ["planner_areas_tree_tabletL_empty.png"], "errors": []}
 {"page": "planner", "screen": "areas_node_detail", "size": "tabletL", "data": "empty", "how": "구조 편집 > 첫 영역 줄 누르기", "files": [], "blocked": "Bad state: No element", "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "phoneP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_phoneP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "phoneL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_phoneL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "tabletP", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_tabletP_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "tabletL", "data": "seed", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_tabletL_seed.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "phoneP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_phoneP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "phoneL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_phoneL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "tabletP", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_tabletP_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next0", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 0번", "files": ["onboarding_next0_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next1", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 1번", "files": ["onboarding_next1_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next2", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 2번", "files": ["onboarding_next2_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next3", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 3번", "files": ["onboarding_next3_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next4", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 4번", "files": ["onboarding_next4_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next5", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 5번", "files": ["onboarding_next5_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next6", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 6번", "files": ["onboarding_next6_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next7", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 7번", "files": ["onboarding_next7_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next8", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 8번", "files": ["onboarding_next8_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next9", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 9번", "files": ["onboarding_next9_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next10", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 10번", "files": ["onboarding_next10_tabletL_empty.png"], "errors": []}
+{"page": "onboarding", "screen": "next11", "size": "tabletL", "data": "empty", "how": "나에게 맞추기에서 다음 버튼 11번", "files": ["onboarding_next11_tabletL_empty.png"], "errors": []}

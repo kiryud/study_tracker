@@ -3,7 +3,7 @@
 조사 기록(결정 아님), 2026-12-10
 
 - 시작할 때 커밋 안 된 코드 변경: `frontend/study_tracker/lib/ui/pages/planner/views/infinite_calendar_view.dart`, `frontend/study_tracker/test/infinite_ba_test.dart`. 이 세션이 직전에 하다 만 수정(∞ 보기 가운데 단계 접기 칸에 이름 세로 쓰기, 테스트 3개 실패 상태)이라 `spec/night_1210_wip_mid_name_span.patch`로 옮겨 두고 두 파일을 커밋 상태(2e2880f)로 되돌린 뒤 찍었다. 그 밖의 커밋 안 된 변경은 CLAUDE.md와 설계 문서 (최신) 3개(건드리지 않음).
-- 장면 73개 × 크기 4 × 데이터 2 = 584칸. 찍힌 PNG 739장(긴 화면은 스크롤해 `_s1`, `_s2`… 로 더 찍음). 열지 못한 칸 12개(아래 표의 "못 엶").
+- 장면 77개 × 크기 4 × 데이터 2 = 616칸. 찍힌 PNG 771장(긴 화면은 스크롤해 `_s1`, `_s2`… 로 더 찍음). 열지 못한 칸 12개(아래 표의 "못 엶").
 - 파일 이름: `<페이지>_<화면>_<크기>_<seed|empty>.png`. 크기: phoneP=폰 세로 390×844, phoneL=폰 가로 844×390, tabletP=태블릿 세로 820×1180, tabletL=태블릿 가로 1280×800.
 - 찍는 코드: `frontend/study_tracker/test/catalog/catalog_shots_test.dart` (`flutter test test/catalog/catalog_shots_test.dart --dart-define=CATALOG_SHOTS=true`). 평소 `flutter test`에서는 건너뛴다. 칸마다 결과는 `notes.jsonl`.
 - 시각은 테스트 고정 시계(2026-12-01 화 09:41)다. 처음 사용 안내(코치마크)는 테스트 설정에서 꺼져 있어 찍히지 않았다.
@@ -12,7 +12,7 @@
 
 - 위젯 테스트 화면을 그대로 그림으로 저장한 것이다. 실제 기기·브라우저 화면이 아니다. 안전 영역 인셋(노치·제스처 바)은 0이다.
 - 일부 큰 숫자 글자(대시보드 "오늘 공부 시간" 합계, "확인 필요" 개수 등)가 검은 상자로 찍힌다. 테스트 환경이 그 글자 굵기의 글꼴을 찾지 못한 것으로 보이며(원인은 확인하지 못함), 실제 앱에서는 글자로 나온다.
-- overflow·배치 예외: 칸마다 그리기 예외를 모았고, 584칸 모두 0건이다. 잘림·겹침은 예외로 잡히지 않으므로 눈으로 봐야 하는데, 739장 가운데 이 세션이 직접 열어 본 것은 6장뿐이다(dashboard_main_phoneP_seed, planner_areas_phoneP_seed, tracker_pomo_disc_phoneL_seed, planner_infinite_week_phoneL_seed, analysis_views_phoneP_seed, reminder_all_phoneP_empty). 나머지는 눈으로 확인하지 않았다.
+- overflow·배치 예외: 칸마다 그리기 예외를 모았고, 616칸 모두 0건이다. 잘림·겹침은 예외로 잡히지 않으므로 눈으로 봐야 하는데, 771장 가운데 이 세션이 직접 열어 본 것은 6장뿐이다(dashboard_main_phoneP_seed, planner_areas_phoneP_seed, tracker_pomo_disc_phoneL_seed, planner_infinite_week_phoneL_seed, analysis_views_phoneP_seed, reminder_all_phoneP_empty). 나머지는 눈으로 확인하지 않았다.
 
 ## 찍지 못한 화면 (열 방법을 테스트로 만들지 못했거나 시간상 넣지 못함)
 
@@ -40,16 +40,22 @@
 
 ## 나에게 맞추기
 
+- 처음 커밋(66bac28)에서는 `onboarding_step1~8`로 찍었는데, 1/8 단계 안에 둘러보기 쪽이 5개 있어 "다음 n번 = n+1단계"가 아니었다. 그래서 다음 버튼 누른 횟수(`next0~11`)로 다시 찍고 옛 파일은 지웠다. 단계 이름은 `lib/ui/pages/auth/onboarding_page.dart:54`의 순서와 둘러보기 쪽 수(5)로 맞춘 것이고, 그림을 열어 확인하지는 않았다.
+
 | 화면 | 여는 방법 | 파일(크기·데이터마다) | 못 엶 | 본 문제 |
 |---|---|---|---|---|
-| step1 | 나에게 맞추기 1/8(다음 버튼 0번) | `onboarding_step1_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step2 | 나에게 맞추기 2/8(다음 버튼 1번) | `onboarding_step2_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step3 | 나에게 맞추기 3/8(다음 버튼 2번) | `onboarding_step3_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step4 | 나에게 맞추기 4/8(다음 버튼 3번) | `onboarding_step4_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step5 | 나에게 맞추기 5/8(다음 버튼 4번) | `onboarding_step5_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step6 | 나에게 맞추기 6/8(다음 버튼 5번) | `onboarding_step6_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step7 | 나에게 맞추기 7/8(다음 버튼 6번) | `onboarding_step7_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| step8 | 나에게 맞추기 8/8(다음 버튼 7번) | `onboarding_step8_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next0 | 나에게 맞추기에서 다음 버튼 0번 = 1/8 이 앱은 이렇게 써요(둘러보기 1쪽) | `onboarding_next0_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next1 | 나에게 맞추기에서 다음 버튼 1번 = 1/8 둘러보기 2쪽 | `onboarding_next1_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next2 | 나에게 맞추기에서 다음 버튼 2번 = 1/8 둘러보기 3쪽 | `onboarding_next2_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next3 | 나에게 맞추기에서 다음 버튼 3번 = 1/8 둘러보기 4쪽 | `onboarding_next3_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next4 | 나에게 맞추기에서 다음 버튼 4번 = 1/8 둘러보기 5쪽 | `onboarding_next4_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next5 | 나에게 맞추기에서 다음 버튼 5번 = 2/8 화면 테마 | `onboarding_next5_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next6 | 나에게 맞추기에서 다음 버튼 6번 = 3/8 한 주와 하루의 경계 | `onboarding_next6_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next7 | 나에게 맞추기에서 다음 버튼 7번 = 4/8 첫 영역 만들기 | `onboarding_next7_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next8 | 나에게 맞추기에서 다음 버튼 8번 = 5/8 측정 방식 | `onboarding_next8_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next9 | 나에게 맞추기에서 다음 버튼 9번 = 6/8 포모도로 | `onboarding_next9_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next10 | 나에게 맞추기에서 다음 버튼 10번 = 7/8 복습 간격 | `onboarding_next10_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next11 | 나에게 맞추기에서 다음 버튼 11번 = 8/8 공부하는 이유 | `onboarding_next11_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
 
 ## 공통 틀(앱 바·메뉴)
 
