@@ -83,49 +83,20 @@ String signedDuration(int minutes) {
 /// 비교 줄: '지난주보다 +1시간'
 String compareLine(DashSpan prev, String delta) => '${prev.label}보다 $delta';
 
-/// 데이터가 없을 때: 한 줄 안내와 그 화면으로 가는 버튼(issues_1208 S-5)
+/// 데이터가 없을 때: 한 줄 안내만. 그 화면으로는 위젯을 눌러서 간다(따로
+/// 이동 버튼을 두지 않는다. 사용자 지시 2026-12-10).
 class DashEmpty extends StatelessWidget {
-  const DashEmpty({
-    super.key,
-    required this.message,
-    required this.actionLabel,
-    required this.onAction,
-  });
+  const DashEmpty({super.key, required this.message});
 
   final String message;
-  final String actionLabel;
-  final VoidCallback onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ClippedColumn(
-      children: [
-        Text(
-          message,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 12.5, color: c.mute),
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: const ValueKey('dash_empty_action'),
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-            ),
-            onPressed: onAction,
-            child: Text(
-              actionLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    message,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(fontSize: 12.5, color: context.colors.mute),
+  );
 }
 
 /// 오늘의 투두(리마인더 소속, S-2): 목록과 체크. 위젯 안에서 바로 체크한다.
@@ -139,12 +110,7 @@ class DashTodoBody extends ConsumerWidget {
     final notifier = ref.read(appStateProvider.notifier);
     final list = st.todayTodos;
     if (list.isEmpty) {
-      return DashEmpty(
-        message: '오늘 할 투두가 없어요',
-        actionLabel: '리마인더 투두로',
-        onAction: () =>
-            notifier.navigateTo(mainTab: .reminder, reminderBranch: .todo),
-      );
+      return const DashEmpty(message: '오늘 할 투두가 없어요');
     }
     final left = list.where((t) => !t.done).length;
     return Column(
@@ -441,17 +407,12 @@ class DashStudyTimeBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final st = ref.watch(appStateProvider);
-    final notifier = ref.read(appStateProvider.notifier);
     final per = st.dashboardPeriods[id] ?? 'week';
     final cmp = DashCompare.fromKey(st.dashboardCompare[id]);
     final span = dashSpan(st, per, 0);
     final mins = dashSpanMinutes(st, span);
     if (mins == 0) {
-      return DashEmpty(
-        message: '${span.label} 공부 기록이 없어요',
-        actionLabel: '트래커로',
-        onAction: () => notifier.selectMainTab(.tracker),
-      );
+      return DashEmpty(message: '${span.label} 공부 기록이 없어요');
     }
     final days = math.min(span.e, st.todayIndex) - span.s + 1;
     final prev = dashSpan(st, per, -1);
@@ -477,18 +438,12 @@ class DashPlanRateBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final st = ref.watch(appStateProvider);
-    final notifier = ref.read(appStateProvider.notifier);
     final per = st.dashboardPeriods[id] ?? 'week';
     final cmp = DashCompare.fromKey(st.dashboardCompare[id]);
     final span = dashSpan(st, per, 0);
     final now = planCheckCounts(st, span.s, span.e);
     if (now.planned == 0) {
-      return DashEmpty(
-        message: '${span.label} 확인할 계획이 없어요',
-        actionLabel: '플래너로',
-        onAction: () =>
-            notifier.navigateTo(mainTab: .planner, plannerSub: .planner),
-      );
+      return DashEmpty(message: '${span.label} 확인할 계획이 없어요');
     }
     final prev = dashSpan(st, per, -1);
     final before = planCheckCounts(st, prev.s, prev.e);
@@ -538,17 +493,12 @@ class DashAreaTimeBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
-    final notifier = ref.read(appStateProvider.notifier);
     final per = st.dashboardPeriods[id] ?? 'week';
     final cmp = DashCompare.fromKey(st.dashboardCompare[id]);
     final span = dashSpan(st, per, 0);
     final now = _byArea(st, span);
     if (now.values.every((v) => v <= 0)) {
-      return DashEmpty(
-        message: '${span.label} 영역별 기록이 없어요',
-        actionLabel: '트래커로',
-        onAction: () => notifier.selectMainTab(.tracker),
-      );
+      return DashEmpty(message: '${span.label} 영역별 기록이 없어요');
     }
     final prevSpan = dashSpan(st, per, -1);
     final prev = cmp == .previous ? _byArea(st, prevSpan) : null;

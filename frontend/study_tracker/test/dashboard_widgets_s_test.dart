@@ -312,7 +312,7 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('빈 상태: 한 줄 안내와 그 화면으로 가는 버튼', (t) async {
+  testWidgets('빈 상태: 한 줄 안내만, 위젯을 누르면 그 화면으로', (t) async {
     final h = await AppHarness.launch(
       t,
       overrides: [
@@ -329,11 +329,15 @@ void main() {
     expect(find.text('이번 주 공부 기록이 없어요'), findsOneWidget);
     expect(find.text('이번 주 확인할 계획이 없어요'), findsOneWidget);
     expect(find.text('이번 주 영역별 기록이 없어요'), findsOneWidget);
-    final todoAction = find.descendant(
-      of: _card('todo'),
-      matching: find.byKey(const ValueKey('dash_empty_action')),
-    );
-    await t.tap(todoAction);
+    // 이동 버튼은 따로 없고 위젯을 누르면 그 화면으로 간다
+    for (final id in const ['todo', 'a_time', 'a_plan', 'a_area']) {
+      expect(
+        find.descendant(of: _card(id), matching: find.byType(TextButton)),
+        findsNothing,
+        reason: id,
+      );
+    }
+    await t.tap(find.text('오늘 할 투두가 없어요'));
     await AppHarness.settle(t);
     expect(h.st.mainTab, MainNavTab.reminder);
     expect(h.st.reminderBranch, ReminderBranch.todo);
