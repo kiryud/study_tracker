@@ -99,7 +99,7 @@ void main() {
   testWidgets('타이머 기본값: 숫자 휠, −/+ 없음, 범위 밖은 최소·최대로', (t) async {
     final st = await _launch(t, AppPage.settings);
     final focus0 = st().defaultFocusMin;
-    final row = _rowOf('집중 시간 (기본값)');
+    final row = _rowOf('집중 시간');
     expect(
       find.descendant(of: row, matching: find.byType(IconButton)),
       findsNothing,

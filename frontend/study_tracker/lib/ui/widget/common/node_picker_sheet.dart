@@ -351,15 +351,6 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
               ),
             ),
         ]),
-        if (kids.isEmpty && cur != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            '아래 노드가 없어요. 이 노드로 고르거나 + 로 만들어요.',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, color: c.mute),
-          ),
-        ],
       ],
     );
   }
@@ -467,11 +458,6 @@ class _NodePickerSheetBodyState extends ConsumerState<_NodePickerSheetBody> {
                 Text(
                   '계획 연결 없이 시작',
                   style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '멈출 때 결과 창에서 골라도 돼요',
-                  style: TextStyle(fontSize: 12, color: c.mute),
                 ),
               ],
             ),

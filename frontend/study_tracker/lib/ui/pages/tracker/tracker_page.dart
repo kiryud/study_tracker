@@ -210,13 +210,6 @@ class _NormalTimerView extends ConsumerWidget {
                     color: c.ink,
                   ),
                 ),
-                const SizedBox(height: 4),
-                AllowWrap(
-                  child: Text(
-                    '모양만 바뀌고 기록에는 영향이 없어요. 서식과 꾸미기는 설정에서 더 다뤄요.',
-                    style: TextStyle(fontSize: 13, color: c.mute),
-                  ),
-                ),
                 const SizedBox(height: 14),
                 if (compact)
                   Row(
@@ -380,12 +373,6 @@ class _NormalTimerView extends ConsumerWidget {
                           icon: const Icon(LucideIcons.plus, size: 20),
                         ),
                       ],
-                    ),
-                    AllowWrap(
-                      child: Text(
-                        '모양만 바뀌고 기록에는 영향이 없어요. 측정 중에도 바꿀 수 있어요.',
-                        style: TextStyle(fontSize: 13, color: c.mute),
-                      ),
                     ),
                     const SizedBox(height: 14),
                     if (ctx.isHeightCompact)
@@ -631,7 +618,7 @@ class _NormalTimerView extends ConsumerWidget {
     final targetColor = nodeDotColor(st, target?.nodeId) ?? c.line;
 
     final targetSubText = target == null
-        ? '눌러서 대상 고르기 · 멈출 때 정해도 돼요'
+        ? null
         : (target.barId != null
               ? '계획: ${st.bars.where((b) => b.id == target.barId).firstOrNull?.title ?? ''}'
               : '계획 연결 없음');
@@ -1165,7 +1152,7 @@ class _TargetRow extends ConsumerWidget {
 
   final Color dotColor;
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
   /// null이면 누를 수 없음(시험 진행 중)
   final VoidCallback? onTap;
@@ -1219,12 +1206,13 @@ class _TargetRow extends ConsumerWidget {
                             color: c.ink,
                           ),
                         ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: c.mute),
-                        ),
+                        if (subtitle case final sub?)
+                          Text(
+                            sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, color: c.mute),
+                          ),
                       ],
                     ),
                   ),
@@ -1615,9 +1603,9 @@ class ExamTimerView extends ConsumerWidget {
       }
     }
 
-    final String subtitle;
+    final String? subtitle;
     if (!running) {
-      subtitle = st.examTemplates.isEmpty ? '눌러서 시험 템플릿 만들기' : '눌러서 시험 고르기';
+      subtitle = null;
     } else if (isTest) {
       subtitle =
           '${currentTestOrder + 1}/${tests.length}교시 · ${step!.subjectName}';
@@ -2141,7 +2129,6 @@ class _CreateExamTemplateScreenState
 
     return CustomInputScaffold(
       title: '시험 템플릿 만들기',
-      leadText: '과목 노드에 제한 시간을 붙여 단일 시험 템플릿을 만들어요.',
       onExit: widget.onExit,
       saveEnabled: lane != null,
       onSave: () {
@@ -2396,6 +2383,16 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
     );
   }
 
+  /// 기록 줄 부제: 값(제목, '한 일', 시험 표시, 끝 시간 빔)만. 보일 값이 없으면 null.
+  String? _logSubtitle(TrackerLogEntry r) {
+    if (r.crashed) return '앱이 꺼져서 끝 시간이 비어 있어요';
+    final parts = [
+      if (r.title.isNotEmpty) r.title else if (r.nodeId != null) '한 일',
+      if (r.isExam) '시험 (공부 시간 아님)',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   Widget _buildTimeLogList(
     AppColors c,
     AppState st,
@@ -2509,17 +2506,16 @@ class _TrackerLogViewState extends ConsumerState<_TrackerLogView> {
                                   color: r.nodeId != null ? c.ink : c.amber,
                                 ),
                               ),
-                              Text(
-                                r.crashed
-                                    ? '앱이 꺼져서 끝 시간이 비어 있어요 · 눌러서 고치기'
-                                    : '${r.title.isNotEmpty ? r.title : (r.nodeId != null ? '한 일' : '등록하면 플래너의 "한 일"이 돼요')}${r.isExam ? ' · 시험 (공부 시간 아님)' : ''}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: r.crashed ? c.need : c.mute,
+                              if (_logSubtitle(r) case final sub?)
+                                Text(
+                                  sub,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: r.crashed ? c.need : c.mute,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -2868,13 +2864,6 @@ class _StopResultSheetOverlayState
                                   ],
                                 ),
                               ),
-                            const SizedBox(height: 6),
-                            AllowWrap(
-                              child: Text(
-                                '시험 시간은 같은 노드에 기록되지만 공부 시간으로 세지 않아요.',
-                                style: TextStyle(fontSize: 12, color: c.mute),
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -3016,14 +3005,6 @@ class _StopResultSheetOverlayState
                                 fontWeight: FontWeight.w600,
                                 color: c.ink,
                               ),
-                            ),
-                            Text(
-                              hasAnyTarget
-                                  ? '눌러서 바꾸기'
-                                  : '영역이나 계획을 고르면 플래너에 "한 일"로 등록돼요',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: c.mute),
                             ),
                           ],
                         ),
@@ -3509,7 +3490,6 @@ class _LogEditSheetState extends ConsumerState<_LogEditSheet> {
         );
     return ActionSheet(
       title: '기록 고치기',
-      description: log.registered ? '플래너와 공유된 기록이라 고치면 양쪽에 반영돼요' : null,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

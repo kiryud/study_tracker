@@ -508,16 +508,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ],
               ),
             ),
-            Text(
-              unreg.isEmpty
-                  ? '옮길 기록이 없어요'
-                  : (_selectedUnregisteredLogId != null
-                        ? '한 번 더 누르면 등록'
-                        : '눌러서 고르기 (${unreg.length}개)'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11.5, color: c.mute),
-            ),
+            if (unreg.isEmpty || _selectedUnregisteredLogId == null)
+              Text(
+                unreg.isEmpty ? '옮길 기록이 없어요' : '${unreg.length}개',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11.5, color: c.mute),
+              ),
           ],
         );
       case 'today':
@@ -696,10 +693,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ],
               ),
             ),
-            Text(
-              '누르면 플래너 · 계획 편집',
-              style: TextStyle(fontSize: 11.5, color: c.mute),
-            ),
           ],
         );
       case 'rev':
@@ -762,13 +755,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ],
               ),
             ),
-            if (isMiss && list.isNotEmpty)
-              Text(
-                '미룬 것으로 세요 · 눌러서 처리',
-                style: TextStyle(fontSize: 11, color: c.amber),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
           ],
         );
       case 'routine':

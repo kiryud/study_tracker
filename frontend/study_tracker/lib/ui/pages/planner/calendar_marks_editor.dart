@@ -523,7 +523,6 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final existing = widget.existing;
     final repeat = _repeat;
     return AlertDialog(
@@ -584,11 +583,7 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
                 ),
                 _field(
                   '끝일',
-                  _dayButton(
-                    'item_end',
-                    _endDay,
-                    () => _pickDay(start: false),
-                  ),
+                  _dayButton('item_end', _endDay, () => _pickDay(start: false)),
                 ),
               ] else ...[
                 if (repeat == RepeatMonths.yearly)
@@ -676,16 +671,6 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
                     onChanged: (v) => setState(() => _span = v),
                   ),
                 ),
-                if (!_fromEnd && _day > 28)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: AllowWrap(
-                      child: Text(
-                        '그 날이 없는 달에는 표시하지 않아요.',
-                        style: TextStyle(fontSize: 12, color: c.mute),
-                      ),
-                    ),
-                  ),
               ],
             ],
           ),

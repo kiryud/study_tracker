@@ -603,12 +603,6 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             ),
           ],
         ),
-        AllowWrap(
-          child: Text(
-            '영역은 드래그한 순서가 곧 우선순위예요. 각 노드마다 포모도로 집중·휴식 시간을 상속하거나 직접 지정할 수 있어요.',
-            style: TextStyle(fontSize: 12.5, color: c.mute),
-          ),
-        ),
         const SizedBox(height: 10),
         _treeLevel(c, st, null, 0, roots),
         if (_addingArea)
@@ -988,7 +982,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                 const SizedBox(height: 6),
                 AllowWrap(
                   child: Text(
-                    '휴식 없이 한 바퀴 시간: ${f + b}분 (집중 + 휴식 합산)',
+                    '휴식 없이 한 바퀴 시간: ${f + b}분',
                     style: TextStyle(fontSize: 12, color: ctx.colors.mute),
                   ),
                 ),
@@ -1467,13 +1461,6 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
                   ],
                 ),
               ),
-            const SizedBox(height: 6),
-            AllowWrap(
-              child: Text(
-                '템플릿은 초깃값이라 미래에만 적용돼요. 그 주만 바꾸기와 직접 세운 계획은 템플릿을 고쳐도 남아요.',
-                style: TextStyle(fontSize: 12.5, color: c.mute),
-              ),
-            ),
             _sectionTitle(c, '날짜 항목'),
             for (final e in st.dateItems)
               CalendarMarkRow(

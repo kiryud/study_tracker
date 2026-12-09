@@ -199,11 +199,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('복습 알림'),
-                            subtitle: const Text(
-                              '정한 간격에 OS 푸시 알림',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
                             value: st.pushReviewEnabled,
                             onChanged: (v) => notifier
                                 .updateGeneralPlannerSettings(pushReview: v),
@@ -218,11 +213,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('동기화'),
-                            subtitle: const Text(
-                              '프로필의 동기화 화면 · 내보내기·가져오기 포함',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
                             trailing: const Icon(
                               LucideIcons.chevronRight,
                               size: 18,
@@ -232,11 +222,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('템플릿'),
-                            subtitle: const Text(
-                              '기간 템플릿·날짜 항목·D-day',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
                             trailing: const Icon(
                               LucideIcons.chevronRight,
                               size: 18,
@@ -357,25 +342,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      '하루 시작 시각',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Text(
-                                      '이 시각 전 기록은 전날로 계산',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: c.mute,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
+                              const Expanded(
+                                child: Text(
+                                  '하루 시작 시각',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               SizedBox(
@@ -451,7 +422,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         children: [
                           _WheelRow(
                             wheelKey: const ValueKey('settings_focus_min'),
-                            label: '집중 시간 (기본값)',
+                            label: '집중 시간',
                             value: st.defaultFocusMin,
                             unit: '분',
                             onChanged: (v) =>
@@ -459,7 +430,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                           _WheelRow(
                             wheelKey: const ValueKey('settings_break_min'),
-                            label: '휴식 시간 (기본값)',
+                            label: '휴식 시간',
                             value: st.defaultBreakMin,
                             unit: '분',
                             onChanged: (v) =>
@@ -472,7 +443,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               children: [
                                 const Expanded(
                                   child: Text(
-                                    '휴식 없이 한 바퀴 (집중 + 휴식)',
+                                    '휴식 없이 한 바퀴',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -954,17 +925,16 @@ class ProfilePage extends ConsumerWidget {
                             color: c.ink,
                           ),
                         ),
-                        Text(
-                          isGuest
-                              ? '이 기기(guest.db)에만 저장돼요. 로그인하면 지금까지의 기록이 계정에 합쳐져요.'
-                              : [
-                                  if (st.user.email.isNotEmpty) st.user.email,
-                                  st.user.syncText,
-                                ].join(' · '),
-                          style: TextStyle(fontSize: 12.5, color: c.mute),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        if (!isGuest)
+                          Text(
+                            [
+                              if (st.user.email.isNotEmpty) st.user.email,
+                              st.user.syncText,
+                            ].join(' · '),
+                            style: TextStyle(fontSize: 12.5, color: c.mute),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                       ],
                     ),
                   ),
@@ -996,7 +966,6 @@ class ProfilePage extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('나에게 맞추기'),
-                subtitle: const Text('처음에 했던 설정을 다시 해요'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
                 onTap: () => context.push(AppPage.onboarding.path),
               ),
@@ -1019,11 +988,6 @@ class ProfilePage extends ConsumerWidget {
                 key: const ValueKey('profile_reset_data'),
                 contentPadding: EdgeInsets.zero,
                 title: Text('데이터 초기화', style: TextStyle(color: c.need)),
-                subtitle: const Text(
-                  '이 프로필의 모든 데이터를 지워요',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
                 trailing: const Icon(LucideIcons.rotateCcw, size: 18),
                 onTap: () async {
                   final ok = await showDialog<bool>(
@@ -1220,26 +1184,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
             children: [
-              if (isGuest)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: c.surf,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: AllowWrap(
-                    child: Text(
-                      '게스트는 서버와 동기화할 수 없어요. 로그인하면 쓸 수 있어요. 내보내기·가져오기는 게스트도 돼요.',
-                      style: TextStyle(fontSize: 13.5, color: c.mute),
-                    ),
-                  ),
-                )
-              else ...[
-                Text(
-                  '자동 동기화는 없어요. 필요할 때 직접 올리거나 내려받아요.',
-                  style: TextStyle(fontSize: 13.5, color: c.mute),
-                ),
-                const SizedBox(height: 12),
+              if (!isGuest) ...[
                 Row(
                   children: [
                     Expanded(
@@ -1323,7 +1268,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('내보내기'),
                 subtitle: Text(
-                  '내 SQLite DB(${isGuest ? 'guest.db' : 'user_${st.user.uuid}.db'})의 내용을 파일로 저장',
+                  isGuest ? 'guest.db' : 'user_${st.user.uuid}.db',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1338,7 +1283,6 @@ class _SyncPageState extends ConsumerState<SyncPage> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('가져오기'),
-                subtitle: const Text('내보낸 DB 파일로 되돌리기'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
                 onTap: _busy ? null : _handleImport,
               ),

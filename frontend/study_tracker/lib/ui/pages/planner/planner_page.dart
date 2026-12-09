@@ -614,7 +614,6 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
       final ck = widget.spec.linkedCheck;
       return CustomInputScaffold(
         title: '사유 기록',
-        leadText: '그날 계획을 할 수 없었던 이유를 기간으로 남겨요. 지나간 날의 기록이라 계획은 바꾸지 않아요.',
         onExit: _handleExit,
         onSave: _handleSave,
         child: Column(
@@ -680,20 +679,6 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: c.surf,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: AllowWrap(
-                child: Text(
-                  '∞ 보기에서는 특이사항 열에 그 기간만큼 세로로 이어서 쓰여요. 사유가 있어도 달성률 분모에서는 빠지지 않아요.',
-                  style: TextStyle(fontSize: 12.5, color: c.mute),
-                ),
-              ),
             ),
           ],
         ),
@@ -880,8 +865,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
       return CustomInputScaffold(
         title: '기록 입력',
         saveEnabled: _laneId != null && _rangeError == null,
-        leadText:
-            '${StudyDateUtils.formatMonthDayWeek(_startDay)}에 한 일을 남겨요. 시간을 빼면 무시간 "한 일"로 남아요.',
+        leadText: StudyDateUtils.formatMonthDayWeek(_startDay),
         onExit: _handleExit,
         onSave: _handleSave,
         child: Column(
@@ -965,7 +949,6 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     // template
     return CustomInputScaffold(
       title: '기간 템플릿 추가',
-      leadText: '반복되는 한 주의 틀이에요. 미래에만 적용돼요.',
       onExit: _handleExit,
       onSave: _handleSave,
       child: Column(

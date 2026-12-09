@@ -76,8 +76,6 @@ class _TodoPlanSheetState extends ConsumerState<_TodoPlanSheet> {
     final canSave = _name.text.trim().isNotEmpty && lane != null;
     return ActionSheet(
       title: '기한 정하기',
-      description:
-          '기한을 정하면 플래너의 계획(투두)이 돼요. 리마인더와 플래너 양쪽에서 보이고, 어느 쪽에서 체크해도 같은 기록이에요.',
       actions: [
         if (hasPlan)
           TextButton(

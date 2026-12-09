@@ -938,16 +938,10 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
     final title = widget.branchType == 'routine'
         ? '루틴 만들기'
         : (widget.branchType == 'review' ? '복습 등록' : '투두 추가');
-    final lead = widget.branchType == 'routine'
-        ? '정한 요일마다 하는 것이에요. 했는지와 수량만 남기고 시간은 남기지 않아요.'
-        : (widget.branchType == 'review'
-              ? '지금 등록하면 복습 간격마다 다시 알려 드려요. 내가 보고 알아볼 수 있으면 무엇이든 괜찮아요.'
-              : '할 일을 적어요. 기한을 넣으면 플래너의 계획이 돼요.');
     final problem = _deadlineProblem(st);
 
     return CustomInputScaffold(
       title: title,
-      leadText: lead,
       onExit: widget.onExit,
       onSave: _save,
       saveEnabled: problem == null,

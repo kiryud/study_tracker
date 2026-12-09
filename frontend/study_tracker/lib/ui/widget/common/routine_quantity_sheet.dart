@@ -20,8 +20,7 @@ Future<void> showRoutineQuantitySheet(
       builder: (ctx, setLocal) {
         return ActionSheet(
           title: '${routine.title} 수량',
-          description:
-              '목표 ${routine.qtyGoal}${routine.qtyUnit}. 목표에 닿으면 했음으로 체크돼요.',
+          description: '목표 ${routine.qtyGoal}${routine.qtyUnit}',
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),

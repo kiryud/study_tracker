@@ -13,7 +13,6 @@ import '../../../models/domain_models.dart';
 import '../../../models/force_layout.dart';
 import '../../widget/chart/study_time_chart.dart';
 import '../../widget/common/custom_input_scaffold.dart';
-import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/node_color.dart';
 import '../../../models/plan_progress.dart';
@@ -620,7 +619,7 @@ class _AnalysisViewsScreenState extends ConsumerState<_AnalysisViewsScreen> {
             // 기록 둘러보기
             const SizedBox(height: 22),
             Text(
-              '기록 둘러보기 · 누르면 플래너의 그 날로',
+              '기록 둘러보기',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -1093,12 +1092,6 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
               onSelected: (_) =>
                   setState(() => _mode = _GraphFill.recentActivity),
             ),
-            Text(
-              '실선: 계층 · 파란선: 동일 · 점선: 연관',
-              style: TextStyle(fontSize: 12, color: c.mute),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -1234,13 +1227,6 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
                   ],
                 ),
               ],
-            ),
-          )
-        else
-          AllowWrap(
-            child: Text(
-              '노드를 누르면 설명이 나와요. 여기서는 보기만 하고, 고치는 곳은 영역 관리예요.',
-              style: TextStyle(fontSize: 13, color: c.mute),
             ),
           ),
       ],
@@ -1475,7 +1461,6 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
 
     return CustomInputScaffold(
       title: '회고',
-      leadText: '근거(스냅샷)와 생각을 원하는 만큼 중첩해 남길 수 있어요.',
       onExit: () {
         final currentJson = jsonEncode(draft.toJson());
         notifier.closeRetroDraftWithoutSaving();
@@ -1624,7 +1609,6 @@ class _RetroEditScreenState extends ConsumerState<RetroEditScreen> {
                       controller: ctrl,
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        hintText: '생각을 적어요',
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (val) {
