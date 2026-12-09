@@ -43,43 +43,23 @@
 5. 320/600/840/1280 폭·폰 가로·글자 배율 1.3에서 overflow가 없는가
 6. 버튼 있는 창·시트는 버튼 고정 + 내용만 스크롤인가
 
-──────────────── BH. 회색 그림자 없애기 ────────────────
+──────────────── BE. 숫자 휠을 없애고 키보드 입력으로 ────────────────
 
-## BH. 회색 그림자 없애기 (사용자 지시 12/9)
-- 사용자 말: "카드 구역 안쪽이 회색인 건 상관이 없어. 근데 카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발."
-- 대상은 상자 선 밖으로 번지는 회색(검정 반투명) 그림자다. 줄 번호는 커밋 c3b55cd 기준.
-  1. 전체 메뉴 서랍(`app_shell_scaffold.dart:706`, key `end_drawer`): 검정 22% 번짐 30 그림자를 지운다. 서랍 뒤 어두운 막(검정 42%)은 그림자가 아니므로 그대로.
-  2. 안내 말풍선(`coachmark.dart:206`)과 연·월 작은 창(`day_peek_popover.dart:153`): elevation 6 → 0.
-  3. Flutter가 기본으로 붙이는 그림자: 떠 있는 버튼, 대화상자, 드롭다운·팝업 메뉴, 아래 시트, 스낵바, 카드. 화면마다 고치지 말고 앱 테마 한 곳에서 elevation 0, shadowColor·surfaceTintColor 투명.
-  4. ∞ 보기 노란 점 둘레의 노란 번짐(`infinite_calendar_view.dart:658`)을 지운다. 사용자: "노란 점 둘레에 노란 번짐은 필요 없고요. 지우세요."
-  5. ∞ 보기 머리에서 고른 칸의 선택 테두리(`infinite_calendar_view.dart:994`, `:1023`): 지금은 BoxShadow의 spreadRadius로 그린다. 그림자를 지우고 그 칸 자체의 테두리(Border)로 그린다. 사용자: "그림자 기능이 아니라 그 선택된 테두리 자체를 바꾸는 걸로 그림자 제거하세요." 색·두께는 지금 보이는 것과 같게 하고 칸 크기와 옆 칸 위치가 달라지지 않게 한다.
-- 남기는 것(사용자 확인 12/9): 시험 화면에서 지금 과목 점 둘레의 프라임 번짐(`tracker_page.dart:2095`), 포모도로 원판 아우라.
-- 그림자를 쓰지 않는 이유(사용자 말): "이미 직사각형을 기반으로 공간을 할당받은 상태에서 자식 주제에 그림자를 가지면 자식으로서 할당받는 범위 내에서 라운드한 테두리를 만든 그 뾰족하고도 둥근 애매한 영역의 외부만 그림자가 지는 경우가 생겨버린단 말이야. … 그림자는 그래서 하면 안 되는 거야."
-- 카드·칸 안쪽 바탕색은 건드리지 않는다.
-- 그림자를 지운 자리에 테두리·바탕색·다른 장식을 새로 넣지 않는다. 그림자가 없어져 바탕과 구분이 안 되는 요소가 생기면 고치지 말고 스크린샷과 함께 보고한다.
-- 확인: overflow 테스트, 서랍·말풍선·작은 창·대화상자·메뉴·시트·떠 있는 버튼의 전·후 스크린샷을 spec/shots/에.
+## BE. 숫자 휠을 없애고 키보드 입력으로 (사용자 지시 12/9)
+- 사용자 말: "개인적으로 네가 만든 모습을 보면은 휠이 존재할 필요가 없어. 그냥 아래에서 키보드 올라오라고 해. 그게 맞아." / "기본적으로 휠이 펼쳐져 있는 경우는 존재하지 않는다."
+- 대상(숫자 휠 `AppNumberWheel`을 쓰는 곳 전부):
+  1. 설정: 집중 시간, 휴식 시간, 복습 간격 추가(일), 연속 미루기 제한 횟수, 미루거나 놓친 복습을 미루는 간격 (`settings_pages.dart:888`의 공통 줄)
+  2. 영역 관리 노드의 포모도로 집중·휴식 시간 (`area_and_templates_views.dart:979`)
+  3. 루틴 수량 시트 (`routine_quantity_sheet.dart:46`)
+- 바꿀 모양: 줄에는 값만 보인다(위아래 숫자 없음). 값을 누르면 기존 값이 든 숫자 키보드 입력이 된다. 칸의 최소·최대를 벗어난 값은 최소·최대로 되돌린다(기존 규칙). −/+ 버튼은 넣지 않는다.
+- 입력칸 모양(테두리·바탕·밑줄)은 앱에 이미 있는 숫자 입력칸과 같은 것을 쓴다. 새 모양을 만들지 않는다. 같은 것이 없으면 만들지 말고 보고한다.
+- 시각 휠(`AppTimeWheel`: 하루 시작 시각, 복습 알림 시각, 날짜·시각 입력 창)은 남긴다(사용자 12/9: "시각 휠은 안 없애는 게 맞아"). 이번 항목에서는 건드리지 않는다. 항상 펼쳐 두지 않게 바꾸는 것은 나오는 자리가 정해진 뒤 따로 지시한다.
+- 확인: overflow 테스트(글자 배율 1.3 포함), 설정·영역 관리·루틴 수량의 전·후 스크린샷을 spec/shots/에.
 
-### BH 근거 문서
-- 설계 근거 (최신, 작업 트리) 356행: "**오늘 칸 배경 대신 지금 시각 선** (2026-12-01 추가) — 그림자 처리는 보기 싫다. …"
-- 설계 근거 (최신, 작업 트리) 357행: "**끌어서 고를 때는 나머지 빈 칸만 회색** (2026-12-01 추가) — 원형 그림자는 뜻이 없다. …"
-- 뼈대 설계 (최신, 작업 트리) 480행: "**선택 색**: 선택한 머리 칸과 누를 수 있는 점의 고리는 연한 하늘색(#7cc8f2)이다. …" (고리 색·두께는 그대로 두고 그리는 방법만 테두리로)
-- CLAUDE.md 지켜야 할 것(사용자 말 그대로, 2026-12-09): "그림자 처리하지 않는다. "카드 구역 안쪽이 회색인 건 상관이 없어. 근데 카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발."""
-- 지금 코드(고치기 전, c3b55cd): app_shell_scaffold.dart:706 서랍 BoxShadow(검정 22%, 번짐 30), coachmark.dart:206·day_peek_popover.dart:153 Material elevation 6, infinite_calendar_view.dart:658 노란 점 번짐(끌 때), :994·:1023 점 고리를 BoxShadow spreadRadius 2.5로. 앱 테마(app_theme.dart)에는 AppBar·Card elevation 0만 있고 떠 있는 버튼·대화상자·메뉴·시트·스낵바는 Flutter 기본 그림자.
-- AD(손대지 말 것)는 "안내 관련 코드·문구"를 건드리지 말라고 하지만, BH가 coachmark.dart의 elevation을 직접 지정했으므로 그 한 줄만 고친다.
-
-### BH 처리 결과
-| 무엇 | 결과 |
-|---|---|
-| 1 서랍 | `app_shell_scaffold.dart` end_drawer의 boxShadow(검정 22%, 번짐 30) 삭제. 뒤 어두운 막은 그대로 |
-| 2 말풍선·작은 창 | `coachmark.dart`, `day_peek_popover.dart` Material elevation 6 → 삭제(0) |
-| 3 테마 | `app_theme.dart` 밝은·어두운 테마 모두: 떠 있는 버튼, 대화상자, 팝업 메뉴, 메뉴(MenuAnchor), 드롭다운 메뉴, 아래 시트, 스낵바 elevation 0 + shadowColor·surfaceTintColor 투명. 카드에 shadowColor·surfaceTintColor 투명 추가. 화면 코드는 건드리지 않음 |
-| 4 노란 점 | `infinite_calendar_view.dart` 기준 노란 점의 노란 번짐 boxShadow 삭제 |
-| 5 선택 고리 | 같은 파일 영역 점·잎 점의 고리를 BoxShadow spreadRadius 2.5 → `Border.all(c.sel 같은 투명도, width 2.5, strokeAlignOutside)`. 바깥쪽 정렬이라 칸 크기·옆 칸 위치 그대로 |
-| 테스트 | test/bh_no_shadow_test.dart 42개: 테마 값 확인 + 4폭(320/600/840/1280) × 1.0·1.3에서 서랍·∞ 머리 고리(크기 불변)·날 미리보기·대화상자·시트·스낵바·보기 메뉴·템플릿 떠 있는 버튼·코치마크에 elevation>0 Material과 boxShadow 없음. 전체 2615 통과(layout_overflow 포함) |
-| 검증 | flutter analyze 통과 |
-| 스크린샷 | 서랍 BH_{before,after}_drawer(.png, _zoom.png), 말풍선 BH_{before,after}_coachmark(.png, _zoom.png), 작은 창 BH_{before,after}_day_peek(.png, _zoom.png), 메뉴 BH_{before,after}_view_menu(.png, _zoom.png), ∞ 머리 고리·노란 점 BH_{before,after}_infinite_header(.png, _zoom.png), 대화상자 BH_{before,after}_dialog_reset.png, 일시 창 BH_{before,after}_datetime_dialog.png, 측정 결과 창 BH_{before,after}_stop_result_dialog.png, 시트 BH_{before,after}_sheet_routine_qty.png, 떠 있는 버튼 BH_{before,after}_fab_templates.png |
-| 커밋 | 5ab083c(근거 먼저), 0430534 |
-| 보고 | ① 그림자가 없어져 바탕과 구분이 약해진 것(고치지 않음): 날 미리보기 작은 창(흰 창이 흰 달력 위, 테두리 없음 — BH_after_day_peek_zoom.png), 보기 메뉴(흰 메뉴가 흰 화면 위 — BH_after_view_menu_zoom.png). ② 트래커 재생 버튼 `tracker_page.dart`의 `elevation: size >= 70 ? 3 : 0`은 목록에 없고 테마로 안 잡혀 그대로(지울지 답 필요). ③ 시험 점 번짐·포모도로 아우라는 지시대로 그대로. ④ 테스트 중 발견: 설정 화면 320폭·배율 1.3에서 RenderFlex 10px overflow(c3b55cd에서도 같음, BH와 무관). 고치지 않음. ⑤ 스낵바는 테스트로만 확인, 스크린샷 없음 |
-| 목업과 다른 점 | 없음 |
-| 문서와 다른 점 | 없음 |
-| 점검 | 통과(1 지운 자리에 새 선·바탕 없음, 고리는 지시대로 같은 색·두께 테두리 / 2 해당 없음 / 3 선택 표시 바뀜 없음 / 4 색은 테마(c.sel) / 5 4폭·1.3 통과 / 6 해당 없음) |
+### BE 근거 문서
+- spec/decisions.md 44행: "[말씀] 숫자 입력도 휠(→ 2026-12-09 변경: 숫자 휠 삭제, 키보드 입력). 휠이 있는 곳에는 −/+ 버튼 없음. 휠은 0~999, 칸의 최소·최대를 벗어나면 최소·최대로 되돌림. (12/8)"
+- spec/decisions.md 46~47행(2026-12-09): "개인적으로 네가 만든 모습을 보면은 휠이 존재할 필요가 없어. 그냥 아래에서 키보드 올라오라고 해. 그게 맞아." / "숫자 휠은 없애고 키보드 입력으로 한다."
+- spec/decisions.md 48행(2026-12-09): "시각 휠은 안 없애는 게 맞아. … 그거 말고 나머지 시간이 아닌 나머지 수치의 휠들을 제거하려는 목적을 가지고 있어요." → AppTimeWheel은 건드리지 않는다.
+- 뼈대 설계 (최신, 작업 트리) 66행: 리마인더 설정 "복습 간격, 미루기 횟수, 놓친 복습을 미룰 간격 … (시각은 시각 휠)" — 숫자 칸의 입력 방식은 적혀 있지 않음.
+- 기존 숫자 입력칸(새 모양을 만들지 않기 위해 따르는 것): settings_pages.dart `_NumberSaveField` — `keyboardType: TextInputType.number`, `FilteringTextInputFormatter.digitsOnly`, `InputDecoration(border: OutlineInputBorder(), isDense: true)`.
+- 지금 코드(c3b55cd 이후): settings_pages.dart `_WheelRow`(집중·휴식 시간, 연속 미루기 제한 횟수, 미루는 간격), area_and_templates_views.dart 포모도로 창, routine_quantity_sheet.dart가 `AppNumberWheel`(0~999 이어 도는 휠, 가운데를 누르면 키보드 입력칸). "복습 간격 추가 (일)"은 이미 `_NumberSaveField`(휠 아님).
