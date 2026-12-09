@@ -203,7 +203,6 @@ class _CoachOverlayState extends State<_CoachOverlay> {
             child: Material(
               key: ValueKey('coach_tip_${step.target}'),
               color: c.bg,
-              elevation: 6,
               borderRadius: BorderRadius.circular(12),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 10, 6),

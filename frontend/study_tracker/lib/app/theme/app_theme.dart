@@ -256,6 +256,43 @@ class AppTheme {
     ),
   );
 
+  // 그림자 없음(issues_1208b BH): Flutter가 기본으로 붙이는 그림자(떠 있는 버튼,
+  // 대화상자, 드롭다운·팝업 메뉴, 아래 시트, 스낵바, 카드)를 앱 테마 한 곳에서 끈다.
+  // 사용자 말(2026-12-09): "카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발."
+  static const _noShadow = WidgetStatePropertyAll<Color>(Colors.transparent);
+  static const _noElevation = WidgetStatePropertyAll<double>(0);
+  static const _flatMenu = MenuStyle(
+    elevation: _noElevation,
+    shadowColor: _noShadow,
+    surfaceTintColor: _noShadow,
+  );
+  static const _fabTheme = FloatingActionButtonThemeData(
+    elevation: 0,
+    focusElevation: 0,
+    hoverElevation: 0,
+    highlightElevation: 0,
+    disabledElevation: 0,
+  );
+  static const _dialogTheme = DialogThemeData(
+    elevation: 0,
+    shadowColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+  );
+  static const _popupMenuTheme = PopupMenuThemeData(
+    elevation: 0,
+    shadowColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+  );
+  static const _menuTheme = MenuThemeData(style: _flatMenu);
+  static const _dropdownMenuTheme = DropdownMenuThemeData(menuStyle: _flatMenu);
+  static const _bottomSheetTheme = BottomSheetThemeData(
+    elevation: 0,
+    modalElevation: 0,
+    shadowColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+  );
+  static const _snackBarTheme = SnackBarThemeData(elevation: 0);
+
   /// 목업과 같은 글꼴. assets/fonts에 400/500/700 번들.
   static const fontFamily = 'NotoSansKR';
 
@@ -290,12 +327,21 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: c.surf,
         elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: c.line),
         ),
       ),
       switchTheme: _switchTheme,
+      floatingActionButtonTheme: _fabTheme,
+      dialogTheme: _dialogTheme,
+      popupMenuTheme: _popupMenuTheme,
+      menuTheme: _menuTheme,
+      dropdownMenuTheme: _dropdownMenuTheme,
+      bottomSheetTheme: _bottomSheetTheme,
+      snackBarTheme: _snackBarTheme,
       chipTheme: SelectionStyle.chipTheme(c, fontFamily: fontFamily),
       segmentedButtonTheme: SelectionStyle.segmentedTheme(c),
       textButtonTheme: TextButtonThemeData(
@@ -339,12 +385,21 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: c.surf,
         elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: c.line),
         ),
       ),
       switchTheme: _switchTheme,
+      floatingActionButtonTheme: _fabTheme,
+      dialogTheme: _dialogTheme,
+      popupMenuTheme: _popupMenuTheme,
+      menuTheme: _menuTheme,
+      dropdownMenuTheme: _dropdownMenuTheme,
+      bottomSheetTheme: _bottomSheetTheme,
+      snackBarTheme: _snackBarTheme,
       chipTheme: SelectionStyle.chipTheme(c, fontFamily: fontFamily),
       segmentedButtonTheme: SelectionStyle.segmentedTheme(c),
       textButtonTheme: TextButtonThemeData(

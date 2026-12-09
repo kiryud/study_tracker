@@ -150,7 +150,6 @@ class _DayPeekCard extends ConsumerWidget {
     return Material(
       key: const ValueKey('day_peek'),
       color: c.bg,
-      elevation: 6,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: Column(

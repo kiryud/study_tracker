@@ -702,13 +702,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                 borderRadius: const BorderRadius.horizontal(
                   left: Radius.circular(20),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.22),
-                    blurRadius: 30,
-                    offset: const Offset(-8, 0),
-                  ),
-                ],
               ),
               // 오른쪽·아래 인셋은 서랍 안 누르는 요소만 피한다
               padding: EdgeInsets.only(

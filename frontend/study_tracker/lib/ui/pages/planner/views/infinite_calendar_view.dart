@@ -653,15 +653,6 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   color: c.anchorDot,
                   shape: BoxShape.circle,
                   border: Border.all(color: c.ink.withValues(alpha: 0.55)),
-                  boxShadow: _dragLine != null
-                      ? [
-                          BoxShadow(
-                            color: c.anchorDot.withValues(alpha: 0.6),
-                            blurRadius: 8,
-                            spreadRadius: 2,
-                          ),
-                        ]
-                      : null,
                 ),
               ),
             ),
@@ -990,12 +981,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                                   decoration: BoxDecoration(
                                     color: box.areaDotColor,
                                     shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: c.sel.withValues(alpha: 0.6),
-                                        spreadRadius: 2.5,
-                                      ),
-                                    ],
+                                    // 고리: 점 밖으로 그리는 테두리(크기·자리 그대로)
+                                    border: Border.all(
+                                      color: c.sel.withValues(alpha: 0.6),
+                                      width: 2.5,
+                                      strokeAlign:
+                                          BorderSide.strokeAlignOutside,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1018,15 +1010,16 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                                   decoration: BoxDecoration(
                                     color: box.leafColor,
                                     shape: BoxShape.circle,
-                                    boxShadow: st.selectedHeaderKey == box.key
-                                        ? [
-                                            BoxShadow(
-                                              color: c.sel.withValues(
-                                                alpha: 0.65,
-                                              ),
-                                              spreadRadius: 2.5,
+                                    // 고른 칸의 고리: 점 밖으로 그리는 테두리(크기·자리 그대로)
+                                    border: st.selectedHeaderKey == box.key
+                                        ? Border.all(
+                                            color: c.sel.withValues(
+                                              alpha: 0.65,
                                             ),
-                                          ]
+                                            width: 2.5,
+                                            strokeAlign:
+                                                BorderSide.strokeAlignOutside,
+                                          )
                                         : null,
                                   ),
                                 ),
