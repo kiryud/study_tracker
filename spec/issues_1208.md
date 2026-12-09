@@ -66,3 +66,20 @@
 - CLAUDE.md 지켜야 할 것(사용자 말 그대로, 2026-12-09): "그림자 처리하지 않는다. "카드 구역 안쪽이 회색인 건 상관이 없어. 근데 카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발."""
 - 지금 코드(고치기 전, c3b55cd): app_shell_scaffold.dart:706 서랍 BoxShadow(검정 22%, 번짐 30), coachmark.dart:206·day_peek_popover.dart:153 Material elevation 6, infinite_calendar_view.dart:658 노란 점 번짐(끌 때), :994·:1023 점 고리를 BoxShadow spreadRadius 2.5로. 앱 테마(app_theme.dart)에는 AppBar·Card elevation 0만 있고 떠 있는 버튼·대화상자·메뉴·시트·스낵바는 Flutter 기본 그림자.
 - AD(손대지 말 것)는 "안내 관련 코드·문구"를 건드리지 말라고 하지만, BH가 coachmark.dart의 elevation을 직접 지정했으므로 그 한 줄만 고친다.
+
+### BH 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 1 서랍 | `app_shell_scaffold.dart` end_drawer의 boxShadow(검정 22%, 번짐 30) 삭제. 뒤 어두운 막은 그대로 |
+| 2 말풍선·작은 창 | `coachmark.dart`, `day_peek_popover.dart` Material elevation 6 → 삭제(0) |
+| 3 테마 | `app_theme.dart` 밝은·어두운 테마 모두: 떠 있는 버튼, 대화상자, 팝업 메뉴, 메뉴(MenuAnchor), 드롭다운 메뉴, 아래 시트, 스낵바 elevation 0 + shadowColor·surfaceTintColor 투명. 카드에 shadowColor·surfaceTintColor 투명 추가. 화면 코드는 건드리지 않음 |
+| 4 노란 점 | `infinite_calendar_view.dart` 기준 노란 점의 노란 번짐 boxShadow 삭제 |
+| 5 선택 고리 | 같은 파일 영역 점·잎 점의 고리를 BoxShadow spreadRadius 2.5 → `Border.all(c.sel 같은 투명도, width 2.5, strokeAlignOutside)`. 바깥쪽 정렬이라 칸 크기·옆 칸 위치 그대로 |
+| 테스트 | test/bh_no_shadow_test.dart 42개: 테마 값 확인 + 4폭(320/600/840/1280) × 1.0·1.3에서 서랍·∞ 머리 고리(크기 불변)·날 미리보기·대화상자·시트·스낵바·보기 메뉴·템플릿 떠 있는 버튼·코치마크에 elevation>0 Material과 boxShadow 없음. 전체 2615 통과(layout_overflow 포함) |
+| 검증 | flutter analyze 통과 |
+| 스크린샷 | 서랍 BH_{before,after}_drawer(.png, _zoom.png), 말풍선 BH_{before,after}_coachmark(.png, _zoom.png), 작은 창 BH_{before,after}_day_peek(.png, _zoom.png), 메뉴 BH_{before,after}_view_menu(.png, _zoom.png), ∞ 머리 고리·노란 점 BH_{before,after}_infinite_header(.png, _zoom.png), 대화상자 BH_{before,after}_dialog_reset.png, 일시 창 BH_{before,after}_datetime_dialog.png, 측정 결과 창 BH_{before,after}_stop_result_dialog.png, 시트 BH_{before,after}_sheet_routine_qty.png, 떠 있는 버튼 BH_{before,after}_fab_templates.png |
+| 커밋 | 5ab083c(근거 먼저), 0430534 |
+| 보고 | ① 그림자가 없어져 바탕과 구분이 약해진 것(고치지 않음): 날 미리보기 작은 창(흰 창이 흰 달력 위, 테두리 없음 — BH_after_day_peek_zoom.png), 보기 메뉴(흰 메뉴가 흰 화면 위 — BH_after_view_menu_zoom.png). ② 트래커 재생 버튼 `tracker_page.dart`의 `elevation: size >= 70 ? 3 : 0`은 목록에 없고 테마로 안 잡혀 그대로(지울지 답 필요). ③ 시험 점 번짐·포모도로 아우라는 지시대로 그대로. ④ 테스트 중 발견: 설정 화면 320폭·배율 1.3에서 RenderFlex 10px overflow(c3b55cd에서도 같음, BH와 무관). 고치지 않음. ⑤ 스낵바는 테스트로만 확인, 스크린샷 없음 |
+| 목업과 다른 점 | 없음 |
+| 문서와 다른 점 | 없음 |
+| 점검 | 통과(1 지운 자리에 새 선·바탕 없음, 고리는 지시대로 같은 색·두께 테두리 / 2 해당 없음 / 3 선택 표시 바뀜 없음 / 4 색은 테마(c.sel) / 5 4폭·1.3 통과 / 6 해당 없음) |
