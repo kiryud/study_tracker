@@ -65,3 +65,20 @@ BA-4 수능 머리의 이름 없는 넓은 빈 칸(코드 확인함): 영역(또
   BA-2 지시에 원인 없음 → 찾음: 크롬에서 점을 머리 위까지 끌어 올리면(점은 0번 줄에서 멈추고 마우스는 머리 위) 마우스가 머리의 '하위 접기' 버튼 위에 머물러 툴팁이 뜬다. 툴팁은 버튼 아래(preferBelow)에 떠 점 자리를 덮고, 툴팁 상자의 MouseRegion(RawTooltip _ExclusiveMouseRegion, opaque)이 누르기를 받아 간다. 그래서 다음 누르기가 점에 오지 않는다(위젯 테스트로 재현: 아래로 200 → 위로 230 → 아래로 120을 끌면 세 번째는 점의 onPointerDown이 불리지 않음). 마우스(웹·데스크톱)에서만 생긴다.
   BA-3 지시와 같은 곳: 점 left = calWidth − 반지름 → 점 중심 x = calWidth. calWidth(주: (2 + 요일 칸 + 1)×30, 그 밖: 5×30)는 특이사항 열을 포함한다. 그 열의 오른쪽 격자선(1px)은 칸 안쪽 [calWidth−1, calWidth]에 그려져 선 가운데는 calWidth − 0.5. 0.5px 어긋남.
   BA-4 지시와 같음: models/infinite_header.dart _buildArea의 접힘 분기가 묶음 열에 title ''인 line HeaderBox를 row+1부터 따로 만든다(색 점만 있는 빈 칸).
+
+### BA 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| BA-1 1·3·7 | `cycleAllLaneCells`가 laneCells와 함께 collapsedColumns도 비운다(`collapsedColumns: const {}`). 영역·가운데 단계·대상 접힘, 열 색 점·영역 색 점·Ctrl+휠·핀치로 따로 정한 값이 모두 풀려 모든 계획 열이 같은 칸 수 |
+| BA-2 노란 점 | 원인(근거 문서): 머리 '하위 접기' 툴팁이 아래로 떠 점을 덮고 툴팁의 불투명 MouseRegion이 누르기를 가져감. 머리 Row를 `TooltipTheme(preferBelow: false)`로 감싸 머리 툴팁은 위로 뜬다. 점 끌기 코드(H-1 경쟁 규칙)는 바꾸지 않음 |
+| BA-3 점 가로 위치 | 점 중심 = calWidth − 격자선 두께/2(선 가운데). `const gridLine = 1.0` |
+| BA-4 접힌 머리 | `_buildArea`: 접힌 노드는 묶음 열 위에 title '' 칸을 만들지 않고, 이름 칸이 묶음 열까지 맨 아래 행으로 병합(rowSpan = rows − row). 이름은 병합 칸 맨 위 줄(`_HeaderBoxSpec.nameOnTop`) |
+| 같이 바뀐 것 | 없어진 빈 칸에 있던 묶음 열 색 점(그 칸을 누르면 고르던 'B:…' 선택)도 같이 없어짐. 접힌 노드 이름 칸을 누르면 그 노드가 골라지는 것은 그대로. 머리 안 툴팁(하위 접기·펼치기 등)은 모두 위쪽에 뜸 |
+| 테스트 | test/infinite_ba_test.dart 8개: 1·3·7 따로 정한 열·접힌 영역·가운데 단계까지 같은 칸 수, 1→3→7→1 매번 모두 같음, 점을 머리 위까지 끌어 0번 줄에 놓고 다시 끌기(마우스), 머리 툴팁이 위로, 주·월 단위 점 중심 = 특이사항 열 오른쪽 선, 접힌 영역·가운데 단계 모델(빈 칸 없음·맨 아래 행·묶음 열까지), 화면에서 다단계 영역 접어도 빈 칸 없음 |
+| 검증 | flutter analyze 통과, flutter test 2431 통과, flutter build web 통과, chrome test/pure 191 통과 |
+| 스크린샷 | spec/shots/BA_phone_portrait_area_folded_then_137.png(수능 접힘 → 3 눌러 7, 모두 펼쳐짐), BA_phone_portrait_dot_down_top_again.png(아래로 → 첫 줄 → 다시 아래로), BA_tablet_landscape_area_folded_then_137.png(열 고름 → 수능 접힘: 이름 칸이 맨 아래까지 → 누른 뒤 모든 열 7칸), BA_tablet_landscape_dot_down_top_again.png |
+| 커밋 | 0f9f0c9(근거·원인 먼저), 8e74780 |
+| 크롬 확인 중 알게 된 것 | 점을 옮기면 영역 순서가 바뀐다(기준점 날의 우선순위로 정렬하는 기존 규칙). 버그 아님 |
+| 목업과 다른 점 | 목업은 보지 않음(지시). 접힌 영역의 묶음 열 위 색 점 칸이 없어짐 |
+| 문서와 다른 점 | 없음 |
+| 점검 | 통과(1 새 요소 없음, 빈 칸 하나 삭제 / 2 이름 칸 한 줄 + 말줄임 그대로 / 3 해당 없음 / 4 하드코딩 없음, 선 두께는 이름 있는 상수 / 5 BA 테스트 + layout_overflow 4폭·1.3 통과 / 6 해당 없음) |
