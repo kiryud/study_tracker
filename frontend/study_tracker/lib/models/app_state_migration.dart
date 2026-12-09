@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../core/utils/app_clock.dart';
 import '../core/utils/study_date_utils.dart';
 import 'app_state.dart';
@@ -47,6 +49,38 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 33) j = _v32ToV33(j);
   if (version < 34) j = _v33ToV34(j);
   if (version < 35) j = _v34ToV35(j);
+  if (version < 36) j = _v35ToV36(j);
+  return j;
+}
+
+/// 35 → 36: 날짜 항목의 시각을 버린다(issues_1208b AZ-3, 시각 있는 날짜
+/// 항목은 없다). 시각 있던 항목은 그 일시가 걸친 날(지금 하루 시작 시각
+/// 기준, 끝 순간 바로 앞까지)만 남긴다.
+Map<String, dynamic> _v35ToV36(Map<String, dynamic> j) {
+  final dayStart =
+      (j['dayStartTime'] as String?) ?? AppState.initial().dayStartTime;
+  int dayOf(int ms) =>
+      StudyDateUtils.dayIndexFromEpochMs(ms, dayStart: dayStart);
+  Map<String, dynamic> dropTime(Map<String, dynamic> e) {
+    final w = Map<String, dynamic>.from(e['when'] as Map);
+    if (w['kind'] != 'timed') return e;
+    final start = dayOf(w['startMs'] as int);
+    final end = dayOf((w['endMs'] as int) - 1);
+    return {
+      ...e,
+      'when': {
+        'kind': 'days',
+        'startDay': start,
+        'endDay': math.max(start, end),
+      },
+    };
+  }
+
+  j['dateItems'] = [
+    for (final raw in (j['dateItems'] as List?) ?? const [])
+      dropTime(Map<String, dynamic>.from(raw as Map)),
+  ];
+  j['schemaVersion'] = 36;
   return j;
 }
 

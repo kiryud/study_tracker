@@ -135,33 +135,15 @@ void main() {
     );
     expect(h.st.dateItems.first.colorHex, a.colorHex);
 
-    // 시각: 켜면 시작·끝 일시, 끝이 시작보다 앞이면 저장 못 함
+    // 시각은 없다(issues_1208b AZ-3): 반복 안 함이면 시작일·끝일만
     await _tap(t, 'item_add');
     await _name(t, 'item_name', '면접');
-    await t.tap(find.byKey(const ValueKey('item_timed')));
+    expect(find.byKey(const ValueKey('item_timed')), findsNothing);
+    expect(find.byKey(const ValueKey('item_start')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_end')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('item_save')));
     await AppHarness.settle(t);
-    final save = find.byKey(const ValueKey('item_save'));
-    expect(t.widget<FilledButton>(save).onPressed, isNull); // 끝 시각 없음
-    await t.enterText(
-      find.byKey(const ValueKey('item_range_end_time')),
-      '08:00',
-    );
-    await AppHarness.settle(t);
-    expect(t.widget<FilledButton>(save).onPressed, isNull); // 09:00보다 앞
-    await t.enterText(
-      find.byKey(const ValueKey('item_range_end_time')),
-      '10:30',
-    );
-    await AppHarness.settle(t);
-    await t.tap(save);
-    await AppHarness.settle(t);
-    expect(
-      h.st.dateItems.last.when,
-      OnceTimed(
-        StudyDateUtils.epochMsAt(today, 9 * 60),
-        StudyDateUtils.epochMsAt(today, 10 * 60 + 30),
-      ),
-    );
+    expect(h.st.dateItems.last.when, OnceDays(today, today));
 
     // 지우기
     final last = h.st.dateItems.last;

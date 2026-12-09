@@ -113,7 +113,10 @@ class AppStateNotifier extends Notifier<AppState> {
     final user = await ref.read(sessionStoreProvider).lastUser();
     await db.openForUser(isGuest: user.isGuest, uuid: user.uuid);
     await db.seedIfFresh(await ref.read(appSeedLoaderProvider)());
-    state = _profileState(await db.loadCollection('app_state_v1'), user);
+    state = _profileState(
+      await db.loadCollection('app_state_v1'),
+      user,
+    ).withTrackerStartMode();
     _recoverDeadMeasurement();
     _syncExpiry();
     _addMissingChecks();
@@ -1293,8 +1296,10 @@ class AppStateNotifier extends Notifier<AppState> {
     bool? auraEnabled,
     bool? keepScreenAwake,
     NumberSkin? skin,
+    TrackerStartMode? startMode,
   }) {
     state = state.copyWith(
+      trackerStartMode: startMode,
       defaultFocusMin: focusMin?.clamp(
         AppState.focusMinRange.min,
         AppState.focusMinRange.max,

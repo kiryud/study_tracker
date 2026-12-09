@@ -868,6 +868,8 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     ];
   }
 
+  /// 측정 방식 단계: 고르는 값이 없어 '지금 정하는 것' 상자는 없다
+  /// (issues_1208b AZ-8). 탭마다 설명 문장만.
   List<Widget> _measureBody(AppState st, Widget Function(Widget) preview) {
     final c = context.colors;
     const modes = [
@@ -936,7 +938,6 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           style: TextStyle(fontSize: 14, height: 1.55, color: c.ink),
         ),
       ),
-      _Purpose(onboardingStepHelp['measure']!),
     ];
   }
 }

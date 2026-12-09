@@ -17,6 +17,7 @@ import 'area_and_templates_views.dart';
 import 'views/infinite_calendar_view.dart';
 import 'views/calendar_view_bar.dart';
 import 'views/gantt_view.dart';
+import 'views/day_peek_popover.dart';
 import 'views/month_view.dart';
 import 'views/planner_toolbar.dart';
 import 'views/standard_calendar_views.dart';
@@ -92,12 +93,25 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
     return StudyDateUtils.formatMonthDayWeek(cur);
   }
 
-  void _onTapDayInCalendar(AppState st, int day) {
+  /// 그날 일 보기로
+  void _openDayView(int day) {
+    final notifier = ref.read(appStateProvider.notifier);
+    notifier.setCalendarViewMode(.day);
+    notifier.setCalendarCursorDay(day);
+  }
+
+  /// [cell]이 있으면(연·월 보기) 날을 고르고 그날 작은 창을 띄운다
+  /// (issues_1208b AZ-2). 일 보기는 창 안 [일 보기]로 간다.
+  void _peekDay(int day, BuildContext cell) {
+    ref.read(appStateProvider.notifier).selectCalendarDay(day);
+    showDayPeek(cell, day: day, onOpenDay: () => _openDayView(day));
+  }
+
+  void _onTapDayInCalendar(AppState st, int day, {BuildContext? cell}) {
     final notifier = ref.read(appStateProvider.notifier);
     if (st.plannerInputMode == .view) {
-      if (st.calendarViewMode == .month && st.selectedDayIndex == day) {
-        notifier.setCalendarViewMode(.day);
-        notifier.setCalendarCursorDay(day);
+      if (cell != null) {
+        _peekDay(day, cell);
       } else {
         notifier.selectCalendarDay(day);
       }
@@ -340,14 +354,14 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
                   notifier.setCalendarViewMode(view);
                   notifier.setCalendarCursorDay(d);
                 },
+                onTapDay: _peekDay,
               ),
               .month => MonthGridView(
                 cursorDay: st.calendarCursorDay,
-                onTapDay: (d) => _onTapDayInCalendar(st, d),
-                onOpenDay: (d) {
-                  notifier.setCalendarViewMode(.day);
-                  notifier.setCalendarCursorDay(d);
-                },
+                onTapDay: (d, cell) => _onTapDayInCalendar(st, d, cell: cell),
+                onOpenDay: (d, cell) => st.plannerInputMode == .view
+                    ? _peekDay(d, cell)
+                    : _openDayView(d),
                 onTapBar: (b) => _onTapBar(st, b),
                 onTapCheck: (ck) => _onTapCheckItem(st, ck),
               ),

@@ -152,6 +152,7 @@ const Map<String, String> screenMarkers = {
   '온보딩/다음 10': '공부하는 이유',
   '온보딩/첫 영역 하위 노드': '첫 영역 만들기',
   '온보딩/하위 노드 색 창': '닫기',
+  '플래너/월 날짜 작은 창': '일 보기',
   '온보딩/측정 방식 시험': '측정 방식',
   '영역 관리/타이머 창': '휴식 시간',
   '분석/보기 만들기 시트': '보기 만들기',
@@ -250,10 +251,7 @@ void _addMarks(AppStateNotifier n) {
       id: 'ov_ev2',
       name: '매월 마지막 날',
       colorHex: '#43A047',
-      when: Repeating(
-        RepeatRule(repeat: .monthly, day: 0, fromEnd: true),
-        1,
-      ),
+      when: Repeating(RepeatRule(repeat: .monthly, day: 0, fromEnd: true), 1),
     ),
   );
   n.saveDateItem(
@@ -278,12 +276,9 @@ void _addMarks(AppStateNotifier n) {
   n.saveDateItem(
     DateItem(
       id: 'ov_tm',
-      name: '시각 있는 일정',
+      name: '여러 날 일정',
       colorHex: '#5E35B1',
-      when: OnceTimed(
-        StudyDateUtils.epochMsAt(today, 10 * 60),
-        StudyDateUtils.epochMsAt(today, 11 * 60 + 30),
-      ),
+      when: OnceDays(today, today + 2),
     ),
   );
 }
@@ -487,6 +482,16 @@ final scenarios = <Scenario>[
   Scenario('플래너/∞', _calendar(.infinite)),
   Scenario('플래너/연', _calendar(.year)),
   Scenario('플래너/월', _calendar(.month)),
+  // issues_1208b AZ-2: 월 보기 날짜를 누르면 그날 작은 창
+  Scenario('플래너/월 날짜 작은 창', (t, n) async {
+    await _calendar(.month)(t, n);
+    await _settle(t);
+    final cell = find.byKey(ValueKey('month_day_${n.state.todayIndex}'));
+    await t.ensureVisible(cell);
+    await _settle(t);
+    await t.tapAt(t.getTopLeft(cell) + const Offset(6, 6));
+    await _settle(t);
+  }),
   Scenario('플래너/주', _calendar(.week)),
   Scenario('플래너/일', _calendar(.day)),
   Scenario('플래너/간트', _calendar(.gantt)),

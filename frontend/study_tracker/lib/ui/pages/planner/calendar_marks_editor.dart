@@ -18,7 +18,6 @@ import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/app_text_controller.dart';
 import '../../widget/common/chip_row.dart';
 import '../../widget/common/color_choice.dart';
-import '../../widget/common/date_time_range_fields.dart';
 import '../../widget/common/segment_choice.dart';
 import '../../widget/common/app_select.dart';
 
@@ -44,11 +43,6 @@ String dateItemWhenText(DateItem e) => switch (e.when) {
     startDay == endDay
         ? _dayText(startDay)
         : '${_dayText(startDay)} ~ ${_dayText(endDay)}',
-  OnceTimed(:final startMs, :final endMs) =>
-    '${StudyDateUtils.isoFromDayIndex(StudyDateUtils.dayIndexFromDate(StudyDateUtils.localFieldsOf(startMs)))} '
-        '${StudyDateUtils.formatHmFromEpochMs(startMs)} ~ '
-        '${StudyDateUtils.isoFromDayIndex(StudyDateUtils.dayIndexFromDate(StudyDateUtils.localFieldsOf(endMs)))} '
-        '${StudyDateUtils.formatHmFromEpochMs(endMs)}',
   Repeating(:final rule, :final spanDays) =>
     spanDays == 1
         ? repeatRuleText(rule)
@@ -436,8 +430,7 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
     _ => 1,
   };
 
-  /// 반복 안 함: 시각 있는지, 날짜 범위, 일시 범위
-  late bool _timed = widget.existing?.when is OnceTimed;
+  /// 반복 안 함: 날짜 범위
   late int _startDay = switch (widget.existing?.when) {
     OnceDays(:final startDay) => startDay,
     _ => _todayIdx,
@@ -446,28 +439,10 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
     OnceDays(:final endDay) => endDay,
     _ => _todayIdx,
   };
-  late final DateTimeRangeController _range;
-
-  @override
-  void initState() {
-    super.initState();
-    _range = switch (widget.existing?.when) {
-      OnceTimed(:final startMs, :final endMs) => DateTimeRangeController(
-        startMs: startMs,
-        endMs: endMs,
-      ),
-      _ => DateTimeRangeController(
-        startMs: StudyDateUtils.epochMsAt(_todayIdx, 9 * 60),
-      ),
-    }..addListener(_rebuild);
-  }
-
-  void _rebuild() => setState(() {});
 
   @override
   void dispose() {
     _name.dispose();
-    _range.dispose();
     super.dispose();
   }
 
@@ -496,11 +471,6 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
         ),
         _span,
       );
-    }
-    if (_timed) {
-      if (_range.errorOf() != null) return null;
-      final v = _range.range!;
-      return OnceTimed(v.startMs, v.endMs);
     }
     return OnceDays(_startDay, _endDay);
   }
@@ -605,43 +575,21 @@ class _DateItemDialogState extends ConsumerState<_DateItemDialog> {
               ),
               if (repeat == null) ...[
                 _field(
-                  '시각',
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Switch(
-                      key: const ValueKey('item_timed'),
-                      value: _timed,
-                      onChanged: (v) => setState(() => _timed = v),
-                    ),
+                  '시작일',
+                  _dayButton(
+                    'item_start',
+                    _startDay,
+                    () => _pickDay(start: true),
                   ),
                 ),
-                if (_timed)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: DateTimeRangeFields(
-                      controller: _range,
-                      keyPrefix: 'item_range',
-                      error: _range.errorOf(),
-                    ),
-                  )
-                else ...[
-                  _field(
-                    '시작일',
-                    _dayButton(
-                      'item_start',
-                      _startDay,
-                      () => _pickDay(start: true),
-                    ),
+                _field(
+                  '끝일',
+                  _dayButton(
+                    'item_end',
+                    _endDay,
+                    () => _pickDay(start: false),
                   ),
-                  _field(
-                    '끝일',
-                    _dayButton(
-                      'item_end',
-                      _endDay,
-                      () => _pickDay(start: false),
-                    ),
-                  ),
-                ],
+                ),
               ] else ...[
                 if (repeat == RepeatMonths.yearly)
                   _field(

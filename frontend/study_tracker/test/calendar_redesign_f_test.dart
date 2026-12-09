@@ -193,7 +193,8 @@ void main() {
       await h.dispose();
     });
 
-    testWidgets('넘치면 +N, 누르면 그날 일 보기', (t) async {
+    // issues_1208b AZ-2: +N도 그날 작은 창을 거쳐 [일 보기]로 간다
+    testWidgets('넘치면 +N, 누르면 그날 작은 창 → 일 보기', (t) async {
       final h = await _open(t, .month, size: const Size(390, 844));
       final lane = h.st.lanes.first.id;
       final today = h.st.todayIndex;
@@ -204,6 +205,10 @@ void main() {
       final more = find.byKey(ValueKey('month_more_$today'));
       expect(more, findsOneWidget);
       await t.tap(more);
+      await AppHarness.settle(t);
+      expect(h.st.calendarViewMode, CalendarViewMode.month);
+      expect(find.byKey(const ValueKey('day_peek')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('day_peek_open')));
       await AppHarness.settle(t);
       expect(h.st.calendarViewMode, CalendarViewMode.day);
       expect(h.st.calendarCursorDay, today);

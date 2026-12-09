@@ -31,10 +31,13 @@ class MonthGridView extends ConsumerWidget {
   });
 
   final int cursorDay;
-  final ValueChanged<int> onTapDay;
 
-  /// 그날 전체 보기(일 보기)
-  final ValueChanged<int> onOpenDay;
+  /// 날짜 칸 누르기. [cell]은 누른 칸(작은 창을 그 옆에 띄울 때 쓴다)
+  final void Function(int day, BuildContext cell) onTapDay;
+
+  /// 칸 안 기록 칩·'+N' 누르기(보기 모드에서는 그날 작은 창, issues_1208b
+  /// AZ-2). [cell]은 누른 칩
+  final void Function(int day, BuildContext cell) onOpenDay;
   final ValueChanged<PlanBar> onTapBar;
   final ValueChanged<PlanCheckItem> onTapCheck;
 
@@ -153,142 +156,151 @@ class MonthGridView extends ConsumerWidget {
     Widget chip(MonthChip m) {
       final e = m.entry;
       final span = e.span;
-      return CalendarChip(
-        key: ValueKey('month_chip_${e.id}_$d'),
-        title: calendarCardTitle(st, e),
-        timeText: span == null ? null : w.formatOffset(span.s),
-        color: nodeDotColor(st, e.nodeId) ?? c.amber,
-        isPlan: e.isPlan,
-        recorded: m.recorded,
-        onTap: () {
-          final bar = e.source == .bar
-              ? st.bars.where((b) => b.id == e.id).firstOrNull
-              : null;
-          bar != null ? onTapBar(bar) : onOpenDay(d);
-        },
+      return Builder(
+        builder: (cell) => CalendarChip(
+          key: ValueKey('month_chip_${e.id}_$d'),
+          title: calendarCardTitle(st, e),
+          timeText: span == null ? null : w.formatOffset(span.s),
+          color: nodeDotColor(st, e.nodeId) ?? c.amber,
+          isPlan: e.isPlan,
+          recorded: m.recorded,
+          onTap: () {
+            final bar = e.source == .bar
+                ? st.bars.where((b) => b.id == e.id).firstOrNull
+                : null;
+            bar != null ? onTapBar(bar) : onOpenDay(d, cell);
+          },
+        ),
       );
     }
 
     return CalendarMarkTooltip(
       marks: st.markTipsOn(d),
-      child: InkWell(
-        key: ValueKey('month_day_$d'),
-        onTap: () => onTapDay(d),
-        child: Container(
-          padding: const EdgeInsets.all(pad),
-          decoration: BoxDecoration(
-            color: isToday
-                ? c.pri.withValues(alpha: 0.07)
-                : (inMonth ? c.bg : c.surf),
-            border: Border(
-              right: BorderSide(color: c.line),
-              bottom: BorderSide(color: c.line),
+      child: Builder(
+        builder: (cell) => InkWell(
+          key: ValueKey('month_day_$d'),
+          onTap: () => onTapDay(d, cell),
+          child: Container(
+            padding: const EdgeInsets.all(pad),
+            decoration: BoxDecoration(
+              color: isToday
+                  ? c.pri.withValues(alpha: 0.07)
+                  : (inMonth ? c.bg : c.surf),
+              border: Border(
+                right: BorderSide(color: c.line),
+                bottom: BorderSide(color: c.line),
+              ),
             ),
-          ),
-          foregroundDecoration: st.selectedDayIndex == d
-              ? BoxDecoration(border: Border.all(color: c.ink, width: 1.6))
-              : null,
-          // 칸 높이는 격자가 정한다. 넘치는 줄은 잘라 숨긴다.
-          child: ClippedColumn(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: dateSize,
-                child: Row(
-                  children: [
-                    Container(
-                      width: dateSize,
-                      height: dateSize,
-                      alignment: Alignment.center,
-                      decoration: isToday
-                          ? BoxDecoration(color: c.pri, shape: BoxShape.circle)
-                          : null,
-                      child: Text(
-                        '${date.day}',
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: isToday ? FontWeight.w700 : null,
-                          color: isToday
-                              ? c.onPri
-                              : dayTextColor(
-                                      c,
-                                      st,
-                                      d,
-                                    )?.withValues(alpha: inMonth ? 1 : 0.5) ??
-                                    (inMonth ? c.ink : c.mute),
-                        ),
-                      ),
-                    ),
-                    if (cks.isNotEmpty)
-                      GestureDetector(
-                        onTap: () => onTapCheck(cks.first),
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          margin: const EdgeInsets.only(left: 3),
-                          decoration: BoxDecoration(
-                            color: cks.any((x) => x.status == .needReason)
-                                ? c.need
-                                : c.amber,
-                            shape: BoxShape.circle,
+            foregroundDecoration: st.selectedDayIndex == d
+                ? BoxDecoration(border: Border.all(color: c.ink, width: 1.6))
+                : null,
+            // 칸 높이는 격자가 정한다. 넘치는 줄은 잘라 숨긴다.
+            child: ClippedColumn(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: dateSize,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: dateSize,
+                        height: dateSize,
+                        alignment: Alignment.center,
+                        decoration: isToday
+                            ? BoxDecoration(
+                                color: c.pri,
+                                shape: BoxShape.circle,
+                              )
+                            : null,
+                        child: Text(
+                          '${date.day}',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: isToday ? FontWeight.w700 : null,
+                            color: isToday
+                                ? c.onPri
+                                : dayTextColor(
+                                        c,
+                                        st,
+                                        d,
+                                      )?.withValues(alpha: inMonth ? 1 : 0.5) ??
+                                      (inMonth ? c.ink : c.mute),
                           ),
                         ),
                       ),
-                    Expanded(
-                      child: marks.isEmpty
-                          ? const SizedBox.shrink()
-                          : Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: Text(
-                                marks.join(' · '),
-                                key: ValueKey('month_marks_$d'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: c.priText.withValues(
-                                    alpha: inMonth ? 1 : 0.5,
+                      if (cks.isNotEmpty)
+                        GestureDetector(
+                          onTap: () => onTapCheck(cks.first),
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.only(left: 3),
+                            decoration: BoxDecoration(
+                              color: cks.any((x) => x.status == .needReason)
+                                  ? c.need
+                                  : c.amber,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: marks.isEmpty
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: Text(
+                                  marks.join(' · '),
+                                  key: ValueKey('month_marks_$d'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.priText.withValues(
+                                      alpha: inMonth ? 1 : 0.5,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                    ),
-                    // 날짜 항목 색 점: 날짜 줄 오른쪽 끝(칸 오른쪽 위)
-                    // 좁은 칸에서는 남은 폭에 맞춰 줄인다
-                    if (items.isNotEmpty)
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 2),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: DateItemDots(
-                              key: ValueKey('month_items_$d'),
-                              colors: items,
-                              cellSize: dateSize,
-                              plusColor: c.mute,
+                      ),
+                      // 날짜 항목 색 점: 날짜 줄 오른쪽 끝(칸 오른쪽 위)
+                      // 좁은 칸에서는 남은 폭에 맞춰 줄인다
+                      if (items.isNotEmpty)
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 2),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: DateItemDots(
+                                key: ValueKey('month_items_$d'),
+                                colors: items,
+                                cellSize: dateSize,
+                                plusColor: c.mute,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: _gap),
-              for (final m in chips.take(shown))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: _gap),
-                  child: chip(m),
-                ),
-              if (over)
-                CalendarMoreChip(
-                  key: ValueKey('month_more_$d'),
-                  count: chips.length - shown,
-                  onTap: () => onOpenDay(d),
-                ),
-            ],
+                const SizedBox(height: _gap),
+                for (final m in chips.take(shown))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: _gap),
+                    child: chip(m),
+                  ),
+                if (over)
+                  Builder(
+                    builder: (cell) => CalendarMoreChip(
+                      key: ValueKey('month_more_$d'),
+                      count: chips.length - shown,
+                      onTap: () => onOpenDay(d, cell),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

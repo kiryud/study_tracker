@@ -510,6 +510,32 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               ],
                             ),
                           ),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  '기본 모드',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Flexible(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: AppSelect<TrackerStartMode>(
+                                    key: const ValueKey('settings_start_mode'),
+                                    value: st.trackerStartMode,
+                                    items: [
+                                      for (final m in TrackerStartMode.values)
+                                        (m, m.label),
+                                    ],
+                                    onChanged: (v) => notifier
+                                        .updateTimerSettings(startMode: v),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 8),
                           Row(
                             children: [

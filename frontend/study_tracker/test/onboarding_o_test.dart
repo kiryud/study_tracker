@@ -204,7 +204,9 @@ void main() {
     await t.tap(find.text('시험'));
     await AppHarness.settle(t);
     expect(help(), measureExamHelp);
-    expect(find.text(measureCommonHelp), findsOneWidget);
+    // 고르는 값이 없는 단계라 '지금 정하는 것' 상자는 없다(issues_1208b AZ-8)
+    expect(find.byKey(const ValueKey('onb_purpose')), findsNothing);
+    expect(find.text('지금 정하는 것'), findsNothing);
     await h.dispose();
   });
 

@@ -124,7 +124,6 @@ sealed class DateItemWhen {
 
   static DateItemWhen fromJson(Map<String, dynamic> j) => switch (j['kind']) {
     'days' => OnceDays(j['startDay'] as int, j['endDay'] as int),
-    'timed' => OnceTimed(j['startMs'] as int, j['endMs'] as int),
     'repeat' => Repeating(
       RepeatRule.fromJson(Map<String, dynamic>.from(j['rule'] as Map)),
       (j['spanDays'] as int?) ?? 1,
@@ -133,7 +132,7 @@ sealed class DateItemWhen {
   };
 }
 
-/// 반복 안 함, 시각 없음: [startDay]~[endDay](하루면 같음)
+/// 반복 안 함: [startDay]~[endDay](하루면 같음)
 final class OnceDays extends DateItemWhen {
   const OnceDays(this.startDay, this.endDay)
     : assert(endDay >= startDay, '끝날이 시작일보다 앞');
@@ -154,29 +153,6 @@ final class OnceDays extends DateItemWhen {
 
   @override
   int get hashCode => Object.hash(startDay, endDay);
-}
-
-/// 반복 안 함, 시각 있음: [startMs]~[endMs](epoch ms)
-final class OnceTimed extends DateItemWhen {
-  const OnceTimed(this.startMs, this.endMs)
-    : assert(endMs > startMs, '끝이 시작보다 뒤여야 함');
-
-  final int startMs;
-  final int endMs;
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'kind': 'timed',
-    'startMs': startMs,
-    'endMs': endMs,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      other is OnceTimed && other.startMs == startMs && other.endMs == endMs;
-
-  @override
-  int get hashCode => Object.hash(startMs, endMs);
 }
 
 /// 반복: [rule]이 드는 날부터 [spanDays]일(1이면 하루)
@@ -218,13 +194,10 @@ class DateItem {
   final String colorHex;
   final DateItemWhen when;
 
-  /// 하루 [day]에 드는가. [dayOf]는 일시 → 하루 번호(AppState.dayOf).
-  /// 시각 있는 범위는 끝 순간이 아니라 그 바로 앞까지의 날에 든다.
-  bool occursOn(int day, int Function(int epochMs) dayOf) => switch (when) {
+  /// 하루 [day]에 드는가. 날짜 항목에는 시각이 없다(issues_1208b AZ-3).
+  bool occursOn(int day) => switch (when) {
     OnceDays(:final startDay, :final endDay) =>
       day >= startDay && day <= endDay,
-    OnceTimed(:final startMs, :final endMs) =>
-      day >= dayOf(startMs) && day <= dayOf(endMs - 1),
     Repeating(:final rule, :final spanDays) => [
       for (var k = 0; k < spanDays; k++) day - k,
     ].any(rule.occursOn),

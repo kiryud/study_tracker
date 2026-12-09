@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../app/theme/selection_style.dart';
 import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/study_date_utils.dart';
@@ -1838,8 +1839,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           child: Container(
             width: cellSize,
             height: cellSize,
+            // 고른 날(issues_1208b AZ-1): 칸 바탕 프라임 + 흰 글자(SelectionStyle).
+            // 오늘 원·표시 점은 프라임 바탕 위에서도 보이게 같은 흰색으로.
             decoration: BoxDecoration(
-              color: inFill ? planFill.color.withValues(alpha: 0.28) : c.bg,
+              color:
+                  SelectionStyle.background(c, isSelected) ??
+                  (inFill ? planFill.color.withValues(alpha: 0.28) : c.bg),
               border: Border(
                 right: BorderSide(color: c.line),
                 bottom: BorderSide(color: c.line),
@@ -1848,31 +1853,29 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                if (isSelected)
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: c.sel, width: 2),
-                      ),
-                    ),
-                  ),
                 if (isToday)
                   Container(
+                    key: ValueKey('inf_today_ring_$dayIdx'),
                     width: 21,
                     height: 21,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: c.pri, width: 1.5),
+                      border: Border.all(
+                        color: SelectionStyle.foreground(c, isSelected, c.pri),
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 Text(
                   '$d',
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: isToday || isSelected
-                        ? FontWeight.w700
-                        : FontWeight.w400,
-                    color: dayTextColor(c, st, dayIdx) ?? c.ink,
+                    fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+                    color: SelectionStyle.foreground(
+                      c,
+                      isSelected,
+                      dayTextColor(c, st, dayIdx) ?? c.ink,
+                    ),
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -1881,7 +1884,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                     bottom: 2,
                     child: CalendarMarkDot(
                       key: ValueKey('inf_mark_$dayIdx'),
-                      color: c.pri,
+                      color: SelectionStyle.foreground(c, isSelected, c.pri),
                     ),
                   ),
                 if (items.isNotEmpty)

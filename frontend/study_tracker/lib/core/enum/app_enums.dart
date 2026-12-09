@@ -199,8 +199,8 @@ enum CalendarShow {
 
 enum BarPrecision {
   three('3', '3칸'),
-  sixVertical('6v', '6칸 세로'),
-  sixDiagonal('6d', '6칸 대각');
+  sixVertical('6v', '세로'),
+  sixDiagonal('6d', '대각');
 
   const BarPrecision(this.key, this.label);
   final String key;
@@ -251,6 +251,21 @@ enum PomoView {
 
   static PomoView fromKey(String? k) =>
       PomoView.values.firstWhere((e) => e.key == k, orElse: () => .dial);
+}
+
+/// 트래커를 열 때 처음 보이는 방식(설정 '기본 모드', issues_1208b AZ-6).
+/// 포모도로·카운트다운은 포모도로 칸의 두 보기, 카운트업은 스톱워치 칸.
+enum TrackerStartMode {
+  pomodoro('pomodoro', '포모도로'),
+  countdown('countdown', '카운트다운'),
+  countup('countup', '카운트업');
+
+  const TrackerStartMode(this.key, this.label);
+  final String key;
+  final String label;
+
+  static TrackerStartMode fromKey(String? k) => TrackerStartMode.values
+      .firstWhere((e) => e.key == k, orElse: () => .pomodoro);
 }
 
 /// 일반 타이머 측정의 종류. 측정은 시작한 칸에 묶인다.

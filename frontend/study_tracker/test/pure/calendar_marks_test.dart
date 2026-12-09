@@ -64,19 +64,18 @@ void main() {
   });
 
   group('날짜 항목', () {
-    int dayOf(int ms) => StudyDateUtils.dayIndexFromEpochMs(ms, dayStart: '04:00');
     DateItem item(DateItemWhen w) =>
         DateItem(id: 'i', name: '항목', colorHex: '#2F63D8', when: w);
 
     test('하루·기간', () {
       final one = item(OnceDays(_d('2026-12-08'), _d('2026-12-08')));
-      expect(one.occursOn(_d('2026-12-08'), dayOf), isTrue);
-      expect(one.occursOn(_d('2026-12-09'), dayOf), isFalse);
+      expect(one.occursOn(_d('2026-12-08')), isTrue);
+      expect(one.occursOn(_d('2026-12-09')), isFalse);
       final span = item(OnceDays(_d('2026-12-08'), _d('2026-12-10')));
       expect(
         [
           for (var d = _d('2026-12-07'); d <= _d('2026-12-11'); d++)
-            span.occursOn(d, dayOf),
+            span.occursOn(d),
         ],
         [false, true, true, true, false],
       );
@@ -88,35 +87,14 @@ void main() {
       );
       final hits = [
         for (var d = _d('2026-05-18'); d <= _d('2026-05-24'); d++)
-          if (e.occursOn(d, dayOf))
-            StudyDateUtils.isoFromDayIndex(d).substring(5),
+          if (e.occursOn(d)) StudyDateUtils.isoFromDayIndex(d).substring(5),
       ];
       expect(hits, ['05-20', '05-21', '05-22']);
     });
 
-    test('시각: 하루 시작 시각(04:00) 앞의 새벽은 전날, 끝 순간은 들지 않음', () {
-      final d = _d('2026-12-08');
-      final e = item(
-        OnceTimed(
-          StudyDateUtils.epochMsAt(d, 22 * 60),
-          StudyDateUtils.epochMsAt(d + 1, 3 * 60),
-        ),
-      );
-      expect(e.occursOn(d, dayOf), isTrue);
-      expect(e.occursOn(d + 1, dayOf), isFalse);
-      final toNext = item(
-        OnceTimed(
-          StudyDateUtils.epochMsAt(d, 9 * 60),
-          StudyDateUtils.epochMsAt(d + 1, 4 * 60),
-        ),
-      );
-      expect(toNext.occursOn(d + 1, dayOf), isFalse);
-    });
-
-    test('저장·불러오기(세 가지 때)', () {
+    test('저장·불러오기(두 가지 때)', () {
       for (final w in <DateItemWhen>[
         const OnceDays(10, 12),
-        const OnceTimed(1000, 2000),
         Repeating(RepeatRule(repeat: .months, monthList: [1, 7], day: 25), 2),
       ]) {
         expect(DateItem.fromJson(item(w).toJson()), item(w));
@@ -207,5 +185,40 @@ void main() {
       Map<String, dynamic>.from((out['ddays'] as List).single as Map),
     );
     expect(d.count, DDayCount.both);
+  });
+
+  test('v35 → v36: 시각 있던 날짜 항목은 날짜만 남긴다(하루 시작 시각 기준)', () {
+    final d = _d('2026-12-08');
+    final out = migrateAppStateJson({
+      'schemaVersion': 35,
+      'dayStartTime': '04:00',
+      'dateItems': [
+        {
+          'id': 't',
+          'name': '면접',
+          'colorHex': '#5E35B1',
+          'when': {
+            'kind': 'timed',
+            // 12/8 22:00 ~ 12/10 03:00 → 하루 시작 04:00 기준 12/8~12/9
+            'startMs': StudyDateUtils.epochMsAt(d, 22 * 60),
+            'endMs': StudyDateUtils.epochMsAt(d + 2, 3 * 60),
+          },
+        },
+        {
+          'id': 'k',
+          'name': '그대로',
+          'colorHex': '#00897B',
+          'when': {'kind': 'days', 'startDay': d, 'endDay': d},
+        },
+      ],
+    });
+    expect(out['schemaVersion'], 36);
+    final items = [
+      for (final e in out['dateItems'] as List)
+        DateItem.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+    expect(items.map((e) => e.when), [OnceDays(d, d + 1), OnceDays(d, d)]);
+    expect(items.first.name, '면접');
+    expect(migrateAppStateJson(Map.of(out)), out, reason: '여러 번 불러도 같음');
   });
 }

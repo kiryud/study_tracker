@@ -88,6 +88,7 @@ class AppState {
     required this.templates,
     // 트래커 설정 & 데이터
     required this.pomoView,
+    this.trackerStartMode = TrackerStartMode.pomodoro,
     required this.numberSkin,
     required this.pomoBreak,
     required this.examView,
@@ -176,7 +177,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 35;
+  static const schemaVersion = 36;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -259,7 +260,7 @@ class AppState {
   /// 하루 [day]에 드는 날짜 항목(넣은 순서)
   List<DateItem> dateItemsOn(int day) => [
     for (final e in dateItems)
-      if (e.occursOn(day, dayOf)) e,
+      if (e.occursOn(day)) e,
   ];
 
   /// 하루 [day] 날짜 칸에 글자로 보일 D-day('D-30 수능'). 날짜 항목은 글자
@@ -279,7 +280,7 @@ class AppState {
     for (final e in dateItems) {
       int? start;
       for (var d = from; d <= to + 1; d++) {
-        final on = d <= to && e.occursOn(d, dayOf);
+        final on = d <= to && e.occursOn(d);
         if (on) {
           start ??= d;
         } else if (start != null) {
@@ -343,6 +344,21 @@ class AppState {
     epochMs,
     dayStart: dayStartAt(epochMs),
   );
+
+  /// 앱을 켤 때 트래커를 기본 모드로 연다(issues_1208b AZ-6). 재던 측정이나
+  /// 시험, 결과 창이 남아 있으면 그 칸을 그대로 둔다.
+  AppState withTrackerStartMode() {
+    if (activeRun != null ||
+        activeExamRun != null ||
+        pendingStopResult != null) {
+      return this;
+    }
+    return switch (trackerStartMode) {
+      .pomodoro => copyWith(trackerSubTab: .pomo, pomoView: .dial),
+      .countdown => copyWith(trackerSubTab: .pomo, pomoView: .countdown),
+      .countup => copyWith(trackerSubTab: .stopwatch),
+    };
+  }
 
   /// 기록의 날: "한 일"은 그 날, 시간 기록은 시작한 날(하루 시작 시각 기준)
   int recordDayOf(PlannerRecord r) => r.untimedDay ?? dayOf(r.startMs!);
@@ -540,6 +556,9 @@ class AppState {
 
   /// 포모도로 칸의 보기(원판 | 카운트다운). 같은 측정의 보기라 측정 중에도 바뀐다.
   final PomoView pomoView;
+
+  /// 트래커를 열 때(앱을 켤 때) 처음 보이는 방식(설정 '기본 모드')
+  final TrackerStartMode trackerStartMode;
   final NumberSkin numberSkin;
 
   /// 포모도로 휴식: 켜면 집중 뒤에 휴식(사이클), 끄면 쉬지 않고 한 바퀴를
@@ -841,6 +860,7 @@ class AppState {
     List<ReasonPeriod>? reasons,
     List<PeriodTemplate>? templates,
     PomoView? pomoView,
+    TrackerStartMode? trackerStartMode,
     NumberSkin? numberSkin,
     bool? pomoBreak,
     ExamView? examView,
@@ -960,6 +980,7 @@ class AppState {
       reasons: reasons ?? this.reasons,
       templates: templates ?? this.templates,
       pomoView: pomoView ?? this.pomoView,
+      trackerStartMode: trackerStartMode ?? this.trackerStartMode,
       numberSkin: numberSkin ?? this.numberSkin,
       pomoBreak: pomoBreak ?? this.pomoBreak,
       examView: examView ?? this.examView,
@@ -1053,6 +1074,7 @@ class AppState {
     'reasons': reasons.map((e) => e.toJson()).toList(),
     'templates': templates.map((e) => e.toJson()).toList(),
     'pomoView': pomoView.key,
+    'trackerStartMode': trackerStartMode.key,
     'numberSkin': numberSkin.key,
     'pomoBreak': pomoBreak,
     'examView': examView.key,
@@ -1264,6 +1286,9 @@ class AppState {
               .toList() ??
           templates,
       pomoView: PomoView.fromKey(j['pomoView'] as String?),
+      trackerStartMode: TrackerStartMode.fromKey(
+        j['trackerStartMode'] as String?,
+      ),
       numberSkin: NumberSkin.fromKey(j['numberSkin'] as String?),
       pomoBreak: (j['pomoBreak'] as bool?) ?? true,
       examView: ExamView.fromKey(j['examView'] as String?),

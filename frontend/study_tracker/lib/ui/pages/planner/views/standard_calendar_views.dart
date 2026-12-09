@@ -14,10 +14,16 @@ class YearCalendarView extends ConsumerWidget {
     super.key,
     required this.cursorDay,
     required this.onJumpView,
+    required this.onTapDay,
   });
 
   final int cursorDay;
+
+  /// 월 이름 누르기 → 그 달 월 보기
   final void Function(CalendarViewMode view, int dayIndex) onJumpView;
+
+  /// 날짜 칸 누르기(issues_1208b AZ-2: 그날 작은 창). [cell]은 누른 칸
+  final void Function(int day, BuildContext cell) onTapDay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,51 +117,54 @@ class YearCalendarView extends ConsumerWidget {
                         final items = dateItemColorsOn(st, d);
                         return CalendarMarkTooltip(
                           marks: st.markTipsOn(d),
-                          child: InkWell(
-                            key: ValueKey('year_day_$d'),
-                            onTap: () => onJumpView(.day, d),
-                            child: Container(
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: bg,
-                                borderRadius: BorderRadius.circular(4),
-                                border: d == st.todayIndex
-                                    ? Border.all(color: c.pri, width: 1.5)
-                                    : null,
-                              ),
-                              child: LayoutBuilder(
-                                builder: (context, cons) => Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Text(
-                                      '${k + 1}',
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                        fontSize: 9,
-                                        fontWeight: st.dayMarkOf(d) != null
-                                            ? FontWeight.w700
-                                            : null,
-                                        color: lv >= 3
-                                            ? c.onPri
-                                            : (dayTextColor(c, st, d) ?? c.ink),
-                                      ),
-                                    ),
-                                    if (marks.isNotEmpty)
-                                      Positioned(
-                                        bottom: 1,
-                                        child: CalendarMarkDot(
-                                          key: ValueKey('year_mark_$d'),
-                                          color: lv >= 3 ? c.onPri : c.pri,
+                          child: Builder(
+                            builder: (cell) => InkWell(
+                              key: ValueKey('year_day_$d'),
+                              onTap: () => onTapDay(d, cell),
+                              child: Container(
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: bg,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: d == st.todayIndex
+                                      ? Border.all(color: c.pri, width: 1.5)
+                                      : null,
+                                ),
+                                child: LayoutBuilder(
+                                  builder: (context, cons) => Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Text(
+                                        '${k + 1}',
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: st.dayMarkOf(d) != null
+                                              ? FontWeight.w700
+                                              : null,
+                                          color: lv >= 3
+                                              ? c.onPri
+                                              : (dayTextColor(c, st, d) ??
+                                                    c.ink),
                                         ),
                                       ),
-                                    if (items.isNotEmpty)
-                                      DateItemDots.positioned(
-                                        key: ValueKey('year_items_$d'),
-                                        colors: items,
-                                        cellSize: cons.biggest.shortestSide,
-                                        plusColor: lv >= 3 ? c.onPri : c.mute,
-                                      ),
-                                  ],
+                                      if (marks.isNotEmpty)
+                                        Positioned(
+                                          bottom: 1,
+                                          child: CalendarMarkDot(
+                                            key: ValueKey('year_mark_$d'),
+                                            color: lv >= 3 ? c.onPri : c.pri,
+                                          ),
+                                        ),
+                                      if (items.isNotEmpty)
+                                        DateItemDots.positioned(
+                                          key: ValueKey('year_items_$d'),
+                                          colors: items,
+                                          cellSize: cons.biggest.shortestSide,
+                                          plusColor: lv >= 3 ? c.onPri : c.mute,
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
