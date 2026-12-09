@@ -43,33 +43,26 @@
 5. 320/600/840/1280 폭·폰 가로·글자 배율 1.3에서 overflow가 없는가
 6. 버튼 있는 창·시트는 버튼 고정 + 내용만 스크롤인가
 
-──────────────── BF. 대시보드 일주일 기록: 회색 사각형 삭제, 선택한 날은 요일 위 선에 프라임색, '누르면 분석으로' 삭제 ────────────────
+──────────────── BH. 회색 그림자 없애기 ────────────────
 
-## BF. 대시보드 일주일 기록: 회색 사각형 삭제, 선택한 날은 요일 위 선에 프라임색, '누르면 분석으로' 삭제 (사용자 지시 12/9)
-- 사용자 말: "회색 사각형 지우고 하단에만, 요일 위의 선 부분에 프라임 컬러로 표기되게", "누르면 분석으로 지우고".
-- `lib/ui/widget/chart/grouped_bar_chart.dart` `_GroupedBarPainter.paint`: `i == selected`일 때 그리는 회색 둥근 사각형(`selTint`)을 그리지 않는다. 기준선(`baseLine`)에서 선택한 묶음 폭(x0~x0+gw)만 `c.pri`로 덧그린다.
-- 범위: 대시보드 일주일 기록 위젯만. 같은 GroupedBarChart를 쓰는 분석 화면 '날짜별 시간'에도 적용할지는 사용자 답 대기라 그대로 둔다(인자로 나눌 것).
-- `lib/ui/pages/dashboard/dashboard_page.dart` 일주일 기록 위젯의 `'누르면 분석으로'` 글자(key `dash_week_bottom`의 비교 없음 분기)를 지운다. 비교 줄(compare == previous)과 위젯 탭 동작은 건드리지 않는다.
-- '지난 기간 통계' 위젯의 '누르면 분석으로 이동'은 이번 범위가 아니다(답 대기).
-- 확인: overflow 테스트, 바꾸기 전·후 스크린샷을 spec/shots/에.
+## BH. 회색 그림자 없애기 (사용자 지시 12/9)
+- 사용자 말: "카드 구역 안쪽이 회색인 건 상관이 없어. 근데 카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발."
+- 대상은 상자 선 밖으로 번지는 회색(검정 반투명) 그림자다. 줄 번호는 커밋 c3b55cd 기준.
+  1. 전체 메뉴 서랍(`app_shell_scaffold.dart:706`, key `end_drawer`): 검정 22% 번짐 30 그림자를 지운다. 서랍 뒤 어두운 막(검정 42%)은 그림자가 아니므로 그대로.
+  2. 안내 말풍선(`coachmark.dart:206`)과 연·월 작은 창(`day_peek_popover.dart:153`): elevation 6 → 0.
+  3. Flutter가 기본으로 붙이는 그림자: 떠 있는 버튼, 대화상자, 드롭다운·팝업 메뉴, 아래 시트, 스낵바, 카드. 화면마다 고치지 말고 앱 테마 한 곳에서 elevation 0, shadowColor·surfaceTintColor 투명.
+  4. ∞ 보기 노란 점 둘레의 노란 번짐(`infinite_calendar_view.dart:658`)을 지운다. 사용자: "노란 점 둘레에 노란 번짐은 필요 없고요. 지우세요."
+  5. ∞ 보기 머리에서 고른 칸의 선택 테두리(`infinite_calendar_view.dart:994`, `:1023`): 지금은 BoxShadow의 spreadRadius로 그린다. 그림자를 지우고 그 칸 자체의 테두리(Border)로 그린다. 사용자: "그림자 기능이 아니라 그 선택된 테두리 자체를 바꾸는 걸로 그림자 제거하세요." 색·두께는 지금 보이는 것과 같게 하고 칸 크기와 옆 칸 위치가 달라지지 않게 한다.
+- 남기는 것(사용자 확인 12/9): 시험 화면에서 지금 과목 점 둘레의 프라임 번짐(`tracker_page.dart:2095`), 포모도로 원판 아우라.
+- 그림자를 쓰지 않는 이유(사용자 말): "이미 직사각형을 기반으로 공간을 할당받은 상태에서 자식 주제에 그림자를 가지면 자식으로서 할당받는 범위 내에서 라운드한 테두리를 만든 그 뾰족하고도 둥근 애매한 영역의 외부만 그림자가 지는 경우가 생겨버린단 말이야. … 그림자는 그래서 하면 안 되는 거야."
+- 카드·칸 안쪽 바탕색은 건드리지 않는다.
+- 그림자를 지운 자리에 테두리·바탕색·다른 장식을 새로 넣지 않는다. 그림자가 없어져 바탕과 구분이 안 되는 요소가 생기면 고치지 말고 스크린샷과 함께 보고한다.
+- 확인: overflow 테스트, 서랍·말풍선·작은 창·대화상자·메뉴·시트·떠 있는 버튼의 전·후 스크린샷을 spec/shots/에.
 
-### BF 근거 문서
-- 뼈대 설계 (최신, 작업 트리) 164행: "2×1은 일주일 기록을 보여주고, 1×1은 핵심 항목 한두 개를 보여주면서 해당 페이지로 가는 링크 역할을 한다."
-- 페이지와 연결 (최신, 작업 트리) 199행: "| 일주일 기록 (2×1) | 현재 기간이면 플래너 캘린더, 더 추가할 게 없는 과거면 분석 |" (위젯 탭 동작은 이번에 건드리지 않음)
-- CLAUDE.md 지켜야 할 것: 그림자·회색 처리 금지(사용자 말 2026-12-09 "옅은 채움도 포함이야. 회색을 왜 써 니가 멋대로."), 선택 표시는 프라임 컬러.
-- 지금 코드(고치기 전): `lib/ui/widget/chart/grouped_bar_chart.dart` `_GroupedBarPainter.paint`가 `i == selected`면 묶음 칸 전체에 `selTint`(c.ink 6%) 둥근 사각형을 그림. 대시보드(`dashboard_page.dart` 'week' 위젯)와 분석 '날짜별 시간'이 같은 `StudyTimeChart` → `GroupedBarChart`를 씀. 비교 없음일 때 아래 줄 '누르면 분석으로'(key dash_week_bottom).
-- BG 목록 3번('누르면 분석으로', dashboard_page.dart:620)도 같은 줄이라 이 항목에서 지운다.
-
-### BF 처리 결과
-| 무엇 | 결과 |
-|---|---|
-| 고른 날 표시 | `grouped_bar_chart.dart`에 표시 방법 인자 `BarSelectionMark { tint, baseLine }`(기본 tint). baseLine이면 회색 둥근 사각형을 그리지 않고, 기준선(1px, h−0.5)을 다 그린 뒤 고른 묶음 폭(x0~x0+gw)만 `c.pri`로 덧그림. `StudyTimeChart`가 인자를 넘기고, 대시보드 일주일 기록만 `.baseLine`. 분석 '날짜별 시간'은 tint 그대로 |
-| 아래 줄 | 비교 없음일 때의 '누르면 분석으로'(BG 목록 3번과 같음) 삭제. 비교 줄(compare == previous)은 그대로 key `dash_week_bottom`. 위젯 탭 동작은 그대로 |
-| 테스트 | test/bf_week_widget_test.dart 9개: 4폭(320/600/840/1280) × 배율 1.0·1.3에서 대시보드 차트가 baseLine, '누르면 분석으로'·dash_week_bottom 없음, 예외 없음 + 분석 차트는 tint. 관련 기존 테스트(dashboard_widgets_s, stage_d_charts, study_time_union_aa) 통과, layout_overflow 1663 통과 |
-| 검증 | flutter analyze 통과 |
-| 스크린샷 | BF_before_phone_dashboard_week.png / BF_after_phone_dashboard_week.png, 확대 BF_before_phone_dashboard_week_zoom.png / BF_after_phone_dashboard_week_zoom.png(오늘 수요일 아래 기준선만 프라임), 분석 그대로 BF_before_phone_analysis_daily_unchanged.png / BF_after_phone_analysis_daily_unchanged.png |
-| 커밋 | 9e0c70b(근거 먼저), 7eccacb |
-| 보고 | 아래 줄이 빠진 만큼 막대 영역이 아래로 늘어남(Expanded). 고치지 않음. '지난 기간 통계'의 '누르면 분석으로 이동'과 분석 '날짜별 시간' 표시는 지시대로 그대로(답 대기) |
-| 목업과 다른 점 | 목업 일주일 기록의 고른 날 바탕·아래 안내 줄이 없음 |
-| 문서와 다른 점 | 없음 |
-| 점검 | 통과(1 지운 자리에 새 요소 없음, 선은 지시한 기준선 덧그림뿐 / 2 해당 없음 / 3 선택 표시는 프라임 한 가지 / 4 색은 테마(c.pri, c.line) / 5 4폭·1.3 통과 / 6 해당 없음) |
+### BH 근거 문서
+- 설계 근거 (최신, 작업 트리) 356행: "**오늘 칸 배경 대신 지금 시각 선** (2026-12-01 추가) — 그림자 처리는 보기 싫다. …"
+- 설계 근거 (최신, 작업 트리) 357행: "**끌어서 고를 때는 나머지 빈 칸만 회색** (2026-12-01 추가) — 원형 그림자는 뜻이 없다. …"
+- 뼈대 설계 (최신, 작업 트리) 480행: "**선택 색**: 선택한 머리 칸과 누를 수 있는 점의 고리는 연한 하늘색(#7cc8f2)이다. …" (고리 색·두께는 그대로 두고 그리는 방법만 테두리로)
+- CLAUDE.md 지켜야 할 것(사용자 말 그대로, 2026-12-09): "그림자 처리하지 않는다. "카드 구역 안쪽이 회색인 건 상관이 없어. 근데 카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발."""
+- 지금 코드(고치기 전, c3b55cd): app_shell_scaffold.dart:706 서랍 BoxShadow(검정 22%, 번짐 30), coachmark.dart:206·day_peek_popover.dart:153 Material elevation 6, infinite_calendar_view.dart:658 노란 점 번짐(끌 때), :994·:1023 점 고리를 BoxShadow spreadRadius 2.5로. 앱 테마(app_theme.dart)에는 AppBar·Card elevation 0만 있고 떠 있는 버튼·대화상자·메뉴·시트·스낵바는 Flutter 기본 그림자.
+- AD(손대지 말 것)는 "안내 관련 코드·문구"를 건드리지 말라고 하지만, BH가 coachmark.dart의 elevation을 직접 지정했으므로 그 한 줄만 고친다.
