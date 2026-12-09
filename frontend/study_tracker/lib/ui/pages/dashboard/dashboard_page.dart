@@ -605,21 +605,22 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 days: days,
                 showDayLabels: per != 'month',
                 expand: true,
+                selectionMark: .baseLine,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              compare == .previous
-                  ? compareLine(
-                      prev,
-                      signedDuration(tot - dashSpanMinutes(st, prev)),
-                    )
-                  : '누르면 분석으로',
-              key: const ValueKey('dash_week_bottom'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: c.mute),
-            ),
+            if (compare == .previous) ...[
+              const SizedBox(height: 4),
+              Text(
+                compareLine(
+                  prev,
+                  signedDuration(tot - dashSpanMinutes(st, prev)),
+                ),
+                key: const ValueKey('dash_week_bottom'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: c.mute),
+              ),
+            ],
           ],
         );
       case 'check':

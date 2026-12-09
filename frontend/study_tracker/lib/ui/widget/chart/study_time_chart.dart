@@ -21,6 +21,7 @@ class StudyTimeChart extends ConsumerWidget {
     this.showDayLabels = true,
     this.chartHeight = 64,
     this.expand = false,
+    this.selectionMark = BarSelectionMark.tint,
   });
 
   /// 이어진 날짜 번호들(오름차순)
@@ -29,6 +30,9 @@ class StudyTimeChart extends ConsumerWidget {
   final bool showDayLabels;
   final double chartHeight;
   final bool expand;
+
+  /// 고른 날을 표시하는 방법
+  final BarSelectionMark selectionMark;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,6 +88,7 @@ class StudyTimeChart extends ConsumerWidget {
       format: StudyDateUtils.formatDurationMinutes,
       chartHeight: chartHeight,
       expand: expand,
+      selectionMark: selectionMark,
     );
   }
 }
