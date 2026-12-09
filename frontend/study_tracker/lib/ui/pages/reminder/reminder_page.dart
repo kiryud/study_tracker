@@ -431,14 +431,17 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
     AppStateNotifier notifier, {
     required bool actionable,
   }) {
-    final missed = v.isMissedAt(st.todayIndex);
     final postCnt = v.effectivePostponementsAt(st.todayIndex);
     return ReviewRow(
       color: AppColors.parseHex(st.laneById(v.laneId)?.colorHex ?? '#9BA2B0'),
       title: v.title,
-      subtitle:
-          '${v.stage + 1}회차${postCnt > 0 ? ' · 미룸 $postCnt/${st.maxPostponements}' : ''}${!actionable && v.dueDay != null ? ' · ${StudyDateUtils.formatMonthDayWeek(v.dueDay!)}' : ''}',
-      warn: missed,
+      notes: [
+        (text: '${v.stage + 1}회차', warn: false),
+        if (postCnt > 0)
+          (text: '미룸 $postCnt/${st.maxPostponements}', warn: true),
+        if (!actionable && v.dueDay != null)
+          (text: StudyDateUtils.formatMonthDayWeek(v.dueDay!), warn: false),
+      ],
       actions: [
         if (actionable) ...[
           TextButton(
@@ -483,7 +486,6 @@ class _PeriodicReviewBlock extends ConsumerWidget {
     final c = context.colors;
     final notifier = ref.read(appStateProvider.notifier);
     final today = st.todayIndex;
-    final missed = r.isMissedAt(today);
     final post = r.effectivePostponementsAt(today);
     final tag = '${r.kind.key}_${r.day}';
     return Column(
@@ -493,12 +495,12 @@ class _PeriodicReviewBlock extends ConsumerWidget {
         ReviewRow(
           color: c.pri,
           title: st.periodicReviewTitle(r),
-          subtitle: [
-            '노드 ${r.checkedCount}/${r.nodeIds.length}',
-            if (post > 0) '미룸 $post/${st.maxPostponements}',
-            if (!actionable) StudyDateUtils.formatMonthDayWeek(r.dueDay),
-          ].join(' · '),
-          warn: missed,
+          notes: [
+            (text: '노드 ${r.checkedCount}/${r.nodeIds.length}', warn: false),
+            if (post > 0) (text: '미룸 $post/${st.maxPostponements}', warn: true),
+            if (!actionable)
+              (text: StudyDateUtils.formatMonthDayWeek(r.dueDay), warn: false),
+          ],
           actions: [
             // 미루기는 간격·일일 복습만(주간 복습은 미룰 수 없다)
             if (actionable && r.kind == .daily)
@@ -560,24 +562,25 @@ class _PeriodicReviewBlock extends ConsumerWidget {
   }
 }
 
-/// 복습 한 줄: 색 막대 · 이름 · 부제(회차·날짜) · 오른쪽 버튼들.
+/// 복습 줄 부제의 항목 하나. [warn]이면 주황(미룬 횟수), 아니면 회색.
+typedef ReviewNote = ({String text, bool warn});
+
+/// 복습 한 줄: 색 막대 · 이름 · 부제(회차·미룬 횟수·날짜) · 오른쪽 버튼들.
 /// 리마인더 목록과 나에게 맞추기 미리보기가 같이 쓴다.
 class ReviewRow extends StatelessWidget {
   const ReviewRow({
     super.key,
     required this.color,
     required this.title,
-    required this.subtitle,
-    this.warn = false,
+    required this.notes,
     this.actions = const [],
   });
 
   final Color color;
   final String title;
-  final String subtitle;
 
-  /// 부제를 주황으로(놓친 복습)
-  final bool warn;
+  /// 부제 항목들(' · '로 이어 한 줄). 서로 다른 정보는 색이 다르다.
+  final List<ReviewNote> notes;
   final List<Widget> actions;
 
   @override
@@ -609,12 +612,19 @@ class ReviewRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: warn ? c.amber : c.mute,
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      for (final (i, n) in notes.indexed) ...[
+                        if (i > 0) const TextSpan(text: ' · '),
+                        TextSpan(
+                          text: n.text,
+                          style: n.warn ? TextStyle(color: c.amber) : null,
+                        ),
+                      ],
+                    ],
                   ),
+                  style: TextStyle(fontSize: 12, color: c.mute),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

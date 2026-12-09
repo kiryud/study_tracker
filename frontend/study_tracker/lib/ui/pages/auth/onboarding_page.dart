@@ -567,9 +567,13 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                     ReviewRow(
                       color: c.pri,
                       title: onboardingReviewPreviewTitle,
-                      subtitle:
-                          '${i + 1}회차 · '
-                          '${StudyDateUtils.formatMonthDayWeek(due += d)}',
+                      notes: [
+                        (text: '${i + 1}회차', warn: false),
+                        (
+                          text: StudyDateUtils.formatMonthDayWeek(due += d),
+                          warn: false,
+                        ),
+                      ],
                     ),
                 ],
               ),

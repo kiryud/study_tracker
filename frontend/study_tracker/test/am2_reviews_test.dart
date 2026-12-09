@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/models/inbox.dart';
 import 'package:study_tracker/models/periodic_review.dart';
 
@@ -187,7 +188,24 @@ void main() {
     expect(missed.effectivePostponementsAt(h.st.todayIndex), 1);
     // 설명 문구는 두지 않는다(미룬 횟수와 경고 색으로만)
     expect(find.textContaining('미룬 것으로 셈'), findsNothing);
-    expect(find.textContaining('미룸 1/${h.st.maxPostponements}'), findsOne);
+    final sub = find.textContaining(
+      '미룸 1/${h.st.maxPostponements}',
+      findRichText: true,
+    );
+    expect(sub, findsOne);
+    // 서로 다른 정보는 색이 다르다: 노드 수는 회색, 미룬 횟수만 주황
+    final colors = t.element(sub).colors;
+    final spans = <(String, Color?)>[];
+    t.widget<RichText>(sub).text.visitChildren((s) {
+      if (s is TextSpan && s.text != null) {
+        spans.add((s.text!, s.style?.color));
+      }
+      return true;
+    });
+    final postponed = spans.singleWhere((x) => x.$1.startsWith('미룸'));
+    final nodes = spans.singleWhere((x) => x.$1.startsWith('노드'));
+    expect(postponed.$2, colors.amber);
+    expect(nodes.$2, isNot(colors.amber));
   });
 
   testWidgets('설정: 주간 복습 요일·일일·주간 알림 시각, 다시 켜도 남음', (t) async {
