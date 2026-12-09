@@ -65,3 +65,20 @@
 - spec/decisions.md 50행(2026-12-09): "시각 휠의 앞뒤 숫자는 손을 떼고 휠이 멈추면 사라진다" / "고른 값 뒤에 있는 회색 둥근 바탕 상자는 그림자와 마찬가지의 쓰레기입니다. 지우세요."
 - CLAUDE.md 지켜야 할 것(2026-12-09): "옅은 채움도 포함이야. 회색을 왜 써 니가 멋대로."
 - 지금 코드(c3b55cd 이후): app_wheel_picker.dart `AppWheelPicker` — 가운데 줄 뒤 `c.surf2` 둥근 상자, `overAndUnderCenterOpacity: 0.35`로 앞뒤 숫자가 늘 흐리게 보임, itemExtent 32. 높이: 설정·플래너 디자인 설정 `dayStartWheelHeight` 96, 나에게 맞추기 `_wheelHeight` 96, 날짜·시각 입력 창 세로 128 / 가로(폰 가로) 남는 높이(최대 360).
+
+### BI 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 1·2 평소 | `app_wheel_picker.dart` `AppWheelPicker`: 앞뒤 값 투명도 `overAndUnderCenterOpacity`가 평소 0(위아래 줄은 빈 자리, 높이는 처음부터 세 줄). 칸 구성·분 1분 단위·가운데 눌러 키보드 입력은 그대로 |
+| 3 만질 때 | 칸마다 누름(Listener)·돌기 시작(ScrollStart, 마우스 휠 포함)을 알리고, `AppTimeWheel`(StatefulWidget으로)이 세 칸 중 하나라도 만지는 중이면 세 칸 모두 0.35. 도는 것은 만진 칸의 ListWheelScrollView뿐 |
+| 5 숨김 | 손을 뗐을 때 돌고 있지 않으면 바로, 관성으로 돌면 멈출 때(ScrollEnd) 숨김 |
+| 4 높이 | 줄 높이 32 → 28, 휠 높이 세 줄 = **84**(`AppWheelPicker.wheelHeight`). 예전: 설정·플래너 디자인 설정·나에게 맞추기 96, 날짜·시각 창 세로 128, 창 가로(폰 가로·태블릿) 남는 높이 전부(최대 360) → 모두 84. 가로 창은 남는 높이 가운데에 84로 놓음 |
+| 6 바탕 상자 | 가운데 줄 뒤 `c.surf2` 둥근 상자 삭제, 그 자리에 아무것도 넣지 않음 |
+| 테스트 | test/bi_time_wheel_test.dart 11개: 높이 84 < 96, 평소 투명도 0 → 분 칸 누르고 끌면 세 칸 모두 0.35·분 칸만 움직임 → 떼고 멈추면 0, 오전/오후 칸도 같음, 둥근 바탕 상자 없음, 설정 하루 시작 시각 4폭 × 1.0·1.3 높이 84·만지는 중 높이·아래 줄 자리 그대로·새 예외 없음. wheel_ae_test 끌기 거리를 줄 높이 상수로. 전체 2626 통과(layout_overflow 포함) |
+| 검증 | flutter analyze 통과 |
+| 스크린샷 | 설정 BI_before_settings.png → BI_after_settings_{normal,touching,released}.png / 나에게 맞추기 3/8 BI_before_onboarding_3of8.png → BI_after_onboarding_3of8_{normal,touching,released}.png / 날짜·시각 창 BI_before_datetime_dialog(.png, _zoom.png) → BI_after_datetime_dialog_{normal,touching,released}(.png, _zoom.png). touching은 시 칸을 누른 채 끄는 중 |
+| 커밋 | 107c24b(근거 먼저), 61a5f98 |
+| 보고 | ① 결과 높이 84(세 줄 × 28). 만지는 중 앞뒤 값은 원통 원근으로 위아래가 조금 눌려 보임(BI_after_settings_touching.png). ② 날짜·시각 창 가로 배치(태블릿·폰 가로)는 창 높이를 달력이 정해서, 84 휠이 달력 옆 빈 공간 가운데에 떠 있음(BI_after_datetime_dialog_normal_zoom.png). 고치지 않음. ③ 나에게 맞추기 3/8: '하루 시작 시각' 테두리 상자가 '주 시작 요일' 상자보다 높고 값의 세로 위치도 다름(전부터, 높이만 줄어 차이 작아짐 — BI_after_onboarding_3of8_normal.png). 고치지 않음. ④ 설정 320 × 1.3 RenderFlex 10px overflow는 BH에서 보고한 전부터 있던 것(테스트에서 그것만 걸러 내고 휠로 새로 생기는 예외 없음 확인) |
+| 목업과 다른 점 | 목업(12/3)에는 시각 휠이 없음(사용자 12/8·12/9 결정) |
+| 문서와 다른 점 | 없음 |
+| 점검 | 통과(1 지운 바탕 상자 자리에 새 선·바탕 없음 / 2 평소 설명·흐린 숫자 없음 / 3 해당 없음 / 4 색은 테마(c.ink) / 5 4폭·1.3 통과 / 6 해당 없음) |
