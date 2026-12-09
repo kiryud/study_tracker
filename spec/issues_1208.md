@@ -34,38 +34,40 @@
 5. 320/600/840/1280 폭·폰 가로·글자 배율 1.3에서 overflow가 없는가
 6. 버튼 있는 창·시트는 버튼 고정 + 내용만 스크롤인가
 
-──────────────── AW. ∞ 보기 왼쪽 머리·월 라벨 다듬기 ────────────────
+──────────────── AV. AL 점검에서 나온 바로 고칠 것 ────────────────
 
-## AW. ∞ 보기 왼쪽 머리·월 라벨 다듬기 (AI·AQ 후속, 사용자 확인 화면 기준)
+## AV. AL 점검에서 나온 바로 고칠 것
 
-- 월 라벨: 단위('월')는 머리에 있으므로 본문 월 묶음 칸에는 숫자만 쓴다("12월" → "12", "1월" → "1"). 연도는 지금처럼 네 자리 세로 쌓기(좋음, 유지).
-  다른 단위(일·월)의 본문 라벨도 머리에 단위가 있으면 같은 규칙(숫자만).
-- 머리 세로 병합: 2줄·3줄에서 연 열, 월 열, 특이사항 열은 각각 위아래 두 칸을 하나로 병합한 세로로 긴 칸이다.
-  '연', '월' 글자와 특이사항 아이콘은 그 병합 칸 가운데. 요일 열만 2줄 '요일'(병합 머리) + 3줄 요일 이름으로 나뉜다.
-  접힘 5×3·펼침 10×3 모두 같다. 1줄(1·3·7, 주 접기·펴기)은 그대로.
-- 위젯 테스트: 월 칸에 '월' 글자 없음, 연·월·특이사항 머리 칸이 2·3줄 병합(칸 하나, 사이 격자선 없음).
+- 대시보드 설정: 배치된 위젯 줄의 기본 끌기 손잡이(ReorderableListView 기본)를 끄고(buildDefaultDragHandles: false) 왼쪽 손잡이만으로 끈다. ×와 겹치지 않게.
+- 대시보드 설정: "아래로 끌어내려 빼기"(뼈대 설계 (최신) 186행)를 만든다. 배치된 위젯을 배치되지 않은 구역으로 끌어 놓으면 빠진다.
+- 캘린더·간트의 계획/기록 보기 칸: 켜진 칸의 굵은 글씨(w600)를 지우고 공통 SelectionStyle을 쓴다.
+- 상수 색을 테마로: today_study_levels.dart MeasuringDot 빨강(0xFFE53935), infinite_calendar_view.dart anchorDotColor 노랑(0xFFF7C600) → AppColors(다크 테마 값 포함).
+- 나에게 맞추기 4/8 하위 입력칸: Enter로 하위를 넣은 뒤에도 입력칸 포커스를 유지해 바로 다음 하위를 칠 수 있게.
+- 위젯 테스트: 각 항목 1개 이상.
 
-### AW 근거 문서
-- 대기열 AW(이 지시가 우선): 월 라벨은 숫자만(머리에 '월'), 연도는 네 자리 세로 쌓기 유지. 다른 단위도 머리에 단위가 있으면 숫자만.
-  머리 2·3줄에서 연·월·특이사항 열은 병합한 세로 칸, 글자·아이콘은 그 가운데. 요일 열만 2줄 '요일' + 3줄 요일 이름. 접힘 5×3·펼침 10×3 같음. 1줄은 그대로.
-- 뼈대 설계 (최신) 456행 "연·월 라벨: 연은 숫자를 한 글자씩 세로로 쌓는다. 주 단위에서 각 주는 주 첫 요일이 속한 달·연으로 묶는다. 라벨은 자기 묶음 안에서 스크롤을 따라 내려가다 밀려 올라간다."
-  → 라벨 글자 형식('12월'/'12')은 문서에 없다. 지시대로 숫자만.
-- 뼈대 설계 (최신) 457행 "달력 머리 버튼: … 오른쪽 칸은 가로 접힘 초기화 …" → AQ에서 사용자 결정으로 바뀜(문서 수정은 BD). 이번 항목은 1줄을 건드리지 않는다.
-- 뼈대 설계 (최신) 451행 "분류 머리: 최소 2줄 …" → BC에서 다룬다. AW는 2줄 분기를 지우지 않는다(BC 몫).
-- CLAUDE.md: "이미 정해진 화면을 임의로 바꾸지 않는다", "라벨·칸 안 글자는 한 줄만 + 말줄임", "320/600/840/1280 폭에서 overflow 없음".
-- 기존 코드 기준(AQ): 2줄 = 연 | 월 | 요일 | 특이사항 아이콘, 3줄 = 빈칸 | 빈칸 | 요일 이름 | 빈칸. 이번에 3줄 빈칸 세 개를 위 칸과 병합.
+### AV 근거 문서
+- 대기열 AV(이 지시가 우선): 대시보드 설정 기본 손잡이 끄고 왼쪽 손잡이만, "아래로 끌어내려 빼기", 캘린더·간트 계획/기록 칸 w600 제거 + SelectionStyle, MeasuringDot 빨강·anchorDotColor 노랑 → AppColors(다크 포함), 4/8 하위 입력칸 Enter 뒤 포커스 유지.
+- 뼈대 설계 (최신) 189행(대기열 표기 186행) "위쪽: 배치된 위젯 목록. 드래그 핸들로 순서를 바꾸고, 아래로 끌어내리거나 X를 눌러 뺀다."
+- 뼈대 설계 (최신) 190행 "아래쪽: 배치되지 않은 위젯."
+- 대기열 "먼저 읽어라": "선택 표시는 한 가지만 쓴다: 프라임 컬러 배경 + 흰 글씨. 체크·굵은 글씨·검정 배경을 겹치거나 따로 쓰지 않는다."
+- 점검 4: "하드코딩(…상수 색…)이 없는가".
+- spec/audit_rules_1208.md 1·2·3·8·9행(AL 점검 결과)의 위치: dashboard_page.dart ReorderableListView, calendar_view_bar.dart segment, today_study_levels.dart MeasuringDot.color, infinite_calendar_view.dart anchorDotColor.
+- CLAUDE.md "입력칸은 AppTextEditingController를 쓴다"(그대로 유지).
 
-### AW 처리 결과
+### AV 처리 결과
 | 무엇 | 결과 |
 |---|---|
-| 머리 병합 | 주 단위 2·3줄에서 연·월·특이사항 열은 1줄 아래 남은 높이를 다 쓰는 칸 하나(사이 격자선 없음), 글자·아이콘은 가운데. 요일 열만 2줄 '요일' + 3줄 요일 이름. 접힘 5×3·펼침 10×3 같음. 1줄(1·3·7, 달력 접기)은 그대로 |
-| 월·연 라벨 | 주 단위 본문 월 묶음 라벨 '12월' → '12'. 월 단위 본문 칸 '12월' → '12', 연 단위 본문 칸 '2026년' → '2026'(머리에 '월'·'연'이 있음). 연도 네 자리 세로 쌓기 유지 |
-| 일 단위 | 머리 연·월 열 위가 빈칸(단위 글자 없음)이라 본문 월 라벨은 'N월' 그대로 둠(지시 "머리에 단위가 있으면") — 확인 필요: 일 단위도 숫자만 원하면 머리에 '연'·'월' 글자가 필요하다 |
-| 테스트 | test/infinite_head_aw_test.dart(병합 칸 하나·아래 선 없음·가운데, 월 라벨에 '월' 없음, 월·연 단위 숫자만). 바뀐 배치에 맞춰 infinite_head_aq / infinite_header_l1 / infinite_labels_ai / infinite_view_stage_b 수정 |
-| 검증 | flutter analyze 통과, flutter test 2399 통과, flutter build web 통과, chrome test/pure 191 통과 |
-| 스크린샷 | spec/shots/AW_phone_portrait_expanded.png, AW_phone_portrait_folded.png, AW_tablet_landscape_expanded.png, AW_tablet_landscape_folded.png |
-| 커밋 | d42e202 |
-| 순서 | 근거 문장을 구현 뒤에 옮겨 적었다(순서 어김, AN과 같은 실수). 내용은 지시 그대로 |
-| 목업과 다른 점 | 목업은 연·월 머리가 2줄 칸 + 3줄 빈칸, 월 라벨 'N월'. 지시대로 병합·숫자만 |
-| 문서와 다른 점 | 뼈대 456행 라벨 형식은 문서에 없음(BD에서 '숫자만' 추가). 451·457행은 BC·BD 몫 |
-| 점검 | 통과(1 새 요소 없음 / 2 머리·라벨 한 줄 clip, 숫자만 / 3 선택 표시 변경 없음 / 4 상수·데이터 하드코딩 없음, 크기는 cellSize 격자 / 5 layout_overflow·stage_b(폰 가로 844×390 포함) 통과 / 6 해당 없음) |
+| 대시보드 설정 손잡이 | ReorderableListView `buildDefaultDragHandles: false`. 왼쪽 gripVertical을 `ReorderableDragStartListener`로 감싸 손잡이 하나(26×40 누름 영역). 오른쪽 × 와 겹치지 않음 |
+| 아래로 끌어내려 빼기 | 손잡이로 끌어 배치된 위젯 목록 아래(배치되지 않은 구역)에 놓으면 그 위젯이 빠진다. 놓은 위치는 페이지 Listener로 잰 포인터가 목록 아래 끝보다 아래인지로 판정. 목록 안에서 놓으면 순서만 바뀜 |
+| 계획/기록 칸 | calendar_view_bar `segment`: w600 삭제, 바탕·글자는 `SelectionStyle.background/foreground`(캘린더·간트 공통 위젯) |
+| 상수 색 | `AppColors.measuring`(라이트 #E53935, 다크 #FF6E6A), `AppColors.anchorDot`(라이트 #F7C600, 다크 #FFD54F) 추가, copyWith·lerp 포함. MeasuringDot·오늘 공부 시간 줄·∞ 노란 점이 테마 색을 씀 |
+| 4/8 하위 입력칸 | FocusNode + `onEditingComplete: () {}` + 제출 뒤 requestFocus. Enter로 넣은 뒤 칸은 비고 포커스는 그대로 |
+| 테스트 | test/av_fixes_test.dart 9개(손잡이 하나·순서 바꾸기, 끌어내려 빼기, 목록 안 놓기, 계획/기록 칸 굵기·색, 테마 색 라이트·다크, 노란 점 색, 4/8 포커스) |
+| 검증 | flutter analyze 통과, flutter test 2408 통과, flutter build web 통과, chrome test/pure 191 통과 |
+| 스크린샷 | spec/shots/AV_phone_portrait_dash_settings_grip.png, AV_tablet_landscape_dash_settings_grip.png, AV_phone_portrait_drag_down_dragging.png(끄는 중), AV_phone_portrait_drag_down_removed.png(놓은 뒤 '지난 기간 통계' 빠짐), AV_phone_portrait_calendar_show_cells.png, AV_phone_portrait_gantt_records_off.png, AV_tablet_landscape_calendar_records_off.png, AV_phone_portrait_onb4_focus_after_enter.png(근력·유산소를 Enter로 넣은 뒤 입력칸 포커스), AV_phone_portrait_dark_anchor_dot.png |
+| 커밋 | cb180a5 |
+| 순서 | 근거 문장을 구현 뒤, 테스트 전에 옮겨 적었다(순서 어김) |
+| 확인 필요 | 끌어내려 놓을 자리에 따로 강조 표시(구역 테두리 등)는 지시·문서에 없어 만들지 않았다. 배치된 위젯이 많아 '배치되지 않은 위젯' 구역이 화면 아래에 있으면 화면 끝까지 끌어도 목록 안으로 판정될 수 있다(목록 자체 자동 스크롤 없음, × 는 그대로 있음) |
+| 목업과 다른 점 | 목업 대시보드 설정의 끌기 표시 모양은 그대로(왼쪽 grip). 목업에 없는 것 추가 없음 |
+| 문서와 다른 점 | 없음(뼈대 189행대로 됨. 대기열은 186행으로 적었으나 지금 문서에서는 189행) |
+| 점검 | 통과(1 새 요소 없음 / 2 글자 변경 없음 / 3 계획/기록 칸 프라임+흰 글자 하나 / 4 상수 색 → AppColors, 다크 값 포함 / 5 layout_overflow 전 폭·1.3 통과 / 6 해당 창 변경 없음) |
