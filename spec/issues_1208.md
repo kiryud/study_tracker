@@ -51,3 +51,19 @@
 - 설계 근거 (최신) 302행: "영역과 최하단 대상이 늘 같이 보인다(분류 머리 최소 2줄)" — 근거(영역과 최하단이 함께 보임)는 3줄 최소에서도 그대로라 지시 범위(451행) 밖. 고치지 않고 보고.
 - 지금 코드(고치기 전): models/infinite_header.dart InfiniteHeader.build `var rows = 2;`. infinite_calendar_view.dart `_buildLeftCalendarHeader` 주석 "분류 머리가 2줄이면 2줄 자리가 없다", 주 단위 요일 열 `if (headerRows >= 3) … else Expanded(child: weekdayNames)` 분기.
 - AR 규칙(빈 칸 금지)은 BA-4에서 접힌 노드까지 적용함. 얕은 영역은 _buildArea가 위 칸을 아래로 병합(rowSpan)한다.
+
+### BC 처리 결과
+| 무엇 | 결과 |
+|---|---|
+| 최소 3행 | models/infinite_header.dart `var rows = 2;` → `var rows = minRows;`(`InfiniteHeader.minRows = 3`). 영역이 없거나 얕아도 3행, 깊은 영역은 단계 수만큼 |
+| 2줄 분기 삭제 | infinite_calendar_view.dart `_buildLeftCalendarHeader`: 주석의 "분류 머리가 2줄이면 2줄 자리가 없다" 삭제, 주 단위 요일 열의 `if (headerRows >= 3) … else` 분기 삭제(언제나 2줄 '요일' + 3줄 요일 이름). 쓰이지 않게 된 `headerRows` 매개변수도 뺌. 꺾쇠 관련은 건드리지 않음 |
+| 얕은 영역 | AR 규칙 그대로 위 칸이 아래로 병합되어 3행을 채운다(빈 칸 없음, 모델 테스트로 확인) |
+| 문서 | 뼈대 설계 (최신) 451행: "최소 3줄이고, 영역의 단계가 더 깊으면 그 단계 수만큼 줄이 늘어난다. … 줄 수를 바꾸는 꺾쇠는 없다. (2026-12-09 수정. 이전: 최소 2줄 … 첫 줄 높이에 고정된다.)" 뒤 문장(3줄이면 가운데 단계 기간 세로선)은 그대로 |
+| 테스트 | test/infinite_head_min3_bc_test.dart 6개: 모델(영역 없음·1·2단계 3행, 얕은 영역 세 행 모두 채움, 4단계 4행), 화면(빈 상태·얕은 영역만: 왼쪽 1줄·'요일'·요일 이름이 각 1칸, 4단계 영역: '요일'이 2칸으로 늘고 요일 이름은 본문 바로 위). 바뀐 기존 테스트: pure/infinite_header_test 2개(2행 → 3행), infinite_lone_area_ar_test(얕은 경우 3행, 깊은 경우는 4단계 영역을 넣어 확인 — 예시 데이터는 3단계라 이제 최소와 같음) |
+| 검증 | flutter analyze 통과, flutter test 2480 통과, flutter build web 통과, chrome test/pure 191 통과 |
+| 스크린샷 | spec/shots/BC_phone_portrait_empty_three_rows.png, BC_tablet_landscape_empty_three_rows.png (브라우저 미리보기에서 데이터 초기화 뒤 빈 상태 ∞ 보기: 머리 3줄) |
+| 커밋 | a36a832(근거 먼저), e6f212a |
+| 확인 필요 | 설계 근거 (최신) 302행 제목 "(분류 머리 최소 2줄)"은 지시 범위(뼈대 451행) 밖이라 그대로 둠 |
+| 목업과 다른 점 | 목업은 2줄 머리도 있음. 지시대로 최소 3줄 |
+| 문서와 다른 점 | 451행은 고침. 근거 302행 제목만 남음(위) |
+| 점검 | 통과(1 새 요소 없음, 분기 삭제 / 2 라벨 한 줄 그대로 / 3 해당 없음 / 4 3은 이름 있는 규칙 상수 / 5 layout_overflow 4폭·1.3 포함 전체 통과 / 6 해당 없음) |
