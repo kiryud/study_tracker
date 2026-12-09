@@ -13,7 +13,7 @@ import '../../../models/goal_graph.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/inbox.dart';
-import '../../widget/common/app_wheel_picker.dart';
+import '../../widget/common/app_number_field.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/action_sheet.dart';
 import '../../widget/common/allow_wrap.dart';
@@ -952,7 +952,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // 숫자 휠(issues_1208b AS). 범위 밖 값은 저장할 때 되돌린다.
+                // 숫자 입력칸(issues_1208b BE). 범위 밖 값은 저장할 때 되돌린다.
                 for (final (label, value, key, set) in [
                   ('집중 시간', f, 'timer_focus', (int v) => f = v),
                   ('휴식 시간', b, 'timer_break', (int v) => b = v),
@@ -967,15 +967,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      SizedBox(
-                        width: numberWheelWidth,
-                        height: dayStartWheelHeight,
-                        child: AppNumberWheel(
-                          key: ValueKey(key),
-                          value: value,
-                          unit: '분',
-                          onChanged: (v) => setLocal(() => set(v)),
-                        ),
+                      AppNumberField(
+                        key: ValueKey(key),
+                        value: value,
+                        unit: '분',
+                        onChanged: (v) => setLocal(() => set(v)),
                       ),
                     ],
                   ),

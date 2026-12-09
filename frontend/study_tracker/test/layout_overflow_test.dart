@@ -135,8 +135,8 @@ const Map<String, String> screenMarkers = {
   '플래너/∞ 특이사항 주 목록': '닫기',
   '템플릿/날짜 항목 창': '날짜 항목 고치기',
   '템플릿/날짜 항목 시각 창': '날짜 항목 고치기',
-  '설정/분 휠 입력': '집중 시간',
-  '설정/미루기 휠 입력': '미루거나 놓친 복습을 미루는 간격',
+  '설정/분 숫자 입력': '집중 시간',
+  '설정/미루기 숫자 입력': '미루거나 놓친 복습을 미루는 간격',
   '설정/리마인더 간격 없음': '복습 알림이 작동하지 않아요',
   '설정/새 색 쌍 창': '서브 (휴식) HEX',
   '설정/직접 만든 색 쌍': '아주 긴 이름의 나만의 색 쌍',
@@ -340,11 +340,14 @@ Future<void> _tapVisible(WidgetTester t, Finder f) async {
 
 /// 설정 화면에서 [label] 줄의 값(숫자)을 눌러 숫자 입력 창을 연다.
 /// 숫자 휠 가운데를 눌러 숫자 입력칸을 연다(issues_1208b AS)
-Future<void> _openWheelEdit(WidgetTester t, String wheelKey) async {
-  final wheel = find.byKey(ValueKey(wheelKey));
-  await t.ensureVisible(wheel);
+Future<void> _openNumberEdit(WidgetTester t, String fieldKey) async {
+  final field = find.descendant(
+    of: find.byKey(ValueKey(fieldKey)),
+    matching: find.byType(TextField),
+  );
+  await t.ensureVisible(field);
   await _settle(t);
-  await t.tap(wheel);
+  await t.tap(field);
 }
 
 final scenarios = <Scenario>[
@@ -647,10 +650,10 @@ final scenarios = <Scenario>[
     n.updateGeneralPlannerSettings(pushReview: false);
     appRouter.go(AppPage.notifications.path);
   }),
-  Scenario('설정/분 휠 입력', (t, n) async {
+  Scenario('설정/분 숫자 입력', (t, n) async {
     appRouter.go(AppPage.settings.path);
     await _settle(t);
-    await _openWheelEdit(t, 'settings_focus_min');
+    await _openNumberEdit(t, 'settings_focus_min');
   }),
   Scenario('설정/문구 고쳐 저장 대기', (t, n) async {
     appRouter.go(AppPage.settings.path);
@@ -659,10 +662,10 @@ final scenarios = <Scenario>[
     await t.ensureVisible(field);
     await t.enterText(field, longQuote);
   }),
-  Scenario('설정/미루기 휠 입력', (t, n) async {
+  Scenario('설정/미루기 숫자 입력', (t, n) async {
     appRouter.go(AppPage.settings.path);
     await _settle(t);
-    await _openWheelEdit(t, 'settings_miss_delay');
+    await _openNumberEdit(t, 'settings_miss_delay');
   }),
   Scenario('설정/리마인더 간격 없음', (t, n) async {
     n.updateReminderSettings(intervals: const []);

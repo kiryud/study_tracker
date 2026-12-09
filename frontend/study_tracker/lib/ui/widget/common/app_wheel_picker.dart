@@ -228,38 +228,9 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
   }
 }
 
-/// 설정 줄 오른쪽에 놓는 휠 크기(설정·플래너 설정·창이 같이 씀)
+/// 설정 줄 오른쪽에 놓는 시각 휠 크기(설정·플래너 설정·창이 같이 씀)
 const double dayStartWheelWidth = 168;
 const double dayStartWheelHeight = 96;
-const double numberWheelWidth = 96;
-
-/// 숫자 휠(issues_1208b AS): 0~999를 이어서 돈다. 칸마다 최소·최대는 저장할
-/// 때 상태 쪽에서 되돌린다(휠은 범위를 모른다).
-class AppNumberWheel extends StatelessWidget {
-  const AppNumberWheel({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.unit = '',
-  });
-
-  final int value;
-  final ValueChanged<int> onChanged;
-
-  /// 숫자 뒤 단위(분, 번, 일 …)
-  final String unit;
-
-  static const maxValue = 999;
-  static final _values = [for (var i = 0; i <= maxValue; i++) i];
-
-  @override
-  Widget build(BuildContext context) => AppWheelPicker(
-    values: _values,
-    value: value.clamp(0, maxValue),
-    label: (v) => '$v$unit',
-    onChanged: onChanged,
-  );
-}
 
 /// 시각 휠: [오전/오후 | 시(1~12) | 분(0~59)]. 분은 1분 단위.
 /// [minuteOfDay]는 0~1439(자정부터 분).

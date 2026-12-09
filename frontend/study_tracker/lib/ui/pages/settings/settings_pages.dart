@@ -9,6 +9,7 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/pomodoro_color_pair.dart';
+import '../../widget/common/app_number_field.dart';
 import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/max_lines_formatter.dart';
 import '../../widget/common/pomodoro_pair_editor.dart';
@@ -420,16 +421,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         highlighted: _flashedSection == 'timer',
                         title: '타이머',
                         children: [
-                          _WheelRow(
-                            wheelKey: const ValueKey('settings_focus_min'),
+                          _NumberRow(
+                            fieldKey: const ValueKey('settings_focus_min'),
                             label: '집중 시간',
                             value: st.defaultFocusMin,
                             unit: '분',
                             onChanged: (v) =>
                                 notifier.updateTimerSettings(focusMin: v),
                           ),
-                          _WheelRow(
-                            wheelKey: const ValueKey('settings_break_min'),
+                          _NumberRow(
+                            fieldKey: const ValueKey('settings_break_min'),
                             label: '휴식 시간',
                             value: st.defaultBreakMin,
                             unit: '분',
@@ -675,8 +676,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          _WheelRow(
-                            wheelKey: const ValueKey('settings_max_postpone'),
+                          _NumberRow(
+                            fieldKey: const ValueKey('settings_max_postpone'),
                             label: '연속 미루기 제한 횟수',
                             value: st.maxPostponements,
                             unit: '번',
@@ -684,8 +685,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               maxPostponements: v,
                             ),
                           ),
-                          _WheelRow(
-                            wheelKey: const ValueKey('settings_miss_delay'),
+                          _NumberRow(
+                            fieldKey: const ValueKey('settings_miss_delay'),
                             label: '미루거나 놓친 복습을 미루는 간격',
                             value: st.missDelayDays,
                             unit: '일',
@@ -825,19 +826,19 @@ class _SectionContainer extends StatelessWidget {
   }
 }
 
-/// 이름 + 오른쪽 숫자 휠 한 줄(issues_1208b AS). 휠 가운데를 누르면 숫자로
+/// 이름 + 오른쪽 숫자 입력칸 한 줄(issues_1208b BE). 값을 누르면 숫자로
 /// 고쳐 쓴다. 범위 밖 값은 저장할 때 상태 쪽에서 끝 값으로 되돌린다.
-class _WheelRow extends StatelessWidget {
-  const _WheelRow({
-    required this.wheelKey,
+class _NumberRow extends StatelessWidget {
+  const _NumberRow({
+    required this.fieldKey,
     required this.label,
     required this.value,
     required this.unit,
     required this.onChanged,
   });
 
-  /// 휠 키(테스트)
-  final Key wheelKey;
+  /// 입력칸 키(테스트)
+  final Key fieldKey;
   final String label;
   final int value;
   final String unit;
@@ -853,15 +854,11 @@ class _WheelRow extends StatelessWidget {
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(width: 8),
-          SizedBox(
-            width: numberWheelWidth,
-            height: dayStartWheelHeight,
-            child: AppNumberWheel(
-              key: wheelKey,
-              value: value,
-              unit: unit,
-              onChanged: onChanged,
-            ),
+          AppNumberField(
+            key: fieldKey,
+            value: value,
+            unit: unit,
+            onChanged: onChanged,
           ),
         ],
       ),
