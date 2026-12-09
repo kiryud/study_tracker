@@ -33,7 +33,6 @@ class ReminderPage extends ConsumerStatefulWidget {
 
 class _ReminderPageState extends ConsumerState<ReminderPage> {
   String? _inputBranchType; // 'routine' | 'review' | 'todo'
-  bool _showCompletedTodos = false;
 
   Future<void> _openRoutineQuantitySheet(RoutineEntry routine) =>
       showRoutineQuantitySheet(context, ref, routine);
@@ -52,17 +51,6 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
     }
 
     final todayRoutines = st.todayRoutines;
-    final dueReviews = st.dueReviews;
-    final upcomingReviews =
-        st.reviews
-            .where(
-              (v) =>
-                  v.status == .inProgress &&
-                  v.dueDay != null &&
-                  v.dueDay! > st.todayIndex,
-            )
-            .toList()
-          ..sort((a, b) => a.dueDay!.compareTo(b.dueDay!));
 
     return Column(
       children: [
@@ -102,9 +90,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                       buttonLabel: '투두',
                       onAdd: () => setState(() => _inputBranchType = 'todo'),
                     ),
-                    for (final t in st.todos.where(
-                      (x) => _showCompletedTodos || !x.done,
-                    ))
+                    for (final t in st.todos)
                       Container(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                         decoration: BoxDecoration(
@@ -156,21 +142,6 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                    if (st.reminderBranch == .todo)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: TextButton(
-                            onPressed: () => setState(
-                              () => _showCompletedTodos = !_showCompletedTodos,
-                            ),
-                            child: Text(
-                              _showCompletedTodos ? '끝낸 것 숨기기' : '끝낸 것 보기',
-                            ),
-                          ),
                         ),
                       ),
                   ],
@@ -313,58 +284,50 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
                       ),
                     ),
                     ...switch (st.reminderReviewKind) {
-                      .interval => [
-                        if (dueReviews.isEmpty)
-                          _emptyLine(c, '오늘 할 복습이 없어요.')
-                        else
-                          for (final v in dueReviews)
-                            _buildReviewRow(
-                              c,
-                              st,
-                              v,
-                              notifier,
-                              actionable: true,
-                            ),
-                        if (st.reminderBranch == .review &&
-                            upcomingReviews.isNotEmpty) ...[
-                          _subHeader(c, '다가오는 복습'),
-                          for (final v in upcomingReviews)
-                            _buildReviewRow(
-                              c,
-                              st,
-                              v,
-                              notifier,
-                              actionable: false,
-                            ),
-                        ],
-                      ],
-                      .daily => [
-                        if (st.dueDailyReviews.isEmpty)
-                          _emptyLine(c, '오늘 할 일일 복습이 없어요.')
-                        else
-                          for (final r in st.dueDailyReviews)
-                            _PeriodicReviewBlock(
-                              st: st,
-                              r: r,
-                              actionable: true,
-                            ),
-                        if (st.reminderBranch == .review &&
-                            st.upcomingDailyReviews.isNotEmpty) ...[
-                          _subHeader(c, '다가오는 복습'),
-                          for (final r in st.upcomingDailyReviews)
-                            _PeriodicReviewBlock(
-                              st: st,
-                              r: r,
-                              actionable: false,
-                            ),
-                        ],
-                      ],
-                      .weekly => [
-                        if (st.dueWeeklyReview case final r?)
-                          _PeriodicReviewBlock(st: st, r: r, actionable: true)
-                        else
-                          _emptyLine(c, '이번 주에 할 주간 복습이 없어요.'),
-                      ],
+                      .interval => _reviewList<ReviewEntry>(
+                        c,
+                        all: st.reviews,
+                        statusOf: (v) => v.status,
+                        dueDayOf: (v) => v.dueDay,
+                        today: st.todayIndex,
+                        noneText: '오늘 할 복습이 없어요.',
+                        allDoneText: '오늘 복습을 다 했어요.',
+                        row: (v, actionable) => _buildReviewRow(
+                          c,
+                          st,
+                          v,
+                          notifier,
+                          actionable: actionable,
+                        ),
+                      ),
+                      .daily => _reviewList<PeriodicReview>(
+                        c,
+                        all: st.dailyReviews,
+                        statusOf: (r) => r.status,
+                        dueDayOf: (r) => r.dueDay,
+                        today: st.todayIndex,
+                        noneText: '오늘 할 일일 복습이 없어요.',
+                        allDoneText: '오늘 일일 복습을 다 했어요.',
+                        row: (r, actionable) => _PeriodicReviewBlock(
+                          st: st,
+                          r: r,
+                          actionable: actionable,
+                        ),
+                      ),
+                      .weekly => _reviewList<PeriodicReview>(
+                        c,
+                        all: st.weeklyReviews,
+                        statusOf: (r) => r.status,
+                        dueDayOf: (r) => r.dueDay,
+                        today: st.todayIndex,
+                        noneText: '이번 주에 할 주간 복습이 없어요.',
+                        allDoneText: '이번 주 주간 복습을 다 했어요.',
+                        row: (r, actionable) => _PeriodicReviewBlock(
+                          st: st,
+                          r: r,
+                          actionable: actionable,
+                        ),
+                      ),
                     },
                   ],
                 ],
@@ -374,6 +337,46 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
         ),
       ],
     );
+  }
+
+  /// 복습 한 종류의 목록: 오늘까지 할 것(누를 수 있음) → 다가오는 것 →
+  /// 끝난 것(성공·만료·안 함)을 상태별로. 머리 부제의 개수와 같은 것을 모두 보인다.
+  List<Widget> _reviewList<T>(
+    AppColors c, {
+    required List<T> all,
+    required ReviewItemStatus Function(T) statusOf,
+    required int? Function(T) dueDayOf,
+    required int today,
+    required String noneText,
+    required String allDoneText,
+    required Widget Function(T item, bool actionable) row,
+  }) {
+    int byDue(T a, T b) => (dueDayOf(a) ?? 0).compareTo(dueDayOf(b) ?? 0);
+    final open = all.where((x) => statusOf(x) == .inProgress).toList()
+      ..sort(byDue);
+    bool isDue(T x) => switch (dueDayOf(x)) {
+      final d? => d <= today,
+      null => false,
+    };
+    final due = open.where(isDue).toList();
+    final upcoming = open.where((x) => !isDue(x)).toList();
+    return [
+      if (due.isEmpty)
+        _emptyLine(c, all.isEmpty ? noneText : allDoneText)
+      else
+        for (final x in due) row(x, true),
+      if (upcoming.isNotEmpty) ...[
+        _subHeader(c, '다가오는 복습'),
+        for (final x in upcoming) row(x, false),
+      ],
+      for (final s in ReviewItemStatus.values)
+        if (s != .inProgress)
+          if (all.where((x) => statusOf(x) == s).toList().reversed.toList()
+              case final closed when closed.isNotEmpty) ...[
+            _subHeader(c, s.label),
+            for (final x in closed) row(x, false),
+          ],
+    ];
   }
 
   /// 복습 칸 부제: 보고 있는 종류의 상태별 개수
@@ -440,7 +443,7 @@ class _ReminderPageState extends ConsumerState<ReminderPage> {
         (text: '${v.stage + 1}회차', warn: false),
         if (postCnt > 0)
           (text: '미룸 $postCnt/${st.maxPostponements}', warn: true),
-        if (!actionable && v.dueDay != null)
+        if (!actionable && v.status == .inProgress && v.dueDay != null)
           (text: StudyDateUtils.formatMonthDayWeek(v.dueDay!), warn: false),
       ],
       actions: [
@@ -499,7 +502,7 @@ class _PeriodicReviewBlock extends ConsumerWidget {
           notes: [
             (text: '노드 ${r.checkedCount}/${r.nodeIds.length}', warn: false),
             if (post > 0) (text: '미룸 $post/${st.maxPostponements}', warn: true),
-            if (!actionable)
+            if (!actionable && r.status == .inProgress)
               (text: StudyDateUtils.formatMonthDayWeek(r.dueDay), warn: false),
           ],
           actions: [
@@ -515,49 +518,51 @@ class _PeriodicReviewBlock extends ConsumerWidget {
               ),
           ],
         ),
-        for (final id in r.nodeIds)
-          Container(
-            key: ValueKey('review_node_${tag}_$id'),
-            padding: const EdgeInsets.fromLTRB(26, 0, 14, 0),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.line)),
-            ),
-            child: Row(
-              children: [
-                Checkbox(
-                  value: r.checked.contains(id),
-                  onChanged: actionable
-                      ? (v) => notifier.toggleReviewNode(
-                          r.kind,
-                          r.day,
-                          id,
-                          v ?? false,
-                        )
-                      : null,
-                ),
-                Container(
-                  width: 4,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: switch (st.nodeColorHex(id)) {
-                      final hex? => AppColors.parseHex(hex),
-                      null => c.mute,
-                    },
-                    borderRadius: BorderRadius.circular(2),
+        // 끝난 것(성공·만료·안 함)은 머리 줄만: 지난 복습이 목록을 채우지 않게
+        if (r.status == .inProgress)
+          for (final id in r.nodeIds)
+            Container(
+              key: ValueKey('review_node_${tag}_$id'),
+              padding: const EdgeInsets.fromLTRB(26, 0, 14, 0),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: r.checked.contains(id),
+                    onChanged: actionable
+                        ? (v) => notifier.toggleReviewNode(
+                            r.kind,
+                            r.day,
+                            id,
+                            v ?? false,
+                          )
+                        : null,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    st.nodeLabel(id),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 14, color: c.ink),
+                  Container(
+                    width: 4,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: switch (st.nodeColorHex(id)) {
+                        final hex? => AppColors.parseHex(hex),
+                        null => c.mute,
+                      },
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      st.nodeLabel(id),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, color: c.ink),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
       ],
     );
   }

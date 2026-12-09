@@ -8,6 +8,7 @@ import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/models/inbox.dart';
 import 'package:study_tracker/models/periodic_review.dart';
+import 'package:study_tracker/models/reminder_today.dart';
 
 import 'flutter_test_config.dart';
 import 'helpers/app_harness.dart';
@@ -88,7 +89,15 @@ void main() {
           await AppHarness.settle(t);
         }
         expect(h.st.dailyReviews.single.status, ReviewItemStatus.succeeded);
-        expect(find.byKey(ValueKey('review_block_daily_$today')), findsNothing);
+        // 다 한 것도 목록에 남는다: '성공' 아래 머리 줄만(노드 줄은 접음)
+        expect(find.byKey(ValueKey('review_block_daily_$today')), findsOne);
+        expect(
+          find.byKey(ValueKey('review_node_daily_${today}_${r.nodeIds.first}')),
+          findsNothing,
+        );
+        expect(find.text(ReviewItemStatus.succeeded.label), findsOne);
+        expect(find.text('오늘 일일 복습을 다 했어요.'), findsOne);
+        expect(find.text('오늘 할 일일 복습이 없어요.'), findsNothing);
         expect(find.textContaining('성공 1'), findsOne);
         expect(t.takeException(), isNull);
       });
@@ -127,6 +136,54 @@ void main() {
     }
   }
 
+  testWidgets('끝낸 투두도 목록에 남는다(숨기기 버튼 없음)', (t) async {
+    final h = await AppHarness.launch(t, size: const Size(600, 900));
+    h.n.selectMainTab(.reminder);
+    h.n.setReminderBranch(.all);
+    await AppHarness.settle(t);
+    final todo = h.st.todos.firstWhere((x) => !x.done);
+    h.n.toggleTodo(todo.id, true);
+    await AppHarness.settle(t);
+    expect(find.text(todo.title), findsOne);
+    expect(find.text('끝낸 것 보기'), findsNothing);
+    h.n.setReminderBranch(.todo);
+    await AppHarness.settle(t);
+    expect(find.text(todo.title), findsOne);
+    expect(find.text('끝낸 것 보기'), findsNothing);
+  });
+
+  testWidgets('간격: 성공·진행 중·만료 모두 목록에, 오늘 할 것이 없으면 다 했어요', (t) async {
+    final h = await AppHarness.launch(t, size: const Size(600, 1600));
+    h.n.selectMainTab(.reminder);
+    h.n.setReminderBranch(.all);
+    h.n.setReminderReviewKind(.interval);
+    await AppHarness.settle(t);
+    final today = h.st.todayIndex;
+    for (final v in h.st.dueReviews) {
+      h.n.completeReview(v.id);
+    }
+    await AppHarness.settle(t);
+    expect(h.st.dueReviews, isEmpty);
+    expect(h.st.reviews, isNotEmpty);
+    expect(find.text('오늘 복습을 다 했어요.'), findsOne);
+    expect(find.text('오늘 할 복습이 없어요.'), findsNothing);
+    // 전체 탭에서도 상태와 무관하게 모든 복습이 한 줄씩 보인다
+    for (final v in h.st.reviews) {
+      expect(find.text(v.title), findsWidgets, reason: v.status.label);
+    }
+    for (final s in ReviewItemStatus.values) {
+      final has = h.st.reviews.any((v) => v.status == s);
+      if (s != .inProgress) {
+        expect(find.text(s.label), has ? findsOne : findsNothing);
+      }
+    }
+    final upcoming = h.st.reviews.any(
+      (v) => v.status == .inProgress && (v.dueDay ?? today + 1) > today,
+    );
+    expect(find.text('다가오는 복습'), upcoming ? findsOne : findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('주간: 그 주가 지나도록 다 안 하면 안 함으로 남음', (t) async {
     final h = await AppHarness.launch(t, size: const Size(1280, 900));
     _recordTwoToday(h);
@@ -143,7 +200,8 @@ void main() {
     final past = h.st.weeklyReviews.firstWhere((r) => r.day == ws);
     expect(past.status, ReviewItemStatus.skipped);
     expect(past.checkedCount, 1);
-    expect(find.byKey(ValueKey('review_block_weekly_$ws')), findsNothing);
+    expect(find.byKey(ValueKey('review_block_weekly_$ws')), findsOne);
+    expect(find.text(ReviewItemStatus.skipped.label), findsOne);
     expect(find.textContaining('안 함 1'), findsOne);
   });
 
