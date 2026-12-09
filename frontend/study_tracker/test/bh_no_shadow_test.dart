@@ -172,15 +172,6 @@ void main() {
         expect(_shadows(t), isEmpty);
         await h.dispose();
       });
-
-      testWidgets('떠 있는 버튼(템플릿 추가): 그림자 없음 ($tag)', (t) async {
-        final h = await _launch(t, size, s);
-        h.n.navigateTo(mainTab: .planner, plannerSub: .templates);
-        await AppHarness.settle(t);
-        expect(find.byType(FloatingActionButton), findsOneWidget);
-        expect(_shadows(t), isEmpty);
-        await h.dispose();
-      });
     }
   }
 

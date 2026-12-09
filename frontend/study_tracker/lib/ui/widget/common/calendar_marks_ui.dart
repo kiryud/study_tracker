@@ -66,9 +66,8 @@ class DateItemDots extends StatelessWidget {
   static const slots = 3;
 
   /// 오른쪽부터 그릴 자리: 색, 또는 null('+')
-  static List<Color?> slotsOf(List<Color> colors) => colors.length <= slots
-      ? colors
-      : [...colors.take(slots - 1), null];
+  static List<Color?> slotsOf(List<Color> colors) =>
+      colors.length <= slots ? colors : [...colors.take(slots - 1), null];
 
   /// 칸 끝에서 띄우는 거리(칸 안 Stack의 오른쪽 위에 놓을 때)
   static double insetOf(double cellSize) => cellSize * insetRatio;

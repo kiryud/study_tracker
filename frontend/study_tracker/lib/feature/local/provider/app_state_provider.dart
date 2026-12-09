@@ -2083,8 +2083,7 @@ class AppStateNotifier extends Notifier<AppState> {
     }
     if (state.selectedHeaderKey == headerKey) {
       // 영역('A:')·중간 노드('N:')는 하위 접기, 줄('L:')은 1칸 접기.
-      // 묶음 열('B:')은 접을 것이 없다.
-      if (!headerKey.startsWith('B:')) toggleHeaderFold(headerKey);
+      toggleHeaderFold(headerKey);
     } else {
       state = state.copyWith(selectedHeaderKey: headerKey);
     }

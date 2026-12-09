@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/theme/app_theme.dart';
@@ -894,6 +895,7 @@ class _ReminderInputScreenState extends ConsumerState<_ReminderInputScreen> {
       key: const ValueKey('routine_goal'),
       controller: _goalCtrl,
       keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       onChanged: (_) => setState(() {
         // 목표를 처음 넣을 때만 단위 기본값
         if (_hasGoal && _unitCtrl.text.trim().isEmpty) _unitCtrl.text = '개';

@@ -837,8 +837,13 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
   static const double _maxLabelW = 96;
   static const double _labelFont = 11;
 
-  /// 그래프 캔버스 최소 높이
+  /// 그래프 캔버스 최소 폭·높이(화면이 이보다 작으면 스크롤)
+  static const double _minW = 280;
   static const double _minH = 500;
+
+  /// 골라 둔 노드가 없을 때 캔버스가 차지한 높이. 노드를 골라 아래 창이
+  /// 떠도 캔버스 크기(=배치)는 그대로 두고 스크롤만 한다.
+  double? _freeViewH;
 
   /// 점 아래 이름 한 줄의 크기(지금 글자 배율)
   Size _labelSize(BuildContext context, String label) {
@@ -868,20 +873,22 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
   List<({double x, double y})>? _layout;
   Object? _layoutKey;
 
-  /// 힘 기반 배치로 점·이름이 겹치지 않는 자리와 캔버스 높이. 같은 노드·폭·
-  /// 글자 크기면 다시 계산하지 않는다.
+  /// 힘 기반 배치로 점·이름이 겹치지 않는 자리와 캔버스 높이. 캔버스는 남은
+  /// 화면 높이 [viewH]를 다 쓰고, 노드가 많아 모자라면 더 길어진다. 같은
+  /// 노드·크기·글자 크기면 다시 계산하지 않는다.
   (List<_GraphNode>, double) _placed(
     BuildContext context,
     List<_GraphNode> seeds,
     List<(String, String)> edges,
     List<NodeLink> links,
     double w,
+    double viewH,
   ) {
     final boxes = [
       for (final n in seeds) (w: _boxW(context, n), h: _boxH(context, n)),
     ];
     final area = boxes.fold(0.0, (a, b) => a + b.w * b.h);
-    final h = math.max(_minH, area * 3 / w);
+    final h = [_minH, viewH, area * 3 / w].reduce(math.max);
     final at = {for (final (i, n) in seeds.indexed) n.id: i};
     final lines = [
       for (final (a, b) in edges)
@@ -952,8 +959,8 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
   Widget _buildAt(BuildContext context, AppState st, double avail) {
     final c = context.colors;
     final notifier = ref.read(appStateProvider.notifier);
-    // 캔버스 폭: 남은 폭(최대 720)
-    final w = avail.clamp(280.0, 720.0);
+    // 캔버스 폭: 남은 폭 전체
+    final w = math.max(_minW, avail);
     // 처음 자리는 방사형(고리 두 개). 힘 기반 배치가 여기서 출발한다.
     const h0 = h0Seed;
     final r2 = w * 0.45;
@@ -1051,11 +1058,9 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
       }
     }
 
-    final (nodes, h) = _placed(context, seeds, edges, st.nodeLinks, w);
-
     // 활동 진하기: 같은 고리(0 나·1 영역·2 레인)에서 가장 많이 한 노드가 1
     final ringMax = <int, double>{};
-    for (final n in nodes) {
+    for (final n in seeds) {
       ringMax[n.ring] = math.max(ringMax[n.ring] ?? 0, n.minutes);
     }
     double fillOf(int ring, double minutes, double completion) =>
@@ -1065,11 +1070,13 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
             (ringMax[ring] ?? 0) <= 0 ? 0 : minutes / ringMax[ring]!,
         };
 
-    final selectedNode = nodes.where((n) => n.id == _selectedId).firstOrNull;
+    final selectedNode = seeds.where((n) => n.id == _selectedId).firstOrNull;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 10, 0, 48),
+    // 칩과 고른 노드 창은 고정, 그 사이 남은 높이 전체가 그래프 캔버스
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SizedBox(height: 10),
         ChipRow(
           spacing: 8,
           children: [
@@ -1095,80 +1102,105 @@ class _AnalysisGraphScreenState extends ConsumerState<_AnalysisGraphScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        Center(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: w,
-              height: h,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _MindmapEdgesPainter(
-                        nodes: nodes,
-                        edges: edges,
-                        links: st.nodeLinks,
-                        lineColor: c.line,
-                        sameColor: c.pri,
-                        relColor: c.amber,
-                      ),
-                    ),
-                  ),
-                  for (final n in nodes)
-                    Positioned(
-                      left: n.x - _boxW(context, n) / 2,
-                      top: n.y - n.r,
-                      width: _boxW(context, n),
-                      child: GestureDetector(
-                        onTap: n.id == 'root'
-                            ? null
-                            : () => setState(() => _selectedId = n.id),
-                        child: Column(
-                          children: [
-                            Container(
-                              key: ValueKey('graph_node_${n.id}'),
-                              width: n.r * 2,
-                              height: n.r * 2,
-                              decoration: BoxDecoration(
-                                color: n.id == 'root'
-                                    ? c.surf2
-                                    : n.color.withValues(
-                                        alpha:
-                                            0.2 +
-                                            0.5 *
-                                                fillOf(
-                                                  n.ring,
-                                                  n.minutes,
-                                                  n.completion,
-                                                ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, cons) {
+              if (selectedNode == null) _freeViewH = cons.maxHeight;
+              final (nodes, h) = _placed(
+                context,
+                seeds,
+                edges,
+                st.nodeLinks,
+                w,
+                _freeViewH ?? cons.maxHeight,
+              );
+              return SingleChildScrollView(
+                key: const ValueKey('graph_canvas_scroll'),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    key: const ValueKey('graph_canvas'),
+                    width: w,
+                    height: h,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _MindmapEdgesPainter(
+                              nodes: nodes,
+                              edges: edges,
+                              links: st.nodeLinks,
+                              lineColor: c.line,
+                              sameColor: c.pri,
+                              relColor: c.amber,
+                            ),
+                          ),
+                        ),
+                        for (final n in nodes)
+                          Positioned(
+                            left: n.x - _boxW(context, n) / 2,
+                            top: n.y - n.r,
+                            width: _boxW(context, n),
+                            child: GestureDetector(
+                              onTap: n.id == 'root'
+                                  ? null
+                                  : () => setState(() => _selectedId = n.id),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    key: ValueKey('graph_node_${n.id}'),
+                                    width: n.r * 2,
+                                    height: n.r * 2,
+                                    decoration: BoxDecoration(
+                                      color: n.id == 'root'
+                                          ? c.surf2
+                                          : n.color.withValues(
+                                              alpha:
+                                                  0.2 +
+                                                  0.5 *
+                                                      fillOf(
+                                                        n.ring,
+                                                        n.minutes,
+                                                        n.completion,
+                                                      ),
+                                            ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: _selectedId == n.id
+                                            ? c.ink
+                                            : n.color,
+                                        width: _selectedId == n.id ? 2.5 : 1.5,
                                       ),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: _selectedId == n.id ? c.ink : n.color,
-                                  width: _selectedId == n.id ? 2.5 : 1.5,
-                                ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    n.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: c.ink,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              n.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 11, color: c.ink),
-                            ),
-                          ],
-                        ),
-                      ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
-            ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
         if (selectedNode != null)
           Container(
+            margin: EdgeInsets.only(
+              bottom: 12 + MediaQuery.paddingOf(context).bottom,
+            ),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: c.surf,

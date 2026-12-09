@@ -2,6 +2,7 @@
 // 실제 화면의 작은 미리보기, (2) 지금 정하는 것 한 줄, (3) 기본값이 채워진
 // 입력을 둔다. 값은 끝에서 한 번에 저장한다.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -1003,6 +1004,7 @@ class _NumberField extends StatelessWidget {
   Widget build(BuildContext context) => TextField(
     controller: controller,
     keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
     onChanged: (_) => onChanged(),
     decoration: InputDecoration(
       labelText: label,

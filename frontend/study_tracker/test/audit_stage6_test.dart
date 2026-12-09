@@ -326,7 +326,11 @@ void main() {
       expectEdgeToEdge(t, bottom: bar.top);
       final save = t.getRect(find.text('저장'));
       expect(save.right, lessThanOrEqualTo(800), reason: '저장 버튼은 오른쪽 인셋 밖');
-      expect(save.bottom, lessThanOrEqualTo(390 - 21), reason: '저장 버튼은 아래 인셋 밖');
+      expect(
+        save.bottom,
+        lessThanOrEqualTo(390 - 21),
+        reason: '저장 버튼은 아래 인셋 밖',
+      );
     });
 
     testWidgets('로그인 화면', (t) async {

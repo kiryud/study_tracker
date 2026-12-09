@@ -1,6 +1,6 @@
 // issues_1208b BA: ∞ 보기 1·3·7 버튼은 접힘·열마다 칸 수를 모두 지우고 같은
 // 칸 수로, 노란 점은 첫 줄까지 끌고 다시 끌 수 있고 위치는 왼쪽 고정 영역의
-// 오른쪽 세로선 위, 접힌 노드는 묶음 열 위에 빈 칸 없이 이름 칸이 병합.
+// 오른쪽 세로선 위, 접힌 노드는 1칸 열 하나(이름 칸 + 접기 버튼, 빈 칸 없음).
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,7 +167,7 @@ void main() {
   }
 
   group('BA-4 접힌 노드 머리', () {
-    test('접힌 영역·가운데 단계: 이름 없는 칸이 없고 이름 칸이 맨 아래 행까지', () {
+    test('접힌 영역·가운데 단계: 1칸 열 하나, 이름 칸 아래는 접기 버튼(빈 칸 없음)', () {
       TreeNode n(String id, String? p, String name, int o) => TreeNode(
         createdAtMs: 0,
         id: id,
@@ -194,34 +194,61 @@ void main() {
         final name = area.boxes.singleWhere(
           (b) => b.nodeId == foldedId && b.kind != HeaderBoxKind.fold,
         );
-        expect(name.row + name.rowSpan, hd.rows, reason: '맨 아래 행까지');
-        final bundle = area.cols.indexWhere(
-          (c) => c.kind == HeaderColKind.bundle,
+        // 접은 노드는 하위까지 통틀어 열 하나(뼈대 설계 '접힌 열': 1칸)
+        final own = area.cols.where((c) => c.nodeId == foldedId).toList();
+        expect(own, hasLength(1), reason: key);
+        expect(
+          own.single.kind,
+          key == 'A:영역' ? HeaderColKind.foldedArea : HeaderColKind.foldedLine,
         );
-        expect(bundle, greaterThan(0));
-        expect(name.lastCol, bundle, reason: '묶음 열까지');
-        // 접기 버튼은 그 노드 접기 칸 아래 그대로
+        expect(own.single.drawsBars, isFalse);
+        for (final id in ['a', 'b']) {
+          expect(area.cols[area.colOfNode[id]!], own.single);
+          expect(area.boxes.where((b) => b.nodeId == id), isEmpty);
+        }
+        expect(name.rowSpan, 1);
+        expect(name.firstCol, name.lastCol);
+        // 접기 버튼은 이름 칸 바로 아래부터 맨 아래 행까지 같은 열
         final fold = area.boxes.singleWhere(
           (b) => b.nodeId == foldedId && b.kind == HeaderBoxKind.fold,
         );
         expect(fold.row, name.row + 1);
+        expect(fold.row + fold.rowSpan, hd.rows);
         expect(fold.firstCol, name.firstCol);
+        expect(fold.lastCol, name.firstCol);
       }
     });
 
-    testWidgets('화면: 다단계 영역을 접어도 묶음 열 위 빈 칸(색 점만 있는 칸)이 없다', (t) async {
+    testWidgets('화면: 다단계 영역을 접으면 1칸만 남는다(하위 열·계획 막대 없음)', (t) async {
       final h = await _open(t);
       final root = _deepRoot(h);
+      // 화면에 그려진 계획 막대 수
+      int bars() => t
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .where((w) => '${w.painter.runtimeType}' == '_PlanBarPolygonPainter')
+          .length;
+      final under = {
+        root.id,
+        for (final d in h.st.tree.descendants(root.id)) d.id,
+      };
+      final barsBefore = bars();
+      expect(
+        h.st.bars.where((b) => under.contains(b.laneId)),
+        isNotEmpty,
+        reason: '예시 데이터의 다단계 영역에 계획이 있어야 한다',
+      );
+      final foldBtn = find.byKey(ValueKey('inf_fold_${root.id}'));
+      final before = t.getRect(foldBtn);
       h.n.toggleHeaderFold(InfiniteHeader.foldKey(root));
       await AppHarness.settle(t);
       expect(find.byTooltip('하위 펼치기'), findsOneWidget);
-      // 묶음 열의 색 점(빈 칸에 있던 것)이 없다
+      // 접기 버튼은 같은 자리 1칸
+      final after = t.getRect(foldBtn);
+      expect(after.left, closeTo(before.left, 0.5));
+      expect(after.width, closeTo(_cell, 0.5));
       expect(find.byKey(ValueKey('inf_leaf_dot_${root.id}')), findsNothing);
-      // 이름은 첫 행에 보인다
-      final name = find.text(root.name);
-      expect(name, findsWidgets);
-      final header = t.getRect(find.byKey(const ValueKey('inf_class_header')));
-      expect(t.getRect(name.first).top, lessThan(header.top + _cell));
+      // 그 영역의 계획 막대는 그리지 않는다
+      expect(bars(), lessThan(barsBefore));
       // 다시 펼친다(접기 버튼)
       await t.tap(find.byTooltip('하위 펼치기'));
       await AppHarness.settle(t);

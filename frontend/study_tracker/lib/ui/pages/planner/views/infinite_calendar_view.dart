@@ -957,121 +957,109 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                             border: Border.all(color: c.sel, width: 2),
                           )
                         : null,
-                    alignment: box.nameOnTop ? Alignment.topLeft : null,
-                    child: SizedBox(
-                      height: box.nameOnTop ? cellSize - 1 : null,
-                      child: Row(
-                        mainAxisAlignment: box.width <= cellSize
-                            ? MainAxisAlignment.center
-                            : MainAxisAlignment.start,
-                        children: [
-                          if (box.areaDotColor != null)
-                            GestureDetector(
-                              onTap: () =>
-                                  notifier.cycleAreaColumnWidth(box.title),
+                    child: Row(
+                      mainAxisAlignment: box.width <= cellSize
+                          ? MainAxisAlignment.center
+                          : MainAxisAlignment.start,
+                      children: [
+                        if (box.areaDotColor != null)
+                          GestureDetector(
+                            onTap: () =>
+                                notifier.cycleAreaColumnWidth(box.title),
+                            child: Container(
+                              width: 18,
+                              height: 18,
+                              alignment: Alignment.center,
                               child: Container(
-                                width: 18,
-                                height: 18,
-                                alignment: Alignment.center,
-                                child: Container(
-                                  width: 9,
-                                  height: 9,
-                                  decoration: BoxDecoration(
-                                    color: box.areaDotColor,
-                                    shape: BoxShape.circle,
-                                    // 고리: 점 밖으로 그리는 테두리(크기·자리 그대로)
-                                    border: Border.all(
-                                      color: c.sel.withValues(alpha: 0.6),
-                                      width: 2.5,
-                                      strokeAlign:
-                                          BorderSide.strokeAlignOutside,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            )
-                          else if (leafDot)
-                            GestureDetector(
-                              key: ValueKey('inf_leaf_dot_${box.laneId}'),
-                              onTap:
-                                  (st.selectedHeaderKey == box.key &&
-                                      box.laneId != null)
-                                  ? () => notifier.cycleLaneCells(box.laneId!)
-                                  : null,
-                              child: Container(
-                                width: 16,
-                                height: 16,
-                                alignment: Alignment.center,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: box.leafColor,
-                                    shape: BoxShape.circle,
-                                    // 고른 칸의 고리: 점 밖으로 그리는 테두리(크기·자리 그대로)
-                                    border: st.selectedHeaderKey == box.key
-                                        ? Border.all(
-                                            color: c.sel.withValues(
-                                              alpha: 0.65,
-                                            ),
-                                            width: 2.5,
-                                            strokeAlign:
-                                                BorderSide.strokeAlignOutside,
-                                          )
-                                        : null,
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: box.areaDotColor,
+                                  shape: BoxShape.circle,
+                                  // 고리: 점 밖으로 그리는 테두리(크기·자리 그대로)
+                                  border: Border.all(
+                                    color: c.sel.withValues(alpha: 0.6),
+                                    width: 2.5,
+                                    strokeAlign: BorderSide.strokeAlignOutside,
                                   ),
                                 ),
                               ),
                             ),
-                          // 1칸 폭에서는 점과 이름 중 하나만(점이 보이면 이름 숨김)
-                          if (box.title.isNotEmpty &&
-                              !(box.areaDotColor != null &&
-                                  box.width <= cellSize) &&
-                              !(leafDot && box.width <= cellSize))
-                            Flexible(
-                              child: Builder(
-                                builder: (context) {
-                                  // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
-                                  // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
-                                  final narrow = box.width <= cellSize;
-                                  final hasDot =
-                                      box.areaDotColor != null ||
-                                      (box.leafColor != null && !narrow);
-                                  final avail =
-                                      box.width -
-                                      (narrow ? 6 : 16) -
-                                      (hasDot ? 14 : 0);
-                                  final style = TextStyle(
-                                    fontSize: box.isArea ? 12.5 : 12,
-                                    fontWeight: box.isArea
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: box.isLeaf || box.isArea
-                                        ? c.ink
-                                        : c.mute,
-                                  );
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                      left: narrow ? 0 : 3,
-                                    ),
-                                    child: Text(
-                                      fitLabel(
-                                        context,
-                                        box.title,
-                                        avail,
-                                        style,
-                                      ),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      overflow: TextOverflow.clip,
-                                      style: style,
-                                    ),
-                                  );
-                                },
+                          )
+                        else if (leafDot)
+                          GestureDetector(
+                            key: ValueKey('inf_leaf_dot_${box.laneId}'),
+                            onTap:
+                                (st.selectedHeaderKey == box.key &&
+                                    box.laneId != null)
+                                ? () => notifier.cycleLaneCells(box.laneId!)
+                                : null,
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              alignment: Alignment.center,
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: box.leafColor,
+                                  shape: BoxShape.circle,
+                                  // 고른 칸의 고리: 점 밖으로 그리는 테두리(크기·자리 그대로)
+                                  border: st.selectedHeaderKey == box.key
+                                      ? Border.all(
+                                          color: c.sel.withValues(alpha: 0.65),
+                                          width: 2.5,
+                                          strokeAlign:
+                                              BorderSide.strokeAlignOutside,
+                                        )
+                                      : null,
+                                ),
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                        // 1칸 폭에서는 점과 이름 중 하나만(점이 보이면 이름 숨김)
+                        if (box.title.isNotEmpty &&
+                            !(box.areaDotColor != null &&
+                                box.width <= cellSize) &&
+                            !(leafDot && box.width <= cellSize))
+                          Flexible(
+                            child: Builder(
+                              builder: (context) {
+                                // 목업 hdrBoxes3: 좁은 칸(1칸)은 양옆 6, 아니면 16,
+                                // 색 점이 있으면 14 더 뺀 폭에 맞춘다.
+                                final narrow = box.width <= cellSize;
+                                final hasDot =
+                                    box.areaDotColor != null ||
+                                    (box.leafColor != null && !narrow);
+                                final avail =
+                                    box.width -
+                                    (narrow ? 6 : 16) -
+                                    (hasDot ? 14 : 0);
+                                final style = TextStyle(
+                                  fontSize: box.isArea ? 12.5 : 12,
+                                  fontWeight: box.isArea
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: box.isLeaf || box.isArea
+                                      ? c.ink
+                                      : c.mute,
+                                );
+                                return Padding(
+                                  padding: EdgeInsets.only(
+                                    left: narrow ? 0 : 3,
+                                  ),
+                                  child: Text(
+                                    fitLabel(context, box.title, avail, style),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.clip,
+                                    style: style,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -1143,10 +1131,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     if (hsel != null && hsel.startsWith('A:')) {
       areaOutline = areaRange(hsel.substring(2));
     } else if (hsel != null &&
-        (hsel.startsWith('L:') ||
-            hsel.startsWith('N:') ||
-            hsel.startsWith('B:'))) {
-      // 줄·중간 노드·묶음 열: 바깥은 영역, 안쪽은 그 노드 아래 전체
+        (hsel.startsWith('L:') || hsel.startsWith('N:'))) {
+      // 줄·중간 노드: 바깥은 영역, 안쪽은 그 노드 아래 전체
       final id = hsel.substring(2);
       final area = st.tree.rootOf(id)?.name;
       if (area != null) areaOutline = areaRange(area);
@@ -1938,7 +1924,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           //    접은 줄, 계획 다각형 막대
           for (final g in layout.groups) ...[
             for (final col in g.columns)
-              if (col.col.kind == .fold)
+              if (col.col.kind == .fold || col.col.kind == .foldedArea)
                 if (_rowsInWindow(rowModel, col.span) case (
                   final sRow,
                   final eRow,
@@ -1953,7 +1939,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
 
             // 줄 열 터치 & Ctrl+휠(칸 수 1·3·7 한 단계씩)
             for (final col in g.columns)
-              if (col.col.kind == .line || col.col.kind == .bundle)
+              if (col.col.kind == .line)
                 Positioned(
                   left: g.x + col.x,
                   top: 0,
@@ -1971,9 +1957,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                       }
                     },
                     // 빈 칸을 누르면 그 줄에 계획 입력(계획을 둘 수 있는 줄만)
-                    child:
-                        col.col.kind == .line &&
-                            st.laneById(col.col.nodeId) != null
+                    child: st.laneById(col.col.nodeId) != null
                         ? GestureDetector(
                             behavior: HitTestBehavior.translucent,
                             onTapUp: (details) {
@@ -1990,7 +1974,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   ),
                 ),
 
-            // 접은 줄(1칸 너비 세로 글자)
+            // 접은 줄·접은 가운데 단계(1칸 너비 세로 글자)
             for (final col in g.columns)
               if (col.col.kind == .foldedLine)
                 if (_rowsInWindow(rowModel, col.span) case (
@@ -2529,7 +2513,6 @@ class _HeaderBoxSpec {
     this.areaDotColor,
     this.leafColor,
     this.laneId,
-    this.nameOnTop = false,
   });
 
   final String key;
@@ -2550,12 +2533,8 @@ class _HeaderBoxSpec {
   final Color? areaDotColor;
   final Color? leafColor;
 
-  /// 칸 수(1·3·7)를 바꾸는 열의 id(줄·묶음 열)
+  /// 칸 수(1·3·7)를 바꾸는 열의 id(줄)
   final String? laneId;
-
-  /// 접힌 노드의 이름 칸: 묶음 열까지 맨 아래 행으로 병합되고 왼쪽 아래에
-  /// 접기 버튼이 놓이므로 이름은 첫 행에 쓴다(issues_1208b BA-4)
-  final bool nameOnTop;
 }
 
 class _InfiniteGridLayout {
@@ -2652,9 +2631,9 @@ class _InfiniteGridLayout {
         final cells = col.hasCells ? st.laneCellsOf(col.nodeId) : 1;
         // 접기 칸: 기간 1칸 + (자기 계획이 있으면) 1칸 트랙들
         final w = switch (col.kind) {
-          .foldedLine => cellSize,
+          .foldedLine || .foldedArea => cellSize,
           .fold => (1 + (tracksOf[i] ?? 0)) * cellSize,
-          .line || .bundle => tracks * cells * cellSize,
+          .line => tracks * cells * cellSize,
         };
         final node = st.tree.nodeOf(col.nodeId);
         // 접기 칸의 기간은 그 노드 아래 전체, 그 밖은 이 열의 계획
@@ -2710,10 +2689,6 @@ class _InfiniteGridLayout {
     return j >= box.firstCol && j <= box.lastCol;
   }
 
-  /// 이름 칸 [b]가 접혀 아래로 병합된 칸인가(첫 열이 접기 칸이고 여러 행)
-  static bool _foldedName(AreaHeader area, HeaderBox b) =>
-      b.rowSpan > 1 && area.cols[b.firstCol].kind == .fold;
-
   List<_HeaderBoxSpec> buildHeaderBoxes(AppState st, double cellSize) {
     final out = <_HeaderBoxSpec>[];
     for (final g in groups) {
@@ -2736,7 +2711,6 @@ class _InfiniteGridLayout {
                 isArea: true,
                 selectable: true,
                 areaDotColor: g.color,
-                nameOnTop: _foldedName(g.header, b),
               ),
             );
           case .mid:
@@ -2751,7 +2725,6 @@ class _InfiniteGridLayout {
                 rowSpan: b.rowSpan,
                 title: b.title,
                 selectable: true,
-                nameOnTop: _foldedName(g.header, b),
               ),
             );
           case .fold:
@@ -2771,12 +2744,9 @@ class _InfiniteGridLayout {
               ),
             );
           case .line:
-            final bundle = first.col.kind == .bundle;
             out.add(
               _HeaderBoxSpec(
-                key: bundle
-                    ? 'B:${b.nodeId}'
-                    : InfiniteHeader.lineKey(b.nodeId),
+                key: InfiniteHeader.lineKey(b.nodeId),
                 x: x,
                 width: width,
                 row: b.row,

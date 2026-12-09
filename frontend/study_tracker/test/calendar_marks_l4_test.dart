@@ -6,6 +6,7 @@ import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/utils/study_date_utils.dart';
 import 'package:study_tracker/models/calendar_marks.dart';
+import 'package:study_tracker/ui/pages/planner/calendar_marks_editor.dart';
 
 import 'helpers/app_harness.dart';
 
@@ -29,7 +30,6 @@ Future<void> _tap(WidgetTester t, String key) async {
   if (f.evaluate().isEmpty && list.evaluate().isNotEmpty) {
     await t.scrollUntilVisible(f, 200, scrollable: list.first);
   }
-  // 떠 있는 추가 버튼에 가리지 않게 가운데로
   await Scrollable.ensureVisible(t.element(f), alignment: 0.5);
   await AppHarness.settle(t);
   // 추가 줄은 왼쪽 버튼을 누른다
@@ -44,6 +44,39 @@ Future<void> _name(WidgetTester t, String key, String text) async {
 }
 
 void main() {
+  // 같은 기능(추가)은 세 구역 모두 같은 모양·같은 자리
+  for (final size in const [Size(320, 640), Size(840, 900), Size(1280, 900)]) {
+    testWidgets('세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (${size.width})', (t) async {
+      final h = await _open(t, size: size);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final rects = <Rect>[];
+      for (final key in ['tpl_add', 'item_add', 'dday_add']) {
+        final f = find.byKey(ValueKey(key));
+        await t.scrollUntilVisible(
+          f,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const ValueKey('templates_list')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await AppHarness.settle(t);
+        expect(t.widget(f), isA<CalendarMarkAddButton>());
+        rects.add(
+          t.getRect(find.descendant(of: f, matching: find.byType(TextButton))),
+        );
+      }
+      for (final r in rects.skip(1)) {
+        expect(r.left, closeTo(rects.first.left, 0.5));
+        expect(r.height, closeTo(rects.first.height, 0.5));
+      }
+      expect(t.takeException(), isNull);
+      await h.dispose();
+    });
+  }
+
   testWidgets('탭 이름은 템플릿, 플래너 디자인 설정에는 D-day·반복 일정이 없다', (t) async {
     final h = await _open(t);
     expect(find.text('템플릿'), findsWidgets);

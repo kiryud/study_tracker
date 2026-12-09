@@ -52,10 +52,7 @@ Future<Widget> _app(int minute, ValueChanged<int> onChanged) async =>
 
 void main() {
   test('높이는 세 줄이고 예전(96)보다 낮다', () {
-    expect(
-      AppWheelPicker.wheelHeight,
-      AppWheelPicker.itemExtentDefault * 3,
-    );
+    expect(AppWheelPicker.wheelHeight, AppWheelPicker.itemExtentDefault * 3);
     expect(AppWheelPicker.wheelHeight, lessThan(96));
   });
 

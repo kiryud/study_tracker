@@ -1419,93 +1419,87 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
 
-    return Stack(
+    // 세 구역(기간 템플릿·날짜 항목·D-day)은 같은 꼴: 구역 제목, 항목들,
+    // 맨 아래 같은 모양의 추가 버튼.
+    return ListView(
+      key: const ValueKey('templates_list'),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
-        ListView(
-          key: const ValueKey('templates_list'),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-          children: [
-            for (final t in st.templates)
-              Padding(
-                key: ValueKey('tpl_${t.id}'),
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.surf,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: TreeRow(
-                        depth: 0,
-                        strong: true,
-                        color: AppColors.parseHex(t.colorHex),
-                        title: t.name,
-                        meta: _status(t, st.todayIndex),
-                        expanded: !_folded.contains(t.id),
-                        onToggle: () => setState(() {
-                          if (!_folded.remove(t.id)) _folded.add(t.id);
-                        }),
-                      ),
-                    ),
-                    if (!_folded.contains(t.id))
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(_bodyInset, 6, 8, 4),
-                        child: _templateBody(c, t),
-                      ),
-                  ],
+        _sectionTitle(c, '기간 템플릿'),
+        for (final t in st.templates)
+          Padding(
+            key: ValueKey('tpl_${t.id}'),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.surf,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: TreeRow(
+                    depth: 0,
+                    strong: true,
+                    color: AppColors.parseHex(t.colorHex),
+                    title: t.name,
+                    meta: _status(t, st.todayIndex),
+                    expanded: !_folded.contains(t.id),
+                    onToggle: () => setState(() {
+                      if (!_folded.remove(t.id)) _folded.add(t.id);
+                    }),
+                  ),
                 ),
-              ),
-            _sectionTitle(c, '날짜 항목'),
-            for (final e in st.dateItems)
-              CalendarMarkRow(
-                key: ValueKey('item_row_${e.id}'),
-                color: AppColors.parseHex(e.colorHex),
-                title: e.name,
-                detail: dateItemWhenText(e),
-                onTap: () => editDateItem(context, ref, existing: e),
-              ),
-            CalendarMarkAddButton(
-              key: const ValueKey('item_add'),
-              label: '날짜 항목 추가',
-              onPressed: () => editDateItem(context, ref),
-            ),
-            _sectionTitle(c, 'D-day'),
-            for (final d in st.ddays)
-              CalendarMarkRow(
-                key: ValueKey('dday_row_${d.id}'),
-                title: d.name,
-                detail: ddayRuleText(d),
-                onTap: () => editDDay(context, ref, existing: d),
-              ),
-            CalendarMarkAddButton(
-              key: const ValueKey('dday_add'),
-              label: 'D-day 추가',
-              onPressed: () => editDDay(context, ref),
-            ),
-          ],
-        ),
-        Positioned(
-          right: 18,
-          bottom: 56,
-          child: FloatingActionButton.extended(
-            onPressed: widget.onAddTemplate,
-            backgroundColor: c.priC,
-            foregroundColor: c.priText,
-            icon: const Icon(LucideIcons.plus, size: 18),
-            label: const Text(
-              '기간 템플릿 추가',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+                if (!_folded.contains(t.id))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(_bodyInset, 6, 8, 4),
+                    child: _templateBody(c, t),
+                  ),
+              ],
             ),
           ),
+        CalendarMarkAddButton(
+          key: const ValueKey('tpl_add'),
+          label: '기간 템플릿 추가',
+          onPressed: widget.onAddTemplate,
+        ),
+        _sectionTitle(c, '날짜 항목'),
+        for (final e in st.dateItems)
+          CalendarMarkRow(
+            key: ValueKey('item_row_${e.id}'),
+            color: AppColors.parseHex(e.colorHex),
+            title: e.name,
+            detail: dateItemWhenText(e),
+            onTap: () => editDateItem(context, ref, existing: e),
+          ),
+        CalendarMarkAddButton(
+          key: const ValueKey('item_add'),
+          label: '날짜 항목 추가',
+          onPressed: () => editDateItem(context, ref),
+        ),
+        _sectionTitle(c, 'D-day'),
+        for (final d in st.ddays)
+          CalendarMarkRow(
+            key: ValueKey('dday_row_${d.id}'),
+            title: d.name,
+            detail: ddayRuleText(d),
+            onTap: () => editDDay(context, ref, existing: d),
+          ),
+        CalendarMarkAddButton(
+          key: const ValueKey('dday_add'),
+          label: 'D-day 추가',
+          onPressed: () => editDDay(context, ref),
         ),
       ],
     );
   }
 
-  /// 구역 제목(날짜 항목·D-day)
+  /// 구역 제목(기간 템플릿·날짜 항목·D-day)
   Widget _sectionTitle(AppColors c, String text) => Padding(
     padding: const EdgeInsets.only(top: 20, bottom: 2),
     child: Text(

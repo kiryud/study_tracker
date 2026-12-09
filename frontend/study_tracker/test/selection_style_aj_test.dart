@@ -116,7 +116,9 @@ void main() {
     await AppHarness.settle(t);
     _expectNoCheck();
     for (final (i, r) in areas.indexed) {
-      final tile = t.widget<ListTile>(find.byKey(ValueKey('goal_area_${r.id}')));
+      final tile = t.widget<ListTile>(
+        find.byKey(ValueKey('goal_area_${r.id}')),
+      );
       final text = _drawn(
         t,
         find.descendant(

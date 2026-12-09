@@ -15,9 +15,9 @@ Iterable<TextDecoration?> _decorations(InlineSpan span) sync* {
   }
 }
 
-bool _underlined(InlineSpan span) => _decorations(span).any(
-  (d) => d != null && d.contains(TextDecoration.underline),
-);
+bool _underlined(InlineSpan span) => _decorations(
+  span,
+).any((d) => d != null && d.contains(TextDecoration.underline));
 
 const _composing = TextEditingValue(
   text: '한글 입력',

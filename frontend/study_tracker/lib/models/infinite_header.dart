@@ -6,8 +6,10 @@
 // - 각 경로의 가장 깊은 보이는 노드가 줄(맨 아래 칸)이다. 줄은 자기 행부터 맨
 //   아래 행까지 늘어난다(줄은 늘 맨 아래에 붙는다).
 // - 보이는 노드 중 아래에 보이는 노드가 있는 것(영역 포함)은 맨 왼쪽에 1칸
-//   '접기 칸'을 갖는다(머리줄은 접기 버튼, 본문은 그 묶음의 기간). 접으면 하위
-//   전체가 한 열(묶음 열)이 된다.
+//   '접기 칸'을 갖는다(머리줄은 접기 버튼, 본문은 그 묶음의 기간).
+// - 접은 노드는 하위까지 통틀어 1칸 열 하나만 남고 계획 막대는 보이지 않는다
+//   (뼈대 설계 (최신) '접힌 열'). 영역은 주차 열만, 가운데 단계·줄은 기간을
+//   채우고 이름을 세로로 쌓는다.
 // - 행 수 = 영역 행 + 보이는 노드가 가장 많은 경로의 행 수(접어도 그대로).
 import 'node_tree.dart';
 
@@ -19,11 +21,12 @@ enum HeaderColKind {
   /// 줄: 가장 깊은 보이는 노드. 칸 수 1·3·7
   line,
 
-  /// 접은 노드의 하위 전체를 모은 열. 칸 수 1·3·7(줄과 같은 규칙)
-  bundle,
-
-  /// 따로 접은 줄(1칸, 이름을 세로로)
+  /// 접은 줄 또는 접은 가운데 단계(1칸. 그 아래 계획 전체의 기간을 채우고
+  /// 이름을 세로로)
   foldedLine,
+
+  /// 접은 영역(1칸. 주차 열만 남는다)
+  foldedArea,
 }
 
 /// 본문 열 하나
@@ -32,14 +35,14 @@ class HeaderCol {
 
   final HeaderColKind kind;
 
-  /// 이 열의 주인 노드(접기 칸·묶음 열은 그 노드, 줄은 줄 노드)
+  /// 이 열의 주인 노드(접기 칸·접은 열은 그 노드, 줄은 줄 노드)
   final String nodeId;
 
   /// 계획 막대를 그리는 열인지
-  bool get drawsBars => kind == .line || kind == .bundle || kind == .fold;
+  bool get drawsBars => kind == .line || kind == .fold;
 
   /// 칸 수(1·3·7)를 따로 정할 수 있는 열인지
-  bool get hasCells => kind == .line || kind == .bundle;
+  bool get hasCells => kind == .line;
 
   @override
   bool operator ==(Object other) =>
@@ -57,7 +60,7 @@ enum HeaderBoxKind {
   /// 보이는 중간 노드(아래에 보이는 노드가 있음)
   mid,
 
-  /// 줄 이름(또는 묶음 열의 빈 칸)
+  /// 줄 이름
   line,
 
   /// 접기 버튼
@@ -118,7 +121,7 @@ class InfiniteHeader {
   /// 'A:<영역 이름>'을 쓴다.
   static String foldKey(TreeNode n) => n.isRoot ? 'A:${n.name}' : 'N:${n.id}';
 
-  /// 줄(또는 묶음 열) 머리 키. 다시 누르면 그 줄을 1칸으로 접는다.
+  /// 줄 머리 키. 다시 누르면 그 줄을 1칸으로 접는다.
   static String lineKey(String nodeId) => 'L:$nodeId';
 
   /// 머리줄에 보이는 하위: 숨긴 하위는 건너뛰고 그 아래에서 찾는다(트리 순서).
@@ -228,18 +231,16 @@ class InfiniteHeader {
         );
         return;
       }
-      // 접기 칸(이 노드 자기 계획, 숨긴 중간 노드의 계획도 여기)
-      cols.add(HeaderCol(.fold, n.id));
-      own(n, first);
       final folded = collapsed[foldKey(n)] == true;
       if (folded) {
-        // 접으면 하위 계획이 묶음 열 하나에 모인다. 묶음 열 위에 이름 없는
-        // 칸을 따로 만들지 않고, 이 노드의 이름 칸이 묶음 열까지 맨 아래
-        // 행으로 세로 병합된다(issues_1208b BA-4, AR 규칙). 접기 칸의 버튼은
-        // 그 병합 칸의 왼쪽 아래에 그대로 놓인다.
-        cols.add(HeaderCol(.bundle, n.id));
-        own(n, first + 1);
+        // 접은 노드: 하위까지 통틀어 1칸 열 하나. 이름 칸은 자기 행 1칸,
+        // 그 아래는 접기 버튼이라 빈 칸이 없다(issues_1208b AR).
+        cols.add(HeaderCol(n.isRoot ? .foldedArea : .foldedLine, n.id));
+        own(n, first);
       } else {
+        // 접기 칸(이 노드 자기 계획, 숨긴 중간 노드의 계획도 여기)
+        cols.add(HeaderCol(.fold, n.id));
+        own(n, first);
         for (final k in kids) {
           place(k, row + 1);
         }
@@ -250,7 +251,7 @@ class InfiniteHeader {
           nodeId: n.id,
           title: n.isRoot ? n.name : n.headerName,
           row: row,
-          rowSpan: folded ? rows - row : 1,
+          rowSpan: 1,
           firstCol: first,
           lastCol: cols.length - 1,
         ),

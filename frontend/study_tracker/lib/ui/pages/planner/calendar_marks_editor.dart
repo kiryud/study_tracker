@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -336,6 +337,7 @@ class _DDayDialogState extends ConsumerState<_DDayDialog> {
                 controller: _step,
                 maxLines: 1,
                 keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(hintText: '예: 100'),
                 onChanged: (_) => setState(() {}),
               ),

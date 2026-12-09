@@ -76,22 +76,24 @@ void main() {
     expect(a.cols[a.colOfNode['deep']!], const HeaderCol(.line, 'lim'));
   });
 
-  test('접으면 하위가 묶음 열 하나, 행 수는 그대로', () {
+  test('접으면 하위까지 1칸 열 하나(막대 없음), 행 수는 그대로', () {
     final h = InfiniteHeader.build(t, roots(t), const {'N:eng': true});
     expect(h.rows, 5);
     final a = h.areas.first;
-    final bundle = a.cols.indexOf(const HeaderCol(.bundle, 'eng'));
-    expect(bundle, greaterThan(0));
-    for (final id in ['gr', 'ec', 'tense']) {
-      expect(a.colOfNode[id], bundle);
+    // 가운데 단계: 접기 칸 + 하위 열들이 접은 열 하나로
+    final folded = a.cols.indexOf(const HeaderCol(.foldedLine, 'eng'));
+    expect(folded, greaterThan(0));
+    expect(a.cols.where((c) => c.nodeId == 'eng'), hasLength(1));
+    expect(a.cols[folded].drawsBars, isFalse);
+    expect(a.cols[folded].hasCells, isFalse);
+    for (final id in ['eng', 'gr', 'ec', 'tense']) {
+      expect(a.colOfNode[id], folded);
     }
     expect(a.boxes.where((b) => b.nodeId == 'tense'), isEmpty);
-    // 영역 접기 키는 예전 그대로 'A:<이름>'
+    // 영역 접기 키는 예전 그대로 'A:<이름>'. 영역을 접으면 주차 열만 남는다
     final h2 = InfiniteHeader.build(t, roots(t), const {'A:공부': true});
-    expect(h2.areas.first.cols, const [
-      HeaderCol(.fold, 'A:공부'),
-      HeaderCol(.bundle, 'A:공부'),
-    ]);
+    expect(h2.areas.first.cols, const [HeaderCol(.foldedArea, 'A:공부')]);
+    expect(h2.areas.first.cols.single.drawsBars, isFalse);
   });
 
   // issues_1208b AR: 아래 단계에 노드가 없으면 빈 칸 없이 위 칸이 병합된다

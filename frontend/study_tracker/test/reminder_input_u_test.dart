@@ -103,8 +103,7 @@ void main() {
     });
 
     testWidgets('설명 문장은 띄어쓰기에서만 줄이 바뀐다', (t) async {
-      const text =
-          '지금 등록하면 복습 간격마다 다시 알려 드려요. 내가 보고 알아볼 수 있으면 무엇이든 괜찮아요.';
+      const text = '지금 등록하면 복습 간격마다 다시 알려 드려요. 내가 보고 알아볼 수 있으면 무엇이든 괜찮아요.';
       for (final w in const [120.0, 160.0, 200.0, 260.0]) {
         await t.pumpWidget(
           MaterialApp(
@@ -188,7 +187,10 @@ void main() {
       );
       final node = _deep(h.st);
       await _pickNode(t, h.st, node.id);
-      expect(find.byKey(const ValueKey('reminder_input_problem')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('reminder_input_problem')),
+        findsNothing,
+      );
       await _save(t);
       final todo = h.st.todos.last;
       final plan = h.st.todoPlanOf(todo.id)!;
@@ -284,15 +286,10 @@ void main() {
       expect(chip('routine_preset_매일'), isTrue);
       await t.tap(find.byKey(const ValueKey('routine_preset_평일')));
       await AppHarness.settle(t);
-      expect([for (var d = 0; d < 7; d++) day(d)], [
-        true,
-        true,
-        true,
-        true,
-        true,
-        false,
-        false,
-      ]);
+      expect(
+        [for (var d = 0; d < 7; d++) day(d)],
+        [true, true, true, true, true, false, false],
+      );
       expect(chip('routine_preset_평일'), isTrue);
       // 요일 칩은 주 시작 요일부터
       final first = t

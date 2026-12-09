@@ -58,14 +58,16 @@ void main() {
   });
 
   test('미루기 한 번: 횟수 +1, 제한 안이면 간격만큼 뒤로, 넘기면 만료', () {
-    expect(
-      postponeStep(postponements: 0, today: 10, max: 3, delay: 2),
-      (postponements: 1, dueDay: 12, expired: false),
-    );
-    expect(
-      postponeStep(postponements: 3, today: 10, max: 3, delay: 2),
-      (postponements: 4, dueDay: null, expired: true),
-    );
+    expect(postponeStep(postponements: 0, today: 10, max: 3, delay: 2), (
+      postponements: 1,
+      dueDay: 12,
+      expired: false,
+    ));
+    expect(postponeStep(postponements: 3, today: 10, max: 3, delay: 2), (
+      postponements: 4,
+      dueDay: null,
+      expired: true,
+    ));
   });
 
   test('주간 복습 요일이 주에서 놓이는 날(주 시작 요일 기준)', () {

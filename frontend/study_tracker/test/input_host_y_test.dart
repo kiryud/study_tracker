@@ -15,10 +15,8 @@ String _title(WidgetTester t) =>
 final _dialog = find.text('작성 중인 내용이 저장되지 않아요. 나갈까요?');
 
 /// 하단 내비의 [label] 탭
-Finder _navTab(String label) => find.descendant(
-  of: find.byType(NavTabBar),
-  matching: find.text(label),
-);
+Finder _navTab(String label) =>
+    find.descendant(of: find.byType(NavTabBar), matching: find.text(label));
 
 /// 영역 관리에서 계획 입력을 연다
 Future<AppHarness> _planFromAreas(WidgetTester t, {Size? size}) async {

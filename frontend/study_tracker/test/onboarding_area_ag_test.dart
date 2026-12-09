@@ -201,9 +201,7 @@ void main() {
   for (final seed in [true, false]) {
     // 하위는 이 단계에서 3개까지(issues_1208b AY). 다 차서 안내가 떠도
     // 입력칸·버튼 자리는 그대로다.
-    testWidgets('하위 0·3개에서 입력칸·버튼 자리 같음(${seed ? '예시' : '빈'} 데이터)', (
-      t,
-    ) async {
+    testWidgets('하위 0·3개에서 입력칸·버튼 자리 같음(${seed ? '예시' : '빈'} 데이터)', (t) async {
       final h = await _openArea(t, seed: seed);
       await _type(t, 'onb_area_name', '건강');
       final scroll = Scrollable.of(

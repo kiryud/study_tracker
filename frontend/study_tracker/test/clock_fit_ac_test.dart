@@ -56,7 +56,9 @@ Future<({int outside, int nearEdge})> _paintedOutside(
     for (var x = 0; x < w; x++) {
       final a = bytes.getUint8((y * w + x) * 4 + 3);
       if (a == 0) continue;
-      final d = math.sqrt(math.pow(x + 0.5 - cx, 2) + math.pow(y + 0.5 - cy, 2));
+      final d = math.sqrt(
+        math.pow(x + 0.5 - cx, 2) + math.pow(y + 0.5 - cy, 2),
+      );
       // 안티에일리어싱 1px 허용
       if (d > r + 1) outside++;
       if (d > r - 3 && d <= r + 1) nearEdge++;
