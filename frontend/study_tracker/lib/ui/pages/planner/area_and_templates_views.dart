@@ -38,6 +38,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
   String _mode = 'graph'; // 'graph' | 'tree'
   String? _zoomedNodeId;
   String? _selectedNodeOrGateId;
+
+  /// 구조 편집에서 이름을 눌러 연 노드 상세(트리 노드 id)
+  String? _treeDetailId;
   final _explainCtrl = AppTextEditingController();
 
   /// 구조 편집에서 이름을 적고 있는 새 노드 자리(issues_1208 O-5):
@@ -48,6 +51,13 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
 
   final _addFocus = FocusNode();
   final _treeScroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // 영역이 하나도 없으면 만들 수 있는 구조 편집을 먼저 연다
+    if (ref.read(appStateProvider).tree.roots.isEmpty) _mode = 'tree';
+  }
 
   @override
   void dispose() {
@@ -119,6 +129,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     if (_selectedNodeOrGateId != null && _mode == 'graph') {
       return _buildNodeDetailPanel(c, st);
     }
+    if (st.tree.nodeOf(_treeDetailId) case final n? when _mode == 'tree') {
+      return ColoredBox(color: c.surf, child: _buildTreeNodeDetail(c, st, n));
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -158,6 +171,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
                     onSelectionChanged: (s) => setState(() {
                       _mode = s.first;
                       _selectedNodeOrGateId = null;
+                      _treeDetailId = null;
                     }),
                   ),
                 ),
@@ -258,6 +272,11 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
       layer,
       goalGraphArea(st)?.id,
     );
+    // 목표 그래프가 아직 없는 영역: 하위 노드 목록과 구조 편집으로 가는 버튼
+    // (뼈대 설계 '영역 관리의 조작')
+    if (nodes.isEmpty && gates.isEmpty && _zoomedNodeId == null) {
+      return _buildNoGraphArea(c, st);
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 48),
@@ -780,6 +799,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
         dimmed: node.isExpired,
         color: nodeDotColor(st, node.id) ?? AppColors.areaFallback,
         title: node.name,
+        onTapTitle: () => setState(() => _treeDetailId = node.id),
         handle: ReorderableDragStartListener(
           index: index,
           child: TreeRow.grip(context),
@@ -1020,6 +1040,135 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildNoGraphArea(AppColors c, AppState st) {
+    final area = goalGraphArea(st);
+    final kids = area == null ? const <TreeNode>[] : st.tree.kidsOf(area.id);
+    return ListView(
+      key: const ValueKey('graph_no_nodes'),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 56),
+      children: [
+        for (final k in kids)
+          TreeRow(
+            depth: 0,
+            dimmed: k.isExpired,
+            color: nodeDotColor(st, k.id) ?? AppColors.areaFallback,
+            title: k.name,
+            onTapTitle: () => setState(() {
+              _mode = 'tree';
+              _treeDetailId = k.id;
+            }),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const ValueKey('graph_to_tree'),
+            onPressed: () => setState(() => _mode = 'tree'),
+            icon: const Icon(LucideIcons.listTree, size: 16),
+            label: const Text(
+              '구조 편집에서 노드 만들기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 트리 노드의 상세: 경로, 기간, 진도·목표, 하위 목록. 데이터가 아직 없는
+  /// 노드도 열린다(뼈대 설계 '노드 상세'). 진도·목표는 이 노드에 이어진 목표
+  /// 그래프 칸이 있으면 그 값을 보인다.
+  Widget _buildTreeNodeDetail(AppColors c, AppState st, TreeNode node) {
+    final goal = st.goalNodes.values
+        .where((g) => g.nodeIdInTree == node.id)
+        .firstOrNull;
+    final kids = st.tree.kidsOf(node.id);
+    final up = st.tree.pathOf(node.parentId);
+    Widget label(String t) => Text(
+      t,
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.ink),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    Widget blank(String t) => Text(
+      t,
+      style: TextStyle(fontSize: 13, color: c.mute),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    return ListView(
+      key: const ValueKey('tree_node_detail'),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 56),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _treeDetailId = null),
+            icon: const Icon(LucideIcons.chevronLeft, size: 16),
+            label: const Text(
+              '구조 편집으로 돌아가기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        if (up.isNotEmpty)
+          Text(
+            up,
+            style: TextStyle(fontSize: 12, color: c.mute),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        const SizedBox(height: 2),
+        Text(
+          node.name,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: c.ink,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 14),
+        NodePeriodCard(nodeId: node.id),
+        const SizedBox(height: 18),
+        label('진도'),
+        const SizedBox(height: 6),
+        blank(goal == null ? '—' : '${goal.done} / ${goal.total}${goal.unit}'),
+        const SizedBox(height: 18),
+        label('목표'),
+        const SizedBox(height: 6),
+        if (goal == null || goal.goals.isEmpty)
+          blank('아직 목표가 없어요.')
+        else
+          for (final g in goal.goals)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: AllowWrap(
+                child: Text(
+                  '• $g',
+                  style: TextStyle(fontSize: 13, color: c.ink),
+                ),
+              ),
+            ),
+        if (kids.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          label('하위'),
+          const SizedBox(height: 6),
+          for (final k in kids)
+            TreeRow(
+              depth: 0,
+              dimmed: k.isExpired,
+              color: nodeDotColor(st, k.id) ?? AppColors.areaFallback,
+              title: k.name,
+              onTapTitle: () => setState(() => _treeDetailId = k.id),
+            ),
+        ],
+      ],
     );
   }
 
