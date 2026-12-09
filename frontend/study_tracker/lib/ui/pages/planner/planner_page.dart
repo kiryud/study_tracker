@@ -42,7 +42,11 @@ class _ActivePlannerInput {
     this.at,
     this.linkedCheck,
     this.returnTo,
+    this.templateId,
   });
+
+  /// 고칠 기간 템플릿. 없으면 새로 추가.
+  final String? templateId;
 
   final String type;
   final int? day;
@@ -314,6 +318,12 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
         onAddTemplate: () => setState(
           () => _activeInput = const _ActivePlannerInput(type: 'template'),
         ),
+        onEditTemplate: (id) => setState(
+          () => _activeInput = _ActivePlannerInput(
+            type: 'template',
+            templateId: id,
+          ),
+        ),
       );
     }
 
@@ -520,6 +530,18 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
     _tplNameCtrl = AppTextEditingController();
     _tplDayCtrls = [for (var k = 0; k < 7; k++) AppTextEditingController()];
     _tplNoteCtrl = AppTextEditingController();
+    final tpl = st.templates
+        .where((t) => t.id == widget.spec.templateId)
+        .firstOrNull;
+    if (tpl != null) {
+      _tplNameCtrl.text = tpl.name;
+      _tplNoteCtrl.text = tpl.note;
+      for (var k = 0; k < 7; k++) {
+        _tplDayCtrls[k].text = tpl.days[k];
+      }
+      _startDay = tpl.startDay;
+      _endDay = tpl.endDay;
+    }
   }
 
   @override
@@ -627,14 +649,26 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
               : '사유 기록을 남겼어요.',
         );
       case 'template':
-        notifier.addPeriodTemplate(
-          name: _tplNameCtrl.text,
-          startDay: _startDay,
-          endDay: _endDay,
-          days: [for (final d in _tplDayCtrls) d.text],
-          note: _tplNoteCtrl.text,
-        );
-        context.showAppSnackBar('기간 템플릿을 추가했어요.');
+        final days = [for (final d in _tplDayCtrls) d.text];
+        if (widget.spec.templateId case final id?) {
+          notifier.updatePeriodTemplate(
+            id,
+            name: _tplNameCtrl.text,
+            startDay: _startDay,
+            endDay: _endDay,
+            days: days,
+            note: _tplNoteCtrl.text,
+          );
+        } else {
+          notifier.addPeriodTemplate(
+            name: _tplNameCtrl.text,
+            startDay: _startDay,
+            endDay: _endDay,
+            days: days,
+            note: _tplNoteCtrl.text,
+          );
+          context.showAppSnackBar('기간 템플릿을 추가했어요.');
+        }
     }
     widget.onClose();
   }
@@ -979,7 +1013,7 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
 
     // template
     return CustomInputScaffold(
-      title: '기간 템플릿 추가',
+      title: widget.spec.templateId == null ? '기간 템플릿 추가' : '기간 템플릿 고치기',
       onExit: _handleExit,
       onSave: _handleSave,
       child: Column(

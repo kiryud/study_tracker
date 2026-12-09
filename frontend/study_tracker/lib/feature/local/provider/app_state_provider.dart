@@ -2392,6 +2392,62 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
+  /// 기간 템플릿 [id]를 고친다(이름, 기간, 한 주, 메모). 색과 경고는 그대로.
+  void updatePeriodTemplate(
+    String id, {
+    required String name,
+    required int startDay,
+    required int endDay,
+    required List<String> days,
+    required String note,
+  }) {
+    assert(days.length == 7);
+    assert(state.templates.any((t) => t.id == id), '없는 템플릿: $id');
+    state = state.copyWith(
+      templates: [
+        for (final t in state.templates)
+          if (t.id != id)
+            t
+          else
+            PeriodTemplate(
+              id: t.id,
+              name: name.trim().isEmpty ? t.name : name.trim(),
+              startDay: startDay,
+              endDay: endDay < startDay ? startDay : endDay,
+              note: note.trim(),
+              colorHex: t.colorHex,
+              days: [for (final d in days) d.trim()],
+              warning: t.warning,
+            ),
+      ],
+    );
+    _persist();
+  }
+
+  /// 기간 템플릿 [id]를 [endDay]에 끝낸다. 끝날만 당기고 목록에는 남는다.
+  /// 시작 전이거나 이미 그 전에 끝난 템플릿은 바뀌지 않는다.
+  void endPeriodTemplate(String id, int endDay) {
+    state = state.copyWith(
+      templates: [
+        for (final t in state.templates)
+          if (t.id != id || endDay >= t.endDay || endDay < t.startDay)
+            t
+          else
+            PeriodTemplate(
+              id: t.id,
+              name: t.name,
+              startDay: t.startDay,
+              endDay: endDay,
+              note: t.note,
+              colorHex: t.colorHex,
+              days: t.days,
+              warning: t.warning,
+            ),
+      ],
+    );
+    _persist();
+  }
+
   void carryOverPlanBar({required String barId, required int shiftDays}) {
     state = state.copyWith(
       bars: state.bars

@@ -23,10 +23,12 @@ Future<AppHarness> _open(
 
 Future<void> _tap(WidgetTester t, String key) async {
   final f = find.byKey(ValueKey(key));
-  final list = find.descendant(
-    of: find.byKey(const ValueKey('templates_list')),
-    matching: find.byType(Scrollable),
-  );
+  final list = find
+      .descendant(
+        of: find.byKey(const ValueKey('templates_list')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
   if (f.evaluate().isEmpty && list.evaluate().isNotEmpty) {
     await t.scrollUntilVisible(f, 200, scrollable: list.first);
   }

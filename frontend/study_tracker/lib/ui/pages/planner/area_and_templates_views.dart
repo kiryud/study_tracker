@@ -13,6 +13,7 @@ import '../../../models/goal_graph.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/inbox.dart';
+import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/app_number_field.dart';
 import '../../widget/common/node_picker_sheet.dart';
 import '../../widget/common/action_sheet.dart';
@@ -1542,9 +1543,16 @@ class _GoalGraphEdgesPainter extends CustomPainter {
 
 /// 플래너 서브: 템플릿 뷰(기간 템플릿·날짜 항목·D-day, issues_1208b AT-2)
 class PeriodTemplatesView extends ConsumerStatefulWidget {
-  const PeriodTemplatesView({super.key, required this.onAddTemplate});
+  const PeriodTemplatesView({
+    super.key,
+    required this.onAddTemplate,
+    required this.onEditTemplate,
+  });
 
   final VoidCallback onAddTemplate;
+
+  /// 템플릿 [id]를 고치는 입력 화면을 연다
+  final void Function(String id) onEditTemplate;
 
   @override
   ConsumerState<PeriodTemplatesView> createState() =>
@@ -1609,6 +1617,11 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
                     padding: const EdgeInsets.fromLTRB(_bodyInset, 6, 8, 4),
                     child: _templateBody(c, t),
                   ),
+                if (!_folded.contains(t.id))
+                  Padding(
+                    padding: const EdgeInsets.only(left: _bodyInset),
+                    child: _templateActions(t, st.todayIndex),
+                  ),
               ],
             ),
           ),
@@ -1646,6 +1659,68 @@ class _PeriodTemplatesViewState extends ConsumerState<PeriodTemplatesView> {
         ),
       ],
     );
+  }
+
+  /// 템플릿마다 버튼 셋(뼈대 설계 '기간 템플릿 관리'): 캘린더에서 보기는 그
+  /// 기간의 월 보기로, 편집은 입력 화면으로, 끝내기는 끝날을 고르고 확인한
+  /// 뒤 끝날을 당긴다. 이미 끝난 템플릿에는 끝내기가 없다.
+  Widget _templateActions(PeriodTemplate t, int today) {
+    Widget btn(String key, String label, VoidCallback onPressed) => TextButton(
+      key: ValueKey('tpl_${key}_${t.id}'),
+      onPressed: onPressed,
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+    return ChipRow(
+      spacing: 4,
+      children: [
+        btn('view', '캘린더에서 보기', () {
+          ref.read(appStateProvider.notifier)
+            ..setCalendarViewMode(.month)
+            ..setCalendarCursorDay(t.startDay)
+            ..setPlannerSubTab(.planner);
+        }),
+        btn('edit', '편집', () => widget.onEditTemplate(t.id)),
+        if (t.endDay >= today) btn('end', '끝내기', () => _endTemplate(t, today)),
+      ],
+    );
+  }
+
+  Future<void> _endTemplate(PeriodTemplate t, int today) async {
+    final day = await pickAppDate(
+      context,
+      initialDay: today.clamp(t.startDay, t.endDay),
+      title: '끝날 고르기',
+    );
+    if (day == null || !mounted) return;
+    if (day < t.startDay || day >= t.endDay) {
+      context.showAppSnackBar('끝날은 템플릿 기간 안에서 지금 끝날보다 앞이어야 해요.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('기간 템플릿 끝내기', maxLines: 1),
+        content: AllowWrap(
+          child: Text(
+            '"${t.name}"을(를) ${StudyDateUtils.formatMonthDay(day)}에 끝낼까요? '
+            '그날까지는 그대로 남아요.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('취소', maxLines: 1),
+          ),
+          FilledButton(
+            key: const ValueKey('tpl_end_ok'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('끝내기', maxLines: 1),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    ref.read(appStateProvider.notifier).endPeriodTemplate(t.id, day);
   }
 
   /// 구역 제목(기간 템플릿·날짜 항목·D-day)

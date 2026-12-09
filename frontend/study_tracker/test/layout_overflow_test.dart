@@ -294,10 +294,12 @@ Setup _templateDialog(String row) => (t, n) async {
   await t.scrollUntilVisible(
     f,
     200,
-    scrollable: find.descendant(
-      of: find.byKey(const ValueKey('templates_list')),
-      matching: find.byType(Scrollable),
-    ),
+    scrollable: find
+        .descendant(
+          of: find.byKey(const ValueKey('templates_list')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
   );
   // 떠 있는 추가 버튼에 가리지 않게 가운데로
   await Scrollable.ensureVisible(t.element(f), alignment: 0.5);
@@ -602,10 +604,12 @@ final scenarios = <Scenario>[
     await t.scrollUntilVisible(
       find.byKey(const ValueKey('dday_add')),
       200,
-      scrollable: find.descendant(
-        of: find.byKey(const ValueKey('templates_list')),
-        matching: find.byType(Scrollable),
-      ),
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('templates_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await _settle(t);
   }),
