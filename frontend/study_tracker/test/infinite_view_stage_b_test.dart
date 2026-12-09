@@ -163,7 +163,7 @@ void main() {
       expect(h.st.infiniteLaneCells, 1);
       final lane = h.st.lanes.first.id;
       final dot = find.byKey(ValueKey('inf_leaf_dot_$lane'));
-      expect(dot, findsNothing, reason: '1칸 폭은 고르기 전에는 이름만');
+      expect(dot, findsOne, reason: '1칸 폭도 고르기 전부터 색 점(이름 대신)');
       h.n.tapInfiniteHeaderCell('L:$lane');
       await AppHarness.settle(t);
       await t.tap(dot);

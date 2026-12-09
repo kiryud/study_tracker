@@ -860,14 +860,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     .week || .day => 1,
   };
 
-  /// 줄 머리의 색 점(누르면 그 열 칸 수 1·3·7 순환). 펼친 줄에만 둔다.
-  /// 1칸 폭이면 그 머리를 골랐을 때만 보인다(issues_1208 H-5: 전체를 1칸으로
-  /// 바꾼 뒤에도 열마다 다시 넓힐 수 있게).
+  /// 줄 머리의 색 점(누르면 그 열 칸 수 1·3·7 순환). 펼친 줄이면 칸 수와
+  /// 상관없이 늘 둔다(1칸 폭은 자리가 점 하나뿐이라 이름 없이 점만).
   bool _showsLeafDot(AppState st, _HeaderBoxSpec box) =>
       box.leafColor != null &&
       box.laneId != null &&
-      st.collapsedColumns[box.key] != true &&
-      (box.width > cellSize || st.selectedHeaderKey == box.key);
+      st.collapsedColumns[box.key] != true;
 
   Widget _buildClassificationHeader(
     AppColors c,
