@@ -668,7 +668,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
   /// 3줄 = 빈칸 | 빈칸 | 요일 이름(접으면 시작·끝 요일) | 빈칸.
   /// 1줄은 맨 위, 3줄은 본문 바로 위에 붙고, 분류 머리가 3줄보다 높으면 2줄이
   /// 남는 높이를 차지한다(분류 머리는 최소 3줄, issues_1208b BC). 주가 아닌
-  /// 단위는 2줄에 그 단위의 열 이름을 두고 3줄은 빈칸.
+  /// 단위도 본문 열마다 병합 칸에 열 이름을 둔다(연: 연 / 월: 연·월 /
+  /// 일: 연·월·일·요일). 1·3·7 버튼 폭은 연 열 폭.
   Widget _buildLeftCalendarHeader(
     BuildContext context,
     AppColors c,
@@ -682,6 +683,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final nextCells =
         steps[(steps.indexOf(st.infiniteLaneCells) + 1) % steps.length];
     final dayCols = st.infiniteCalExpanded ? 7 : 2;
+    final unit = st.infiniteUnit;
+    final yearWidth = cellSize * _yearColCells(unit);
 
     // 머리 칸 하나: 오른쪽·아래 격자선
     Widget cell(double width, {Key? key, Widget? child, bool bottom = true}) =>
@@ -714,7 +717,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
           id: 'inf_lane_cells',
           child: _HeaderGridButton(
             key: const ValueKey('inf_lane_cells'),
-            width: cellSize,
+            width: yearWidth,
             tooltip: '모든 계획 칸 $nextCells칸으로',
             onTap: notifier.cycleAllLaneCells,
             child: Text(
@@ -728,7 +731,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             ),
           ),
         ),
-        Expanded(child: cell(double.infinity)),
+        // 연 단위는 연 열 바로 옆이 특이사항 열이라 사이 빈칸이 없다
+        if (unit != .year) Expanded(child: cell(double.infinity)),
         _HeaderGridButton(
           key: const ValueKey('inf_cal_fold'),
           width: cellSize,
@@ -763,41 +767,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
     );
 
-    // 주 단위가 아니면 1줄 아래 남은 행 전체가 한 줄이다. 칸 수와 글자는
-    // 예전 그대로이고, 옮겨 간 두 버튼 자리는 빈칸으로 둔다(issues_1208b AQ).
-    if (!isWeekUnit) {
-      final rest = Row(
-        children: [
-          cell(cellSize * 2, bottom: false),
-          if (st.infiniteUnit == .day) ...[
-            cell(cellSize, bottom: false, child: label('일')),
-            cell(cellSize, bottom: false, child: label('요일')),
-          ] else if (st.infiniteUnit == .month)
-            cell(cellSize * 2, bottom: false, child: label('월'))
-          else
-            cell(cellSize * 2, bottom: false, child: label('연')),
-          special,
-        ],
-      );
-      return Container(
-        width: calWidth,
-        decoration: BoxDecoration(
-          color: c.surf,
-          border: Border(bottom: BorderSide(color: c.line)),
-        ),
-        child: Column(
-          children: [
-            SizedBox(height: cellSize, child: row1),
-            Expanded(child: rest),
-          ],
-        ),
-      );
-    }
-
-    // 주 단위 2·3줄(issues_1208b AW): 연·월·특이사항 열은 2·3줄을 하나로
-    // 병합한 세로 칸이고 글자·아이콘은 그 가운데. 요일 열만 2줄 '요일'(요일
-    // 칸 병합) + 3줄 요일 이름(접으면 시작·끝 요일)으로 나뉜다. 본문과
-    // 맞닿는 아래 선은 머리 전체의 아래 선이 맡는다.
+    // 2·3줄(issues_1208b AW): 연·월·특이사항 열은 2·3줄을 하나로 병합한 세로
+    // 칸이고 글자·아이콘은 그 가운데. 열 폭은 본문과 같다(연 열은
+    // _yearColCells, 월 단위의 월 열은 2칸). 주 단위의 요일 열만 2줄
+    // '요일'(요일 칸 병합) + 3줄 요일 이름(접으면 시작·끝 요일)으로 나뉜다.
+    // 본문과 맞닿는 아래 선은 머리 전체의 아래 선이 맡는다.
     final weekdayNames = Row(
       children: [
         for (final (k, wd) in StudyDateUtils.weekdaysFrom(
@@ -817,32 +791,48 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final rest = Row(
       children: [
         cell(
-          cellSize,
+          yearWidth,
           key: const ValueKey('inf_head_year'),
           bottom: false,
           child: label('연'),
         ),
-        cell(
-          cellSize,
-          key: const ValueKey('inf_head_month'),
-          bottom: false,
-          child: label('월'),
-        ),
-        SizedBox(
-          width: cellSize * dayCols,
-          child: Column(
-            children: [
-              Expanded(
-                child: cell(
-                  cellSize * dayCols,
-                  key: const ValueKey('inf_head_weekday'),
-                  child: label('요일'),
-                ),
-              ),
-              SizedBox(height: cellSize, child: weekdayNames),
-            ],
+        if (unit != .year)
+          cell(
+            unit == .month ? cellSize * 2 : cellSize,
+            key: const ValueKey('inf_head_month'),
+            bottom: false,
+            child: label('월'),
           ),
-        ),
+        if (unit == .day) ...[
+          cell(
+            cellSize,
+            key: const ValueKey('inf_head_day'),
+            bottom: false,
+            child: label('일'),
+          ),
+          cell(
+            cellSize,
+            key: const ValueKey('inf_head_weekday'),
+            bottom: false,
+            child: label('요일'),
+          ),
+        ],
+        if (isWeekUnit)
+          SizedBox(
+            width: cellSize * dayCols,
+            child: Column(
+              children: [
+                Expanded(
+                  child: cell(
+                    cellSize * dayCols,
+                    key: const ValueKey('inf_head_weekday'),
+                    child: label('요일'),
+                  ),
+                ),
+                SizedBox(height: cellSize, child: weekdayNames),
+              ],
+            ),
+          ),
         special,
       ],
     );
@@ -861,6 +851,14 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
     );
   }
+
+  /// 왼쪽 달력에서 연 열이 차지하는 칸 수. 머리(1·3·7 버튼, '연' 칸)와 본문
+  /// 연 칸, 연 라벨이 함께 쓴다.
+  static int _yearColCells(PlannerUnit unit) => switch (unit) {
+    .year => 4,
+    .month => 2,
+    .week || .day => 1,
+  };
 
   /// 줄 머리의 색 점(누르면 그 열 칸 수 1·3·7 순환). 펼친 줄에만 둔다.
   /// 1칸 폭이면 그 머리를 골랐을 때만 보인다(issues_1208 H-5: 전체를 1칸으로
@@ -1283,7 +1281,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         child: Row(
           children: [
             // 연·월은 묶음 칸(라벨은 위 층에서 따로 그린다)
-            _buildGroupCell(c, rowModel, rowIdx, cellSize, yearKeyOfDay),
+            _buildGroupCell(
+              c,
+              rowModel,
+              rowIdx,
+              cellSize * _yearColCells(st.infiniteUnit),
+              yearKeyOfDay,
+            ),
             _buildGroupCell(c, rowModel, rowIdx, cellSize, monthKeyOfDay),
             Stack(
               // 영역 테두리는 칸 바깥 격자선(1px)까지 그린다
@@ -1334,7 +1338,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         height: cellSize,
         child: Row(
           children: [
-            _buildGroupCell(c, rowModel, rowIdx, cellSize, yearKeyOfDay),
+            _buildGroupCell(
+              c,
+              rowModel,
+              rowIdx,
+              cellSize * _yearColCells(st.infiniteUnit),
+              yearKeyOfDay,
+            ),
             _buildGroupCell(c, rowModel, rowIdx, cellSize, monthKeyOfDay),
             _buildDayButtonCell(
               c: c,
@@ -1365,7 +1375,13 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
         height: cellSize,
         child: Row(
           children: [
-            _buildGroupCell(c, rowModel, rowIdx, cellSize * 2, yearKeyOfDay),
+            _buildGroupCell(
+              c,
+              rowModel,
+              rowIdx,
+              cellSize * _yearColCells(st.infiniteUnit),
+              yearKeyOfDay,
+            ),
             _ringed(
               ringsFor(
                 (rowStart, rowEnd),
@@ -1434,7 +1450,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               },
             ),
             Container(
-              width: cellSize * 4,
+              width: cellSize * _yearColCells(st.infiniteUnit),
               height: cellSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
@@ -1528,12 +1544,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     if (unit == .year) return const SizedBox.shrink();
     // (열 왼쪽 끝, 폭, 열쇠, 연인가)
     final columns = <(double, double, int Function(int), bool)>[
-      if (unit == .month)
-        (0, cellSize * 2, yearKeyOfDay, true)
-      else ...[
-        (0, cellSize, yearKeyOfDay, true),
-        (cellSize, cellSize, monthKeyOfDay, false),
-      ],
+      (0, cellSize * _yearColCells(unit), yearKeyOfDay, true),
+      if (unit != .month) (cellSize, cellSize, monthKeyOfDay, false),
     ];
     final scaler = MediaQuery.textScalerOf(context);
     double lineHeight(TextStyle style) {
@@ -1569,11 +1581,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             lo: lo,
             hi: hi,
           )) {
-            // 머리에 '월'이 있는 주 단위는 숫자만, 머리에 단위가 없는 일
-            // 단위는 'N월'(issues_1208b AW)
-            final text = isYear || unit == .week
-                ? '${isYear ? g.key : monthOfKey(g.key)}'
-                : '${monthOfKey(g.key)}월';
+            // 머리에 '연'·'월'이 있으므로 숫자만(issues_1208b AW)
+            final text = '${isYear ? g.key : monthOfKey(g.key)}';
             final style = (isYear ? _yearLabelStyle : _monthLabelStyle)
                 .copyWith(color: isYear ? c.mute : c.ink);
             final labelH = isYear
