@@ -199,7 +199,9 @@ void main() {
   });
 
   for (final seed in [true, false]) {
-    testWidgets('하위 0·5·20개에서 입력칸·버튼 자리 같음(${seed ? '예시' : '빈'} 데이터)', (
+    // 하위는 이 단계에서 3개까지(issues_1208b AY). 다 차서 안내가 떠도
+    // 입력칸·버튼 자리는 그대로다.
+    testWidgets('하위 0·3개에서 입력칸·버튼 자리 같음(${seed ? '예시' : '빈'} 데이터)', (
       t,
     ) async {
       final h = await _openArea(t, seed: seed);
@@ -213,13 +215,13 @@ void main() {
         at('onb_next'),
       );
       final p0 = pos();
-      for (var i = 0; i < 20; i++) {
+      for (var i = 0; i < 3; i++) {
         await _addKid(t, '하위 $i');
-        if (i == 4) expect(pos(), p0);
       }
+      expect(find.byKey(const ValueKey('onb_kid_limit')), findsOneWidget);
       expect(pos(), p0);
-      // 넘치면 미리보기 안에서 스크롤되고 마지막 줄이 보인다
-      final last = t.getRect(find.byKey(const ValueKey('onb_kid_row_19')));
+      // 마지막 줄은 미리보기 안에 보인다(넘치면 미리보기 안에서만 스크롤)
+      final last = t.getRect(find.byKey(const ValueKey('onb_kid_row_2')));
       final box = t.getRect(_preview);
       expect(last.bottom, lessThanOrEqualTo(box.bottom + 0.5));
       expect(last.top, greaterThanOrEqualTo(box.top - 0.5));

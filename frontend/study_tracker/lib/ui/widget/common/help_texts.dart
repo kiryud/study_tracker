@@ -28,6 +28,11 @@ const String motivationQuoteHint = '노력하기로 한 이유를 적어주세�
 const String onboardingAreaKidsHelp =
     '영역 아래에는 원하는 만큼 단계를 나눠 추가할 수 있어요. 나중에 플래너 › 영역 관리에서도 바꿀 수 있어요.';
 
+/// 나에게 맞추기 첫 영역 단계에서 하위를 다 넣었을 때 입력칸 아래 안내
+/// (issues_1208b AY)
+const String onboardingKidsLimitNote =
+    '여기선 3개의 주제만 추가 가능해요. 영역 관리에서 진행해주세요.';
+
 /// 나에게 맞추기 복습 간격 미리보기의 복습 이름(예시 줄 이름, 데이터 아님)
 const String onboardingReviewPreviewTitle = '오늘 등록한 복습';
 

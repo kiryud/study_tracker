@@ -165,15 +165,23 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
       if (c.text.trim().isNotEmpty) c.text.trim(),
   ].join('\n');
 
+  /// 이 단계에서 넣을 수 있는 하위 수(issues_1208b AY). 더 넣는 것은 영역 관리에서
+  static const maxKids = 3;
+
+  bool get _kidsFull => _kids.length >= maxKids;
+
   void _addKid() {
     final name = _kidCtrl.text.trim();
-    if (name.isEmpty) return;
+    if (name.isEmpty || _kidsFull) return;
     setState(() {
       if (!_kids.any((k) => k.name == name)) {
         _kids.add((name: name, colorHex: null));
       }
       _kidCtrl.clear();
     });
+    // 다 차서 입력칸이 꺼지면 포커스를 놓는다(꺼진 칸 대신 영역 이름 칸으로
+    // 포커스가 옮겨 가 다음 글자가 영역 이름을 덮어쓰지 않게)
+    if (_kidsFull) FocusScope.of(context).unfocus();
     // 새로 넣은 줄이 보이게 미리보기를 아래로
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_previewScroll.hasClients) return;
@@ -822,12 +830,12 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
               key: const ValueKey('onb_kid_input'),
               controller: _kidCtrl,
               focusNode: _kidFocus,
-              enabled: area.isNotEmpty,
+              enabled: area.isNotEmpty && !_kidsFull,
               // 기본 동작(제출하면 포커스를 놓음) 대신 포커스를 유지한다
               onEditingComplete: () {},
               onSubmitted: (_) {
                 _addKid();
-                _kidFocus.requestFocus();
+                if (!_kidsFull) _kidFocus.requestFocus();
               },
               decoration: const InputDecoration(
                 labelText: '하위 노드 (선택)',
@@ -840,11 +848,23 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           IconButton.filledTonal(
             key: const ValueKey('onb_kid_add'),
             tooltip: '하위 노드 넣기',
-            onPressed: area.isEmpty ? null : _addKid,
+            onPressed: area.isEmpty || _kidsFull ? null : _addKid,
             icon: const Icon(LucideIcons.plus, size: 18),
           ),
         ],
       ),
+      // 하위를 다 넣으면 입력칸 아래 회색 한 줄 안내(지우면 사라진다)
+      if (_kidsFull)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            onboardingKidsLimitNote,
+            key: const ValueKey('onb_kid_limit'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12.5, color: c.mute),
+          ),
+        ),
     ];
   }
 
