@@ -296,13 +296,14 @@ class _HolePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // 막 전체 + 비울 자리를 한 경로에 넣고 짝홀 채우기로 비운다. 경로 빼기
+    // (Path.combine)는 비울 자리가 화면 안에 통째로 들어갈 때(툴바 버튼, 노란
+    // 점) 비워지지 않는 그리기 엔진이 있다.
     canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        Path()..addRect(Offset.zero & size),
-        Path()
-          ..addRRect(RRect.fromRectAndRadius(hole, const Radius.circular(8))),
-      ),
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Offset.zero & size)
+        ..addRRect(RRect.fromRectAndRadius(hole, const Radius.circular(8))),
       Paint()..color = color,
     );
   }
