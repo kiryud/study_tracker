@@ -1,0 +1,40 @@
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/onboarding_area_ag_test.dart line 183
+The test description was:
+  하위 색: 기본은 영역 색을 따르고, 따로 고른 하위는 그대로
+════════════════════════════════════════════════════════════════════════════════════════════════════
++777 ~1 -1: /Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/onboarding_area_ag_test.dart: 하위 색: 기본은 영역 색을 따르고, 따로 고른 하위는 그대로 [E]
+  Test failed. See exception logs above.
+  The test description was: 하위 색: 기본은 영역 색을 따르고, 따로 고른 하위는 그대로
+  
++1782 ~1 -1: /Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/onboarding_o_test.dart: O-1·O-6: 첫 영역과 적은 하위 노드만 만들고 자동 노드·줄은 없다
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <26>
+  Actual: <27>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/onboarding_o_test.dart:90:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/onboarding_o_test.dart line 90
+The test description was:
+  O-1·O-6: 첫 영역과 적은 하위 노드만 만들고 자동 노드·줄은 없다
+════════════════════════════════════════════════════════════════════════════════════════════════════
++1782 ~1 -2: /Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/onboarding_o_test.dart: O-1·O-6: 첫 영역과 적은 하위 노드만 만들고 자동 노드·줄은 없다 [E]
+  Test failed. See exception logs above.
+  The test description was: O-1·O-6: 첫 영역과 적은 하위 노드만 만들고 자동 노드·줄은 없다
+  
++2648 ~1 -2: Some tests failed.

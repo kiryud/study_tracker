@@ -1,0 +1,18 @@
+diff --git a/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart b/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
+index 039a9c6..7e5bf24 100644
+--- a/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
++++ b/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
+@@ -49,6 +49,13 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
+   final _addFocus = FocusNode();
+   final _treeScroll = ScrollController();
+ 
++  @override
++  void initState() {
++    super.initState();
++    // 갈래 Q2-가: 영역이 하나도 없으면 구조 편집을 먼저 연다
++    if (ref.read(appStateProvider).tree.roots.isEmpty) _mode = 'tree';
++  }
++
+   @override
+   void dispose() {
+     _treeScroll.dispose();

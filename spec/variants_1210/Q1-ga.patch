@@ -1,0 +1,76 @@
+diff --git a/frontend/study_tracker/lib/models/app_state.dart b/frontend/study_tracker/lib/models/app_state.dart
+index 7d0eec9..c164b72 100644
+--- a/frontend/study_tracker/lib/models/app_state.dart
++++ b/frontend/study_tracker/lib/models/app_state.dart
+@@ -655,7 +655,7 @@ class AppState {
+     );
+     return AppState(
+       initialized: false,
+-      hasCompletedOnboarding: true,
++      hasCompletedOnboarding: false,
+       user: UserAccount.guest,
+       themeSetting: .system,
+       todayIndex: today,
+@@ -1181,7 +1181,7 @@ class AppState {
+     return copyWith(
+       initialized: true,
+       hasCompletedOnboarding:
+-          (j['hasCompletedOnboarding'] as bool?) ?? hasCompletedOnboarding,
++          (j['hasCompletedOnboarding'] as bool?) ?? true,
+       user: j['user'] != null
+           ? UserAccount.fromJson(j['user'] as Map<String, dynamic>)
+           : user,
+diff --git a/frontend/study_tracker/lib/ui/widget/common/app_shell_scaffold.dart b/frontend/study_tracker/lib/ui/widget/common/app_shell_scaffold.dart
+index 57b865f..7fffc9b 100644
+--- a/frontend/study_tracker/lib/ui/widget/common/app_shell_scaffold.dart
++++ b/frontend/study_tracker/lib/ui/widget/common/app_shell_scaffold.dart
+@@ -166,6 +166,17 @@ class _HomePageState extends ConsumerState<HomePage> {
+     // 입력 화면이 열려 있으면 뒤로가기는 입력에서 나가기(손댔으면 확인)
+     final block = ref.watch(appStateProvider.select((s) => s.leaveBlock));
+     final inputOpen = _inputHost.open != null;
++    // 갈래 Q1: 처음 켠 사람(나에게 맞추기를 마친 적 없음)은 login 화면으로
++    final firstRun = ref.watch(
++      appStateProvider.select(
++        (s) => s.initialized && !s.hasCompletedOnboarding,
++      ),
++    );
++    if (firstRun && CoachmarkAutoStart.enabled) {
++      WidgetsBinding.instance.addPostFrameCallback((_) {
++        if (mounted) context.go(AppPage.login.path);
++      });
++    }
+     return PopScope(
+       canPop: block == null && !inputOpen,
+       onPopInvokedWithResult: (didPop, _) {
+diff --git a/frontend/study_tracker/test/variants/q1_first_run_test.dart b/frontend/study_tracker/test/variants/q1_first_run_test.dart
+new file mode 100644
+index 0000000..33c47ad
+--- /dev/null
++++ b/frontend/study_tracker/test/variants/q1_first_run_test.dart
+@@ -0,0 +1,26 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
++import 'package:study_tracker/ui/pages/auth/auth_pages.dart';
++import 'package:study_tracker/ui/pages/auth/onboarding_page.dart';
++import 'package:study_tracker/ui/widget/common/action_sheet.dart';
++import 'package:study_tracker/ui/widget/common/coachmark.dart';
++
++import '../helpers/app_harness.dart';
++
++void main() {
++  testWidgets('갈래 Q1-ga: 빈 데이터로 처음 켰을 때', (t) async {
++    CoachmarkAutoStart.enabled = true;
++    addTearDown(() => CoachmarkAutoStart.enabled = false);
++    await AppHarness.launch(
++      t,
++      overrides: [
++        ...AppHarness.offlineServer,
++        appSeedLoaderProvider.overrideWithValue(() async => <String, dynamic>{}),
++      ],
++    );
++    await AppHarness.settle(t);
++    // ignore: unnecessary_type_check
++    expect(LoginPage is Type && OnboardingFitPage is Type && ActionSheet is Type, isTrue);
++    expect(find.byType(LoginPage), findsOneWidget);
++  });
++}

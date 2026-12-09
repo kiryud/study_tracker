@@ -1,0 +1,13 @@
+diff --git a/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart b/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
+index 039a9c6..5eecf91 100644
+--- a/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
++++ b/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
+@@ -35,7 +35,7 @@ class AreaManagementView extends ConsumerStatefulWidget {
+ }
+ 
+ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
+-  String _mode = 'graph'; // 'graph' | 'tree'
++  String _mode = 'tree'; // 갈래 Q2-다: 늘 구조 편집 먼저
+   String? _zoomedNodeId;
+   String? _selectedNodeOrGateId;
+   final _explainCtrl = AppTextEditingController();

@@ -1,0 +1,33 @@
+diff --git a/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart b/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
+index 039a9c6..0d27df4 100644
+--- a/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
++++ b/frontend/study_tracker/lib/ui/pages/planner/area_and_templates_views.dart
+@@ -252,6 +252,28 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
+   }
+ 
+   Widget _buildGoalGraphCanvas(AppColors c, AppState st) {
++    // 갈래 Q2-나: 영역이 없으면 빈 상자 대신 구조 편집과 같은 '영역 추가' 버튼
++    if (goalGraphArea(st) == null) {
++      return Align(
++        alignment: Alignment.topLeft,
++        child: Padding(
++          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
++          child: TextButton.icon(
++            key: const ValueKey('graph_add_area'),
++            onPressed: () {
++              setState(() => _mode = 'tree');
++              _startAdd(null);
++            },
++            icon: const Icon(LucideIcons.plus, size: 16),
++            label: const Text(
++              '영역 추가',
++              maxLines: 1,
++              overflow: TextOverflow.ellipsis,
++            ),
++          ),
++        ),
++      );
++    }
+     final layer = _zoomedNodeId != null ? 2 : 1;
+     final (:nodes, :gates, :edges) = goalGraphVisible(
+       st,

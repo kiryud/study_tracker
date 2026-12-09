@@ -1,0 +1,14 @@
+diff --git a/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart b/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart
+index 33ab755..372aa46 100644
+--- a/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart
++++ b/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart
+@@ -118,6 +118,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage> {
+     } else if (st.plannerInputMode == .planEdit) {
+       if (day < st.todayIndex) {
+         context.showAppSnackBar('지난 날에는 계획을 세우지 않아요. 기록 추가(펜)로 바꿔 보세요.');
++      } else if (!st.lanes.any((l) => st.isPickableNode(l.id))) {
++        // 갈래 Q4-나: 고를 노드가 없으면 입력을 열지 않고 까닭을 알린다
++        context.showAppSnackBar('계획을 넣을 노드가 없어요. 영역 관리에서 먼저 만들어 주세요.');
+       } else {
+         setState(
+           () => _activeInput = _ActivePlannerInput(type: 'plan', day: day),

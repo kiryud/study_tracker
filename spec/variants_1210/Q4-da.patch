@@ -1,0 +1,64 @@
+diff --git a/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart b/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart
+index 33ab755..e37706d 100644
+--- a/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart
++++ b/frontend/study_tracker/lib/ui/pages/planner/planner_page.dart
+@@ -28,6 +28,8 @@ import '../../widget/common/check_resolve_dialog.dart';
+ import '../../../models/plan_progress.dart';
+ import '../../widget/common/app_text_controller.dart';
+ import '../../widget/common/app_select.dart';
++import '../../widget/common/node_picker_sheet.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ 
+ class _ActivePlannerInput {
+   const _ActivePlannerInput({
+@@ -694,16 +696,41 @@ class _PlannerInputScreenState extends ConsumerState<_PlannerInputScreen> {
+         child: Column(
+           crossAxisAlignment: CrossAxisAlignment.stretch,
+           children: [
+-            AppSelect<String?>(
+-              key: const ValueKey('plan_lane'),
+-              value: _laneId,
+-              label: '영역·노드',
+-              items: [
+-                for (final l in st.lanes)
+-                  if (st.isPickableNode(l.id) || l.id == _laneId)
+-                    (l.id, l.path),
++            // 갈래 Q4-다: 고르기 트리(+로 바로 만들기)를 옆에 붙인다
++            Row(
++              children: [
++                Expanded(
++                  child: AppSelect<String?>(
++                    key: const ValueKey('plan_lane'),
++                    value: _laneId,
++                    label: '영역·노드',
++                    items: [
++                      for (final l in st.lanes)
++                        if (st.isPickableNode(l.id) || l.id == _laneId)
++                          (l.id, l.path),
++                    ],
++                    onChanged: (v) => setState(() => _laneId = v),
++                  ),
++                ),
++                IconButton(
++                  key: const ValueKey('plan_lane_tree'),
++                  tooltip: '트리에서 고르기·만들기',
++                  icon: const Icon(LucideIcons.listTree, size: 18),
++                  onPressed: () async {
++                    final picked = await showNodePickerSheet(
++                      context,
++                      title: '영역·노드 고르기',
++                      allowPlanLink: false,
++                    );
++                    final id = picked?.nodeId;
++                    if (!mounted || id == null) return;
++                    final lanes = ref.read(appStateProvider).lanes;
++                    if (lanes.any((l) => l.id == id)) {
++                      setState(() => _laneId = id);
++                    }
++                  },
++                ),
+               ],
+-              onChanged: (v) => setState(() => _laneId = v),
+             ),
+             const SizedBox(height: 14),
+             ChipRow(

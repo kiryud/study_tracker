@@ -1,0 +1,40 @@
+════════════════════════════════════════════════════════════════════════════════════════════════════
++2253 ~1 -24: /Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart: 영역 관리/기간 카드 자기 기간 w=1280 s=1.0 [E]
+  Test failed. See exception logs above.
+  The test description was: w=1280 s=1.0
+  
++2253 ~1 -24: /Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart: 영역 관리/기간 카드 자기 기간 w=1280 s=1.3
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.first (dart:core/iterable.dart:663:7)
+#1      _FirstFinderMixin.filter (package:flutter_test/src/finders.dart:1340:28)
+#3      Iterable.single (dart:core/iterable.dart:694:13)
+#4      WidgetController.element (package:flutter_test/src/controller.dart:883:30)
+#5      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2382:32)
+#6      _tapVisible (file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart:331:11)
+#7      _openMathDetail (file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart:327:9)
+<asynchronous suspension>
+#8      scenarios.<anonymous closure> (file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart:849:5)
+<asynchronous suspension>
+#9      _run (file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart:1253:5)
+<asynchronous suspension>
+#10     main.<anonymous closure>.<anonymous closure> (file:///Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart:1326:28)
+<asynchronous suspension>
+#11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async-patch and package:stack_trace)
+
+The test description was:
+  w=1280 s=1.3
+════════════════════════════════════════════════════════════════════════════════════════════════════
++2253 ~1 -25: /Users/jeongjinseok/uni_DL/study_tracker/frontend/study_tracker/test/layout_overflow_test.dart: 영역 관리/기간 카드 자기 기간 w=1280 s=1.3 [E]
+  Test failed. See exception logs above.
+  The test description was: w=1280 s=1.3
+  
++2625 ~1 -25: Some tests failed.

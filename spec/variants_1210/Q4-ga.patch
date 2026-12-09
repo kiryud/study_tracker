@@ -1,0 +1,24 @@
+diff --git a/frontend/study_tracker/lib/feature/local/provider/app_state_provider.dart b/frontend/study_tracker/lib/feature/local/provider/app_state_provider.dart
+index b37a918..60db863 100644
+--- a/frontend/study_tracker/lib/feature/local/provider/app_state_provider.dart
++++ b/frontend/study_tracker/lib/feature/local/provider/app_state_provider.dart
+@@ -891,7 +891,18 @@ class AppStateNotifier extends Notifier<AppState> {
+       colorHex: parentId == null ? colorHex : null,
+     );
+     var lanes = state.lanes;
+-    if (parentId != null) {
++    // 갈래 Q4-가: 영역(루트)에도 플래너 줄을 만든다
++    if (parentId == null) {
++      lanes = [
++        ...lanes,
++        LaneTarget(
++          id: id,
++          shortLabel: n,
++          colorHex: colorHex ?? LaneTarget.fallbackColorHex,
++          ownColor: colorHex != null,
++        ),
++      ];
++    } else {
+       final up = tree.ancestors(parentId);
+       final laneById = {for (final l in state.lanes) l.id: l};
+       // 따로 정하지 않으면 가장 가까운 위 줄을 따른다(위 줄이 따로 정한
