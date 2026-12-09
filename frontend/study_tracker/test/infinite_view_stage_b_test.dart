@@ -181,7 +181,7 @@ void main() {
   testWidgets('연 단위: 왼쪽 연도 줄과 본문 오늘 선이 같은 줄에 있다', (t) async {
     final h = await _openInfinite(t, unit: .year);
     final year = StudyDateUtils.dateFromDayIndex(h.st.todayIndex).year;
-    final rowMid = t.getCenter(find.text('$year년')).dy;
+    final rowMid = t.getCenter(find.text('$year')).dy;
     // 오늘 가로선의 '오늘' 꼬리표(선 위 9px)가 연도 줄 안에 있어야 한다
     final todayTags = find
         .text('오늘')

@@ -41,11 +41,17 @@ void _checkGrid(WidgetTester t, int cols) {
   expect(weekday.left, closeTo(month.right, 0.5));
   expect(weekday.width, closeTo((cols - 3) * _cell, 1));
   expect(special.left, closeTo(weekday.right, 0.5));
-  // 3줄: 요일 칸은 2줄 아래, 요일 열 안
+  // 2·3줄: 연·월·특이사항은 1줄 아래 남은 높이를 다 쓰는 병합 칸, 요일 열만
+  // 2줄 '요일' + 3줄 요일 이름(issues_1208b AW)
   final wd0 = _r(t, 'inf_wd_0');
-  expect(wd0.top, closeTo(year.bottom, 0.5));
+  expect(wd0.top, closeTo(weekday.bottom, 0.5));
   expect(wd0.left, closeTo(weekday.left, 0.5));
   expect(wd0.height, closeTo(_cell, 0.5));
+  for (final merged in [year, month, special]) {
+    expect(merged.top, closeTo(cells.bottom, 0.5));
+    expect(merged.bottom, closeTo(wd0.bottom, 0.5));
+    expect(merged.height, closeTo(weekday.height + wd0.height, 0.5));
+  }
 }
 
 void main() {

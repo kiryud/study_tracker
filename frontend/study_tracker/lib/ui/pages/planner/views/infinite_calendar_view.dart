@@ -751,6 +751,8 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     final special = _HeaderGridButton(
       key: const ValueKey('inf_special_head'),
       width: cellSize,
+      // 1줄 아래 남은 높이 전체를 차지하는 병합 칸. 아래 선은 머리 전체가 맡는다
+      bottom: false,
       tooltip: '특이사항 목록',
       onTap: () => context.push(AppPage.specialList.path),
       child: _IconWithCount(
@@ -791,29 +793,12 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       );
     }
 
-    // 주 단위 2줄: 연 | 월 | 요일(요일 칸 병합) | 특이사항 아이콘
-    final row2 = Row(
+    // 주 단위 2·3줄(issues_1208b AW): 연·월·특이사항 열은 2·3줄을 하나로
+    // 병합한 세로 칸이고 글자·아이콘은 그 가운데. 요일 열만 2줄 '요일'(요일
+    // 칸 병합) + 3줄 요일 이름(접으면 시작·끝 요일)으로 나뉜다. 본문과
+    // 맞닿는 아래 선은 머리 전체의 아래 선이 맡는다.
+    final weekdayNames = Row(
       children: [
-        cell(cellSize, key: const ValueKey('inf_head_year'), child: label('연')),
-        cell(
-          cellSize,
-          key: const ValueKey('inf_head_month'),
-          child: label('월'),
-        ),
-        cell(
-          cellSize * dayCols,
-          key: const ValueKey('inf_head_weekday'),
-          child: label('요일'),
-        ),
-        special,
-      ],
-    );
-
-    // 주 단위 3줄: 연·월·특이사항 아래는 빈칸, 요일 열은 요일 이름. 본문과
-    // 맞닿는 줄이라 아래 선은 머리 전체의 아래 선이 맡는다.
-    final row3 = Row(
-      children: [
-        cell(cellSize * 2, bottom: false),
         for (final (k, wd) in StudyDateUtils.weekdaysFrom(
           st.weekStartDay,
         ).indexed.where((e) => st.infiniteCalExpanded || e.$1 % 6 == 0))
@@ -826,7 +811,41 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
               color: weekdayTextColor(c, st, (st.weekStartDay + k) % 7),
             ),
           ),
-        cell(cellSize, bottom: false),
+      ],
+    );
+    final rest = Row(
+      children: [
+        cell(
+          cellSize,
+          key: const ValueKey('inf_head_year'),
+          bottom: false,
+          child: label('연'),
+        ),
+        cell(
+          cellSize,
+          key: const ValueKey('inf_head_month'),
+          bottom: false,
+          child: label('월'),
+        ),
+        SizedBox(
+          width: cellSize * dayCols,
+          child: Column(
+            children: [
+              if (headerRows >= 3) ...[
+                Expanded(
+                  child: cell(
+                    cellSize * dayCols,
+                    key: const ValueKey('inf_head_weekday'),
+                    child: label('요일'),
+                  ),
+                ),
+                SizedBox(height: cellSize, child: weekdayNames),
+              ] else
+                Expanded(child: weekdayNames),
+            ],
+          ),
+        ),
+        special,
       ],
     );
 
@@ -839,11 +858,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       child: Column(
         children: [
           SizedBox(height: cellSize, child: row1),
-          if (headerRows >= 3) ...[
-            Expanded(child: row2),
-            SizedBox(height: cellSize, child: row3),
-          ] else
-            Expanded(child: row3),
+          Expanded(child: rest),
         ],
       ),
     );
@@ -1377,8 +1392,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                           border: Border.all(color: c.pri, width: 1.5),
                         )
                       : null,
+                  // 머리에 '월'이 있으므로 숫자만(issues_1208b AW)
                   child: Text(
-                    '${dObj.month}월',
+                    '${dObj.month}',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: hasToday ? FontWeight.w700 : FontWeight.w400,
@@ -1430,8 +1446,9 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                         border: Border.all(color: c.pri, width: 1.5),
                       )
                     : null,
+                // 머리에 '연'이 있으므로 숫자만(issues_1208b AW)
                 child: Text(
-                  '${dObj.year}년',
+                  '${dObj.year}',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: hasToday ? FontWeight.w700 : FontWeight.w500,
@@ -1478,7 +1495,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
     fontWeight: FontWeight.w500,
   );
 
-  /// 월 라벨: 'N월' 한 줄
+  /// 월 라벨: 한 줄(주 단위는 숫자만, 일 단위는 'N월')
   static const _monthLabelStyle = TextStyle(
     fontSize: 11,
     height: 1.15,
@@ -1543,7 +1560,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             lo: lo,
             hi: hi,
           )) {
-            final text = isYear ? '${g.key}' : '${monthOfKey(g.key)}월';
+            // 머리에 '월'이 있는 주 단위는 숫자만, 머리에 단위가 없는 일
+            // 단위는 'N월'(issues_1208b AW)
+            final text = isYear || unit == .week
+                ? '${isYear ? g.key : monthOfKey(g.key)}'
+                : '${monthOfKey(g.key)}월';
             final style = (isYear ? _yearLabelStyle : _monthLabelStyle)
                 .copyWith(color: isYear ? c.mute : c.ink);
             final labelH = isYear
@@ -2256,6 +2277,7 @@ class _HeaderGridButton extends StatelessWidget {
     super.key,
     required this.width,
     this.enabled = true,
+    this.bottom = true,
     this.tooltip,
     required this.onTap,
     required this.child,
@@ -2263,6 +2285,9 @@ class _HeaderGridButton extends StatelessWidget {
 
   final double width;
   final bool enabled;
+
+  /// 아래 격자선을 그리는가(머리 맨 아래까지 병합된 칸은 그리지 않는다)
+  final bool bottom;
   final String? tooltip;
   final VoidCallback onTap;
   final Widget child;
@@ -2280,7 +2305,7 @@ class _HeaderGridButton extends StatelessWidget {
           color: c.surf,
           border: Border(
             right: BorderSide(color: c.line),
-            bottom: BorderSide(color: c.line),
+            bottom: bottom ? BorderSide(color: c.line) : BorderSide.none,
           ),
         ),
         child: child,

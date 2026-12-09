@@ -78,8 +78,9 @@ void main() {
     expect(box.height, weeks * _cell);
     expect(box.top, t.getRect(find.byKey(ValueKey('inf_day_$firstRow'))).top);
     expect(
-      find.descendant(of: lab, matching: find.text('${next.month}월')),
+      find.descendant(of: lab, matching: find.text('${next.month}')),
       findsOneWidget,
+      reason: "머리에 '월'이 있으므로 숫자만(issues_1208b AW)",
     );
 
     final y = _ylab(today.year);
