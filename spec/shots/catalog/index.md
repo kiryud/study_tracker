@@ -12,7 +12,7 @@
 
 - 위젯 테스트 화면을 그대로 그림으로 저장한 것이다. 실제 기기·브라우저 화면이 아니다. 안전 영역 인셋(노치·제스처 바)은 0이다.
 - 일부 큰 숫자 글자(대시보드 "오늘 공부 시간" 합계, "확인 필요" 개수 등)가 검은 상자로 찍힌다. 테스트 환경이 그 글자 굵기의 글꼴을 찾지 못한 것으로 보이며(원인은 확인하지 못함), 실제 앱에서는 글자로 나온다.
-- overflow·배치 예외: 칸마다 그리기 예외를 모았고, 616칸 모두 0건이다. 잘림·겹침은 예외로 잡히지 않으므로 눈으로 봐야 하는데, 771장 가운데 이 세션이 직접 열어 본 것은 6장뿐이다(dashboard_main_phoneP_seed, planner_areas_phoneP_seed, tracker_pomo_disc_phoneL_seed, planner_infinite_week_phoneL_seed, analysis_views_phoneP_seed, reminder_all_phoneP_empty). 나머지는 눈으로 확인하지 않았다.
+- overflow·배치 예외: 칸마다 그리기 예외를 모았고, 616칸 모두 0건이다. 잘림·겹침은 예외로 잡히지 않으므로 눈으로 봐야 하는데, 771장 가운데 이 세션이 직접 열어 본 것은 10장뿐이다(onboarding_next4·next6·next8·next11_phoneP_seed, dashboard_main_phoneP_seed, planner_areas_phoneP_seed, tracker_pomo_disc_phoneL_seed, planner_infinite_week_phoneL_seed, analysis_views_phoneP_seed, reminder_all_phoneP_empty). 나머지는 눈으로 확인하지 않았다.
 
 ## 찍지 못한 화면 (열 방법을 테스트로 만들지 못했거나 시간상 넣지 못함)
 
@@ -40,22 +40,22 @@
 
 ## 나에게 맞추기
 
-- 처음 커밋(66bac28)에서는 `onboarding_step1~8`로 찍었는데, 1/8 단계 안에 둘러보기 쪽이 5개 있어 "다음 n번 = n+1단계"가 아니었다. 그래서 다음 버튼 누른 횟수(`next0~11`)로 다시 찍고 옛 파일은 지웠다. 단계 이름은 `lib/ui/pages/auth/onboarding_page.dart:54`의 순서와 둘러보기 쪽 수(5)로 맞춘 것이고, 그림을 열어 확인하지는 않았다.
+- 처음 커밋(66bac28)에서는 `onboarding_step1~8`로 찍었는데, 1/8 단계 안에 둘러보기 쪽이 4개 있어 "다음 n번 = n+1단계"가 아니었다. 그래서 다음 버튼 누른 횟수(`next0~11`)로 다시 찍고 옛 파일은 지웠다. 단계 이름은 `lib/ui/pages/auth/onboarding_page.dart:46, 54`의 순서로 맞췄고, next4·next6·next8·next11의 폰 세로 시드 그림 4장은 열어서 2/8·4/8·6/8·끝난 뒤 대시보드임을 확인했다. next11은 나에게 맞추기가 아니라 끝난 뒤 화면이다.
 
 | 화면 | 여는 방법 | 파일(크기·데이터마다) | 못 엶 | 본 문제 |
 |---|---|---|---|---|
-| next0 | 나에게 맞추기에서 다음 버튼 0번 = 1/8 이 앱은 이렇게 써요(둘러보기 1쪽) | `onboarding_next0_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next1 | 나에게 맞추기에서 다음 버튼 1번 = 1/8 둘러보기 2쪽 | `onboarding_next1_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next2 | 나에게 맞추기에서 다음 버튼 2번 = 1/8 둘러보기 3쪽 | `onboarding_next2_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next3 | 나에게 맞추기에서 다음 버튼 3번 = 1/8 둘러보기 4쪽 | `onboarding_next3_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next4 | 나에게 맞추기에서 다음 버튼 4번 = 1/8 둘러보기 5쪽 | `onboarding_next4_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next5 | 나에게 맞추기에서 다음 버튼 5번 = 2/8 화면 테마 | `onboarding_next5_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next6 | 나에게 맞추기에서 다음 버튼 6번 = 3/8 한 주와 하루의 경계 | `onboarding_next6_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next7 | 나에게 맞추기에서 다음 버튼 7번 = 4/8 첫 영역 만들기 | `onboarding_next7_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next8 | 나에게 맞추기에서 다음 버튼 8번 = 5/8 측정 방식 | `onboarding_next8_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next9 | 나에게 맞추기에서 다음 버튼 9번 = 6/8 포모도로 | `onboarding_next9_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next10 | 나에게 맞추기에서 다음 버튼 10번 = 7/8 복습 간격 | `onboarding_next10_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
-| next11 | 나에게 맞추기에서 다음 버튼 11번 = 8/8 공부하는 이유 | `onboarding_next11_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next0 | 나에게 맞추기에서 다음 버튼 0번 = 1/8 이 앱은 이렇게 써요(둘러보기 1쪽: 플래너) | `onboarding_next0_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next1 | 나에게 맞추기에서 다음 버튼 1번 = 1/8 둘러보기 2쪽: 트래커 | `onboarding_next1_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next2 | 나에게 맞추기에서 다음 버튼 2번 = 1/8 둘러보기 3쪽: 분석 | `onboarding_next2_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next3 | 나에게 맞추기에서 다음 버튼 3번 = 1/8 둘러보기 4쪽: 리마인더 | `onboarding_next3_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next4 | 나에게 맞추기에서 다음 버튼 4번 = 2/8 화면 테마 | `onboarding_next4_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next5 | 나에게 맞추기에서 다음 버튼 5번 = 3/8 한 주와 하루의 경계 | `onboarding_next5_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next6 | 나에게 맞추기에서 다음 버튼 6번 = 4/8 첫 영역 만들기 | `onboarding_next6_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next7 | 나에게 맞추기에서 다음 버튼 7번 = 5/8 측정 방식 | `onboarding_next7_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next8 | 나에게 맞추기에서 다음 버튼 8번 = 6/8 포모도로 | `onboarding_next8_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next9 | 나에게 맞추기에서 다음 버튼 9번 = 7/8 복습 간격 | `onboarding_next9_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next10 | 나에게 맞추기에서 다음 버튼 10번 = 8/8 공부하는 이유 | `onboarding_next10_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
+| next11 | 나에게 맞추기에서 다음 버튼 11번 = 끝난 뒤 화면(대시보드) | `onboarding_next11_<크기>_<seed|empty>.png` | - | 예외 없음(눈으로는 미확인) |
 
 ## 공통 틀(앱 바·메뉴)
 
