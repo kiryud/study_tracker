@@ -1928,6 +1928,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                   final eRow,
                 ))
                   Positioned(
+                    key: ValueKey('inf_span_${col.col.nodeId}'),
                     left: g.x + col.x,
                     top: sRow * cellSize,
                     width: cellSize,
@@ -2634,13 +2635,14 @@ class _InfiniteGridLayout {
           .line => tracks * cells * cellSize,
         };
         final node = st.tree.nodeOf(col.nodeId);
-        // 접기 칸의 기간은 그 노드 아래 전체, 그 밖은 이 열의 계획
-        final span = col.kind == .fold
-            ? spanOf([
-                for (final MapEntry(key: j, value: bs) in barsOf.entries)
-                  if (_isUnder(area, j, i)) ...bs,
-              ])
-            : spanOf(barsOf[i] ?? const []);
+        // 주차·D-day 기간 줄은 영역 열 하나뿐(영역 접기 칸 = 영역 전체 기간).
+        // 가운데 단계의 접기 칸에는 그리지 않는다: 같은 기간 줄이 단계마다
+        // 되풀이되면 영역이 여러 줄로 보인다. 그 밖의 열은 이 열의 계획 기간.
+        final span = switch (col.kind) {
+          .fold when node?.isRoot ?? false => areaSpan,
+          .fold => null,
+          _ => spanOf(barsOf[i] ?? const []),
+        };
         cols.add(
           _ColumnSlot(
             col: col,
@@ -2677,16 +2679,6 @@ class _InfiniteGridLayout {
   }
 
   /// [j]번 열이 [fold]번 접기 칸 노드의 아래(자기 포함)인지
-  static bool _isUnder(AreaHeader area, int j, int fold) {
-    final box = area.boxes.firstWhere(
-      (b) =>
-          b.kind != .fold &&
-          b.firstCol == fold &&
-          b.nodeId == area.cols[fold].nodeId,
-    );
-    return j >= box.firstCol && j <= box.lastCol;
-  }
-
   List<_HeaderBoxSpec> buildHeaderBoxes(AppState st, double cellSize) {
     final out = <_HeaderBoxSpec>[];
     for (final g in groups) {

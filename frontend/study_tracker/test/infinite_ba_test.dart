@@ -53,6 +53,37 @@ Future<void> _dragDot(WidgetTester t, double dy) async {
 }
 
 void main() {
+  for (final unit in PlannerUnit.values) {
+    testWidgets('기간 줄(주차·D-day)은 영역마다 한 줄: 가운데 단계에는 없음 (${unit.name})', (
+      t,
+    ) async {
+      final h = await _open(t, unit: unit);
+      final root = _deepRoot(h);
+      final mid = _midOf(h, root);
+      Finder span(TreeNode n) => find.byKey(ValueKey('inf_span_${n.id}'));
+      // 오늘 걸친 계획이 그 영역 아래에 있어야 기간 줄이 화면에 있다
+      final under = {
+        root.id,
+        for (final d in h.st.tree.descendants(root.id)) d.id,
+      };
+      final today = h.st.todayIndex;
+      expect(
+        h.st.bars.any(
+          (b) =>
+              under.contains(b.laneId) &&
+              b.startDay <= today &&
+              b.endDay >= today,
+        ),
+        isTrue,
+        reason: '시드: 가장 깊은 영역에 오늘 걸친 계획',
+      );
+      expect(span(root), findsOne);
+      expect(span(mid), findsNothing);
+      expect(t.takeException(), isNull);
+      await h.dispose();
+    });
+  }
+
   group('BA-1 1·3·7 버튼', () {
     testWidgets('따로 정한 열·접힌 영역·가운데 단계까지 모두 같은 칸 수', (t) async {
       final h = await _open(t);
