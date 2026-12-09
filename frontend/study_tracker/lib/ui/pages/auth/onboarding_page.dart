@@ -875,29 +875,38 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
       TrackerSubTab.stopwatch,
       TrackerSubTab.exam,
     ];
-    final exam = st.examTemplates.firstOrNull?.items.firstOrNull;
-    final clock = switch (_measure) {
-      .pomo => PomodoroDiscWidget(
-        fraction: 0,
-        lap: 1,
-        isBreak: false,
-        stars: 0,
-        size: 240,
-        pair: st.pomoPair,
-        auraEnabled: st.pomoAuraEnabled,
+    Widget clockFrame(Widget clock) => PreviewFrame(
+      width: 240,
+      height: 240,
+      child: Padding(padding: const EdgeInsets.all(8), child: clock),
+    );
+    final frame = switch (_measure) {
+      .pomo => clockFrame(
+        PomodoroDiscWidget(
+          fraction: 0,
+          lap: 1,
+          isBreak: false,
+          stars: 0,
+          size: 240,
+          pair: st.pomoPair,
+          auraEnabled: st.pomoAuraEnabled,
+        ),
       ),
-      .exam => ExamRingClock(
-        text: StudyDateUtils.formatClockSeconds((exam?.minutes ?? 0) * 60),
-        skin: st.numberSkin,
-        fraction: 1,
-        color: c.pri,
-        track: c.surf2,
+      // 시험은 트래커 시험 화면 전체(고른 템플릿의 1교시 시작 상태)를 폰 화면
+      // 크기로 그려 축소한다
+      .exam => PreviewFrame(
+        key: const ValueKey('onb_exam_preview'),
+        width: _phone.width,
+        height: _phone.height,
+        child: ExamTimerView.preview(previewTemplate: st.selectedExamTemplate),
       ),
-      _ => Center(
-        child: FittedBox(
-          child: DigitalClockDisplay(
-            text: StudyDateUtils.formatClockSeconds(0),
-            skin: st.numberSkin,
+      _ => clockFrame(
+        Center(
+          child: FittedBox(
+            child: DigitalClockDisplay(
+              text: StudyDateUtils.formatClockSeconds(0),
+              skin: st.numberSkin,
+            ),
           ),
         ),
       ),
@@ -914,13 +923,7 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
             ),
         ],
       ),
-      preview(
-        PreviewFrame(
-          width: 240,
-          height: 240,
-          child: Padding(padding: const EdgeInsets.all(8), child: clock),
-        ),
-      ),
+      preview(frame),
       const SizedBox(height: 12),
       AllowWrap(
         child: Text(

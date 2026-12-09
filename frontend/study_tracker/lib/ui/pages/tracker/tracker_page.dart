@@ -59,7 +59,7 @@ class _TrackerPageState extends ConsumerState<TrackerPage> {
         Positioned.fill(
           child: switch (st.trackerSubTab) {
             .pomo || .stopwatch => const _NormalTimerView(),
-            .exam => _ExamTimerView(
+            .exam => ExamTimerView(
               onCreateTemplate: () =>
                   setState(() => _creatingExamTemplate = true),
             ),
@@ -1399,10 +1399,20 @@ class _CircleActionBtn extends StatelessWidget {
 /// - 조작: [취소][이 과목 끝내기 · 쉬는 시간엔 다음 시험 시작 · 시작 전엔 고르기][정지]
 /// - 아래: 복합 시험은 타임라인(과목·쉬는 시간 순서) + 전체 진행 막대, 그 아래
 ///   지금 과목의 랩(시간 체크). 단일 시험은 랩만.
-class _ExamTimerView extends ConsumerWidget {
-  const _ExamTimerView({required this.onCreateTemplate});
+class ExamTimerView extends ConsumerWidget {
+  const ExamTimerView({super.key, required VoidCallback this.onCreateTemplate})
+    : previewTemplate = null;
 
-  final VoidCallback onCreateTemplate;
+  /// 보기 전용 미리보기(나에게 맞추기): 진행 중 시험 대신 [previewTemplate]의
+  /// 1교시 시작 상태를 그린다. 없으면 시험을 고르기 전 빈 화면.
+  /// 누르기 막기·축소는 감싸는 PreviewFrame이 한다.
+  const ExamTimerView.preview({super.key, required this.previewTemplate})
+    : onCreateTemplate = null;
+
+  final VoidCallback? onCreateTemplate;
+  final ExamTemplate? previewTemplate;
+
+  bool get _isPreview => onCreateTemplate == null;
 
   /// 시험 고르기 창: 종합(복합)과 과목별(단일)을 나눠 보인다. 고르면 그 시험을
   /// 바로 시작한다. 머리(제목·만들기)는 고정, 목록만 스크롤.
@@ -1522,7 +1532,7 @@ class _ExamTimerView extends ConsumerWidget {
                       TextButton.icon(
                         onPressed: () {
                           Navigator.of(ctx).pop();
-                          onCreateTemplate();
+                          onCreateTemplate!();
                         },
                         icon: const Icon(LucideIcons.plus, size: 18),
                         label: const Text('만들기', maxLines: 1),
@@ -1573,25 +1583,37 @@ class _ExamTimerView extends ConsumerWidget {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
-    final ex = st.activeExamRun;
-    final tpl = ex?.template;
-    final running = ex != null && tpl != null;
+    // 미리보기는 진행 중 시험을 보지 않고 템플릿의 0단계·0초를 그린다
+    final ex = _isPreview ? null : st.activeExamRun;
+    // 항목이 없는 템플릿은 미리보기에서 고르기 전 화면으로
+    final tpl = _isPreview
+        ? (previewTemplate?.items.isEmpty ?? true ? null : previewTemplate)
+        : ex?.template;
+    final running = tpl != null && (_isPreview || ex != null);
+    final stepIndex = ex?.stepIndex ?? 0;
 
     final tests = tpl?.testOnlyItems ?? const <ExamStepItem>[];
-    final step = running ? tpl.items[ex.stepIndex] : null;
+    final step = running ? tpl.items[stepIndex] : null;
     final isTest = step?.isTest ?? true;
     // 지금 몇 번째 과목인지(쉬는 시간이면 막 끝난 과목)
-    final currentTestOrder = running ? tpl.testOrderAt(ex.stepIndex) : -1;
+    final currentTestOrder = running ? tpl.testOrderAt(stepIndex) : -1;
     final totalSec = step == null ? 0.0 : step.durationMs / 1000.0;
-    final elapsed = running ? ex.stepElapsedMsAt(st.nowEpochMs) / 1000.0 : 0.0;
+    final elapsed = ex == null
+        ? 0.0
+        : ex.stepElapsedMsAt(st.nowEpochMs) / 1000.0;
     final leftSec = (totalSec - elapsed).clamp(0.0, totalSec);
     final stepFraction = totalSec > 0
         ? (elapsed / totalSec).clamp(0.0, 1.0)
         : 0.0;
 
-    void pickOrCreate() => st.examTemplates.isEmpty
-        ? onCreateTemplate()
-        : _pickTemplate(context, ref);
+    void pickOrCreate() {
+      if (_isPreview) return;
+      if (st.examTemplates.isEmpty) {
+        onCreateTemplate!();
+      } else {
+        _pickTemplate(context, ref);
+      }
+    }
 
     final String subtitle;
     if (!running) {
@@ -1722,13 +1744,13 @@ class _ExamTimerView extends ConsumerWidget {
             _ExamTimeline(
               key: const ValueKey('exam_timeline'),
               items: tpl.items,
-              current: ex.stepIndex,
+              current: stepIndex,
             ),
             const SizedBox(height: 6),
           ],
           _ExamProgressBar(
             key: const ValueKey('exam_overall_progress'),
-            fraction: ex.overallFractionAt(st.nowEpochMs),
+            fraction: ex?.overallFractionAt(st.nowEpochMs) ?? 0,
             color: c.pri,
             track: c.surf2,
           ),

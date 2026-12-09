@@ -83,6 +83,7 @@ const sheetScenarios = [
   '온보딩/다음 10',
   '온보딩/첫 영역 하위 노드',
   '온보딩/하위 노드 색 창',
+  '온보딩/측정 방식 시험',
   '영역 관리/타이머 창',
   '플래너/∞ 특이사항 주 목록',
   '템플릿/D-day 창',
@@ -151,6 +152,7 @@ const Map<String, String> screenMarkers = {
   '온보딩/다음 10': '공부하는 이유',
   '온보딩/첫 영역 하위 노드': '첫 영역 만들기',
   '온보딩/하위 노드 색 창': '닫기',
+  '온보딩/측정 방식 시험': '측정 방식',
   '영역 관리/타이머 창': '휴식 시간',
   '분석/보기 만들기 시트': '보기 만들기',
   '트래커/기록 고치기 시트': '기록 고치기',
@@ -1035,6 +1037,16 @@ final scenarios = <Scenario>[
     await _settle(t);
     await _tapVisible(t, find.byKey(const ValueKey('onb_kid_dot_0')));
   }),
+  // issues_1208b BB: 측정 방식 단계의 시험 탭(트래커 시험 화면 축소 미리보기)
+  Scenario('온보딩/측정 방식 시험', (t, n) async {
+    appRouter.go(AppPage.onboarding.path);
+    await _settle(t);
+    for (var k = 0; k < 7; k++) {
+      await t.tap(find.byKey(const ValueKey('onb_next')));
+      await _settle(t);
+    }
+    await _tapVisible(t, find.text('시험').first);
+  }),
 ];
 
 Future<void> _loadFonts() async {
@@ -1129,6 +1141,7 @@ const emptyScenarios = {
   '온보딩/다음 10',
   '온보딩/첫 영역 하위 노드',
   '온보딩/하위 노드 색 창',
+  '온보딩/측정 방식 시험',
   '대시보드',
   '대시보드/모든 위젯',
   '페이지/플래너 디자인 설정',
