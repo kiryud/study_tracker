@@ -2410,6 +2410,11 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 기간 템플릿 [id]를 고친다(이름, 기간, 한 주, 메모). 색과 경고는 그대로.
+  ///
+  /// 고친 것은 미래에만 적용된다(뼈대 설계 '기간 템플릿 관리'). 이미 시작한
+  /// 템플릿의 한 주 틀이나 시작일을 바꾸면 지난 기간(어제까지)은 옛 틀 그대로
+  /// 남기고, 오늘부터를 새 템플릿으로 나눈다. 틀과 시작일이 그대로면 나누지
+  /// 않고 이름·메모·끝날만 고친다(끝날은 어제보다 앞으로 당겨지지 않는다).
   void updatePeriodTemplate(
     String id, {
     required String name,
@@ -2419,23 +2424,89 @@ class AppStateNotifier extends Notifier<AppState> {
     required String note,
   }) {
     assert(days.length == 7);
-    assert(state.templates.any((t) => t.id == id), '없는 템플릿: $id');
+    final old = state.templates.where((t) => t.id == id).firstOrNull;
+    assert(old != null, '없는 템플릿: $id');
+    if (old == null) return;
+    final today = state.todayIndex;
+    final newName = name.trim().isEmpty ? old.name : name.trim();
+    final newDays = [for (final d in days) d.trim()];
+    final started = old.startDay < today;
+    final sameFrame =
+        startDay == old.startDay &&
+        Iterable<int>.generate(7).every((k) => newDays[k] == old.days[k]);
+
+    PeriodTemplate make({
+      required String id,
+      required String name,
+      required int s,
+      required int e,
+      required List<String> days,
+      required String note,
+    }) => PeriodTemplate(
+      id: id,
+      name: name,
+      startDay: s,
+      endDay: e < s ? s : e,
+      note: note,
+      colorHex: old.colorHex,
+      days: days,
+      warning: old.warning,
+    );
+
+    final List<PeriodTemplate> pieces;
+    if (!started) {
+      // 아직 시작 전: 통째로 고친다
+      pieces = [
+        make(
+          id: id,
+          name: newName,
+          s: startDay,
+          e: endDay,
+          days: newDays,
+          note: note.trim(),
+        ),
+      ];
+    } else if (sameFrame) {
+      // 틀이 그대로: 지난 날을 자르지 않는 선에서 끝날만 옮긴다
+      final keepUntil = old.endDay < today - 1 ? old.endDay : today - 1;
+      pieces = [
+        make(
+          id: id,
+          name: newName,
+          s: old.startDay,
+          e: endDay < keepUntil ? keepUntil : endDay,
+          days: old.days,
+          note: note.trim(),
+        ),
+      ];
+    } else {
+      // 틀이나 시작일이 바뀜: 어제까지는 옛 것 그대로, 오늘부터 새 것
+      final pastEnd = old.endDay < today - 1 ? old.endDay : today - 1;
+      final from = startDay > today ? startDay : today;
+      pieces = [
+        make(
+          id: id,
+          name: old.name,
+          s: old.startDay,
+          e: pastEnd,
+          days: old.days,
+          note: old.note,
+        ),
+        if (endDay >= from)
+          make(
+            id: newId('tpl'),
+            name: newName,
+            s: from,
+            e: endDay,
+            days: newDays,
+            note: note.trim(),
+          ),
+      ];
+    }
     state = state.copyWith(
       templates: [
         for (final t in state.templates)
-          if (t.id != id)
-            t
-          else
-            PeriodTemplate(
-              id: t.id,
-              name: name.trim().isEmpty ? t.name : name.trim(),
-              startDay: startDay,
-              endDay: endDay < startDay ? startDay : endDay,
-              note: note.trim(),
-              colorHex: t.colorHex,
-              days: [for (final d in days) d.trim()],
-              warning: t.warning,
-            ),
+          if (t.id != id) t else ...pieces,
       ],
     );
     _persist();

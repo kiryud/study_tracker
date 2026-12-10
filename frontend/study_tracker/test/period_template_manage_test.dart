@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
+import 'package:study_tracker/models/occupancy.dart';
 
 import 'helpers/app_harness.dart';
 
@@ -66,6 +67,73 @@ void main() {
     expect(h.st.templates.length, 3);
     await AppHarness.settle(t);
     expect(find.byKey(ValueKey('tpl_end_${tpl.id}')), findsOneWidget, reason: '오늘 끝나는 템플릿은 아직 적용 중');
+    await h.dispose();
+  });
+
+  // 뼈대 설계: "편집: … 미래에만 적용된다."
+  testWidgets('편집은 미래에만: 시작한 템플릿의 한 주 틀을 바꾸면 어제까지는 옛 틀, 오늘부터 새 템플릿', (t) async {
+    final h = await _open(t, const Size(390, 844));
+    final today = h.st.todayIndex;
+    final tpl = h.st.templates.firstWhere((x) => x.startDay < today && x.endDay > today);
+    final wdPast = ((today - 7) % 7 + 7) % 7;
+    final before = h.st.occupiedOn(today - 7).map((o) => (o.title, o.s, o.e)).toList();
+    final newDays = [for (var k = 0; k < 7; k++) '새 틀 6–7'];
+
+    h.n.updatePeriodTemplate(
+      tpl.id,
+      name: '바뀐 이름',
+      startDay: tpl.startDay,
+      endDay: tpl.endDay,
+      days: newDays,
+      note: tpl.note,
+    );
+    final past = h.st.templates.firstWhere((x) => x.id == tpl.id);
+    expect((past.name, past.startDay, past.endDay), (tpl.name, tpl.startDay, today - 1));
+    expect(past.days, tpl.days);
+    final fresh = h.st.templates.firstWhere((x) => x.name == '바뀐 이름');
+    expect((fresh.startDay, fresh.endDay), (today, tpl.endDay));
+    expect(fresh.days, newDays);
+    expect(fresh.colorHex, tpl.colorHex);
+    // 지난 날의 고정 일정은 그대로, 오늘은 새 틀
+    expect(h.st.occupiedOn(today - 7).map((o) => (o.title, o.s, o.e)).toList(), before);
+    expect(tpl.days[wdPast], past.days[wdPast]);
+    expect(h.st.occupiedOn(today).any((o) => o.title == '새 틀'), isTrue);
+    await AppHarness.settle(t);
+    expect(t.takeException(), isNull);
+    await h.dispose();
+  });
+
+  testWidgets('편집은 미래에만: 틀이 그대로면 나누지 않고, 끝날은 어제보다 앞으로 당겨지지 않는다. 시작 전 템플릿은 통째로', (t) async {
+    final h = await _open(t, const Size(390, 844));
+    final today = h.st.todayIndex;
+    final count = h.st.templates.length;
+    final tpl = h.st.templates.firstWhere((x) => x.startDay < today && x.endDay > today);
+    h.n.updatePeriodTemplate(
+      tpl.id,
+      name: '이름만',
+      startDay: tpl.startDay,
+      endDay: tpl.startDay + 1,
+      days: tpl.days,
+      note: '메모',
+    );
+    final same = h.st.templates.firstWhere((x) => x.id == tpl.id);
+    expect(h.st.templates.length, count);
+    expect((same.name, same.note, same.startDay, same.endDay), ('이름만', '메모', tpl.startDay, today - 1));
+
+    final later = h.st.templates.firstWhere((x) => x.startDay > today);
+    final days = [for (var k = 0; k < 7; k++) k == 0 ? '특강 9–11' : ''];
+    h.n.updatePeriodTemplate(
+      later.id,
+      name: later.name,
+      startDay: later.startDay + 2,
+      endDay: later.endDay,
+      days: days,
+      note: later.note,
+    );
+    final moved = h.st.templates.firstWhere((x) => x.id == later.id);
+    expect(h.st.templates.length, count);
+    expect((moved.startDay, moved.endDay), (later.startDay + 2, later.endDay));
+    expect(moved.days, days);
     await h.dispose();
   });
 }
