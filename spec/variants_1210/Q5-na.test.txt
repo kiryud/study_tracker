@@ -1,0 +1,2 @@
+03:16 +2690 ~1 -2: Some tests failed.
+실패 2개: test/hierarchy_timer_test.dart '화면 측정 중에도 트래커에 계층별 시간 표시 없음, 시계·버튼 위치 그대로', test/tracker_tabs_test.dart '스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로'

@@ -1,0 +1,269 @@
+diff --git a/frontend/study_tracker/lib/ui/pages/tracker/tracker_page.dart b/frontend/study_tracker/lib/ui/pages/tracker/tracker_page.dart
+index af65bf8..286dea9 100644
+--- a/frontend/study_tracker/lib/ui/pages/tracker/tracker_page.dart
++++ b/frontend/study_tracker/lib/ui/pages/tracker/tracker_page.dart
+@@ -17,6 +17,7 @@ import '../../../feature/timer/provider/timer_provider.dart';
+ import '../../../models/app_stats.dart';
+ import '../../../models/app_state.dart';
+ import '../../../models/domain_models.dart';
++import '../../../models/node_tree.dart';
+ import '../../../models/tracker_levels.dart';
+ import '../../widget/common/preview_frame.dart';
+ import '../../widget/common/custom_input_scaffold.dart';
+@@ -713,10 +714,15 @@ class _NormalTimerView extends ConsumerWidget {
+     //   캡슐·시계를 좌우로 밀어 옮긴다. 캡슐 왼쪽에 휴식 불.
+     // - 스톱워치: 실행 버튼 바로 아래 구간 기록 버튼, 그 아래 끊은 구간.
+     //   새 구간이 맨 아래에 붙고 목록은 남는 높이 안에서만 스크롤한다.
++    // 측정 중에는 계층별 시간(루트부터 재는 노드까지, 계층마다 멈춤 버튼)
++    final levels = run == null || target?.nodeId == null
++        ? null
++        : _RunLevels(st: st, nodeId: target!.nodeId!, notifier: notifier);
+     final Widget below;
+     if (isStopwatch) {
+       below = _StopwatchLaps(
+         run: run,
++        levels: levels,
+         bottomPadding: bottomPad,
+         onLap: (run == null || run.paused) ? null : notifier.recordStopwatchLap,
+         onRename: notifier.renameStopwatchLap,
+@@ -726,25 +732,33 @@ class _NormalTimerView extends ConsumerWidget {
+         padding: EdgeInsets.only(bottom: bottomPad),
+         // 보기 캡슐이 정가운데, 휴식 불은 그 바로 왼쪽. 오른쪽에 같은 폭의 빈
+         // 자리를 둬서 캡슐이 가운데에서 밀리지 않는다.
+-        child: Center(
+-          child: Row(
+-            mainAxisSize: MainAxisSize.min,
+-            children: [
+-              _BreakToggle(st: st, notifier: notifier),
+-              const SizedBox(width: _BreakToggle.gap),
+-              _CapsuleSwipe(
+-                view: st.pomoView,
+-                onViewChanged: notifier.setPomoView,
+-                child: NavCapsuleBar(
+-                  iconOnly: true,
+-                  items: [
+-                    for (final v in PomoView.values) _viewItem(v, st, notifier),
+-                  ],
+-                ),
++        child: Column(
++          mainAxisSize: MainAxisSize.min,
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            Center(
++              child: Row(
++                mainAxisSize: MainAxisSize.min,
++                children: [
++                  _BreakToggle(st: st, notifier: notifier),
++                  const SizedBox(width: _BreakToggle.gap),
++                  _CapsuleSwipe(
++                    view: st.pomoView,
++                    onViewChanged: notifier.setPomoView,
++                    child: NavCapsuleBar(
++                      iconOnly: true,
++                      items: [
++                        for (final v in PomoView.values)
++                          _viewItem(v, st, notifier),
++                      ],
++                    ),
++                  ),
++                  const SizedBox(width: _BreakToggle.gap + _BreakToggle.size),
++                ],
+               ),
+-              const SizedBox(width: _BreakToggle.gap + _BreakToggle.size),
+-            ],
+-          ),
++            ),
++            ?levels,
++          ],
+         ),
+       );
+     }
+@@ -761,6 +775,150 @@ class _NormalTimerView extends ConsumerWidget {
+   }
+ }
+ 
++/// 측정 중 타이머 아래 '계층별 시간': 루트부터 지금 재는 노드까지 들여쓰기로,
++/// 계층마다 이번 세션 합산 시간과 멈춤 버튼(뼈대 설계 '계층 측정'). 루트의
++/// 멈춤은 바로 모두 멈추기, 그 아래는 이 계층만 / 모두 / 취소를 고른다.
++class _RunLevels extends StatelessWidget {
++  const _RunLevels({
++    required this.st,
++    required this.nodeId,
++    required this.notifier,
++  });
++
++  final AppState st;
++  final String nodeId;
++  final AppStateNotifier notifier;
++
++  /// 한 계층 들여쓰기(목업 18px)
++  static const indent = 18.0;
++  static const rowHeight = 40.0;
++
++  Future<void> _stop(BuildContext context, TreeNode node) async {
++    if (node.isRoot) {
++      notifier.stopActiveTimer();
++      return;
++    }
++    final all = await showDialog<bool>(
++      context: context,
++      builder: (ctx) => AlertDialog(
++        key: const ValueKey('level_stop_dialog'),
++        title: Text(
++          '${node.name} 멈추기',
++          maxLines: 1,
++          overflow: TextOverflow.ellipsis,
++        ),
++        actions: [
++          Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              FilledButton(
++                key: const ValueKey('level_stop_only'),
++                onPressed: () => Navigator.of(ctx).pop(false),
++                child: const Text(
++                  '이 계층만 멈추기',
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                ),
++              ),
++              const SizedBox(height: 6),
++              OutlinedButton(
++                key: const ValueKey('level_stop_all'),
++                onPressed: () => Navigator.of(ctx).pop(true),
++                child: const Text(
++                  '모두 멈추기',
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                ),
++              ),
++              const SizedBox(height: 2),
++              TextButton(
++                onPressed: () => Navigator.of(ctx).pop(),
++                child: const Text('취소', maxLines: 1),
++              ),
++            ],
++          ),
++        ],
++      ),
++    );
++    if (all == null) return;
++    all ? notifier.stopActiveTimer() : notifier.stopLevel(node.id);
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final c = context.colors;
++    final path = st.tree.ancestors(nodeId);
++    if (path.isEmpty) return const SizedBox.shrink();
++    return Padding(
++      key: const ValueKey('run_levels'),
++      padding: const EdgeInsets.fromLTRB(16, 10, 8, 0),
++      child: Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          Text(
++            '계층별 시간',
++            maxLines: 1,
++            overflow: TextOverflow.ellipsis,
++            style: TextStyle(
++              fontSize: 12,
++              fontWeight: FontWeight.w600,
++              color: c.mute,
++            ),
++          ),
++          for (final (depth, n) in path.indexed)
++            SizedBox(
++              key: ValueKey('run_level_${n.id}'),
++              height: rowHeight,
++              child: Row(
++                children: [
++                  SizedBox(width: depth * indent),
++                  Container(
++                    width: 8,
++                    height: 8,
++                    decoration: BoxDecoration(
++                      color: nodeDotColor(st, n.id) ?? c.line,
++                      shape: BoxShape.circle,
++                    ),
++                  ),
++                  const SizedBox(width: 8),
++                  Expanded(
++                    child: Text(
++                      n.name,
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      style: TextStyle(fontSize: 13, color: c.ink),
++                    ),
++                  ),
++                  const SizedBox(width: 8),
++                  Text(
++                    StudyDateUtils.formatClockSeconds(
++                      secondsUnder(st.tree, st.liveSegments, n.id),
++                    ),
++                    maxLines: 1,
++                    style: TextStyle(
++                      fontSize: 13,
++                      color: c.ink,
++                      fontFeatures: const [FontFeature.tabularFigures()],
++                    ),
++                  ),
++                  IconButton(
++                    key: ValueKey('level_stop_${n.id}'),
++                    tooltip: '${n.name} 멈추기',
++                    visualDensity: VisualDensity.compact,
++                    onPressed: () => _stop(context, n),
++                    icon: Icon(LucideIcons.square, size: 16, color: c.mute),
++                  ),
++                ],
++              ),
++            ),
++        ],
++      ),
++    );
++  }
++}
++
+ /// 포모도로 휴식 켬·끔(보기 캡슐 바로 왼쪽). 글자 없이 찻잔 불 하나(지름 34)로, 켜면
+ /// 프라임 색으로 채워지고 끄면 테두리만 남는다. 켜면 집중 뒤 휴식, 끄면 쉬지
+ /// 않고 바퀴마다 별. 측정 중에는 바꾸지 않는다.
+@@ -820,12 +978,16 @@ class _BreakToggle extends StatelessWidget {
+ class _StopwatchLaps extends StatefulWidget {
+   const _StopwatchLaps({
+     required this.run,
++    required this.levels,
+     required this.bottomPadding,
+     required this.onLap,
+     required this.onRename,
+   });
+ 
+   final ActiveTimerRun? run;
++
++  /// 계층별 시간(측정 중에만). 구간 목록 맨 위에 함께 스크롤된다.
++  final Widget? levels;
+   final double bottomPadding;
+ 
+   /// null이면 누를 수 없음(측정 전·일시정지)
+@@ -867,6 +1029,7 @@ class _StopwatchLapsState extends State<_StopwatchLaps> {
+   Widget build(BuildContext context) {
+     final run = widget.run;
+     final laps = run?.laps ?? const <LapRecord>[];
++    final head = widget.levels == null ? 0 : 1;
+     return Column(
+       crossAxisAlignment: CrossAxisAlignment.stretch,
+       children: [
+@@ -895,8 +1058,10 @@ class _StopwatchLapsState extends State<_StopwatchLaps> {
+             key: const ValueKey('sw_lap_list'),
+             controller: _scroll,
+             padding: EdgeInsets.only(bottom: widget.bottomPadding),
+-            itemCount: laps.length,
+-            itemBuilder: (context, idx) {
++            itemCount: laps.length + head,
++            itemBuilder: (context, i) {
++              if (i < head) return widget.levels!;
++              final idx = i - head;
+               final lap = laps[idx];
+               return _StopwatchLapRow(
+                 key: ValueKey('sw_lap_${run!.startMs}_$idx'),
