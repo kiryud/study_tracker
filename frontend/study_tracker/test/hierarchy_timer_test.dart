@@ -273,6 +273,32 @@ void main() {
       await _teardown(t);
     });
 
+    testWidgets('설정에서 확인 창을 끄면 고르는 즉시 옮김(뼈대 설계: 끄면 묻지 않고 바로 적용)', (t) async {
+      final (n, st) = await _launch(t);
+      expect(st().confirmTargetMove, isTrue, reason: '처음에는 매번 띄운다');
+      n.updateTimerSettings(confirmTargetMove: false);
+      // 저장했다 불러와도 그대로
+      expect(
+        AppState.initial()
+            .mergePersisted(st().toPersistJson())
+            .confirmTargetMove,
+        isFalse,
+      );
+      n.startOrTogglePauseTimer();
+      n.advance(4);
+      await _settle(t);
+      await t.tap(find.text(st().formatTargetPath(st().trackerTarget)).first);
+      await _settle(t);
+      await t.tap(find.byKey(const ValueKey('picker_trail_n_math')));
+      await _settle(t);
+      await t.tap(find.text('여기로 넘어가기'));
+      await _settle(t);
+      expect(find.text('앞으로'), findsNothing);
+      expect(st().trackerTarget!.nodeId, 'n_math');
+      expect(st().activeRun!.segments.single.nodeId, 'math');
+      await _teardown(t);
+    });
+
     testWidgets('고르기 창 계획 연결 단계: 계획 막대만, 하드코딩된 오늘 할 일은 없음', (t) async {
       await _launch(t);
       TrackerTarget? picked;

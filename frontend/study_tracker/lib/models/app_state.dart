@@ -98,6 +98,7 @@ class AppState {
     required this.customPomoPairs,
     required this.pomoAuraEnabled,
     required this.keepScreenAwake,
+    required this.confirmTargetMove,
     required this.defaultFocusMin,
     required this.defaultBreakMin,
     required this.trackerTarget,
@@ -610,6 +611,10 @@ class AppState {
       PomodoroColorPair.builtIns.first;
   final bool pomoAuraEnabled;
   final bool keepScreenAwake;
+
+  /// 측정 중 대상을 옮길 때 "지금 → 앞으로" 확인 창을 띄울지. 끄면 묻지
+  /// 않고 바로 옮긴다(뼈대 설계 '측정 중에 대상 옮기기').
+  final bool confirmTargetMove;
   final int defaultFocusMin;
   final int defaultBreakMin;
   final TrackerTarget? trackerTarget;
@@ -733,6 +738,7 @@ class AppState {
       customPomoPairs: const [],
       pomoAuraEnabled: true,
       keepScreenAwake: true,
+      confirmTargetMove: true,
       defaultFocusMin: 25,
       defaultBreakMin: 5,
       trackerTarget: null,
@@ -910,6 +916,7 @@ class AppState {
     List<PomodoroColorPair>? customPomoPairs,
     bool? pomoAuraEnabled,
     bool? keepScreenAwake,
+    bool? confirmTargetMove,
     int? defaultFocusMin,
     int? defaultBreakMin,
     TrackerTarget? trackerTarget,
@@ -1036,6 +1043,7 @@ class AppState {
       customPomoPairs: customPomoPairs ?? this.customPomoPairs,
       pomoAuraEnabled: pomoAuraEnabled ?? this.pomoAuraEnabled,
       keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
+      confirmTargetMove: confirmTargetMove ?? this.confirmTargetMove,
       defaultFocusMin: defaultFocusMin ?? this.defaultFocusMin,
       defaultBreakMin: defaultBreakMin ?? this.defaultBreakMin,
       trackerTarget: clearTrackerTarget
@@ -1136,6 +1144,7 @@ class AppState {
     'pomoColorPairs': customPomoPairs.map((p) => p.toJson()).toList(),
     'pomoAuraEnabled': pomoAuraEnabled,
     'keepScreenAwake': keepScreenAwake,
+    'confirmTargetMove': confirmTargetMove,
     'defaultFocusMin': defaultFocusMin,
     'defaultBreakMin': defaultBreakMin,
     'trackerTarget': trackerTarget?.toJson(),
@@ -1362,6 +1371,8 @@ class AppState {
           customPomoPairs,
       pomoAuraEnabled: (j['pomoAuraEnabled'] as bool?) ?? pomoAuraEnabled,
       keepScreenAwake: (j['keepScreenAwake'] as bool?) ?? keepScreenAwake,
+      confirmTargetMove:
+          (j['confirmTargetMove'] as bool?) ?? confirmTargetMove,
       defaultFocusMin: (j['defaultFocusMin'] as int?) ?? defaultFocusMin,
       defaultBreakMin: (j['defaultBreakMin'] as int?) ?? defaultBreakMin,
       // 재는 대상: 저장본에 없으면 비운다(지금 상태의 대상이 남지 않게)

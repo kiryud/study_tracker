@@ -1316,6 +1316,7 @@ class AppStateNotifier extends Notifier<AppState> {
     String? pomoColorId,
     bool? auraEnabled,
     bool? keepScreenAwake,
+    bool? confirmTargetMove,
     NumberSkin? skin,
     TrackerStartMode? startMode,
   }) {
@@ -1333,6 +1334,7 @@ class AppStateNotifier extends Notifier<AppState> {
       pomoColorId: pomoColorId,
       pomoAuraEnabled: auraEnabled,
       keepScreenAwake: keepScreenAwake,
+      confirmTargetMove: confirmTargetMove,
       numberSkin: skin,
     );
     _persist();

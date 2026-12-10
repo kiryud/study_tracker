@@ -586,6 +586,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               keepScreenAwake: v,
                             ),
                           ),
+                          SwitchListTile(
+                            key: const ValueKey('confirm_target_move'),
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              '대상 옮길 때 확인 창',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            value: st.confirmTargetMove,
+                            onChanged: (v) => notifier.updateTimerSettings(
+                              confirmTargetMove: v,
+                            ),
+                          ),
                           // 라벨 + 세그먼트는 한 줄(좁으면 라벨이 말줄임).
                           LayoutBuilder(
                             builder: (context, cons) => Row(

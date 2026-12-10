@@ -532,6 +532,11 @@ class _NormalTimerView extends ConsumerWidget {
       context.showAppSnackBar('지금 재고 있는 대상이에요.');
       return;
     }
+    // 설정에서 확인 창을 껐으면 묻지 않고 바로 옮긴다
+    if (!st.confirmTargetMove) {
+      notifier.moveActiveTarget(picked);
+      return;
+    }
     final c = context.colors;
     Widget line(String label, String path) => Row(
       children: [
