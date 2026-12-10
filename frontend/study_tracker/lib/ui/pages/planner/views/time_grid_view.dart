@@ -555,7 +555,10 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
                             occ.colorHex,
                           ).withValues(alpha: 0.10),
                           child: Text(
-                            occ.title,
+                            // 뼈대 설계: "수업 · 2학기"처럼 칸 이름 · 템플릿 이름
+                            occ.title.isEmpty
+                                ? occ.template
+                                : '${occ.title} · ${occ.template}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 9.5, color: c.mute),

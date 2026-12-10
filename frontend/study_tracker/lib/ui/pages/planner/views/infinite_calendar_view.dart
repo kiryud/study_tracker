@@ -1215,6 +1215,22 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
                 ),
               ),
             ),
+          // 기간 템플릿: 템플릿마다 가는 세로 선(목록 순서대로 왼쪽부터, 줄이
+          // 바뀌어도 같은 자리라 기간 내내 한 선으로 이어진다)
+          for (final (i, t) in st.templates.indexed)
+            if (t.startDay <= rowEnd &&
+                t.endDay >= rowStart &&
+                _tplLineLeft(i) + _tplLineWidth <= cellSize)
+              Positioned(
+                key: ValueKey('inf_tpl_${t.id}_$rowStart'),
+                left: _tplLineLeft(i),
+                top: 0,
+                bottom: 0,
+                width: _tplLineWidth,
+                child: IgnorePointer(
+                  child: ColoredBox(color: AppColors.parseHex(t.colorHex)),
+                ),
+              ),
           if (rowCheck.isNotEmpty)
             Positioned.fill(
               child: IgnorePointer(
@@ -1472,6 +1488,10 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       ),
     );
   }
+
+  /// 특이사항 열 안 기간 템플릿 세로 선: 폭과 [i]번째 선의 왼쪽 자리
+  static const _tplLineWidth = 2.0;
+  static double _tplLineLeft(int i) => 2.0 + i * (_tplLineWidth + 2);
 
   /// 연·월 묶음 칸 한 줄분: 글자 없이 오른쪽 선, 아래 선은 묶음이 끝나는
   /// 줄에만(묶음 안 줄 사이에는 격자선을 긋지 않는다, issues_1208b AI).

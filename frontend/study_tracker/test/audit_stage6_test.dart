@@ -56,7 +56,8 @@ void main() {
       await AppHarness.settle(t);
       expect(find.text('잠'), findsNothing);
       expect(find.text('통학'), findsNothing);
-      expect(find.text('수업'), findsWidgets);
+      // 뼈대 설계: "수업 · 2학기"처럼 칸 이름 · 템플릿 이름
+      expect(find.text('수업 · 계절학기'), findsWidgets);
       await h.dispose();
     });
 

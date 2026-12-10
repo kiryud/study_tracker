@@ -4,7 +4,10 @@ import '../../../../core/enum/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/study_date_utils.dart';
 import '../../../../feature/local/provider/app_state_provider.dart';
+import '../../../../app/theme/app_theme.dart';
+import '../../../../models/app_state.dart';
 import '../../../../models/app_stats.dart';
+import '../../../../models/occupancy.dart';
 import '../../../widget/common/calendar_marks_ui.dart';
 import '../../../widget/common/day_color.dart';
 
@@ -31,14 +34,52 @@ class YearCalendarView extends ConsumerWidget {
     final st = ref.watch(appStateProvider);
     final year = StudyDateUtils.dateFromDayIndex(cursorDay).year;
     final cols = context.bodyWindowSize.atLeastMedium ? 4 : 2;
+    // 그해에 걸친 기간 템플릿이 있으면 달 이름 아래에 이름표 줄을 둔다(열두
+    // 달 모두 같은 높이). 줄만큼 달 칸을 키워 날짜 격자 크기는 그대로다.
+    final yearFirst = StudyDateUtils.dayIndexFromDate(DateTime.utc(year, 1, 1));
+    final yearLast = StudyDateUtils.dayIndexFromDate(
+      DateTime.utc(year, 12, 31),
+    );
+    final hasTags = st.templatesIn(yearFirst, yearLast).isNotEmpty;
+    final tagH = hasTags
+        ? MediaQuery.textScalerOf(context).scale(_tagFont) * 1.3 + 4
+        : 0.0;
+    const hPad = 14.0, gap = 14.0, baseRatio = 1.02;
 
+    return LayoutBuilder(
+      builder: (context, cons) {
+        final tileW = (cons.maxWidth - 2 * hPad - gap * (cols - 1)) / cols;
+        return _grid(
+          context,
+          c,
+          st,
+          year,
+          cols,
+          tagH,
+          tileW <= 0 ? baseRatio : tileW / (tileW / baseRatio + tagH),
+        );
+      },
+    );
+  }
+
+  static const _tagFont = 9.5;
+
+  Widget _grid(
+    BuildContext context,
+    AppColors c,
+    AppState st,
+    int year,
+    int cols,
+    double tagH,
+    double ratio,
+  ) {
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 56),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: cols,
         crossAxisSpacing: 14,
         mainAxisSpacing: 14,
-        childAspectRatio: 1.02,
+        childAspectRatio: ratio,
       ),
       itemCount: 12,
       itemBuilder: (ctx, mIdx) {
@@ -66,6 +107,41 @@ class YearCalendarView extends ConsumerWidget {
                 ),
               ),
             ),
+            if (tagH > 0)
+              SizedBox(
+                key: ValueKey('year_tpl_$month'),
+                height: tagH,
+                child: Row(
+                  children: [
+                    for (final t in st.templatesIn(
+                      firstDayIdx,
+                      firstDayIdx + daysInMonth - 1,
+                    ))
+                      Flexible(
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: AppColors.parseHex(t.colorHex),
+                            ),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            t.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: _tagFont,
+                              height: 1.3,
+                              color: c.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 4),
             Row(
               children: [
