@@ -271,6 +271,11 @@ class AppState {
   /// D-day(사용자 입력, issues_1208 L-4)
   final List<DDay> ddays;
 
+  /// [day]가 사유 기간 안인가. 사유는 하루면 그날만, 여러 날이면 그 구간
+  /// 전체를 플래너에서 덮는다(뼈대 설계 '사유').
+  bool hasReasonOn(int day) =>
+      reasons.any((r) => r.startDay <= day && day <= r.endDay);
+
   /// 하루 [day]에 드는 날짜 항목(넣은 순서)
   List<DateItem> dateItemsOn(int day) => [
     for (final e in dateItems)

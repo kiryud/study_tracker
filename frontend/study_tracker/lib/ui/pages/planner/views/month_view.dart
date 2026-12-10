@@ -210,7 +210,10 @@ class MonthGridView extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(pad),
             decoration: BoxDecoration(
-              color: isToday
+              // 사유 기간의 날은 사유 색으로 덮는다(오늘은 날짜 원으로 구분)
+              color: st.hasReasonOn(d)
+                  ? c.reasonCover
+                  : isToday
                   ? c.pri.withValues(alpha: 0.07)
                   : (inMonth ? c.bg : c.surf),
               border: Border(

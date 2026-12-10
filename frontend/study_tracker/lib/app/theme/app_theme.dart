@@ -51,6 +51,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color amberC;
   final Color need;
   final Color reason;
+
+  /// 사유 기간을 덮는 칸 바탕(∞ 특이사항 열과 같은 농도)
+  Color get reasonCover => reason.withValues(alpha: 0.24);
   final Color reasonC;
   final Color ok;
   final Color rec;

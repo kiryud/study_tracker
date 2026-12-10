@@ -1174,7 +1174,7 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
       width: cellSize,
       height: cellSize,
       decoration: BoxDecoration(
-        color: activeReason != null ? c.reason.withValues(alpha: 0.24) : c.bg,
+        color: activeReason != null ? c.reasonCover : c.bg,
         border: Border(
           right: BorderSide(color: c.line),
           bottom: BorderSide(color: c.line),
@@ -1850,7 +1850,11 @@ class _InfiniteCalendarViewState extends ConsumerState<InfiniteCalendarView> {
             decoration: BoxDecoration(
               color:
                   SelectionStyle.background(c, isSelected) ??
-                  (inFill ? planFill.color.withValues(alpha: 0.28) : c.bg),
+                  (inFill
+                      ? planFill.color.withValues(alpha: 0.28)
+                      : st.hasReasonOn(dayIdx)
+                      ? c.reasonCover
+                      : c.bg),
               border: Border(
                 right: BorderSide(color: c.line),
                 bottom: BorderSide(color: c.line),

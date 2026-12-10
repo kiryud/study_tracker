@@ -523,7 +523,10 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
           },
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: day == st.todayIndex
+              // 사유 기간의 날은 열 전체를 사유 색으로 덮는다
+              color: st.hasReasonOn(day)
+                  ? c.reasonCover
+                  : day == st.todayIndex
                   ? c.pri.withValues(alpha: 0.04)
                   : null,
               border: Border(left: BorderSide(color: c.line)),
