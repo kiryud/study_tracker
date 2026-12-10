@@ -987,6 +987,21 @@ class AppStateNotifier extends Notifier<AppState> {
     return null;
   }
 
+  /// 숨기기([hide])·숨김 풀기. 숨긴 노드와 그 하위는 고르기 목록에서 빠지고,
+  /// 보기에서는 지금 뒤의 날부터 빠진다. 계획·기록은 그대로 남는다.
+  void setNodeHidden(String nodeId, bool hide) {
+    final n = state.tree.nodeOf(nodeId);
+    if (n == null || n.hidden == hide) return;
+    final at = hide ? _actionNow() : null;
+    state = state.copyWith(
+      nodes: [
+        for (final x in state.tree.nodes)
+          x.id == nodeId ? x.withHidden(at) : x,
+      ],
+    );
+    _persist();
+  }
+
   /// 만료 되돌리기. 되돌린 뒤에도 기간이 지난 하위는 다시 자동 만료된다.
   RestoreBlock? restoreExpiredNode(String nodeId) {
     final (nodes, block) = restoreNode(state.tree, nodeId);

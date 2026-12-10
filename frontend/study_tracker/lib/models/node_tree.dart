@@ -51,7 +51,7 @@ class TreeNode {
     this.startDay,
     this.endDay,
     this.order = 0,
-    this.hidden = false,
+    this.hiddenAtMs,
     this.colorHex,
     this.timer,
     this.shortName,
@@ -92,7 +92,13 @@ class TreeNode {
 
   /// 같은 부모 안의 순서. 루트끼리의 순서는 영역 우선순위.
   final int order;
-  final bool hidden;
+
+  /// 숨긴 실제 시각. null이면 숨기지 않았다. 숨긴 노드와 그 하위는 고르기
+  /// 목록에서 빠지고, 보기에서는 숨긴 뒤의 날부터 빠진다(그 전 날을 볼 때는
+  /// 보인다). 만료와 달리 끝났다는 뜻이 아니다.
+  final int? hiddenAtMs;
+
+  bool get hidden => hiddenAtMs != null;
 
   /// 색(#RRGGBB). 영역 루트에 둔다. 없으면 기본 색.
   final String? colorHex;
@@ -121,7 +127,6 @@ class TreeNode {
     String? parentId,
     String? name,
     int? order,
-    bool? hidden,
     NodeTimer? timer,
     bool clearTimer = false,
     String? shortName,
@@ -138,7 +143,7 @@ class TreeNode {
     startDay: startDay,
     endDay: endDay,
     order: order ?? this.order,
-    hidden: hidden ?? this.hidden,
+    hiddenAtMs: hiddenAtMs,
     colorHex: colorHex,
     timer: clearTimer ? null : (timer ?? this.timer),
     shortName: clearShortName ? null : (shortName ?? this.shortName),
@@ -157,7 +162,7 @@ class TreeNode {
     startDay: p?.s,
     endDay: p?.e,
     order: order,
-    hidden: hidden,
+    hiddenAtMs: hiddenAtMs,
     colorHex: colorHex,
     timer: timer,
     shortName: shortName,
@@ -176,7 +181,26 @@ class TreeNode {
     startDay: startDay,
     endDay: endDay,
     order: order,
-    hidden: hidden,
+    hiddenAtMs: hiddenAtMs,
+    colorHex: colorHex,
+    timer: timer,
+    shortName: shortName,
+    inHeader: inHeader,
+  );
+
+  /// 숨기기·숨김 풀기. [at]이 null이면 푼다.
+  TreeNode withHidden(int? at) => TreeNode(
+    id: id,
+    parentId: parentId,
+    name: name,
+    createdAtMs: createdAtMs,
+    createdAtEstimated: createdAtEstimated,
+    expiredAtMs: expiredAtMs,
+    expiredAuto: expiredAuto,
+    startDay: startDay,
+    endDay: endDay,
+    order: order,
+    hiddenAtMs: at,
     colorHex: colorHex,
     timer: timer,
     shortName: shortName,
@@ -194,7 +218,7 @@ class TreeNode {
     if (startDay != null) 'startDay': startDay,
     if (endDay != null) 'endDay': endDay,
     'order': order,
-    if (hidden) 'hidden': true,
+    if (hiddenAtMs != null) 'hiddenAtMs': hiddenAtMs,
     if (colorHex != null) 'colorHex': colorHex,
     if (timer != null) 'timer': timer!.toJson(),
     if (shortName != null) 'shortName': shortName,
@@ -212,7 +236,7 @@ class TreeNode {
     startDay: j['startDay'] as int?,
     endDay: j['endDay'] as int?,
     order: (j['order'] as int?) ?? 0,
-    hidden: (j['hidden'] as bool?) ?? false,
+    hiddenAtMs: j['hiddenAtMs'] as int?,
     colorHex: j['colorHex'] as String?,
     timer: j['timer'] is Map
         ? NodeTimer.fromJson(Map<String, dynamic>.from(j['timer'] as Map))
@@ -234,7 +258,7 @@ class TreeNode {
       other.startDay == startDay &&
       other.endDay == endDay &&
       other.order == order &&
-      other.hidden == hidden &&
+      other.hiddenAtMs == hiddenAtMs &&
       other.colorHex == colorHex &&
       other.timer == timer &&
       other.shortName == shortName &&
@@ -252,7 +276,7 @@ class TreeNode {
     startDay,
     endDay,
     order,
-    hidden,
+    hiddenAtMs,
     colorHex,
     timer,
     shortName,
@@ -368,6 +392,17 @@ class NodeTree {
       for (final n in nodes)
         orderOf.containsKey(n.id) ? n.copyWith(order: orderOf[n.id]) : n,
     ];
+  }
+
+  /// [id] 노드가 숨겨진 시각: 자기와 상위의 숨긴 시각 중 가장 이른 것.
+  /// 어느 것도 숨기지 않았으면 null.
+  int? hiddenAtOf(String? id) {
+    int? at;
+    for (final n in ancestors(id)) {
+      final h = n.hiddenAtMs;
+      if (h != null && (at == null || h < at)) at = h;
+    }
+    return at;
   }
 
   /// 루트부터 [id]까지 (자기 포함)

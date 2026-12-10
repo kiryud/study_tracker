@@ -52,6 +52,23 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 36) j = _v35ToV36(j);
   if (version < 37) j = _v36ToV37(j);
   if (version < 38) j = _v37ToV38(j);
+  if (version < 39) j = _v38ToV39(j);
+  return j;
+}
+
+/// 38 → 39: 노드의 숨김 표시(hidden: true)를 숨긴 시각(hiddenAtMs)으로 바꾼다.
+/// 예전 자료에는 숨긴 때가 없으므로 만든 시각을 쓴다(처음부터 숨긴 것으로).
+Map<String, dynamic> _v38ToV39(Map<String, dynamic> j) {
+  j['nodes'] = [
+    for (final n in (j['nodes'] as List?) ?? const [])
+      () {
+        final m = Map<String, dynamic>.from(n as Map);
+        final was = m.remove('hidden') == true;
+        if (was && m['hiddenAtMs'] == null) m['hiddenAtMs'] = m['createdAtMs'];
+        return m;
+      }(),
+  ];
+  j['schemaVersion'] = 39;
   return j;
 }
 
@@ -1074,7 +1091,7 @@ Map<String, dynamic> _v1ToV2(Map<String, dynamic> j) {
         if (lane['isHidden'] == true) {
           tree = NodeTree([
             for (final n in tree.nodes)
-              n.id == id ? n.copyWith(hidden: true) : n,
+              n.id == id ? n.withHidden(_legacyCreatedAtMs) : n,
           ]);
         }
       }

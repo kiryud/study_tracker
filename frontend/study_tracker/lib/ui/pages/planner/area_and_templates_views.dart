@@ -738,7 +738,7 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
     List<TreeNode> kids,
   ) {
     final notifier = ref.read(appStateProvider.notifier);
-    return ReorderableListView(
+    final list = ReorderableListView(
       key: ValueKey('tree_level_${parentId ?? 'root'}'),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -754,14 +754,66 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _treeRow(c, st, k, i, depth),
-              if (st.tree.kidsOf(k.id) case final sub
-                  when sub.isNotEmpty && _isOpen(k.id, depth))
-                _treeLevel(c, st, k.id, depth + 1, sub),
+              // 하위가 모두 숨겨져 있어도 펼치면 숨긴 줄이 보여야 풀 수 있다
+              if (st.tree.allKidsOf(k.id).isNotEmpty && _isOpen(k.id, depth))
+                _treeLevel(c, st, k.id, depth + 1, st.tree.kidsOf(k.id)),
               if (_addingUnder == k.id)
                 _addNameRow(c, parentId: k.id, depth: depth + 1),
             ],
           ),
       ],
+    );
+
+    // 숨긴 하위는 순서 묶음 밖 맨 아래에 흐리게 둔다(끌기 없음, 풀기·삭제만).
+    final hidden = [
+      for (final k in st.tree.allKidsOf(parentId))
+        if (k.hidden) k,
+    ];
+    if (hidden.isEmpty) return list;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        list,
+        for (final k in hidden) _hiddenRow(c, st, k, depth),
+      ],
+    );
+  }
+
+  /// 숨긴 노드 줄: 이름과 '숨김', ⋯에는 숨김 풀기와 삭제만
+  Widget _hiddenRow(AppColors c, AppState st, TreeNode node, int depth) {
+    final notifier = ref.read(appStateProvider.notifier);
+    return Container(
+      key: ValueKey('tree_hidden_${node.id}'),
+      margin: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        color: node.isRoot ? c.surf : c.bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: TreeRow(
+        depth: depth,
+        strong: node.isRoot,
+        dimmed: true,
+        color: nodeDotColor(st, node.id) ?? AppColors.areaFallback,
+        title: node.name,
+        onTapTitle: () => setState(() => _treeDetailId = node.id),
+        meta: '숨김',
+        trailing: [
+          PopupMenuButton<String>(
+            key: ValueKey('tree_more_${node.id}'),
+            icon: Icon(LucideIcons.ellipsis, size: 16, color: c.mute),
+            padding: EdgeInsets.zero,
+            onSelected: (v) => switch (v) {
+              'unhide' => notifier.setNodeHidden(node.id, false),
+              _ => confirmDeleteNode(context, ref, node),
+            },
+            itemBuilder: (_) => [
+              _menuItem('unhide', '숨김 풀기'),
+              _menuItem('delete', '삭제'),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -805,7 +857,9 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
           index: index,
           child: TreeRow.grip(context),
         ),
-        expanded: kids.isEmpty ? null : _isOpen(node.id, depth),
+        expanded: st.tree.allKidsOf(node.id).isEmpty
+            ? null
+            : _isOpen(node.id, depth),
         onToggle: () => setState(() {
           if (!_flipped.remove(node.id)) _flipped.add(node.id);
         }),
@@ -865,12 +919,14 @@ class _AreaManagementViewState extends ConsumerState<AreaManagementView> {
             padding: EdgeInsets.zero,
             onSelected: (v) => switch (v) {
               'move' => _moveNode(st, node),
+              'hide' => notifier.setNodeHidden(node.id, true),
               'expire' => expireNodeWithMessage(context, ref, node),
               'restore' => restoreNodeWithMessage(context, ref, node),
               _ => confirmDeleteNode(context, ref, node),
             },
             itemBuilder: (_) => [
               if (!isArea && !node.isExpired) _menuItem('move', '옮기기'),
+              _menuItem('hide', '숨기기'),
               node.isExpired
                   ? _menuItem('restore', '만료 되돌리기')
                   : _menuItem('expire', '만료'),

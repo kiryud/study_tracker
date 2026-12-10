@@ -125,14 +125,16 @@ class InfiniteHeader {
   static String lineKey(String nodeId) => 'L:$nodeId';
 
   /// 머리줄에 보이는 하위: 숨긴 하위는 건너뛰고 그 아래에서 찾는다(트리 순서).
-  /// [gone]인 노드(보이는 범위 전에 만료)는 하위까지 뺀다.
+  /// [gone]인 노드(보이는 범위 전에 만료했거나 숨김)는 하위까지 뺀다. 숨긴
+  /// 노드도 숨기기 전 날을 볼 때는 보이므로 [gone]이 시점으로 가린다. [gone]이
+  /// 없으면 숨긴 노드는 뺀다.
   static List<TreeNode> visibleKids(
     NodeTree t,
     String id, {
     bool Function(TreeNode n)? gone,
   }) => [
-    for (final k in t.kidsOf(id))
-      if (gone?.call(k) ?? false)
+    for (final k in t.allKidsOf(id))
+      if (gone?.call(k) ?? k.hidden)
         ...const <TreeNode>[]
       else if (k.inHeader)
         k

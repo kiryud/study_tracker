@@ -184,7 +184,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 38;
+  static const schemaVersion = 39;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -525,9 +525,14 @@ class AppState {
   }
 
   /// [nodeId] 노드의 계획·기록이 캘린더와 ∞ 보기에 보이는 마지막 날. 만료
-  /// 시각 뒤에 시작하는 날부터는 보이지 않는다. 만료되지 않았으면 null.
+  /// 시각이나 숨긴 시각(자기·상위 중 가장 이른 것) 뒤에 시작하는 날부터는
+  /// 보이지 않는다. 만료도 숨김도 없으면 null.
   int? lastShownDayOf(String? nodeId) {
-    final at = tree.nodeOf(nodeId)?.expiredAtMs;
+    final expired = tree.nodeOf(nodeId)?.expiredAtMs;
+    final hidden = tree.hiddenAtOf(nodeId);
+    final at = expired == null
+        ? hidden
+        : (hidden == null ? expired : math.min(expired, hidden));
     if (at == null) return null;
     final d = dayOf(at);
     return dayStartMsOf(d) < at ? d : d - 1;
@@ -539,10 +544,11 @@ class AppState {
     return last == null || day <= last;
   }
 
-  /// 새 계획·측정 대상으로 고를 수 있는 노드인가(있고 만료되지 않음)
+  /// 새 계획·측정 대상으로 고를 수 있는 노드인가(있고, 만료되지 않았고,
+  /// 자기도 상위도 숨기지 않음)
   bool isPickableNode(String? id) {
     final n = tree.nodeOf(id);
-    return n != null && !n.isExpired;
+    return n != null && !n.isExpired && tree.hiddenAtOf(id) == null;
   }
 
   final List<LaneTarget> lanes;

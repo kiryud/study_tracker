@@ -41,7 +41,7 @@ void main() {
           parentId: 'y',
           name: '숨김',
           order: 2,
-          hidden: true,
+          hiddenAtMs: 5,
         ),
       ]);
       expect(t.kidsOf('y').map((n) => n.id), ['sub', 'sub2']);

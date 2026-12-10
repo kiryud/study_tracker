@@ -2588,13 +2588,13 @@ class _InfiniteGridLayout {
     required double cellSize,
   }) {
     // 영역 순서: 기준점 날의 우선순위
-    final roots = [...st.tree.roots]
+    final roots = [...st.tree.allKidsOf(null)]
       ..sort(
         (a, b) => st
             .areaRankAt(anchorDay, a.name)
             .compareTo(st.areaRankAt(anchorDay, b.name)),
       );
-    // 보이는 첫 날 전에 만료된 노드는 머리줄에서 뺀다(issues_1208 N-2)
+    // 보이는 첫 날 전에 만료됐거나 숨긴 노드는 머리줄에서 뺀다(issues_1208 N-2)
     final firstDay = rowModel.rowStartDay(math.max(0, topRow));
     final header = InfiniteHeader.build(
       st.tree,
