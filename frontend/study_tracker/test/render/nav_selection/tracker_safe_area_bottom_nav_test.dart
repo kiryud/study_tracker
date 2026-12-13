@@ -10,8 +10,6 @@ import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/ui/widget/common/nav_tab_bar.dart';
 
-extension on AppStateNotifier {}
-
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 100));

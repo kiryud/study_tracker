@@ -9,7 +9,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/app_state_migration.dart';
 import 'package:study_tracker/models/domain_models.dart';
@@ -17,8 +16,6 @@ import 'package:study_tracker/models/node_tree.dart';
 import '../../helpers/test_data.dart';
 import 'package:study_tracker/models/tracker_levels.dart';
 import '../../flutter_test_config.dart';
-
-extension on AppStateNotifier {}
 
 void main() {
   tearDown(() => resetTestClock());

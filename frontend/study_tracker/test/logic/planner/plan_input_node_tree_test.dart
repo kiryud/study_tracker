@@ -12,7 +12,6 @@ import 'package:study_tracker/models/domain_models.dart';
 import '../../helpers/app_harness.dart';
 
 void main() {
-  hoursMain();
   for (final size in const [
     Size(320, 640),
     Size(600, 900),
@@ -43,6 +42,3 @@ void main() {
     }
   }
 }
-
-// 시간식 계획: '시간 양'에 적은 값이 계획 분량으로 저장된다
-void hoursMain() {}
