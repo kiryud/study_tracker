@@ -102,24 +102,4 @@ void main() {
     expect(h.st.nodes.length, before);
     await h.dispose();
   });
-
-  for (final w in const [320.0, 600.0, 840.0]) {
-    testWidgets('$w 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음', (t) async {
-      t.platformDispatcher.textScaleFactorTestValue = 1.3;
-      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-      final h = await _open(t, size: Size(w, 800));
-      final root = h.st.tree.roots.firstWhere(
-        (r) => !r.isExpired && h.st.tree.kidsOf(r.id).any((k) => !k.isExpired),
-      );
-      final kid = h.st.tree.kidsOf(root.id).firstWhere((k) => !k.isExpired);
-      await _tapKey(t, 'tree_add_${kid.id}');
-      expect(find.byKey(const ValueKey('tree_add_input')), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await _tapKey(t, 'tree_add_cancel');
-      await _tapKey(t, 'tree_add_area');
-      expect(find.byKey(const ValueKey('tree_add_input')), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await h.dispose();
-    });
-  }
 }

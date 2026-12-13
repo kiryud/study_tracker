@@ -1,4 +1,4 @@
-// 기능: 전체화면 시계: 크기 비율, 버튼 숨김
+// 기능: 전체화면 타이머: 시계는 화면 짧은 변의 정한 비율
 // 근거: CLAUDE.md:24, spec/ver.1.0.1/study_tracker 1.0.1 뼈대 설계 (최신).md:231
 // 옮기기 전: test/fullscreen_clock_ratio_test.dart
 //
@@ -79,28 +79,4 @@ void main() {
       }
     }
   }
-
-  testWidgets('버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 다시 보인다', (t) async {
-    final h = await _open(t, const Size(390, 844), _Mode.dial);
-    final disc = t
-        .widget<PomodoroDiscWidget>(find.byType(PomodoroDiscWidget).last)
-        .size;
-    Finder opacity() => find.ancestor(
-      of: find.byTooltip('전체 화면 나가기'),
-      matching: find.byType(AnimatedOpacity),
-    );
-    expect(t.widget<AnimatedOpacity>(opacity().first).opacity, 1);
-    await t.pump(const Duration(seconds: 4));
-    await t.pump(const Duration(milliseconds: 300));
-    expect(t.widget<AnimatedOpacity>(opacity().first).opacity, 0);
-    // 숨어도 시계 크기는 그대로(버튼 자리와 무관)
-    expect(
-      t.widget<PomodoroDiscWidget>(find.byType(PomodoroDiscWidget).last).size,
-      disc,
-    );
-    await t.tapAt(const Offset(195, 422));
-    await t.pump(const Duration(milliseconds: 300));
-    expect(t.widget<AnimatedOpacity>(opacity().first).opacity, 1);
-    await h.dispose();
-  });
 }

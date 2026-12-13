@@ -59,47 +59,5 @@ void main() {
       expect(t.takeException(), isNull);
       await h.dispose();
     });
-
-    testWidgets('머리 툴팁은 위로 떠 본문을 덮지 않는다', (t) async {
-      final h = await _open(t);
-      final fold = find.byTooltip('하위 접기').first;
-      final g = await t.createGesture(kind: PointerDeviceKind.mouse);
-      await g.addPointer(location: t.getCenter(fold));
-      await t.pump();
-      await g.moveTo(t.getCenter(fold) + const Offset(0, 1));
-      await t.pump(const Duration(seconds: 2));
-      final tip = find.text('하위 접기');
-      expect(tip, findsOneWidget);
-      final body = t.getRect(find.byKey(const ValueKey('inf_class_header')));
-      expect(
-        t.getRect(tip).bottom,
-        lessThanOrEqualTo(body.bottom),
-        reason: '툴팁은 머리 아래(본문)로 내려오지 않음',
-      );
-      await g.removePointer();
-      await h.dispose();
-    });
   });
-
-  for (final unit in [PlannerUnit.week, PlannerUnit.month]) {
-    testWidgets('BA-3 ${unit.name}: 노란 점 중심은 특이사항 열 오른쪽 세로선 위', (t) async {
-      final h = await _open(t, unit: unit);
-      for (final line in [0, 3]) {
-        h.n.setInfiniteAnchorLine(line);
-        await AppHarness.settle(t);
-        final special = t.getRect(
-          find.byKey(const ValueKey('inf_special_head')),
-        );
-        final header = t.getRect(
-          find.byKey(const ValueKey('inf_class_header')),
-        );
-        final c = t.getCenter(_dot);
-        // 특이사항 칸의 오른쪽 격자선(1px) 가운데
-        expect(c.dx, closeTo(special.right - 0.5, 0.01));
-        // 머리 아래 끝(첫 줄 위 선)에서 [line]칸 아래 가로 격자선
-        expect(c.dy, closeTo(header.bottom + line * _cell, 0.5));
-      }
-      await h.dispose();
-    });
-  }
 }

@@ -1,4 +1,4 @@
-// 기능: 설정 상단 칩
+// 기능: 설정 상단 칩: 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤
 // 근거: CLAUDE.md:48
 // 옮기기 전: test/settings_behavior_test.dart
 //

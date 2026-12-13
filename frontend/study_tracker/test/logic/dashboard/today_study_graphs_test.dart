@@ -154,29 +154,4 @@ void main() {
     expect(t.takeException(), isNull);
     await h.dispose();
   });
-
-  for (final w in [320.0, 600.0, 840.0, 1280.0]) {
-    testWidgets('폭 $w · 글자 1.3: 넘침 없음, 1×1 안에 그래프', (t) async {
-      t.platformDispatcher.textScaleFactorTestValue = 1.3;
-      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-      final h = await _dash(t, Size(w, 900));
-      for (final (i, k) in _kinds.indexed) {
-        final card = find.byKey(ValueKey('dash_card_${_ids[i]}'));
-        await t.ensureVisible(card);
-        await AppHarness.settle(t);
-        final cardRect = t.getRect(card);
-        final g = t.getRect(find.byKey(ValueKey('g_$k')));
-        expect(g.height, greaterThan(0), reason: k);
-        expect(
-          cardRect.contains(g.topLeft) && cardRect.contains(g.bottomRight),
-          isTrue,
-          reason: k,
-        );
-        await t.tap(find.byKey(ValueKey('g_${k}_open_A')));
-        await AppHarness.settle(t);
-      }
-      expect(t.takeException(), isNull);
-      await h.dispose();
-    });
-  }
 }

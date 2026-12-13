@@ -190,13 +190,6 @@
    "안쪽": "있음",
    "바깥쪽": "있음"
   },
-  "test/logic/analysis/graph_view_canvas_fills_test.dart::${size.width.toInt()}×${size.height.toInt()}: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/common/app_bar_actions_test.dart::앱 바 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴, 본문 위 떠 있는 ?는 없음": {
    "분류": "로직",
    "전제": "없음",
@@ -260,13 +253,6 @@
    "안쪽": "없음",
    "바깥쪽": "있음"
   },
-  "test/logic/common/full_menu_selection_test.dart::전체 메뉴의 하위 항목: 지금 화면은 프라임 배경 + 흰 글자": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/common/inbox_badge_test.dart::배지 숫자: 100 이상은 99+": {
    "분류": "로직",
    "전제": "없음",
@@ -322,20 +308,6 @@
    "동작": "있음",
    "안쪽": "있음",
    "바깥쪽": "있음"
-  },
-  "test/logic/common/input_frame_inset_and_word_wrap_test.dart::아래 제스처 바(인셋)는 피한다": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/input_frame_inset_and_word_wrap_test.dart::어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자": {
-   "분류": "로직",
-   "전제": "없음",
-   "동작": "없음",
-   "안쪽": "있음",
-   "바깥쪽": "없음"
   },
   "test/logic/common/input_screen_host_test.dart::영역 관리에서 연 계획 입력: 제목은 앱 바에 한 번, 하위 탭 줄 숨김": {
    "분류": "로직",
@@ -400,62 +372,6 @@
    "안쪽": "없음",
    "바깥쪽": "있음"
   },
-  "test/logic/common/mini_tab_and_rail_selection_test.dart::미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/mini_tab_and_rail_selection_test.dart::좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/no_shadow_test.dart::테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0": {
-   "분류": "로직",
-   "전제": "없음",
-   "동작": "없음",
-   "안쪽": "있음",
-   "바깥쪽": "없음"
-  },
-  "test/logic/common/no_shadow_test.dart::전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 ($tag)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/no_shadow_test.dart::∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 ($tag)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/no_shadow_test.dart::연·월 작은 창: elevation 0 ($tag)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/no_shadow_test.dart::대화상자·아래 시트·고르기 메뉴·스낵바: 그림자 없음 ($tag)": {
-   "분류": "그리기",
-   "전제": "있음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/no_shadow_test.dart::처음 사용 안내 말풍선: elevation 0": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/common/number_field_test.dart::영역 관리 타이머 창: 숫자 입력칸, 휠·−/+ 없음, 범위 밖은 저장 때 최소·최대로": {
    "분류": "로직",
    "전제": "없음",
@@ -483,62 +399,6 @@
    "동작": "없음",
    "안쪽": "있음",
    "바깥쪽": "없음"
-  },
-  "test/logic/common/selection_style_test.dart::드롭다운: 펼친 목록의 고른 항목만 프라임 + 흰 글자, 체크·굵기 차이 없음": {
-   "분류": "둘 다",
-   "전제": "있음",
-   "동작": "있음",
-   "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/selection_style_test.dart::칩: 고른 칩만 흰 글자, 체크 표시 없음(테마 한 곳)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/selection_style_test.dart::메뉴: 기록 정렬 펼친 목록도 같은 모양": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/selection_style_test.dart::고르기 시트: 지금 영역만 프라임 + 흰 글자, 체크 없음": {
-   "분류": "둘 다",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/sheet_save_buttons_fixed_test.dart::보기 만들기 저장": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/sheet_save_buttons_fixed_test.dart::기록 고치기 저장": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart::가로 폰 $name: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart::하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감": {
-   "분류": "둘 다",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "있음",
-   "바깥쪽": "있음"
   },
   "test/logic/common/text_input_composing_test.dart::조합 중인 구간이 있어도 밑줄 없이 그린다(글자는 그대로)": {
    "분류": "로직",
@@ -601,13 +461,6 @@
    "전제": "있음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/common/time_wheel_look_test.dart::고른 값 뒤 둥근 바탕 상자 없음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "없음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/common/time_wheel_look_test.dart::설정 하루 시작 시각: ${size.width.toInt()} × $scale 높이 고정": {
@@ -687,13 +540,6 @@
    "안쪽": "없음",
    "바깥쪽": "있음"
   },
-  "test/logic/dashboard/today_study_graphs_test.dart::폭 $w · 글자 1.3: 넘침 없음, 1×1 안에 그래프": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/dashboard/today_study_levels_test.dart::오늘 기록이 있는 노드만, 처음은 영역만 펼침, 상위 시간 = 하위 합": {
    "분류": "로직",
    "전제": "없음",
@@ -734,13 +580,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/dashboard/week_record_baseline_test.dart::폭 $w 배율 $scale: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart::범례 항목: 색·영역 이름·그날 합계·비율(전체는 100%)": {
@@ -1170,13 +1009,6 @@
    "안쪽": "있음",
    "바깥쪽": "있음"
   },
-  "test/logic/onboarding/pomodoro_cycle_bar_test.dart::$w 폭 · 글자 1.3: 넘치지 않음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/onboarding/steps_and_previews_test.dart::O-1·O-6: 첫 영역과 적은 하위 노드만 만들고 자동 노드·줄은 없다": {
    "분류": "로직",
    "전제": "없음",
@@ -1228,13 +1060,6 @@
   },
   "test/logic/onboarding/steps_and_previews_test.dart::O-8: 둘러보기는 목록 순서대로, 점 표시, 건너뛰기는 마지막 페이지로": {
    "분류": "로직",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/onboarding/steps_and_previews_test.dart::O-7: ${size.width.toInt()}×${size.height.toInt()} 모든 단계에서 버튼은 화면 안에 고정": {
-   "분류": "그리기",
    "전제": "없음",
    "동작": "있음",
    "안쪽": "없음",
@@ -1324,13 +1149,6 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
-  "test/logic/planner/plan_input_node_tree_test.dart::${size.width.toInt()} 배율 $scale: 계획 입력에서 고르기 트리가 열리고 넘치지 않는다": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/planner/plan_progress_from_records_test.dart::계획에 이은 한 일 기록의 양(숫자, 없으면 1)이 진행에 더해짐": {
    "분류": "로직",
    "전제": "없음",
@@ -1368,20 +1186,6 @@
   },
   "test/logic/planner/sub_tab_named_planner_test.dart::하위 탭 이름은 플래너(캘린더 아님), 화면 제목도 플래너": {
    "분류": "로직",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/planner/toolbar_selection_style_test.dart::${size.width}: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/planner/toolbar_selection_style_test.dart::보기 버튼은 프라임 바탕 + 흰 글자, 꺾쇠 없음; 메뉴는 고른 항목만 프라임": {
-   "분류": "둘 다",
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
@@ -1457,13 +1261,6 @@
    "안쪽": "있음",
    "바깥쪽": "있음"
   },
-  "test/logic/planner_area/landscape_layout_test.dart::폰 가로(heightCompact): 그래프·구조 편집·템플릿 레이아웃 오류 없음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/planner_area/node_create_expire_delete_test.dart::새 노드는 만든 실제 시각을 갖고, 추정값이 아니다": {
    "분류": "로직",
    "전제": "없음",
@@ -1534,13 +1331,6 @@
    "안쪽": "있음",
    "바깥쪽": "있음"
   },
-  "test/logic/planner_area/structure_add_inline_test.dart::$w 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/planner_area/structure_reorder_drag_test.dart::구조 편집 끌기: 중간 노드 순서를 바꾸는 동작이 상태에 남는다": {
    "분류": "로직",
    "전제": "없음",
@@ -1574,13 +1364,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/planner_calendar/calendar_sizes_structure_test.dart::${size.width.toInt()}×${size.height.toInt()} 배율 $scale": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/planner_calendar/date_popup_test.dart::AZ-2 월 보기 날짜 → 작은 창, [일 보기]로 일 보기 ($tag)": {
@@ -1742,20 +1525,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/planner_infinite/anchor_dot_drag_test.dart::머리 툴팁은 위로 떠 본문을 덮지 않는다": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/planner_infinite/anchor_dot_drag_test.dart::BA-3 ${unit.name}: 노란 점 중심은 특이사항 열 오른쪽 세로선 위": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/planner_infinite/anchor_dot_scroll_test.dart::노란 점: 꾹 눌러 두 칸 내리면 저장값 2, 점도 두 칸 아래": {
@@ -1989,20 +1758,6 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
-  "test/logic/planner_infinite/selection_ring_test.dart::영역 머리를 고르면 범위 바깥 테두리 하나(칸마다 네모 아님)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/planner_infinite/selection_ring_test.dart::계획 막대를 고르면 영역·줄 테두리 둘 다 바깥만": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/planner_infinite/selection_ring_test.dart::그리는 위치: 영역은 칸 바깥 격자선, 줄은 영역 선 바로 안에 붙음(틈 없음)": {
    "분류": "로직",
    "전제": "없음",
@@ -2107,13 +1862,6 @@
    "동작": "없음",
    "안쪽": "있음",
    "바깥쪽": "없음"
-  },
-  "test/logic/planner_template/date_items_and_dday_test.dart::세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (${size.width})": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
   },
   "test/logic/planner_template/date_items_and_dday_test.dart::D-day: 기본은 남은 날, 지난 날·둘 다로 바꿀 수 있다": {
    "분류": "로직",
@@ -2290,13 +2038,6 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
-  "test/logic/reminder/routine_add_test.dart::요일 7칸은 좁은 폰에서도 한 줄에 모두, 폭이 같음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/reminder/routine_add_test.dart::요일: 프리셋은 요일을 한 번에, 직접 바꾸면 프리셋 선택이 풀림": {
    "분류": "둘 다",
    "전제": "없음",
@@ -2423,13 +2164,6 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
-  "test/logic/settings/motivation_hint_test.dart::${size.width.toInt()}: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/settings/motivation_save_test.dart::동기부여 문구는 저장을 눌러야 반영되고 4번째 줄은 들어가지 않는다": {
    "분류": "로직",
    "전제": "없음",
@@ -2484,13 +2218,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/settings/top_chips_test.dart::설정 상단 칩: 들어가면 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/settings/week_start_day_test.dart::일요일 시작: 주 보기와 통계의 이번 주가 일요일부터": {
@@ -2553,20 +2280,6 @@
    "분류": "로직",
    "전제": "없음",
    "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/clock_fits_cell_test.dart::시험 원(선 두께 포함)은 칸 안: $cell": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "없음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/clock_fits_cell_test.dart::포모도로 원판(눈금·아우라 포함)은 칸 안: $cell": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "없음",
    "안쪽": "없음",
    "바깥쪽": "있음"
   },
@@ -2722,27 +2435,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/fullscreen_clock_test.dart::$name ${mode.name}${rotated ? ": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/fullscreen_clock_test.dart::버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 다시 보인다": {
-   "분류": "로직",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/fullscreen_rotate_dial_test.dart::전체화면 타이머를 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤(세로 폰을 눕힘)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/tracker/log_list_sort_test.dart::기록 $count개 · 시간순 $sort → 노드별 합계(많은 순·적은 순)": {
@@ -2906,13 +2598,6 @@
    "안쪽": "있음",
    "바깥쪽": "있음"
   },
-  "test/logic/tracker/number_style_sheet_test.dart::가로 폰 숫자 표시 시트: 견본 세 개가 가로 한 줄": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/tracker/one_measurement_at_a_time_test.dart::${sub.label} 측정 중: 다른 두 칸 막힘, 기록은 열리고 돌아오면 측정 칸": {
    "분류": "로직",
    "전제": "없음",
@@ -3039,27 +2724,6 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
-  "test/logic/tracker/result_sheet_buttons_test.dart::$name: 시험 과목 6개${full ? ": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/result_sheet_buttons_test.dart::$name: 스톱워치 구간 50개": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/result_sheet_inset_test.dart::측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
   "test/logic/tracker/result_sheet_plans_test.dart::결과 창: 계획 없는 대상이면 계획 체크가 안 뜨고, 고를 때 연결한 계획만 기록에": {
    "분류": "로직",
    "전제": "없음",
@@ -3086,20 +2750,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/skeleton_slots_same_places_test.dart::${size.width.toInt()}x${size.height.toInt()}: 대상·옵션·조작·시계 칸 위치·크기 같음": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/stopwatch_laps_test.dart::스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이)": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/tracker/stopwatch_laps_test.dart::스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로": {
@@ -3156,13 +2806,6 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
-  "test/logic/tracker/tracker_safe_area_result_buttons_test.dart::780x360: 결과 창 버튼은 아래 인셋 밖": {
-   "분류": "그리기",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/logic/tracker/view_swipe_test.dart::느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리)": {
@@ -4740,13 +4383,6 @@
    "안쪽": "없음",
    "바깥쪽": "있음"
   },
-  "test/render/number_field/postpone_limit_number_fields_test.dart::미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로": {
-   "분류": "둘 다",
-   "전제": "없음",
-   "동작": "있음",
-   "안쪽": "있음",
-   "바깥쪽": "있음"
-  },
   "test/render/onboarding/motivation_input_empty_with_hint_test.dart::설정 문구 입력칸: 비어 있고 힌트가 보임": {
    "분류": "그리기",
    "전제": "없음",
@@ -4878,6 +4514,370 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/ratio_size/graph_view_canvas_fills_test.dart::${size.width.toInt()}×${size.height.toInt()}: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/nav_selection/full_menu_selection_test.dart::전체 메뉴의 하위 항목: 지금 화면은 프라임 배경 + 흰 글자": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/safe_area/input_frame_avoids_gesture_bar_test.dart::아래 제스처 바(인셋)는 피한다": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/common/input_frame_word_wrap_test.dart::어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자": {
+   "분류": "로직",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "있음",
+   "바깥쪽": "없음"
+  },
+  "test/render/nav_selection/mini_tab_and_rail_selection_test.dart::미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/nav_selection/mini_tab_and_rail_selection_test.dart::좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/no_shadow/no_shadow_test.dart::전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 ($tag)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/no_shadow/no_shadow_test.dart::∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 ($tag)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/no_shadow/no_shadow_test.dart::연·월 작은 창: elevation 0 ($tag)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/no_shadow/no_shadow_test.dart::대화상자·아래 시트·고르기 메뉴·스낵바: 그림자 없음 ($tag)": {
+   "분류": "그리기",
+   "전제": "있음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/no_shadow/no_shadow_test.dart::처음 사용 안내 말풍선: elevation 0": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/common/theme_shadow_zero_test.dart::테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0": {
+   "분류": "로직",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "있음",
+   "바깥쪽": "없음"
+  },
+  "test/render/selection_style/chip_and_menu_selection_test.dart::칩: 고른 칩만 흰 글자, 체크 표시 없음(테마 한 곳)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/selection_style/chip_and_menu_selection_test.dart::메뉴: 기록 정렬 펼친 목록도 같은 모양": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/common/dropdown_and_picker_sheet_selection_test.dart::드롭다운: 펼친 목록의 고른 항목만 프라임 + 흰 글자, 체크·굵기 차이 없음": {
+   "분류": "둘 다",
+   "전제": "있음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/common/dropdown_and_picker_sheet_selection_test.dart::고르기 시트: 지금 영역만 프라임 + 흰 글자, 체크 없음": {
+   "분류": "둘 다",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_buttons/sheet_save_buttons_fixed_test.dart::보기 만들기 저장": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_buttons/sheet_save_buttons_fixed_test.dart::기록 고치기 저장": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/nav_selection/side_nav_landscape_width_test.dart::가로 폰 $name: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/common/side_nav_sub_selection_test.dart::하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감": {
+   "분류": "둘 다",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
+  "test/render/time_wheel/time_wheel_no_selected_box_test.dart::고른 값 뒤 둥근 바탕 상자 없음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/today_study_graphs/today_study_graphs_no_overflow_test.dart::폭 $w · 글자 1.3: 넘침 없음, 1×1 안에 그래프": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/week_record_baseline/week_record_baseline_test.dart::폭 $w 배율 $scale: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/onboarding/pomodoro_cycle_bar_no_overflow_test.dart::$w 폭 · 글자 1.3: 넘치지 않음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_buttons/onboarding_buttons_fixed_test.dart::O-7: ${size.width.toInt()}×${size.height.toInt()} 모든 단계에서 버튼은 화면 안에 고정": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/overflow/plan_input_node_tree_test.dart::${size.width.toInt()} 배율 $scale: 계획 입력에서 고르기 트리가 열리고 넘치지 않는다": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/selection_style/unit_switch_selection_test.dart::${size.width}: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/planner/view_button_selection_test.dart::보기 버튼은 프라임 바탕 + 흰 글자, 꺾쇠 없음; 메뉴는 고른 항목만 프라임": {
+   "분류": "둘 다",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
+  "test/render/overflow/landscape_layout_test.dart::폰 가로(heightCompact): 그래프·구조 편집·템플릿 레이아웃 오류 없음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/overflow/structure_add_inline_no_overflow_test.dart::$w 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_form/calendar_sizes_structure_test.dart::${size.width.toInt()}×${size.height.toInt()} 배율 $scale": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/infinite_head/head_tooltip_above_body_test.dart::머리 툴팁은 위로 떠 본문을 덮지 않는다": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/infinite_anchor_dot/anchor_dot_center_on_grid_test.dart::BA-3 ${unit.name}: 노란 점 중심은 특이사항 열 오른쪽 세로선 위": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/infinite_selected_day/selection_ring_outer_border_test.dart::영역 머리를 고르면 범위 바깥 테두리 하나(칸마다 네모 아님)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/infinite_selected_day/selection_ring_outer_border_test.dart::계획 막대를 고르면 영역·줄 테두리 둘 다 바깥만": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/common_skeleton/date_item_add_buttons_same_place_test.dart::세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (${size.width})": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_form/routine_weekdays_one_row_test.dart::요일 7칸은 좁은 폰에서도 한 줄에 모두, 폭이 같음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/onboarding/motivation_hint_same_one_line_test.dart::${size.width.toInt()}: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/chip_row/top_chips_test.dart::설정 상단 칩: 들어가면 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/ratio_size/clock_fits_cell_test.dart::시험 원(선 두께 포함)은 칸 안: $cell": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/ratio_size/clock_fits_cell_test.dart::포모도로 원판(눈금·아우라 포함)은 칸 안: $cell": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/ratio_size/fullscreen_clock_short_side_ratio_test.dart::$name ${mode.name}${rotated ? ": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/tracker/fullscreen_buttons_auto_hide_test.dart::버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 다시 보인다": {
+   "분류": "로직",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/ratio_size/fullscreen_rotate_dial_test.dart::전체화면 타이머를 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤(세로 폰을 눕힘)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_form/number_style_sheet_test.dart::가로 폰 숫자 표시 시트: 견본 세 개가 가로 한 줄": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_buttons/result_sheet_buttons_test.dart::$name: 시험 과목 6개${full ? ": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/fixed_buttons/result_sheet_buttons_test.dart::$name: 스톱워치 구간 50개": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/safe_area/result_sheet_inset_test.dart::측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/common_skeleton/skeleton_slots_same_places_test.dart::${size.width.toInt()}x${size.height.toInt()}: 대상·옵션·조작·시계 칸 위치·크기 같음": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/common_skeleton/stopwatch_portrait_order_test.dart::스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이)": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/render/safe_area/tracker_safe_area_result_buttons_test.dart::780x360: 결과 창 버튼은 아래 인셋 밖": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "없음",
+   "바깥쪽": "있음"
+  },
+  "test/logic/settings/postpone_limit_number_fields_test.dart::미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로": {
+   "분류": "둘 다",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "있음",
    "바깥쪽": "있음"
   }
  }

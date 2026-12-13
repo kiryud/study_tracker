@@ -78,17 +78,4 @@ void main() {
     expect(t.takeException(), isNull);
     await h.dispose();
   });
-
-  for (final w in [320.0, 600.0, 840.0, 1280.0]) {
-    testWidgets('$w 폭 · 글자 1.3: 넘치지 않음', (t) async {
-      final h = await _pomo(t, Size(w, 800));
-      t.platformDispatcher.textScaleFactorTestValue = 1.3;
-      await AppHarness.settle(t);
-      await _type(t, 'onb_focus', '999');
-      await _type(t, 'onb_break', '1');
-      expect(t.takeException(), isNull);
-      t.platformDispatcher.clearTextScaleFactorTestValue();
-      await h.dispose();
-    });
-  }
 }

@@ -1,4 +1,4 @@
-// 기능: 고르기 표시: 드롭다운·칩·메뉴·시트
+// 기능: 고르기 표시: 드롭다운 펼친 목록, 고르기 시트
 // 근거: 근거 못 찾음
 // 옮기기 전: test/selection_style_aj_test.dart
 //
@@ -66,48 +66,6 @@ void main() {
     expect(_menuItem(t, lanes[1].path).$1, _c.pri);
     expect(_menuItem(t, lanes.first.path).$1, isNot(_c.pri));
     expect(t.takeException(), isNull);
-    await h.dispose();
-  });
-
-  testWidgets('칩: 고른 칩만 흰 글자, 체크 표시 없음(테마 한 곳)', (t) async {
-    final h = await AppHarness.launch(t, size: const Size(390, 844));
-    final lane = h.st.lanes.firstWhere((l) => h.st.isPickableNode(l.id));
-    h.n.requestPlanner(PlanInputRequest(lane.id));
-    await AppHarness.settle(t);
-    final chips = find.byType(ChoiceChip);
-    expect(chips, findsWidgets);
-    final theme = Theme.of(t.element(chips.first)).chipTheme;
-    expect(theme.showCheckmark, isFalse);
-    expect(theme.selectedColor, _c.pri);
-    var selected = 0;
-    for (final e in chips.evaluate()) {
-      final chip = e.widget as ChoiceChip;
-      final label = (chip.label as Text).data!;
-      final color = _drawn(
-        t,
-        find.descendant(of: find.byWidget(chip), matching: find.text(label)),
-      ).color;
-      if (chip.selected) {
-        selected++;
-        expect(color, _c.onPri, reason: label);
-      } else {
-        expect(color, _c.ink, reason: label);
-      }
-    }
-    expect(selected, 1);
-    await h.dispose();
-  });
-
-  testWidgets('메뉴: 기록 정렬 펼친 목록도 같은 모양', (t) async {
-    final h = await AppHarness.launch(t, size: const Size(1280, 800));
-    h.n.navigateTo(mainTab: .tracker, trackerSub: .log);
-    await AppHarness.settle(t);
-    await t.tap(find.byKey(const ValueKey('log_sort')));
-    await AppHarness.settle(t);
-    _expectNoCheck();
-    expect(_menuItem(t, '최근 순').$1, _c.pri);
-    expect(_menuItem(t, '최근 순').$2.color, _c.onPri);
-    expect(_menuItem(t, '오래된 순').$1, isNot(_c.pri));
     await h.dispose();
   });
 

@@ -6,12 +6,12 @@
 ## 읽는 법
 
 - 테스트 하나 = `testWidgets(...)`/`test(...)` 선언 하나. 반복문 안의 선언은 여러 번 돌지만 한 줄로 적고 "실행" 칸에 돈 횟수를 적었다.
-- 전체 선언 697개(실행 2722번) 가운데 이 문서에는 분류가 "로직", "둘 다", "expect 없음"인 것과 `test/logic/` 아래 있는 것을 모두, 646개 적었다. `test/render/` 아래 "그리기"는 `render_tests.md`에 있다.
+- 전체 선언 697개(실행 2722번) 가운데 이 문서에는 분류가 "로직", "둘 다", "expect 없음"인 것과 `test/logic/` 아래 있는 것을 모두, 602개 적었다. `test/render/` 아래 "그리기"는 `render_tests.md`에 있다.
 - **가정(테스트 이름)**: 테스트 이름이 곧 그 테스트가 맞다고 가정하는 동작이다. 확인해 주실 것은 줄마다 같다: "이 테스트는 이름에 적힌 대로 동작해야 한다고 가정한다. 이 가정이 맞는가?" 이름만으로 뜻을 알 수 없으면 그 줄을 알려 주면 풀어 쓴다.
 - **의도**: 파일마다 "머리말"로 옮겨 적었다. 머리말은 옮기기 전 테스트 파일 맨 위 주석이고 테스트를 쓸 때 Claude가 적은 말이다. 사용자 말이 아니다.
 - **파일**: 2026-12-13에 기능·화면 단위로 나눴다(`split_map_1213.md`). 로직은 `test/logic/<기능>/`, 그리기는 `test/render/<구성 요소>/`, 순수 계산은 `test/pure/`. **위치** 칸은 새 파일의 기능 이름이다.
 - 분류가 "둘 다"인 테스트는 쪼개지 않고 로직 쪽 파일에 두었다. **쪼갤지 사용자 판단 필요.**
-- 본문을 읽어 다시 판정하니 `test/logic/` 아래에 분류가 "그리기"인 선언이 44개 있다(표의 분류 칸). 파일은 옮기지 않았다. **`test/render/`로 옮길지 사용자 판단 필요.**
+- 폴더는 판정에 맞췄다(`queue_1213d.md` 1번): `test/logic/`에는 "로직"·"둘 다"만, `test/render/`에는 "그리기"와 스크린샷용 "expect 없음" 2개만 있다. `test/logic/` 아래 "그리기" 선언: 0개.
 - **근거**: 사용자 말(`spec/decisions.md`), 설계 문서 (최신), `CLAUDE.md` 가운데 이 테스트의 주제와 맞는 줄. 파일 주제와 테스트 이름으로 맞췄고, 테스트가 기대하는 값 하나하나를 그 줄과 대조하지는 않았다. 맞는 줄을 찾지 못하면 "근거 못 찾음"이다. 머리말이 드는 `issues_1208` 등은 근거로 치지 않았다. "뼈대"는 `뼈대 설계 (최신).md`, "연결"은 `페이지와 연결 (최신).md`다. 줄 내용은 "근거로 든 줄"에 옮겼다.
 - 아래 다섯 칸은 테스트 본문을 읽어 판정했다(`queue_1213c.md` 3번). 판정은 `spec/tests/tools/judgments.json`에 있고 이 문서는 그 파일을 읽어 만든다. 판정이 틀린 줄은 알려 주면 그 파일을 고친다. 판정하기 애매한 칸은 "애매: 이유"로 적었다.
   - **분류**: 화면 위치·크기·색·모양만 보면 "그리기", 상태나 동작 뒤 결과(화면에 무엇이 있고 없는지 포함)를 보면 "로직", 한 테스트가 둘을 다 보면 "둘 다". `test/pure`는 모두 "로직". expect가 하나도 없으면 "expect 없음".
@@ -33,35 +33,30 @@
 | `test/logic/account_sync/storage_fallback_test.dart` | 2 | 2 | 2 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/account_sync/sync_requests_test.dart` | 7 | 7 | 0 | 7 | 6 | 통과 7 · 실패 0 · skip 0 |
 | `test/logic/analysis/graph_recent_30_days_test.dart` | 2 | 2 | 2 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/analysis/graph_view_canvas_fills_test.dart` | 1 | 2 | 1 | 1 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/common/app_bar_actions_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/common/coachmark_first_visit_test.dart` | 4 | 4 | 0 | 4 | 0 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/common/date_time_picker_test.dart` | 3 | 3 | 0 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
+| `test/logic/common/dropdown_and_picker_sheet_selection_test.dart` | 2 | 2 | 2 | 1 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/common/full_menu_rows_fold_test.dart` | 1 | 4 | 1 | 1 | 0 | 통과 4 · 실패 0 · skip 0 |
-| `test/logic/common/full_menu_selection_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/common/inbox_badge_test.dart` | 2 | 2 | 2 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/common/inbox_review_time_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/common/inbox_sections_actions_test.dart` | 5 | 5 | 5 | 5 | 0 | 통과 5 · 실패 0 · skip 0 |
-| `test/logic/common/input_frame_inset_and_word_wrap_test.dart` | 2 | 2 | 2 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
+| `test/logic/common/input_frame_word_wrap_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/common/input_screen_host_test.dart` | 8 | 8 | 8 | 8 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/common/main_pages_switch_test.dart` | 1 | 1 | 1 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/common/mini_tab_and_rail_selection_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/common/no_shadow_test.dart` | 6 | 34 | 0 | 5 | 1 | 통과 34 · 실패 0 · skip 0 |
 | `test/logic/common/number_field_test.dart` | 3 | 3 | 0 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/common/prime_color_single_source_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/common/selection_style_test.dart` | 4 | 4 | 4 | 3 | 0 | 통과 4 · 실패 0 · skip 0 |
-| `test/logic/common/sheet_save_buttons_fixed_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart` | 2 | 5 | 2 | 2 | 0 | 통과 5 · 실패 0 · skip 0 |
+| `test/logic/common/side_nav_sub_selection_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/common/text_input_composing_test.dart` | 3 | 3 | 0 | 3 | 2 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/common/theme_has_dot_colors_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
+| `test/logic/common/theme_shadow_zero_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/common/time_range_input_test.dart` | 3 | 3 | 0 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
-| `test/logic/common/time_wheel_look_test.dart` | 4 | 11 | 0 | 3 | 1 | 통과 11 · 실패 0 · skip 0 |
+| `test/logic/common/time_wheel_look_test.dart` | 3 | 10 | 0 | 2 | 1 | 통과 10 · 실패 0 · skip 0 |
 | `test/logic/common/truncated_text_reveal_test.dart` | 5 | 5 | 0 | 5 | 0 | 통과 5 · 실패 0 · skip 0 |
 | `test/logic/dashboard/reminder_card_remaining_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/dashboard/today_study_graphs_test.dart` | 5 | 8 | 0 | 5 | 2 | 통과 8 · 실패 0 · skip 0 |
+| `test/logic/dashboard/today_study_graphs_test.dart` | 4 | 4 | 0 | 4 | 2 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/dashboard/today_study_levels_test.dart` | 4 | 8 | 4 | 4 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/dashboard/today_study_overlap_test.dart` | 2 | 5 | 2 | 2 | 0 | 통과 5 · 실패 0 · skip 0 |
-| `test/logic/dashboard/week_record_baseline_test.dart` | 1 | 8 | 0 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/dashboard/week_time_graph_test.dart` | 1 | 1 | 1 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/dashboard/widget_catalog_test.dart` | 12 | 12 | 12 | 12 | 2 | 통과 12 · 실패 0 · skip 0 |
@@ -78,8 +73,8 @@
 | `test/logic/onboarding/first_area_step_test.dart` | 7 | 8 | 0 | 7 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/onboarding/first_run_flow_test.dart` | 4 | 4 | 0 | 4 | 0 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/onboarding/measure_step_box_test.dart` | 1 | 8 | 0 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
-| `test/logic/onboarding/pomodoro_cycle_bar_test.dart` | 2 | 5 | 0 | 2 | 0 | 통과 5 · 실패 0 · skip 0 |
-| `test/logic/onboarding/steps_and_previews_test.dart` | 9 | 13 | 9 | 9 | 1 | 통과 13 · 실패 0 · skip 0 |
+| `test/logic/onboarding/pomodoro_cycle_bar_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
+| `test/logic/onboarding/steps_and_previews_test.dart` | 8 | 8 | 8 | 8 | 1 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/onboarding/sub_input_focus_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/onboarding/sub_node_limit_test.dart` | 1 | 10 | 0 | 1 | 0 | 통과 10 · 실패 0 · skip 0 |
 | `test/logic/planner/design_settings_test.dart` | 4 | 4 | 0 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
@@ -89,25 +84,22 @@
 | `test/logic/planner/notes_list_handling_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner/period_arrows_change_period_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner/plan_hours_amount_saved_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/planner/plan_input_node_tree_test.dart` | 1 | 8 | 1 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/planner/plan_progress_from_records_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner/reason_cover_test.dart` | 1 | 1 | 0 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner/red_day_settings_test.dart` | 3 | 3 | 0 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/planner/sub_tab_named_planner_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/planner/toolbar_selection_style_test.dart` | 2 | 3 | 0 | 2 | 0 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/planner/view_and_unit_switch_test.dart` | 4 | 4 | 4 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
+| `test/logic/planner/view_button_selection_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_area/area_detail_placement_test.dart` | 1 | 3 | 1 | 1 | 0 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/planner_area/empty_area_and_node_detail_test.dart` | 1 | 8 | 0 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/planner_area/goal_graph_area_pick_test.dart` | 3 | 3 | 3 | 3 | 1 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/planner_area/goal_graph_no_hint_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/planner_area/landscape_layout_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_area/node_create_expire_delete_test.dart` | 7 | 7 | 7 | 6 | 6 | 통과 7 · 실패 0 · skip 0 |
 | `test/logic/planner_area/node_hide_test.dart` | 1 | 8 | 0 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
-| `test/logic/planner_area/structure_add_inline_test.dart` | 3 | 5 | 0 | 3 | 0 | 통과 5 · 실패 0 · skip 0 |
+| `test/logic/planner_area/structure_add_inline_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/planner_area/structure_reorder_drag_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_area/structure_roots_and_order_test.dart` | 3 | 3 | 0 | 3 | 1 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/planner_area/structure_tree_fold_test.dart` | 1 | 3 | 1 | 1 | 0 | 통과 3 · 실패 0 · skip 0 |
-| `test/logic/planner_calendar/calendar_sizes_structure_test.dart` | 1 | 8 | 0 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/planner_calendar/date_popup_test.dart` | 2 | 16 | 0 | 2 | 0 | 통과 16 · 실패 0 · skip 0 |
 | `test/logic/planner_calendar/day_start_axis_test.dart` | 2 | 5 | 0 | 2 | 0 | 통과 5 · 실패 0 · skip 0 |
 | `test/logic/planner_calendar/holiday_marks_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
@@ -118,7 +110,7 @@
 | `test/logic/planner_calendar/plan_record_show_toggle_test.dart` | 3 | 4 | 3 | 3 | 1 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/planner_calendar/week_view_cards_test.dart` | 3 | 3 | 2 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/planner_gantt/gantt_rows_and_toggle_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/planner_infinite/anchor_dot_drag_test.dart` | 3 | 4 | 0 | 3 | 0 | 통과 4 · 실패 0 · skip 0 |
+| `test/logic/planner_infinite/anchor_dot_drag_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/anchor_dot_scroll_test.dart` | 3 | 4 | 3 | 3 | 0 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/body_month_year_labels_numbers_only_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/calendar_fold_button_and_unit_heads_test.dart` | 2 | 4 | 0 | 2 | 0 | 통과 4 · 실패 0 · skip 0 |
@@ -133,13 +125,13 @@
 | `test/logic/planner_infinite/no_side_detail_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/notes_head_count_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/selected_day_fill_test.dart` | 1 | 8 | 0 | 1 | 0 | 통과 8 · 실패 0 · skip 0 |
-| `test/logic/planner_infinite/selection_ring_test.dart` | 11 | 11 | 11 | 11 | 9 | 통과 11 · 실패 0 · skip 0 |
+| `test/logic/planner_infinite/selection_ring_test.dart` | 9 | 9 | 9 | 9 | 9 | 통과 9 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/week_start_row_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/year_month_labels_test.dart` | 5 | 6 | 0 | 5 | 0 | 통과 6 · 실패 0 · skip 0 |
 | `test/logic/planner_infinite/year_row_matches_today_line_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/planner_template/date_item_dots_test.dart` | 4 | 6 | 0 | 4 | 1 | 통과 6 · 실패 0 · skip 0 |
 | `test/logic/planner_template/date_item_no_time_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/planner_template/date_items_and_dday_test.dart` | 5 | 7 | 0 | 5 | 0 | 통과 7 · 실패 0 · skip 0 |
+| `test/logic/planner_template/date_items_and_dday_test.dart` | 4 | 4 | 0 | 4 | 0 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/planner_template/template_calendar_marks_test.dart` | 3 | 24 | 0 | 3 | 0 | 통과 24 · 실패 0 · skip 0 |
 | `test/logic/planner_template/template_manage_test.dart` | 5 | 12 | 0 | 5 | 2 | 통과 12 · 실패 0 · skip 0 |
 | `test/logic/planner_template/template_row_fold_test.dart` | 1 | 3 | 1 | 1 | 0 | 통과 3 · 실패 0 · skip 0 |
@@ -150,7 +142,7 @@
 | `test/logic/reminder/review_interval_list_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_postpone_count_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_weekly_test.dart` | 2 | 9 | 0 | 2 | 0 | 통과 9 · 실패 0 · skip 0 |
-| `test/logic/reminder/routine_add_test.dart` | 5 | 5 | 5 | 5 | 1 | 통과 5 · 실패 0 · skip 0 |
+| `test/logic/reminder/routine_add_test.dart` | 4 | 4 | 4 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/reminder/routine_day_rollover_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/todo_add_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/reminder/todo_done_stays_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
@@ -160,20 +152,19 @@
 | `test/logic/settings/day_start_wheel_test.dart` | 4 | 4 | 0 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/settings/default_timer_mode_test.dart` | 1 | 1 | 1 | 0 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/half_cell_names_and_mode_choices_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/settings/motivation_hint_test.dart` | 2 | 5 | 0 | 2 | 1 | 통과 5 · 실패 0 · skip 0 |
+| `test/logic/settings/motivation_hint_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/motivation_save_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/motivation_text_default_test.dart` | 3 | 3 | 0 | 3 | 1 | 통과 3 · 실패 0 · skip 0 |
+| `test/logic/settings/postpone_limit_number_fields_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/removed_speed_chip_and_tutorial_replay_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/review_intervals_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/review_settings_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/timer_defaults_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/settings/top_chips_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/week_start_day_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/app_clock_realtime_test.dart` | 3 | 3 | 0 | 3 | 3 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/tracker/background_elapsed_test.dart` | 3 | 3 | 3 | 3 | 3 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/tracker/cancel_button_back_icon_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/tracker/clock_fits_cell_test.dart` | 2 | 8 | 0 | 2 | 0 | 통과 8 · 실패 0 · skip 0 |
-| `test/logic/tracker/crash_recovery_test.dart` | 3 | 4 | 0 | 3 | 3 | 통과 4 · 실패 0 · skip 0 |
+| `test/logic/tracker/crash_recovery_test.dart` | 3 | 4 | 0 | 3 | 2 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/tracker/dial_stars_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/exam_leave_block_test.dart` | 5 | 5 | 5 | 5 | 1 | 통과 5 · 실패 0 · skip 0 |
 | `test/logic/tracker/exam_running_template_removed_test.dart` | 2 | 2 | 2 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
@@ -182,33 +173,27 @@
 | `test/logic/tracker/exam_tab_test.dart` | 3 | 3 | 0 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/tracker/exam_template_kind_storage_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/exam_timeline_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/tracker/fullscreen_clock_test.dart` | 2 | 33 | 0 | 2 | 0 | 통과 33 · 실패 0 · skip 0 |
-| `test/logic/tracker/fullscreen_rotate_dial_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
+| `test/logic/tracker/fullscreen_buttons_auto_hide_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/log_list_sort_test.dart` | 1 | 9 | 0 | 1 | 0 | 통과 9 · 실패 0 · skip 0 |
-| `test/logic/tracker/measured_time_registration_test.dart` | 2 | 3 | 2 | 2 | 2 | 통과 3 · 실패 0 · skip 0 |
+| `test/logic/tracker/measured_time_registration_test.dart` | 2 | 3 | 2 | 2 | 1 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/tracker/measurement_restore_test.dart` | 2 | 4 | 0 | 2 | 2 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/tracker/measuring_target_test.dart` | 5 | 5 | 0 | 5 | 0 | 통과 5 · 실패 0 · skip 0 |
 | `test/logic/tracker/monotonic_clock_test.dart` | 2 | 2 | 2 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/multi_segment_session_test.dart` | 2 | 2 | 2 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/node_segments_test.dart` | 8 | 8 | 0 | 8 | 8 | 통과 8 · 실패 0 · skip 0 |
 | `test/logic/tracker/node_timer_inherit_test.dart` | 1 | 1 | 1 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
-| `test/logic/tracker/number_style_sheet_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/one_measurement_at_a_time_test.dart` | 5 | 7 | 2 | 5 | 4 | 통과 7 · 실패 0 · skip 0 |
 | `test/logic/tracker/picker_new_node_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/pomodoro_break_not_recorded_test.dart` | 3 | 3 | 2 | 3 | 3 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/tracker/pomodoro_controls_test.dart` | 3 | 6 | 3 | 3 | 0 | 통과 6 · 실패 0 · skip 0 |
 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` | 6 | 6 | 0 | 6 | 6 | 통과 6 · 실패 0 · skip 0 |
-| `test/logic/tracker/result_sheet_buttons_test.dart` | 2 | 12 | 0 | 2 | 0 | 통과 12 · 실패 0 · skip 0 |
-| `test/logic/tracker/result_sheet_inset_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/result_sheet_plans_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/result_sheet_restore_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/tracker/skeleton_slots_same_places_test.dart` | 1 | 3 | 0 | 1 | 0 | 통과 3 · 실패 0 · skip 0 |
-| `test/logic/tracker/stopwatch_laps_test.dart` | 3 | 3 | 3 | 3 | 0 | 통과 3 · 실패 0 · skip 0 |
+| `test/logic/tracker/stopwatch_laps_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/stopwatch_no_level_times_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/tab_lock_while_measuring_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/tracker_break_toggle_and_combined_exam_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/tracker_capsule_tabs_and_dial_countdown_test.dart` | 2 | 2 | 1 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
-| `test/logic/tracker/tracker_safe_area_result_buttons_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/view_swipe_test.dart` | 6 | 6 | 6 | 6 | 2 | 통과 6 · 실패 0 · skip 0 |
 | `test/pure/app_data_test.dart` | 12 | 12 | 0 | 12 | 12 | 통과 12 · 실패 0 · skip 0 |
 | `test/pure/area_color_test.dart` | 2 | 2 | 0 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
@@ -234,8 +219,7 @@
 | `test/pure/time_zone_test.dart` | 3 | 3 | 0 | 3 | 3 | 통과 3 · 실패 0 · skip 0 |
 | `test/pure/timer_settings_inherit_test.dart` | 2 | 2 | 2 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
 | `test/pure/web_int_safety_test.dart` | 2 | 2 | 0 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
-| `test/render/number_field/postpone_limit_number_fields_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
-| **합계** | **646** | **960** | **271** | **632** | **336** | 통과 960 · 실패 0 · skip 0 |
+| **합계** | **602** | **795** | **258** | **589** | **334** | 통과 795 · 실패 0 · skip 0 |
 
 바깥쪽 결과가 없는 것 가운데 `test/pure`, `test/unit`은 화면 없이 함수만 부르는 테스트다.
 
@@ -271,12 +255,9 @@
 |---|---|
 | CLAUDE.md:13 (`CLAUDE.md`) | 설명은 두 곳에만 둔다. "정말 사용이 필요한 건 물음표 눌렀을 때 나오는 거, 동시에 그 페이지 처음 진입했을 때 나오는 거, 그걸로 충분하다니까" / "빈 버튼에 눌러서 시험 고르기 같은 글자 필요 없어요. 그래프 뷰 범례를 상시 설명하고 있을 필요 없어요." (사용자 말 그대로, 2026-12-09… |
 | CLAUDE.md:17 (`CLAUDE.md`) | 그림자 처리하지 않는다. "카드 구역 안쪽이 회색인 건 상관이 없어. 근데 카드 구역의 선 밖에다가 왜 회색 처리를 하냐고. 그림자 처리하지 말라고 제발." (사용자 말 그대로, 2026-12-09) 같은 날 앞서 한 말: "옅은 채움도 포함이야. 회색을 왜 써 니가 멋대로."(음성 인식은 '체험') 근… |
-| CLAUDE.md:23 (`CLAUDE.md`) | 고정 높이 상자 안 글자는 maxLines + ellipsis, Row 안 글자는 Flexible/Expanded로 감싼다. 글자 배율 1.3에서도 overflow가 없어야 한다. |
 | CLAUDE.md:24 (`CLAUDE.md`) | 시계·원판·차트 등 화면 비율로 크기가 정해지는 요소는 고정 px 여백을 빼서 크기를 정하지 않는다. 크기는 가용 영역의 비율로 정하고, 다른 위젯이 차지하는 자리는 상수가 아니라 레이아웃(Flex, LayoutBuilder 측정 등)으로 나눈다. |
-| CLAUDE.md:25 (`CLAUDE.md`) | 작업 단위가 끝날 때마다 `flutter analyze`를 통과시키고, 320/600/840/1280 폭에서 overflow가 없는지 위젯 테스트로 확인한다. |
 | CLAUDE.md:26 (`CLAUDE.md`) | 단계가 끝날 때 `flutter build web`도 통과시키고, 순수 로직 테스트(`test/pure/`: 시계·마이그레이션·통계 등)는 `flutter test --platform chrome test/pure`로도 돌린다. 웹(JS)은 비트 연산이 32비트, 정수는 2^53까지만 정확하므로 `1 <… |
 | CLAUDE.md:46 (`CLAUDE.md`) | 말줄임으로 잘린 글자는 길게 누르기(웹·윈도우는 마우스 올리기)로 전체를 보여 준다. |
-| CLAUDE.md:48 (`CLAUDE.md`) | 칩·짧은 항목 묶음은 Wrap 대신 `ChipRow`(한 줄, 모자라면 가로 스크롤)를 쓴다. |
 | CLAUDE.md:49 (`CLAUDE.md`) | 입력칸은 AppTextEditingController를 쓴다. |
 | CLAUDE.md:50 (`CLAUDE.md`) | 내비게이션(하단 내비, 좌측 레일·서랍, 페이지 안 미니 탭)의 선택 표시는 모두 트래커 방식 탭과 같은 모양: 선택 항목 배경을 프라임 컬러로 채우고 아이콘·글자는 흰색. |
 | CLAUDE.md:51 (`CLAUDE.md`) | 하단 내비는 `NavTabBar`(아이콘 위·이름 아래), 페이지 안 미니 탭은 `NavCapsuleBar`(본문 위에 뜬 높이 34 캡슐, 아이콘 옆 이름 한 줄)를 쓴다. |
@@ -316,7 +297,6 @@
 | decisions.md:65 (`spec/decisions.md`) | [말씀] 8/8 힌트는 "노력하기로 한 이유를 적어주세요", 예시 삭제. 빈 줄을 숨기는 것은 좋다. (12/8~12/9) |
 | decisions.md:76 (`spec/decisions.md`) | [예] '오늘 공부 시간'·'확인 필요'를 누르면 각 목록으로 간다. (12/8) |
 | decisions.md:78 (`spec/decisions.md`) | [말씀] '오늘 공부 시간' 그래프: 위젯을 추가해 여러 가지 해 본다. 그래프 3종 모두, 하위로 들어가는 버튼은 눈에 보이게. (12/8) |
-| decisions.md:79 (`spec/decisions.md`) | [말씀] 일주일 기록: 회색 사각형을 지우고, 요일 위 선 부분에만 프라임색으로 표기. '누르면 분석으로' 삭제. (12/9) |
 | decisions.md:83 (`spec/decisions.md`) | [말씀] 머리 3줄. 접힘 가로 5 × 세로 3, 주 펼침 가로 10 × 세로 3. (12/8) |
 | decisions.md:84 (`spec/decisions.md`) | [말씀] 1줄 \|1·3·7\| … \|>\|(특이사항 위), 2줄 \|연\|월\|요일\|특이사항\|, 3줄 요일. 초기화 버튼 삭제. 머리에 글자를 넣지 않는다. (12/8) |
 | decisions.md:85 (`spec/decisions.md`) | [말씀] 연·월·특이사항은 세로 병합. 월 글자를 달마다 반복하지 않는다. 연도는 세로, 스크롤을 따라가다 사라진다. 연 단위만 빼고 모든 단위에 적용. (12/8~12/9) |
@@ -481,16 +461,6 @@
 | 10 | 그래프 '최근 30일 활동'(결정 9: 30일 공부 시간으로 색 진하기) 노드 시간은 아래 노드 기록까지 더하고, 30일 밖은 뺌 | 로직 | 분석 › 분석 그래프: '최근 30일 활동' | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 30 | 그래프 '최근 30일 활동'(결정 9: 30일 공부 시간으로 색 진하기) 칩을 고르면 가장 많이 한 노드가 가장 진하고, 상세에 30일 시간 | 로직 | 분석 › 분석 그래프: '최근 30일 활동' | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/analysis/graph_view_canvas_fills_test.dart`
-
-- 기능: 분석 그래프 뷰: 배치
-- 옮기기 전: `test/stage_d_charts_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): spec/issues_1208.md 단계 D: 대시보드·분석 공용 주간 시간 그래프, 그래프 뷰 배치
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 17 | D-2 그래프 뷰 834×1194: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: D-2 그래프 뷰 1280×900: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다) | 그리기 | 분석 › 분석 그래프 뷰: 배치 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 2 |
-
 ## `test/logic/common/app_bar_actions_test.dart`
 
 - 기능: 앱 바 오른쪽 버튼
@@ -526,6 +496,17 @@
 | 72 | 빨간 날: 일요일·공휴일은 빨강, 평일은 아님 | 로직 | 공통 › 일시 고르기 창 | decisions.md:51, 뼈대:684, 뼈대:540 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 97 | 하루 시작(04:00) 뒤 자정을 넘긴 01시는 다음 날짜로 | 로직 | 공통 › 일시 고르기 창 | decisions.md:51, 뼈대:684, 뼈대:540 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
+## `test/logic/common/dropdown_and_picker_sheet_selection_test.dart`
+
+- 기능: 고르기 표시: 드롭다운 펼친 목록, 고르기 시트
+- 옮기기 전: `test/selection_style_aj_test.dart`
+- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b AJ: 앱 전체 고르기 표시는 프라임 바탕 + 흰 글자 하나. 대표로 드롭다운(계획 입력 영역·노드), 메뉴(기록 정렬), 고르기 시트(목표 그래프 영역), 칩(계획 종류), 노드 고르기 칩에서 고른 것만 그 모양이고 체크·굵은 글씨가 없는지 본다.
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 43 | 드롭다운: 펼친 목록의 고른 항목만 프라임 + 흰 글자, 체크·굵기 차이 없음 | 둘 다 | 공통 › 고르기 표시: 드롭다운 펼친 목록, 고르기 시트 | 근거 못 찾음 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
+| 72 | 고르기 시트: 지금 영역만 프라임 + 흰 글자, 체크 없음 | 둘 다 | 공통 › 고르기 표시: 드롭다운 펼친 목록, 고르기 시트 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+
 ## `test/logic/common/full_menu_rows_fold_test.dart`
 
 - 기능: 전체 메뉴: 줄 모양, 접고 펴기
@@ -535,16 +516,6 @@
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
 | 82 | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 로직 | 공통 › 전체 메뉴: 줄 모양, 접고 펴기 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 4 |
-
-## `test/logic/common/full_menu_selection_test.dart`
-
-- 기능: 전체 메뉴: 지금 화면 선택 표시
-- 옮기기 전: `test/audit_stage6_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): 감사(spec/audit_gemini_1207.md) 6단계: CLAUDE.md 규칙 위반(하드코딩 등) 재현 테스트
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 15 | 전체 메뉴의 하위 항목: 지금 화면은 프라임 배경 + 흰 글자 | 그리기 | 공통 › 전체 메뉴: 지금 화면 선택 표시 | CLAUDE.md:50 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
 
 ## `test/logic/common/inbox_badge_test.dart`
 
@@ -581,16 +552,15 @@
 | 111 | 알림함: 복습 완료·미루기, 루틴 체크 → 사라짐(리마인더와 같은 결과) | 로직 | 공통 › 알림함: 구역·순서, 처리 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 158 | 다 처리하면 "알림이 없어요." 배지도 없음 | 로직 | 공통 › 알림함: 구역·순서, 처리 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/common/input_frame_inset_and_word_wrap_test.dart`
+## `test/logic/common/input_frame_word_wrap_test.dart`
 
-- 기능: 입력 화면 공통 틀: 버튼 고정, 줄바꿈
+- 기능: 입력 화면 공통 틀: 어절 단위 줄바꿈
 - 옮기기 전: `test/reminder_input_u_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208 U: 리마인더 추가 화면(투두·루틴·복습)과 입력 화면 공통 틀
+- 머리말 없음
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 18 | 공통 틀 아래 제스처 바(인셋)는 피한다 | 그리기 | 공통 › 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 30 | 공통 틀 어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자 | 로직 | 공통 › 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 10 | 공통 틀 어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자 | 로직 | 공통 › 입력 화면 공통 틀: 어절 단위 줄바꿈 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
 ## `test/logic/common/input_screen_host_test.dart`
 
@@ -619,32 +589,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 11 | 대시보드 렌더링 및 5대 메인 페이지 전환 검증 (태블릿 레이아웃) | 로직 | 공통 › 앱 띄우기와 메인 페이지 전환 | 근거 못 찾음 | 있음 | 있음 | 없음 | 있음 | 통과 1 |
 
-## `test/logic/common/mini_tab_and_rail_selection_test.dart`
-
-- 기능: 내비게이션 선택 표시
-- 옮기기 전: `test/nav_and_wrap_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 83 | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 그리기 | 공통 › 내비게이션 선택 표시 | CLAUDE.md:50, CLAUDE.md:51, decisions.md:39, CLAUDE.md:46 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 190 | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 그리기 | 공통 › 내비게이션 선택 표시 | CLAUDE.md:50, CLAUDE.md:51, decisions.md:39, CLAUDE.md:46 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
-## `test/logic/common/no_shadow_test.dart`
-
-- 기능: 그림자 없음
-- 옮기기 전: `test/bh_no_shadow_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b BH: 회색 그림자 없애기. 상자 선 밖으로 번지는 그림자(Material elevation, BoxDecoration.boxShadow)가 화면에 없어야 한다. 남기는 것: 시험 화면 지금 과목 점 둘레 번짐, 포모도로 원판 아우라(이 테스트는 그 화면을 보지 않는다).
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 56 | 테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0 | 로직 | 공통 › 그림자 없음 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 88 | 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (1280 s=1.3)) | 그리기 | 공통 › 그림자 없음 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
-| 99 | ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (1280 s=1.3)) | 그리기 | 공통 › 그림자 없음 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
-| 127 | 연·월 작은 창: elevation 0 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 연·월 작은 창: elevation 0 (1280 s=1.3)) | 그리기 | 공통 › 그림자 없음 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
-| 142 | 대화상자·아래 시트·고르기 메뉴·스낵바: 그림자 없음 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 대화상자·아래 시트·고르기 메뉴·스낵바: 그림자 없음 (1280 s=1.3)) | 그리기 | 공통 › 그림자 없음 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 있음 | 있음 | 없음 | 있음 | 통과 8 |
-| 183 | 처음 사용 안내 말풍선: elevation 0 | 그리기 | 공통 › 그림자 없음 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
 ## `test/logic/common/number_field_test.dart`
 
 - 기능: 숫자 입력칸
@@ -667,40 +611,15 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 6 | 프라임 컬러는 한 곳(AppColors.primaryColor)에서 라이트·다크 공통 | 로직 | 공통 › 프라임 컬러: 한 곳에서 정의 | CLAUDE.md:50, CLAUDE.md:51, decisions.md:39, CLAUDE.md:46 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
-## `test/logic/common/selection_style_test.dart`
+## `test/logic/common/side_nav_sub_selection_test.dart`
 
-- 기능: 고르기 표시: 드롭다운·칩·메뉴·시트
-- 옮기기 전: `test/selection_style_aj_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b AJ: 앱 전체 고르기 표시는 프라임 바탕 + 흰 글자 하나. 대표로 드롭다운(계획 입력 영역·노드), 메뉴(기록 정렬), 고르기 시트(목표 그래프 영역), 칩(계획 종류), 노드 고르기 칩에서 고른 것만 그 모양이고 체크·굵은 글씨가 없는지 본다.
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 43 | 드롭다운: 펼친 목록의 고른 항목만 프라임 + 흰 글자, 체크·굵기 차이 없음 | 둘 다 | 공통 › 고르기 표시: 드롭다운·칩·메뉴·시트 | 근거 못 찾음 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
-| 72 | 칩: 고른 칩만 흰 글자, 체크 표시 없음(테마 한 곳) | 그리기 | 공통 › 고르기 표시: 드롭다운·칩·메뉴·시트 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 101 | 메뉴: 기록 정렬 펼친 목록도 같은 모양 | 그리기 | 공통 › 고르기 표시: 드롭다운·칩·메뉴·시트 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 114 | 고르기 시트: 지금 영역만 프라임 + 흰 글자, 체크 없음 | 둘 다 | 공통 › 고르기 표시: 드롭다운·칩·메뉴·시트 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-
-## `test/logic/common/sheet_save_buttons_fixed_test.dart`
-
-- 기능: 시트: 버튼은 고정
-- 옮기기 전: `test/audit_stage6_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 24 | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 | 그리기 | 공통 › 시트: 버튼은 고정 | CLAUDE.md:53 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 36 | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 | 그리기 | 공통 › 시트: 버튼은 고정 | CLAUDE.md:53 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
-## `test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart`
-
-- 기능: 왼쪽 서랍·레일: 폭, 하위 메뉴 선택
+- 기능: 좌측 내비: 하위 메뉴 선택 칠하기와 누르는 범위
 - 옮기기 전: `test/side_nav_fit_test.dart`
 - 머리말(옮기기 전 테스트 파일에 적혀 있던 말): 가로 폰(heightCompact) 왼쪽 서랍: 가장 긴 줄 + 스페이스 한 칸만큼만 (2026-12-07 지시)
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 116 | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 그리기 | 공통 › 왼쪽 서랍·레일: 폭, 하위 메뉴 선택 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 4 |
-| 155 | 하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감 | 둘 다 | 공통 › 왼쪽 서랍·레일: 폭, 하위 메뉴 선택 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 54 | 하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감 | 둘 다 | 공통 › 좌측 내비: 하위 메뉴 선택 칠하기와 누르는 범위 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/common/text_input_composing_test.dart`
 
@@ -724,6 +643,16 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 9 | 측정 중 점·∞ 기준 점 색은 테마에 있고 다크 값이 따로 있다 | 로직 | 공통 › 측정 중 점·∞ 노란 점 색: 테마 색 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
+## `test/logic/common/theme_shadow_zero_test.dart`
+
+- 기능: 테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0
+- 옮기기 전: `test/bh_no_shadow_test.dart`
+- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b BH: 회색 그림자 없애기. 상자 선 밖으로 번지는 그림자(Material elevation, BoxDecoration.boxShadow)가 화면에 없어야 한다. 남기는 것: 시험 화면 지금 과목 점 둘레 번짐, 포모도로 원판 아우라(이 테스트는 그 화면을 보지 않는다).
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 14 | 테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0 | 로직 | 공통 › 테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0 | CLAUDE.md:17, decisions.md:35, decisions.md:37 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+
 ## `test/logic/common/time_range_input_test.dart`
 
 - 기능: 시간 범위 입력: 시작·끝 일시
@@ -746,8 +675,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 59 | 높이는 세 줄이고 예전(96)보다 낮다 | 로직 | 공통 › 시각 휠: 모양과 만질 때 동작 | decisions.md:49, decisions.md:50 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 64 | 평소에는 값만, 만지면 세 칸 모두 앞뒤 값, 도는 것은 만진 칸뿐, 멈추면 숨김 | 로직 | 공통 › 시각 휠: 모양과 만질 때 동작 | decisions.md:49, decisions.md:50 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
-| 103 | 고른 값 뒤 둥근 바탕 상자 없음 | 그리기 | 공통 › 시각 휠: 모양과 만질 때 동작 | decisions.md:49, decisions.md:50 | 없음 | 없음 | 없음 | 있음 | 통과 1 |
-| 118 | 설정 하루 시작 시각: 320 × 1.0 높이 고정 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 설정 하루 시작 시각: 1280 × 1.3 높이 고정) | 둘 다 | 공통 › 시각 휠: 모양과 만질 때 동작 | decisions.md:49, decisions.md:50 | 없음 | 있음 | 있음 | 있음 | 통과 8 |
+| 105 | 설정 하루 시작 시각: 320 × 1.0 높이 고정 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 설정 하루 시작 시각: 1280 × 1.3 높이 고정) | 둘 다 | 공통 › 시각 휠: 모양과 만질 때 동작 | decisions.md:49, decisions.md:50 | 없음 | 있음 | 있음 | 있음 | 통과 8 |
 
 ## `test/logic/common/truncated_text_reveal_test.dart`
 
@@ -785,7 +713,6 @@
 | 89 | 세 위젯 배치, 영역 → 하위 → 위로 | 로직 | 대시보드 › '오늘 공부 시간' 그래프 세 가지 | decisions.md:78 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 125 | 그래프 면을 누르면 트래커 기록의 오늘 목록으로 | 로직 | 대시보드 › '오늘 공부 시간' 그래프 세 가지 | decisions.md:78 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
 | 134 | 빈 상태: 0분과 빈 그래프, 칩 없음 | 로직 | 대시보드 › '오늘 공부 시간' 그래프 세 가지 | decisions.md:78 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 159 | 폭 320.0 · 글자 1.3: 넘침 없음, 1×1 안에 그래프 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 폭 1280.0 · 글자 1.3: 넘침 없음, 1×1 안에 그래프) | 그리기 | 대시보드 › '오늘 공부 시간' 그래프 세 가지 | decisions.md:78 | 없음 | 있음 | 없음 | 있음 | 통과 4 |
 
 ## `test/logic/dashboard/today_study_levels_test.dart`
 
@@ -810,16 +737,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 18 | 겹치는 기록 둘: 오늘 공부 시간은 겹친 시간을 한 번만 | 로직 | 대시보드 › '오늘 공부 시간': 겹치는 기록, 일주일 기록 범례 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 51 | 320 배율 1.0: 일주일 기록 범례 항목이 모두 보인다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 일주일 기록 범례 항목이 모두 보인다) | 둘 다 | 대시보드 › '오늘 공부 시간': 겹치는 기록, 일주일 기록 범례 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 4 |
-
-## `test/logic/dashboard/week_record_baseline_test.dart`
-
-- 기능: 일주일 기록: 고른 날은 기준선에 표시
-- 옮기기 전: `test/bf_week_widget_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b BF: 대시보드 일주일 기록 — 고른 날은 회색 사각형 대신 기준선의 그 날 폭만 프라임 색, '누르면 분석으로' 삭제. 분석 '날짜별 시간'도 같은 모양(2026-12-10).
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 36 | 폭 320.0 배율 1.0: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 폭 1280.0 배율 1.3: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음) | 그리기 | 대시보드 › 일주일 기록: 고른 날은 기준선에 표시 | decisions.md:79 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
 
 ## `test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart`
 
@@ -1034,7 +951,6 @@
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
 | 50 | 원판 없음, 두 줄 막대, 입력을 바꾸면 비율이 바뀐다, 색은 색 쌍 | 로직 | 나에게 맞추기·첫 실행 › 나에게 맞추기 포모도로 단계: 한 사이클 막대 | decisions.md:64 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 83 | 320.0 폭 · 글자 1.3: 넘치지 않음 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 1280.0 폭 · 글자 1.3: 넘치지 않음) | 그리기 | 나에게 맞추기·첫 실행 › 나에게 맞추기 포모도로 단계: 한 사이클 막대 | decisions.md:64 | 없음 | 있음 | 없음 | 있음 | 통과 4 |
 
 ## `test/logic/onboarding/steps_and_previews_test.dart`
 
@@ -1052,7 +968,6 @@
 | 185 | O-7: 주 시작 요일을 바꾸면 미리보기 주 달력 첫 칸이 바뀐다 | 로직 | 나에게 맞추기·첫 실행 › 나에게 맞추기: 단계, 기본값, 미리보기, 둘러보기 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 200 | O-7: 측정 방식 탭을 누르면 설명이 바뀐다 | 로직 | 나에게 맞추기·첫 실행 › 나에게 맞추기: 단계, 기본값, 미리보기, 둘러보기 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 218 | O-8: 둘러보기는 목록 순서대로, 점 표시, 건너뛰기는 마지막 페이지로 | 로직 | 나에게 맞추기·첫 실행 › 나에게 맞추기: 단계, 기본값, 미리보기, 둘러보기 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 262 | O-7: 320×640 모든 단계에서 버튼은 화면 안에 고정 … (같은 선언이 이름만 바꿔 5번 돈다. 마지막: O-7: 844×390 모든 단계에서 버튼은 화면 안에 고정) | 그리기 | 나에게 맞추기·첫 실행 › 나에게 맞추기: 단계, 기본값, 미리보기, 둘러보기 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 5 |
 
 ## `test/logic/onboarding/sub_input_focus_test.dart`
 
@@ -1147,16 +1062,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 20 | 시간식 계획의 시간 양이 저장된다 | 로직 | 플래너 공통 › 시간식 계획: 시간 양 저장 | 근거 못 찾음 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
 
-## `test/logic/planner/plan_input_node_tree_test.dart`
-
-- 기능: 계획 입력: 영역·노드 고르기 트리
-- 옮기기 전: `test/plan_lane_tree_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): 계획 입력의 '영역·노드' 칸 옆 고르기 트리: 그 자리에서 노드를 만들고 고른다 (뼈대 설계 '대상 고르기'의 +).
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 22 | 320 배율 1.0: 계획 입력에서 고르기 트리가 열리고 넘치지 않는다 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 계획 입력에서 고르기 트리가 열리고 넘치지 않는다) | 그리기 | 플래너 공통 › 계획 입력: 영역·노드 고르기 트리 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
-
 ## `test/logic/planner/plan_progress_from_records_test.dart`
 
 - 기능: 계획 진행: 이은 기록의 양으로 계산
@@ -1199,17 +1104,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 26 | 하위 탭 이름은 플래너(캘린더 아님), 화면 제목도 플래너 | 로직 | 플래너 공통 › 플래너: 하위 탭 이름과 화면 제목 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/planner/toolbar_selection_style_test.dart`
-
-- 기능: 플래너 툴바: 단위 전환·보기 버튼 선택 표시
-- 옮기기 전: `test/selection_style_ak_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b AK: 플래너 툴바의 단위 전환·보기 버튼·보기 메뉴 선택 표시는 프라임 바탕 + 흰 글자 하나(체크 아이콘·꺾쇠 없음).
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 30 | 390.0: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 1280.0: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자) | 그리기 | 플래너 공통 › 플래너 툴바: 단위 전환·보기 버튼 선택 표시 | decisions.md:40 | 없음 | 있음 | 없음 | 있음 | 통과 2 |
-| 87 | 보기 버튼은 프라임 바탕 + 흰 글자, 꺾쇠 없음; 메뉴는 고른 항목만 프라임 | 둘 다 | 플래너 공통 › 플래너 툴바: 단위 전환·보기 버튼 선택 표시 | decisions.md:40 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-
 ## `test/logic/planner/view_and_unit_switch_test.dart`
 
 - 기능: 플래너: 보기 전환, 단위 전환
@@ -1222,6 +1116,16 @@
 | 65 | 단위 전환은 세 보기가 같이 쓰고, 보기마다 따로 기억(다시 열어도) | 로직 | 플래너 공통 › 플래너: 보기 전환, 단위 전환 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 97 | 연 → 월, 월 → 일 바로 가기는 캘린더 보기의 단위를 바꾼다 | 로직 | 플래너 공통 › 플래너: 보기 전환, 단위 전환 | 근거 못 찾음 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
 | 107 | 간트 축척: 단위를 바꾸면 하루 폭이 그 단위 값 | 둘 다 | 플래너 공통 › 플래너: 보기 전환, 단위 전환 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+
+## `test/logic/planner/view_button_selection_test.dart`
+
+- 기능: 플래너 툴바: 보기 버튼과 보기 메뉴의 고르기 표시
+- 옮기기 전: `test/selection_style_ak_test.dart`
+- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b AK: 플래너 툴바의 단위 전환·보기 버튼·보기 메뉴 선택 표시는 프라임 바탕 + 흰 글자 하나(체크 아이콘·꺾쇠 없음).
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 29 | 보기 버튼은 프라임 바탕 + 흰 글자, 꺾쇠 없음; 메뉴는 고른 항목만 프라임 | 둘 다 | 플래너 공통 › 플래너 툴바: 보기 버튼과 보기 메뉴의 고르기 표시 | decisions.md:40 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/planner_area/area_detail_placement_test.dart`
 
@@ -1265,16 +1169,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 14 | J-1 목표 그래프: 안내 문장 없음, 2층 경로는 (2층) | 로직 | 플래너 영역 관리 › 목표 그래프: 안내 문장 없음, 2층 경로 | CLAUDE.md:13, decisions.md:30 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/planner_area/landscape_layout_test.dart`
-
-- 기능: 영역 관리: 가로 폰 배치
-- 옮기기 전: `test/area_management_stage_c_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): spec/issues_1208.md 단계 C: 영역 관리(오른쪽 상세 영역 삭제, 구조 편집 전체 깊이 트리, 기간 템플릿 같은 줄 디자인)
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 24 | 폰 가로(heightCompact): 그래프·구조 편집·템플릿 레이아웃 오류 없음 | 그리기 | 플래너 영역 관리 › 영역 관리: 가로 폰 배치 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
 ## `test/logic/planner_area/node_create_expire_delete_test.dart`
 
 - 기능: 노드 생성·만료·삭제
@@ -1311,7 +1205,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 57 | 영역 추가 → 하위 추가 → 그 아래 하위 추가, 모두 그 자리에서 | 로직 | 플래너 영역 관리 › 구조 편집: 그 자리에서 영역·하위 추가 | 뼈대:390 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 92 | 취소하거나 비워 두면 만들지 않는다 | 로직 | 플래너 영역 관리 › 구조 편집: 그 자리에서 영역·하위 추가 | 뼈대:390 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 107 | 320.0 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 840.0 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음) | 그리기 | 플래너 영역 관리 › 구조 편집: 그 자리에서 영역·하위 추가 | 뼈대:390 | 없음 | 있음 | 없음 | 있음 | 통과 3 |
 
 ## `test/logic/planner_area/structure_reorder_drag_test.dart`
 
@@ -1344,16 +1237,6 @@
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
 | 49 | 360: 구조 편집은 전체 깊이 트리, 중간 노드도 접고 편다 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 1280: 구조 편집은 전체 깊이 트리, 중간 노드도 접고 편다) | 둘 다 | 플래너 영역 관리 › 구조 편집: 전체 깊이 트리, 접고 펴기 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 3 |
-
-## `test/logic/planner_calendar/calendar_sizes_structure_test.dart`
-
-- 기능: 캘린더·간트: 크기마다 같은 구조
-- 옮기기 전: `test/calendar_redesign_f_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208 F: 주·일·월·간트 다시 그리기
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 70 | F-5 크기마다 같은 구조, 오류 없음 360×780 배율 1.0 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: F-5 크기마다 같은 구조, 오류 없음 844×390 배율 1.3) | 그리기 | 플래너 캘린더 보기 › 캘린더·간트: 크기마다 같은 구조 | CLAUDE.md:25, CLAUDE.md:23 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
 
 ## `test/logic/planner_calendar/date_popup_test.dart`
 
@@ -1476,8 +1359,6 @@
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
 | 44 | BA-2 노란 점 머리 위까지 끌어 첫 줄(0)에 놓은 뒤에도 다시 끌 수 있다(마우스) | 로직 | 플래너 ∞ 보기 › ∞ 보기: 노란 점 끌기·자리 | decisions.md:86, decisions.md:89, 뼈대:477 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 63 | BA-2 노란 점 머리 툴팁은 위로 떠 본문을 덮지 않는다 | 그리기 | 플래너 ∞ 보기 › ∞ 보기: 노란 점 끌기·자리 | decisions.md:86, decisions.md:89, 뼈대:477 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 85 | BA-3 week: 노란 점 중심은 특이사항 열 오른쪽 세로선 위 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: BA-3 month: 노란 점 중심은 특이사항 열 오른쪽 세로선 위) | 그리기 | 플래너 ∞ 보기 › ∞ 보기: 노란 점 끌기·자리 | decisions.md:86, decisions.md:89, 뼈대:477 | 없음 | 있음 | 없음 | 있음 | 통과 2 |
 
 ## `test/logic/planner_infinite/anchor_dot_scroll_test.dart`
 
@@ -1640,17 +1521,15 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 128 | 판정(목업 paint의 out·cav) 범위 밖 칸은 테두리 없음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 133 | 판정(목업 paint의 out·cav) 이웃이 범위 밖인 변만 그림 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 142 | 판정(목업 paint의 out·cav) 범위 안쪽 칸끼리의 경계에는 선이 없음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 153 | 판정(목업 paint의 out·cav) 오목 모서리만 메움(양옆 안, 대각선 밖) | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 165 | 판정(목업 paint의 out·cav) 주 접힘(월·일 두 칸): 서로가 좌우 이웃, 대각선 없어 모서리 메움 없음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 186 | 판정(목업 paint의 out·cav) 월·연 줄: 하루가 아닌 기간 칸도 겹치면 범위 안 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 224 | 화면 영역 머리를 고르면 범위 바깥 테두리 하나(칸마다 네모 아님) | 그리기 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 244 | 화면 계획 막대를 고르면 영역·줄 테두리 둘 다 바깥만 | 그리기 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 271 | 화면 그리는 위치: 영역은 칸 바깥 격자선, 줄은 영역 선 바로 안에 붙음(틈 없음) | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 292 | 화면 영역 선이 없는 변: 줄 선이 칸 가장자리(0)에 붙음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 306 | 화면 영역 선과 줄 선 사이 틈 없음: 영역 안쪽 끝 = 줄 바깥 끝 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 40 | 판정(목업 paint의 out·cav) 범위 밖 칸은 테두리 없음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 45 | 판정(목업 paint의 out·cav) 이웃이 범위 밖인 변만 그림 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 54 | 판정(목업 paint의 out·cav) 범위 안쪽 칸끼리의 경계에는 선이 없음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 65 | 판정(목업 paint의 out·cav) 오목 모서리만 메움(양옆 안, 대각선 밖) | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 77 | 판정(목업 paint의 out·cav) 주 접힘(월·일 두 칸): 서로가 좌우 이웃, 대각선 없어 모서리 메움 없음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 98 | 판정(목업 paint의 out·cav) 월·연 줄: 하루가 아닌 기간 칸도 겹치면 범위 안 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 119 | 화면 그리는 위치: 영역은 칸 바깥 격자선, 줄은 영역 선 바로 안에 붙음(틈 없음) | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 140 | 화면 영역 선이 없는 변: 줄 선이 칸 가장자리(0)에 붙음 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 154 | 화면 영역 선과 줄 선 사이 틈 없음: 영역 안쪽 끝 = 줄 바깥 끝 | 로직 | 플래너 ∞ 보기 › ∞ 보기: 선택 테두리 | 근거 못 찾음 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
 ## `test/logic/planner_infinite/week_start_row_test.dart`
 
@@ -1717,11 +1596,10 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 54 | 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (320.0) … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (1280.0)) | 그리기 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 없음 | 있음 | 통과 3 |
-| 85 | D-day: 기본은 남은 날, 지난 날·둘 다로 바꿀 수 있다 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 118 | 날짜 항목 n일마다: 기준일부터 간격(일)마다, 숫자만 받는다 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 159 | 날짜 항목: 하루(색 자동) → 기간 → 반복 → 시각, 지우기는 확인 뒤 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 234 | 색을 고르면 그 색 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 51 | D-day: 기본은 남은 날, 지난 날·둘 다로 바꿀 수 있다 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 84 | 날짜 항목 n일마다: 기준일부터 간격(일)마다, 숫자만 받는다 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 125 | 날짜 항목: 하루(색 자동) → 기간 → 반복 → 시각, 지우기는 확인 뒤 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 200 | 색을 고르면 그 색 | 로직 | 플래너 템플릿 › 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 뼈대:534, 뼈대:536, decisions.md:96, decisions.md:98, decisions.md:99 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/planner_template/template_calendar_marks_test.dart`
 
@@ -1842,9 +1720,8 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 66 | 루틴 수량 목표: 라벨은 짧게, 비우면 단위 막힘, 넣으면 단위 기본값 | 둘 다 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 88 | 루틴 수량을 비우면 단위는 저장하지 않음 | 로직 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
-| 97 | 루틴 요일 7칸은 좁은 폰에서도 한 줄에 모두, 폭이 같음 | 그리기 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 110 | 루틴 요일: 프리셋은 요일을 한 번에, 직접 바꾸면 프리셋 선택이 풀림 | 둘 다 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 146 | 루틴 연결할 노드 | 로직 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 97 | 루틴 요일: 프리셋은 요일을 한 번에, 직접 바꾸면 프리셋 선택이 풀림 | 둘 다 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 133 | 루틴 연결할 노드 | 로직 | 리마인더 › 리마인더 추가: 루틴 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/reminder/routine_day_rollover_test.dart`
 
@@ -1946,12 +1823,11 @@
 
 - 기능: 동기부여 문구 입력칸 힌트
 - 옮기기 전: `test/motivation_hint_ax_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208b AX: 동기부여 문구 입력칸(설정·나에게 맞추기 8/8) 힌트는 같은 회색 한 줄 "노력하기로 한 이유를 적어주세요". '예:' 힌트 없음.
+- 머리말 없음
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 23 | 힌트 문장은 하나, 예시·인용 없음 | 로직 | 설정 › 동기부여 문구 입력칸 힌트 | decisions.md:65 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-| 35 | 320: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 1280: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄) | 그리기 | 설정 › 동기부여 문구 입력칸 힌트 | decisions.md:65 | 없음 | 있음 | 없음 | 있음 | 통과 4 |
+| 5 | 힌트 문장은 하나, 예시·인용 없음 | 로직 | 설정 › 동기부여 문구 입력칸 힌트 | decisions.md:65 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
 ## `test/logic/settings/motivation_save_test.dart`
 
@@ -1974,6 +1850,16 @@
 | 19 | 처음 상태의 문구는 빈 값, 띠 보이기는 켜짐 | 로직 | 설정 › 동기부여 문구: 기본은 빈 값 | decisions.md:65 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 25 | 처음에는 대시보드 띠 없음, 문구를 넣으면 보이고 비우면 다시 없음 | 로직 | 설정 › 동기부여 문구: 기본은 빈 값 | decisions.md:65 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 44 | 나에게 맞추기 마지막 단계: 줄마다 힌트, 비우면 미리보기 띠 없음 | 로직 | 설정 › 동기부여 문구: 기본은 빈 값 | decisions.md:65 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
+
+## `test/logic/settings/postpone_limit_number_fields_test.dart`
+
+- 기능: 설정: 미루기 제한 횟수·미루는 간격 숫자 입력칸, 범위 밖은 최대로
+- 옮기기 전: `test/settings_behavior_test.dart`
+- 머리말 없음
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 63 | 미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로 | 둘 다 | 설정 › 설정: 미루기 제한 횟수·미루는 간격 숫자 입력칸, 범위 밖은 최대로 | decisions.md:44, decisions.md:47 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/settings/removed_speed_chip_and_tutorial_replay_test.dart`
 
@@ -2014,16 +1900,6 @@
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
 | 64 | 타이머 기본값: 숫자 입력칸, 휠·−/+ 없음, 범위 밖은 최소·최대로 | 둘 다 | 설정 › 설정: 타이머 기본값 입력 | decisions.md:44, decisions.md:47 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-
-## `test/logic/settings/top_chips_test.dart`
-
-- 기능: 설정 상단 칩
-- 옮기기 전: `test/settings_behavior_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): 설정·나에게 맞추기 동작 검사 (2026-12-06 사용자 지시 반영분)
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 51 | 설정 상단 칩: 들어가면 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤 | 그리기 | 설정 › 설정 상단 칩 | CLAUDE.md:48 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
 
 ## `test/logic/settings/week_start_day_test.dart`
 
@@ -2070,17 +1946,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 51 | 2026-12-08 트래커 취소 버튼은 뒤로가기 아이콘 | 로직 | 트래커 › 트래커: 취소 버튼은 뒤로가기 아이콘 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
 
-## `test/logic/tracker/clock_fits_cell_test.dart`
-
-- 기능: 시험 원·포모도로 원판: 칸 안에 그림
-- 옮기기 전: `test/clock_fit_ac_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): issues_1208 AC: 시험 원·포모도로 원판은 선 두께·눈금·아우라까지 칸 안에 그린다(칸 밖으로 나가면 쪽 넘기기 칸에 평평하게 잘린다).
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 79 | 시험 원(선 두께 포함)은 칸 안: Size(300.0, 300.0) … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 시험 원(선 두께 포함)은 칸 안: Size(800.0, 500.0)) | 그리기 | 트래커 › 시험 원·포모도로 원판: 칸 안에 그림 | CLAUDE.md:24 | 없음 | 없음 | 없음 | 있음 | 통과 4 |
-| 95 | 포모도로 원판(눈금·아우라 포함)은 칸 안: Size(300.0, 300.0) … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 포모도로 원판(눈금·아우라 포함)은 칸 안: Size(800.0, 500.0)) | 그리기 | 트래커 › 시험 원·포모도로 원판: 칸 안에 그림 | CLAUDE.md:24 | 없음 | 없음 | 없음 | 있음 | 통과 4 |
-
 ## `test/logic/tracker/crash_recovery_test.dart`
 
 - 기능: 측정: 앱이 죽은 뒤 다시 열 때 복구
@@ -2089,7 +1954,7 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 26 | 앱이 죽으면 다시 열 때 기록을 고치게 물어봄 앱이 죽고 3시간 뒤 열기 / 앱이 죽으면 다시 열 때 기록을 고치게 물어봄 기기를 다시 켠 뒤 열기 | 로직 | 트래커 › 측정: 앱이 죽은 뒤 다시 열 때 복구 | 뼈대:689 | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 통과 2 |
+| 26 | 앱이 죽으면 다시 열 때 기록을 고치게 물어봄 앱이 죽고 3시간 뒤 열기 / 앱이 죽으면 다시 열 때 기록을 고치게 물어봄 기기를 다시 켠 뒤 열기 | 로직 | 트래커 › 측정: 앱이 죽은 뒤 다시 열 때 복구 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 2 |
 | 55 | 앱이 죽으면 다시 열 때 기록을 고치게 물어봄 일시정지한 측정은 그대로 이어짐 | 로직 | 트래커 › 측정: 앱이 죽은 뒤 다시 열 때 복구 | 뼈대:689 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
 | 71 | 앱이 죽으면 다시 열 때 기록을 고치게 물어봄 시험 중 앱이 죽음: 지금 과목이 앱이 죽은 기록 | 로직 | 트래커 › 측정: 앱이 죽은 뒤 다시 열 때 복구 | 뼈대:689 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
 
@@ -2184,26 +2049,15 @@
 | 29 | 과목 하나(쉬는 시간 포함 복합이어도): 타임라인 없음 | 로직 | 트래커 › 시험: 타임라인 표시 여부 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 43 | 과목 둘 이상: 타임라인 있음 | 로직 | 트래커 › 시험: 타임라인 표시 여부 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/tracker/fullscreen_clock_test.dart`
+## `test/logic/tracker/fullscreen_buttons_auto_hide_test.dart`
 
-- 기능: 전체화면 시계: 크기 비율, 버튼 숨김
+- 기능: 전체화면 타이머: 버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 보임
 - 옮기기 전: `test/fullscreen_clock_ratio_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): spec/issues_1208.md G: 전체화면 시계는 화면 짧은 변 × 비율 하나(세로·가로·회전 같음)
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 63 | 폰 세로 dial: 짧은 변의 0.85 … (같은 선언이 이름만 바꿔 32번 돈다. 마지막: 태블릿 가로 exam 회전: 짧은 변의 0.85) | 그리기 | 트래커 › 전체화면 시계: 크기 비율, 버튼 숨김 | CLAUDE.md:24, 뼈대:231 | 없음 | 있음 | 없음 | 있음 | 통과 32 |
-| 83 | 버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 다시 보인다 | 로직 | 트래커 › 전체화면 시계: 크기 비율, 버튼 숨김 | CLAUDE.md:24, 뼈대:231 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
-## `test/logic/tracker/fullscreen_rotate_dial_test.dart`
-
-- 기능: 전체화면 타이머: 돌리면 원판 크기를 다시 맞춤
-- 옮기기 전: `test/audit_stage6_test.dart`
 - 머리말 없음
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 9 | 전체화면 타이머를 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤(세로 폰을 눕힘) | 그리기 | 트래커 › 전체화면 타이머: 돌리면 원판 크기를 다시 맞춤 | CLAUDE.md:24 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
+| 30 | 버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 다시 보인다 | 로직 | 트래커 › 전체화면 타이머: 버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 보임 | CLAUDE.md:24, 뼈대:231 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
 
 ## `test/logic/tracker/log_list_sort_test.dart`
 
@@ -2223,7 +2077,7 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 15 | #2 측정 시간은 등록 여부와 상관없이 정확히 한 번 플래너에 등록 / #2 측정 시간은 등록 여부와 상관없이 정확히 한 번 등록 없이 넘기기 | 로직 | 트래커 › 측정 시간: 등록 여부와 상관없이 한 번만 | 근거 못 찾음 | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 통과 2 |
+| 15 | #2 측정 시간은 등록 여부와 상관없이 정확히 한 번 플래너에 등록 / #2 측정 시간은 등록 여부와 상관없이 정확히 한 번 등록 없이 넘기기 | 로직 | 트래커 › 측정 시간: 등록 여부와 상관없이 한 번만 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 2 |
 | 54 | #2 측정 시간은 등록 여부와 상관없이 정확히 한 번 나중에 영역을 붙여 등록해도 시간이 그대로 | 로직 | 트래커 › 측정 시간: 등록 여부와 상관없이 한 번만 | 근거 못 찾음 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
 
 ## `test/logic/tracker/measurement_restore_test.dart`
@@ -2234,7 +2088,7 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 95 | 저장 → 다시 열기: 측정과 측정 칸 복원 포모도로 / 저장 → 다시 열기: 측정과 측정 칸 복원 스톱워치 / 저장 → 다시 열기: 측정과 측정 칸 복원 시험 | 로직 | 트래커 › 측정: 저장 → 다시 열기 복원 | 뼈대:689 | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 판정 없음(judgments.json 에 없음) | 통과 3 |
+| 95 | 저장 → 다시 열기: 측정과 측정 칸 복원 포모도로 / 저장 → 다시 열기: 측정과 측정 칸 복원 스톱워치 / 저장 → 다시 열기: 측정과 측정 칸 복원 시험 | 로직 | 트래커 › 측정: 저장 → 다시 열기 복원 | 뼈대:689 | 없음 | 있음 | 있음 | 없음 | 통과 3 |
 | 117 | 저장 → 다시 열기: 측정과 측정 칸 복원 측정이 없는 저장본을 합치면 남아 있던 측정이 지워짐 | 로직 | 트래커 › 측정: 저장 → 다시 열기 복원 | 뼈대:689 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
 ## `test/logic/tracker/measuring_target_test.dart`
@@ -2300,16 +2154,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 17 | 중간 노드 포모도로 시간 구조 편집에 중간 노드 줄이 있고, 정한 값을 그 아래 대상이 물려받음 | 로직 | 트래커 › 포모도로 시간: 중간 노드 값을 아래 대상이 물려받음 | 근거 못 찾음 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/tracker/number_style_sheet_test.dart`
-
-- 기능: 숫자 표시 시트: 가로 폰
-- 옮기기 전: `test/tracker_controls_test.dart`
-- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): 트래커 조작 버튼·결과 창 중 칸 전환·가로 폰 시트(2026-12-07 지시) - 버튼: [취소][시작·일시정지][정지], 취소·정지는 측정 중에만. 취소는 확인 창 뒤 버림. - 측정 결과 창이 떠 있으면 트래커 칸을 바꾸지 못함(모든 칸 같은 규칙). - 스톱워치 시계와 구간 목록 사이에 계층별 시간 없음, 미니 탭 캡슐에 그림자 없음.
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 54 | 가로 폰 숫자 표시 시트: 견본 세 개가 가로 한 줄 | 그리기 | 트래커 › 숫자 표시 시트: 가로 폰 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
 ## `test/logic/tracker/one_measurement_at_a_time_test.dart`
 
 - 기능: 측정: 한 번에 하나, 측정 중 칸 이동
@@ -2373,27 +2217,6 @@
 | 53 | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 시작 전에는 집중 길이(휴식 켬) / 바퀴 길이(휴식 끔) | 로직 | 트래커 › 포모도로 칸: 남은 시간 계산 | 뼈대:227 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 58 | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 스톱워치는 지난 시간 | 로직 | 트래커 › 포모도로 칸: 남은 시간 계산 | 뼈대:227 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 
-## `test/logic/tracker/result_sheet_buttons_test.dart`
-
-- 기능: 측정 결과 창: 버튼이 보임
-- 옮기기 전: `test/tracker_skeleton_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 80 | 결과 창: 버튼이 보이고 overflow 없음 780x360: 시험 과목 6개(바로 멈춤) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 시험 과목 6개(모두 끝까지 씀)) | 그리기 | 트래커 › 측정 결과 창: 버튼이 보임 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 없음 | 있음 | 없음 | 있음 | 통과 8 |
-| 109 | 결과 창: 버튼이 보이고 overflow 없음 780x360: 스톱워치 구간 50개 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 스톱워치 구간 50개) | 그리기 | 트래커 › 측정 결과 창: 버튼이 보임 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 없음 | 있음 | 없음 | 있음 | 통과 4 |
-
-## `test/logic/tracker/result_sheet_inset_test.dart`
-
-- 기능: 측정 결과 창: 버튼은 아래 인셋 밖
-- 옮기기 전: `test/audit_stage6_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 7 | 측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖 | 그리기 | 트래커 › 측정 결과 창: 버튼은 아래 인셋 밖 | CLAUDE.md:53, CLAUDE.md:54 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-
 ## `test/logic/tracker/result_sheet_plans_test.dart`
 
 - 기능: 측정 결과 창: 계획 체크, 계층별 시간
@@ -2416,16 +2239,6 @@
 | 12 | #5 결과 창은 저장되고 다시 열면 다시 뜸 시험이 끝나 결과 창이 뜬 채 앱이 꺼짐 → 다시 열면 결과 창, 저장하면 기록 | 로직 | 트래커 › 측정 결과 창: 앱을 다시 열면 다시 뜸 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 47 | #5 결과 창은 저장되고 다시 열면 다시 뜸 일반 측정 결과 창(구간·구간 이름 포함)도 다시 열면 그대로 | 로직 | 트래커 › 측정 결과 창: 앱을 다시 열면 다시 뜸 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
-## `test/logic/tracker/skeleton_slots_same_places_test.dart`
-
-- 기능: 트래커 공통 골격: 세 칸의 자리
-- 옮기기 전: `test/tracker_skeleton_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 60 | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 그리기 | 트래커 › 트래커 공통 골격: 세 칸의 자리 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 없음 | 있음 | 없음 | 있음 | 통과 3 |
-
 ## `test/logic/tracker/stopwatch_laps_test.dart`
 
 - 기능: 스톱워치: 구간 기록·목록
@@ -2434,9 +2247,8 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 45 | 스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이) | 그리기 | 트래커 › 스톱워치: 구간 기록·목록 | 근거 못 찾음 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
-| 73 | 스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로 | 둘 다 | 트래커 › 스톱워치: 구간 기록·목록 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-| 131 | 스톱워치: 구간 기록·이름, 결과 창에서 고치고 기록에 저장 | 로직 | 트래커 › 스톱워치: 구간 기록·목록 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 43 | 스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로 | 둘 다 | 트래커 › 스톱워치: 구간 기록·목록 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+| 101 | 스톱워치: 구간 기록·이름, 결과 창에서 고치고 기록에 저장 | 로직 | 트래커 › 스톱워치: 구간 기록·목록 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/tracker/stopwatch_no_level_times_test.dart`
 
@@ -2479,16 +2291,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 52 | 위 캡슐은 포모도로 \| 스톱워치 \| 시험 \| 기록 | 로직 | 트래커 › 트래커 칸과 보기 캡슐 | 근거 못 찾음 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 65 | 포모도로 칸: 측정 중 원판 ↔ 카운트다운, 측정은 그대로 | 로직 | 트래커 › 트래커 칸과 보기 캡슐 | 뼈대:227 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
-
-## `test/logic/tracker/tracker_safe_area_result_buttons_test.dart`
-
-- 기능: 트래커: 안전 영역
-- 옮기기 전: `test/tracker_skeleton_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 55 | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 결과 창 버튼은 아래 인셋 밖 | 그리기 | 트래커 › 트래커: 안전 영역 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 없음 | 있음 | 없음 | 있음 | 통과 1 |
 
 ## `test/logic/tracker/view_swipe_test.dart`
 
@@ -2867,13 +2669,3 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 9 | 단조 시계: 만들 때 터지지 않고, 실행 식별값은 16바이트 16진수 | 로직 | boot_id.dart · fingerprint.dart · monotonic_clock.dart | CLAUDE.md:26 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 15 | 지문: 32비트 FNV-1a가 VM·웹에서 같은 값 | 로직 | boot_id.dart · fingerprint.dart · monotonic_clock.dart | CLAUDE.md:26 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
-
-## `test/render/number_field/postpone_limit_number_fields_test.dart`
-
-- 기능: 설정: 복습 간격, 미루기 제한
-- 옮기기 전: `test/settings_behavior_test.dart`
-- 머리말 없음
-
-| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
-|---|---|---|---|---|---|---|---|---|---|
-| 63 | 미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로 | 둘 다 | 설정: 복습 간격, 미루기 제한 | decisions.md:44, decisions.md:47 | 없음 | 있음 | 있음 | 있음 | 통과 1 |

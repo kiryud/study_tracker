@@ -1,4 +1,4 @@
-// 기능: 그림자 없음
+// 기능: 그림자 없음: 서랍·∞ 보기·작은 창·대화상자·시트·메뉴·스낵바·안내 말풍선
 // 근거: CLAUDE.md:17, spec/decisions.md:35, spec/decisions.md:37
 // 옮기기 전: test/bh_no_shadow_test.dart
 //
@@ -8,7 +8,6 @@
 // 둘레 번짐, 포모도로 원판 아우라(이 테스트는 그 화면을 보지 않는다).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:study_tracker/app/theme/app_theme.dart';
 import 'package:study_tracker/core/extensions/context_extensions.dart';
 import 'package:study_tracker/ui/widget/common/action_sheet.dart';
 import 'package:study_tracker/ui/widget/common/coachmark.dart';
@@ -53,34 +52,6 @@ Future<AppHarness> _launch(WidgetTester t, Size size, double s) {
 }
 
 void main() {
-  test('테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0', () {
-    for (final th in [AppTheme.light, AppTheme.dark]) {
-      final fab = th.floatingActionButtonTheme;
-      expect([
-        fab.elevation,
-        fab.focusElevation,
-        fab.hoverElevation,
-        fab.highlightElevation,
-        fab.disabledElevation,
-      ], everyElement(0));
-      expect(th.dialogTheme.elevation, 0);
-      expect(th.dialogTheme.shadowColor, Colors.transparent);
-      expect(th.dialogTheme.surfaceTintColor, Colors.transparent);
-      expect(th.popupMenuTheme.elevation, 0);
-      expect(th.popupMenuTheme.shadowColor, Colors.transparent);
-      expect(th.menuTheme.style!.elevation!.resolve({}), 0);
-      expect(th.menuTheme.style!.shadowColor!.resolve({}), Colors.transparent);
-      expect(th.dropdownMenuTheme.menuStyle!.elevation!.resolve({}), 0);
-      expect(th.bottomSheetTheme.elevation, 0);
-      expect(th.bottomSheetTheme.modalElevation, 0);
-      expect(th.bottomSheetTheme.shadowColor, Colors.transparent);
-      expect(th.snackBarTheme.elevation, 0);
-      expect(th.cardTheme.elevation, 0);
-      expect(th.cardTheme.shadowColor, Colors.transparent);
-      expect(th.cardTheme.surfaceTintColor, Colors.transparent);
-    }
-  });
-
   for (final size in _sizes) {
     for (final s in [1.0, 1.3]) {
       final tag = '${size.width.toInt()} s=$s';

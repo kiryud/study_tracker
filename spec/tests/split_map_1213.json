@@ -138,9 +138,9 @@
    ],
    "refs": []
   },
-  "test/logic/planner_area/landscape_layout_test.dart": {
+  "test/render/overflow/landscape_layout_test.dart": {
    "old": "test/area_management_stage_c_test.dart",
-   "title": "영역 관리: 가로 폰 배치",
+   "title": "영역 관리: 폰 가로에서 그래프·구조 편집·템플릿 레이아웃 오류 없음",
    "lines": [
     130
    ],
@@ -452,9 +452,9 @@
     "C43"
    ]
   },
-  "test/logic/tracker/fullscreen_rotate_dial_test.dart": {
+  "test/render/ratio_size/fullscreen_rotate_dial_test.dart": {
    "old": "test/audit_stage6_test.dart",
-   "title": "전체화면 타이머: 돌리면 원판 크기를 다시 맞춤",
+   "title": "전체화면 타이머: 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤",
    "lines": [
     199
    ],
@@ -473,9 +473,9 @@
     "C53"
    ]
   },
-  "test/logic/common/sheet_save_buttons_fixed_test.dart": {
+  "test/render/fixed_buttons/sheet_save_buttons_fixed_test.dart": {
    "old": "test/audit_stage6_test.dart",
-   "title": "시트: 버튼은 고정",
+   "title": "시트 버튼 고정: 보기 만들기·기록 고치기 저장",
    "lines": [
     255,
     267
@@ -495,9 +495,9 @@
     "C54"
    ]
   },
-  "test/logic/tracker/result_sheet_inset_test.dart": {
+  "test/render/safe_area/result_sheet_inset_test.dart": {
    "old": "test/audit_stage6_test.dart",
-   "title": "측정 결과 창: 버튼은 아래 인셋 밖",
+   "title": "측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖",
    "lines": [
     343
    ],
@@ -506,9 +506,9 @@
     "C54"
    ]
   },
-  "test/logic/common/full_menu_selection_test.dart": {
+  "test/render/nav_selection/full_menu_selection_test.dart": {
    "old": "test/audit_stage6_test.dart",
-   "title": "전체 메뉴: 지금 화면 선택 표시",
+   "title": "전체 메뉴 하위 항목: 지금 화면은 프라임 배경 + 흰 글자",
    "lines": [
     362
    ],
@@ -629,9 +629,9 @@
     "D98"
    ]
   },
-  "test/logic/dashboard/week_record_baseline_test.dart": {
+  "test/render/week_record_baseline/week_record_baseline_test.dart": {
    "old": "test/bf_week_widget_test.dart",
-   "title": "일주일 기록: 고른 날은 기준선에 표시",
+   "title": "대시보드 일주일 기록: 기준선 표시, 아래 안내 글자 없음",
    "lines": [
     32
    ],
@@ -649,11 +649,22 @@
     "D79"
    ]
   },
-  "test/logic/common/no_shadow_test.dart": {
+  "test/logic/common/theme_shadow_zero_test.dart": {
    "old": "test/bh_no_shadow_test.dart",
-   "title": "그림자 없음",
+   "title": "테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0",
    "lines": [
-    51,
+    51
+   ],
+   "refs": [
+    "C17",
+    "D35",
+    "D37"
+   ]
+  },
+  "test/render/no_shadow/no_shadow_test.dart": {
+   "old": "test/bh_no_shadow_test.dart",
+   "title": "그림자 없음: 서랍·∞ 보기·작은 창·대화상자·시트·메뉴·스낵바·안내 말풍선",
+   "lines": [
     83,
     94,
     122,
@@ -672,8 +683,18 @@
    "lines": [
     54,
     59,
-    98,
     113
+   ],
+   "refs": [
+    "D49",
+    "D50"
+   ]
+  },
+  "test/render/time_wheel/time_wheel_no_selected_box_test.dart": {
+   "old": "test/bi_time_wheel_test.dart",
+   "title": "시각 휠: 고른 값 뒤 둥근 바탕 상자 없음",
+   "lines": [
+    98
    ],
    "refs": [
     "D49",
@@ -691,15 +712,11 @@
     "B681"
    ]
   },
-  "test/logic/planner_template/date_items_and_dday_test.dart": {
+  "test/render/common_skeleton/date_item_add_buttons_same_place_test.dart": {
    "old": "test/calendar_marks_l4_test.dart",
-   "title": "템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기",
+   "title": "템플릿 탭: 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이",
    "lines": [
-    51,
-    93,
-    126,
-    167,
-    242
+    51
    ],
    "refs": [
     "B534",
@@ -714,6 +731,23 @@
    "title": "템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기",
    "lines": [
     82
+   ],
+   "refs": [
+    "B534",
+    "B536",
+    "D96",
+    "D98",
+    "D99"
+   ]
+  },
+  "test/logic/planner_template/date_items_and_dday_test.dart": {
+   "old": "test/calendar_marks_l4_test.dart",
+   "title": "템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기",
+   "lines": [
+    93,
+    126,
+    167,
+    242
    ],
    "refs": [
     "B534",
@@ -756,9 +790,9 @@
    ],
    "refs": []
   },
-  "test/logic/planner_calendar/calendar_sizes_structure_test.dart": {
+  "test/render/fixed_form/calendar_sizes_structure_test.dart": {
    "old": "test/calendar_redesign_f_test.dart",
-   "title": "캘린더·간트: 크기마다 같은 구조",
+   "title": "캘린더 보기: 창 크기·배율마다 같은 구성",
    "lines": [
     262
    ],
@@ -813,9 +847,9 @@
    ],
    "refs": []
   },
-  "test/logic/tracker/clock_fits_cell_test.dart": {
+  "test/render/ratio_size/clock_fits_cell_test.dart": {
    "old": "test/clock_fit_ac_test.dart",
-   "title": "시험 원·포모도로 원판: 칸 안에 그림",
+   "title": "시험 원·포모도로 원판은 칸 안",
    "lines": [
     74,
     90
@@ -1005,11 +1039,21 @@
     "P26"
    ]
   },
-  "test/logic/tracker/fullscreen_clock_test.dart": {
+  "test/render/ratio_size/fullscreen_clock_short_side_ratio_test.dart": {
    "old": "test/fullscreen_clock_ratio_test.dart",
-   "title": "전체화면 시계: 크기 비율, 버튼 숨김",
+   "title": "전체화면 타이머: 시계는 화면 짧은 변의 정한 비율",
    "lines": [
-    58,
+    58
+   ],
+   "refs": [
+    "C24",
+    "B231"
+   ]
+  },
+  "test/logic/tracker/fullscreen_buttons_auto_hide_test.dart": {
+   "old": "test/fullscreen_clock_ratio_test.dart",
+   "title": "전체화면 타이머: 버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 보임",
+   "lines": [
     78
    ],
    "refs": [
@@ -1153,8 +1197,30 @@
    "old": "test/infinite_ba_test.dart",
    "title": "∞ 보기: 노란 점 끌기·자리",
    "lines": [
-    189,
-    208,
+    189
+   ],
+   "refs": [
+    "D86",
+    "D89",
+    "B477"
+   ]
+  },
+  "test/render/infinite_head/head_tooltip_above_body_test.dart": {
+   "old": "test/infinite_ba_test.dart",
+   "title": "∞ 보기 머리: 툴팁은 위로 떠 본문을 덮지 않는다",
+   "lines": [
+    208
+   ],
+   "refs": [
+    "D86",
+    "D89",
+    "B477"
+   ]
+  },
+  "test/render/infinite_anchor_dot/anchor_dot_center_on_grid_test.dart": {
+   "old": "test/infinite_ba_test.dart",
+   "title": "∞ 보기 노란 점: 중심은 특이사항 열 오른쪽 세로선 위",
+   "lines": [
     230
    ],
    "refs": [
@@ -1454,7 +1520,16 @@
    "old": "test/motivation_hint_ax_test.dart",
    "title": "동기부여 문구 입력칸 힌트",
    "lines": [
-    18,
+    18
+   ],
+   "refs": [
+    "D65"
+   ]
+  },
+  "test/render/onboarding/motivation_hint_same_one_line_test.dart": {
+   "old": "test/motivation_hint_ax_test.dart",
+   "title": "동기부여 힌트: 설정·나에게 맞추기에서 같은 한 줄",
+   "lines": [
     30
    ],
    "refs": [
@@ -1487,9 +1562,9 @@
     "C46"
    ]
   },
-  "test/logic/common/mini_tab_and_rail_selection_test.dart": {
+  "test/render/nav_selection/mini_tab_and_rail_selection_test.dart": {
    "old": "test/nav_and_wrap_test.dart",
-   "title": "내비게이션 선택 표시",
+   "title": "미니 탭·좌측 레일·서랍의 선택 표시",
    "lines": [
     121,
     228
@@ -1665,7 +1740,14 @@
     155,
     180,
     195,
-    213,
+    213
+   ],
+   "refs": []
+  },
+  "test/render/fixed_buttons/onboarding_buttons_fixed_test.dart": {
+   "old": "test/onboarding_o_test.dart",
+   "title": "나에게 맞추기: 모든 단계에서 버튼은 화면 안에 고정",
+   "lines": [
     257
    ],
    "refs": []
@@ -1717,9 +1799,9 @@
     "D132"
    ]
   },
-  "test/logic/planner/plan_input_node_tree_test.dart": {
+  "test/render/overflow/plan_input_node_tree_test.dart": {
    "old": "test/plan_lane_tree_test.dart",
-   "title": "계획 입력: 영역·노드 고르기 트리",
+   "title": "계획 입력: 고르기 트리가 열리고 넘치지 않는다",
    "lines": [
     13
    ],
@@ -1802,8 +1884,7 @@
    "old": "test/pomodoro_cycle_ah_test.dart",
    "title": "나에게 맞추기 포모도로 단계: 한 사이클 막대",
    "lines": [
-    46,
-    102
+    46
    ],
    "refs": [
     "D64"
@@ -1814,6 +1895,16 @@
    "title": "나에게 맞추기 포모도로 단계: 한 사이클 막대",
    "lines": [
     78
+   ],
+   "refs": [
+    "D64"
+   ]
+  },
+  "test/render/onboarding/pomodoro_cycle_bar_no_overflow_test.dart": {
+   "old": "test/pomodoro_cycle_ah_test.dart",
+   "title": "나에게 맞추기 포모도로 단계: 폭·글자 1.3에서 넘치지 않음",
+   "lines": [
+    102
    ],
    "refs": [
     "D64"
@@ -1917,11 +2008,18 @@
    ],
    "refs": []
   },
-  "test/logic/common/input_frame_inset_and_word_wrap_test.dart": {
+  "test/render/safe_area/input_frame_avoids_gesture_bar_test.dart": {
    "old": "test/reminder_input_u_test.dart",
-   "title": "입력 화면 공통 틀: 버튼 고정, 줄바꿈",
+   "title": "입력 화면 공통 틀: 아래 제스처 바(인셋)는 피한다",
    "lines": [
-    87,
+    87
+   ],
+   "refs": []
+  },
+  "test/logic/common/input_frame_word_wrap_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "입력 화면 공통 틀: 어절 단위 줄바꿈",
+   "lines": [
     99
    ],
    "refs": []
@@ -1957,7 +2055,6 @@
    "lines": [
     228,
     250,
-    267,
     280,
     316
    ],
@@ -1968,6 +2065,14 @@
    "title": "리마인더 추가(루틴): 넓은 창은 수량·단위가 나란히",
    "lines": [
     259
+   ],
+   "refs": []
+  },
+  "test/render/fixed_form/routine_weekdays_one_row_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "루틴 추가: 요일 7칸은 좁은 폰에서도 한 줄, 폭이 같음",
+   "lines": [
+    267
    ],
    "refs": []
   },
@@ -2008,30 +2113,53 @@
     148,
     160,
     181,
-    219,
-    239,
     266,
     287,
     301
    ],
    "refs": []
   },
-  "test/logic/common/selection_style_test.dart": {
+  "test/render/infinite_selected_day/selection_ring_outer_border_test.dart": {
+   "old": "test/selection_ring_test.dart",
+   "title": "∞ 보기 고른 범위: 바깥 테두리 하나",
+   "lines": [
+    219,
+    239
+   ],
+   "refs": []
+  },
+  "test/logic/common/dropdown_and_picker_sheet_selection_test.dart": {
    "old": "test/selection_style_aj_test.dart",
-   "title": "고르기 표시: 드롭다운·칩·메뉴·시트",
+   "title": "고르기 표시: 드롭다운 펼친 목록, 고르기 시트",
    "lines": [
     38,
-    67,
-    96,
     109
    ],
    "refs": []
   },
-  "test/logic/planner/toolbar_selection_style_test.dart": {
-   "old": "test/selection_style_ak_test.dart",
-   "title": "플래너 툴바: 단위 전환·보기 버튼 선택 표시",
+  "test/render/selection_style/chip_and_menu_selection_test.dart": {
+   "old": "test/selection_style_aj_test.dart",
+   "title": "고르기 표시: 칩, 기록 정렬 메뉴",
    "lines": [
-    25,
+    67,
+    96
+   ],
+   "refs": []
+  },
+  "test/render/selection_style/unit_switch_selection_test.dart": {
+   "old": "test/selection_style_ak_test.dart",
+   "title": "플래너 툴바: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자",
+   "lines": [
+    25
+   ],
+   "refs": [
+    "D40"
+   ]
+  },
+  "test/logic/planner/view_button_selection_test.dart": {
+   "old": "test/selection_style_ak_test.dart",
+   "title": "플래너 툴바: 보기 버튼과 보기 메뉴의 고르기 표시",
+   "lines": [
     82
    ],
    "refs": [
@@ -2068,9 +2196,9 @@
     "D47"
    ]
   },
-  "test/render/number_field/postpone_limit_number_fields_test.dart": {
+  "test/logic/settings/postpone_limit_number_fields_test.dart": {
    "old": "test/settings_behavior_test.dart",
-   "title": "설정: 복습 간격, 미루기 제한",
+   "title": "설정: 미루기 제한 횟수·미루는 간격 숫자 입력칸, 범위 밖은 최대로",
    "lines": [
     202
    ],
@@ -2089,9 +2217,9 @@
    ],
    "refs": []
   },
-  "test/logic/settings/top_chips_test.dart": {
+  "test/render/chip_row/top_chips_test.dart": {
    "old": "test/settings_behavior_test.dart",
-   "title": "설정 상단 칩",
+   "title": "설정 상단 칩: 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤",
    "lines": [
     321
    ],
@@ -2116,11 +2244,18 @@
    ],
    "refs": []
   },
-  "test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart": {
+  "test/render/nav_selection/side_nav_landscape_width_test.dart": {
    "old": "test/side_nav_fit_test.dart",
-   "title": "왼쪽 서랍·레일: 폭, 하위 메뉴 선택",
+   "title": "좌측 내비: 가로 폰에서 이름이 안 잘리는 폭",
    "lines": [
-    111,
+    111
+   ],
+   "refs": []
+  },
+  "test/logic/common/side_nav_sub_selection_test.dart": {
+   "old": "test/side_nav_fit_test.dart",
+   "title": "좌측 내비: 하위 메뉴 선택 칠하기와 누르는 범위",
+   "lines": [
     150
    ],
    "refs": []
@@ -2158,9 +2293,9 @@
    ],
    "refs": []
   },
-  "test/logic/analysis/graph_view_canvas_fills_test.dart": {
+  "test/render/ratio_size/graph_view_canvas_fills_test.dart": {
    "old": "test/stage_d_charts_test.dart",
-   "title": "분석 그래프 뷰: 배치",
+   "title": "그래프 뷰: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다",
    "lines": [
     132
    ],
@@ -2171,7 +2306,16 @@
    "title": "구조 편집: 그 자리에서 영역·하위 추가",
    "lines": [
     52,
-    87,
+    87
+   ],
+   "refs": [
+    "B390"
+   ]
+  },
+  "test/render/overflow/structure_add_inline_no_overflow_test.dart": {
+   "old": "test/structure_add_o_test.dart",
+   "title": "구조 편집: 적는 줄과 + 버튼이 넘치지 않음",
+   "lines": [
     102
    ],
    "refs": [
@@ -2231,7 +2375,16 @@
     59,
     84,
     120,
-    129,
+    129
+   ],
+   "refs": [
+    "D78"
+   ]
+  },
+  "test/render/today_study_graphs/today_study_graphs_no_overflow_test.dart": {
+   "old": "test/today_study_graphs_an_test.dart",
+   "title": "대시보드 오늘 공부 시간 그래프: 폭·글자 1.3에서 넘침 없음",
+   "lines": [
     154
    ],
    "refs": [
@@ -2264,9 +2417,9 @@
    ],
    "refs": []
   },
-  "test/logic/tracker/number_style_sheet_test.dart": {
+  "test/render/fixed_form/number_style_sheet_test.dart": {
    "old": "test/tracker_controls_test.dart",
-   "title": "숫자 표시 시트: 가로 폰",
+   "title": "가로 폰 숫자 표시 시트: 견본 세 개가 가로 한 줄",
    "lines": [
     175
    ],
@@ -2304,9 +2457,9 @@
     "C54"
    ]
   },
-  "test/logic/tracker/tracker_safe_area_result_buttons_test.dart": {
+  "test/render/safe_area/tracker_safe_area_result_buttons_test.dart": {
    "old": "test/tracker_skeleton_test.dart",
-   "title": "트래커: 안전 영역",
+   "title": "트래커: 780x360 결과 창 버튼은 아래 인셋 밖",
    "lines": [
     155
    ],
@@ -2328,9 +2481,9 @@
     "C54"
    ]
   },
-  "test/logic/tracker/skeleton_slots_same_places_test.dart": {
+  "test/render/common_skeleton/skeleton_slots_same_places_test.dart": {
    "old": "test/tracker_skeleton_test.dart",
-   "title": "트래커 공통 골격: 세 칸의 자리",
+   "title": "트래커 골격: 대상·옵션·조작·시계 칸 위치·크기 같음",
    "lines": [
     186
    ],
@@ -2352,9 +2505,9 @@
     "C54"
    ]
   },
-  "test/logic/tracker/result_sheet_buttons_test.dart": {
+  "test/render/fixed_buttons/result_sheet_buttons_test.dart": {
    "old": "test/tracker_skeleton_test.dart",
-   "title": "측정 결과 창: 버튼이 보임",
+   "title": "측정 결과 창: 항목이 많아도 버튼이 보이고 넘치지 않음",
    "lines": [
     260,
     289
@@ -2464,11 +2617,18 @@
    ],
    "refs": []
   },
+  "test/render/common_skeleton/stopwatch_portrait_order_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록",
+   "lines": [
+    367
+   ],
+   "refs": []
+  },
   "test/logic/tracker/stopwatch_laps_test.dart": {
    "old": "test/tracker_tabs_test.dart",
    "title": "스톱워치: 구간 기록·목록",
    "lines": [
-    367,
     395,
     476
    ],

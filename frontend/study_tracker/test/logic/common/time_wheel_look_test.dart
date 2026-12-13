@@ -100,19 +100,6 @@ void main() {
     expect(_opacities(t, 'tw'), [0, 0, 0]);
   });
 
-  testWidgets('고른 값 뒤 둥근 바탕 상자 없음', (t) async {
-    await t.pumpWidget(await _app(9 * 60, (_) {}));
-    await t.pumpAndSettle();
-    final boxes = find.descendant(
-      of: find.byType(AppTimeWheel),
-      matching: find.byType(DecoratedBox),
-    );
-    for (final e in boxes.evaluate()) {
-      final d = (e.widget as DecoratedBox).decoration;
-      expect(d is BoxDecoration && d.color != null, isFalse);
-    }
-  });
-
   for (final size in _sizes) {
     for (final scale in [1.0, 1.3]) {
       testWidgets('설정 하루 시작 시각: ${size.width.toInt()} × $scale 높이 고정', (

@@ -251,27 +251,4 @@ void main() {
     expect(t.takeException(), isNull);
     await h.dispose();
   });
-
-  for (final size in const [
-    Size(320, 640),
-    Size(600, 900),
-    Size(840, 1000),
-    Size(1280, 800),
-    Size(844, 390),
-  ]) {
-    testWidgets('O-7: ${size.width.toInt()}×${size.height.toInt()} 모든 단계에서 '
-        '버튼은 화면 안에 고정', (t) async {
-      final h = await _open(t, size: size);
-      for (var i = 0; i < 12; i++) {
-        final r = t.getRect(_next);
-        expect(r.bottom, lessThanOrEqualTo(size.height), reason: 'step $i');
-        expect(t.takeException(), isNull, reason: 'step $i');
-        if (find.text('대시보드로').evaluate().isNotEmpty) break;
-        await t.tap(_next);
-        await AppHarness.settle(t);
-      }
-      expect(find.text('대시보드로'), findsOneWidget);
-      await h.dispose();
-    });
-  }
 }

@@ -1,4 +1,4 @@
-// 기능: 캘린더·간트: 크기마다 같은 구조
+// 기능: 캘린더 보기: 창 크기·배율마다 같은 구성
 // 근거: CLAUDE.md:25, CLAUDE.md:23
 // 옮기기 전: test/calendar_redesign_f_test.dart
 //

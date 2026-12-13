@@ -1,4 +1,4 @@
-// 기능: 일주일 기록: 고른 날은 기준선에 표시
+// 기능: 대시보드 일주일 기록: 기준선 표시, 아래 안내 글자 없음
 // 근거: spec/decisions.md:79
 // 옮기기 전: test/bf_week_widget_test.dart
 //

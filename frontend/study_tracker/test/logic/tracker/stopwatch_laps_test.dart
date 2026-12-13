@@ -9,9 +9,7 @@ import 'package:study_tracker/feature/local/provider/app_state_provider.dart';
 import 'package:study_tracker/main.dart';
 import 'package:study_tracker/models/app_state.dart';
 import 'package:study_tracker/models/domain_models.dart';
-import 'package:study_tracker/ui/pages/tracker/widgets/tracker_skeleton.dart';
 import 'package:study_tracker/ui/pages/tracker/widgets/tracker_visuals.dart';
-import 'package:study_tracker/ui/widget/common/nav_tab_bar.dart';
 
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
@@ -42,34 +40,6 @@ Future<void> _teardown(WidgetTester t) async {
 }
 
 void main() {
-  testWidgets('스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이)', (t) async {
-    final (n, _) = await _launch(t);
-    n.setTrackerTarget(null);
-    n.setTrackerSubTab(.stopwatch);
-    n.startOrTogglePauseTimer();
-    await _settle(t);
-    final digits = t.getRect(find.byType(DigitalClockDisplay));
-    final list = t.getRect(find.byKey(const ValueKey('sw_lap_list')));
-    final lapBtn = t.getRect(find.text('구간 기록'));
-    final stop = t.getRect(find.byTooltip('정지'));
-    expect(digits.bottom, lessThanOrEqualTo(stop.top));
-    expect(
-      stop.bottom,
-      lessThanOrEqualTo(lapBtn.top),
-      reason: '구간 기록은 실행 버튼 아래',
-    );
-    expect(lapBtn.bottom, lessThanOrEqualTo(list.top));
-    // 아래 영역은 남는 높이 전부, 목록은 그중 구간 기록 버튼 아래 전부
-    final below = t.getRect(find.byKey(TrackerSkeleton.belowKey));
-    expect(below.height, greaterThanOrEqualTo(TrackerSkeleton.minBelowStacked));
-    expect(list.bottom, below.bottom);
-    expect(list.top, closeTo(lapBtn.bottom, 16));
-    // 목록은 하단 내비 바로 위까지
-    final nav = t.getRect(find.byType(NavTabBar));
-    expect(nav.top - list.bottom, lessThan(1));
-    await _teardown(t);
-  });
-
   testWidgets('스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로', (t) async {
     final (n, st) = await _launch(t);
     n.setTrackerSubTab(.stopwatch);
