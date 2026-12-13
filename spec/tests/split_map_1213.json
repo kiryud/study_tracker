@@ -1,0 +1,2528 @@
+{
+ "targets": {
+  "test/logic/reminder/review_daily_test.dart": {
+   "old": "test/am2_reviews_test.dart",
+   "title": "일일 복습: 오늘 기록한 노드 목록, 체크, 미루기",
+   "lines": [
+    66,
+    208,
+    237
+   ],
+   "refs": [
+    "B623",
+    "B625",
+    "B631",
+    "B606",
+    "D106",
+    "D107"
+   ]
+  },
+  "test/logic/reminder/review_weekly_test.dart": {
+   "old": "test/am2_reviews_test.dart",
+   "title": "주간 복습: 정한 요일, 놓치면 안 함",
+   "lines": [
+    105,
+    187
+   ],
+   "refs": [
+    "B623",
+    "B625",
+    "B631",
+    "B606",
+    "D106",
+    "D107"
+   ]
+  },
+  "test/logic/reminder/todo_done_stays_test.dart": {
+   "old": "test/am2_reviews_test.dart",
+   "title": "끝낸 투두는 목록에 남는다",
+   "lines": [
+    139
+   ],
+   "refs": [
+    "B623",
+    "B625",
+    "B631",
+    "B606",
+    "D106",
+    "D107"
+   ]
+  },
+  "test/logic/reminder/review_interval_list_test.dart": {
+   "old": "test/am2_reviews_test.dart",
+   "title": "간격 복습 목록: 성공·진행 중·만료",
+   "lines": [
+    155
+   ],
+   "refs": [
+    "B623",
+    "B625",
+    "B631",
+    "B606",
+    "D106",
+    "D107"
+   ]
+  },
+  "test/logic/settings/review_settings_test.dart": {
+   "old": "test/am2_reviews_test.dart",
+   "title": "복습 설정: 주간 요일, 알림 시각",
+   "lines": [
+    269
+   ],
+   "refs": [
+    "B623",
+    "B625",
+    "B631",
+    "B606",
+    "D106",
+    "D107"
+   ]
+  },
+  "test/logic/common/inbox_review_time_test.dart": {
+   "old": "test/am2_reviews_test.dart",
+   "title": "알림함: 복습 알림은 정한 시각부터",
+   "lines": [
+    297
+   ],
+   "refs": [
+    "B623",
+    "B625",
+    "B631",
+    "B606",
+    "D106",
+    "D107"
+   ]
+  },
+  "test/logic/common/text_input_composing_test.dart": {
+   "old": "test/app_text_controller_af_test.dart",
+   "title": "입력칸: 한글 조합 중 밑줄 없음, 모든 입력칸은 AppTextEditingController",
+   "lines": [
+    29,
+    57,
+    79
+   ],
+   "refs": [
+    "C49",
+    "D42"
+   ]
+  },
+  "test/logic/planner_area/area_detail_placement_test.dart": {
+   "old": "test/area_management_stage_c_test.dart",
+   "title": "영역 관리: 노드를 누르면 본문 자리에 상세",
+   "lines": [
+    44
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/structure_tree_fold_test.dart": {
+   "old": "test/area_management_stage_c_test.dart",
+   "title": "구조 편집: 전체 깊이 트리, 접고 펴기",
+   "lines": [
+    60
+   ],
+   "refs": []
+  },
+  "test/logic/planner_template/template_row_fold_test.dart": {
+   "old": "test/area_management_stage_c_test.dart",
+   "title": "기간 템플릿 목록: 트리와 같은 줄, 접기",
+   "lines": [
+    98
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/structure_reorder_drag_test.dart": {
+   "old": "test/area_management_stage_c_test.dart",
+   "title": "구조 편집: 끌어서 순서 바꾸기",
+   "lines": [
+    116
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/landscape_layout_test.dart": {
+   "old": "test/area_management_stage_c_test.dart",
+   "title": "영역 관리: 가로 폰 배치",
+   "lines": [
+    130
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/empty_area_and_node_detail_test.dart": {
+   "old": "test/area_node_detail_test.dart",
+   "title": "영역 관리: 그래프 없는 영역, 노드 상세",
+   "lines": [
+    31
+   ],
+   "refs": [
+    "B389",
+    "B393"
+   ]
+  },
+  "test/logic/tracker/app_clock_realtime_test.dart": {
+   "old": "test/audit_stage1_test.dart",
+   "title": "앱 시계: 쉬는 동안에도 실제 시계를 따름",
+   "lines": [
+    18,
+    28,
+    38
+   ],
+   "refs": [
+    "C63",
+    "B288"
+   ]
+  },
+  "test/logic/tracker/pomodoro_break_not_recorded_test.dart": {
+   "old": "test/audit_stage1_test.dart",
+   "title": "포모도로: 휴식은 기록하지 않음",
+   "lines": [
+    55,
+    79,
+    100
+   ],
+   "refs": [
+    "B288"
+   ]
+  },
+  "test/logic/tracker/exam_subject_start_times_test.dart": {
+   "old": "test/audit_stage1_test.dart",
+   "title": "시험: 과목마다 실제 시작 시각으로 기록",
+   "lines": [
+    121
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/result_sheet_restore_test.dart": {
+   "old": "test/audit_stage1_test.dart",
+   "title": "측정 결과 창: 앱을 다시 열면 다시 뜸",
+   "lines": [
+    156,
+    191
+   ],
+   "refs": [
+    "B689"
+   ]
+  },
+  "test/logic/tracker/measured_time_registration_test.dart": {
+   "old": "test/audit_stage1_test.dart",
+   "title": "측정 시간: 등록 여부와 상관없이 한 번만",
+   "lines": [
+    216,
+    255
+   ],
+   "refs": []
+  },
+  "test/logic/account_sync/profile_db_isolation_test.dart": {
+   "old": "test/audit_stage2_test.dart",
+   "title": "로그인·로그아웃: 프로필 DB를 서로 덮어쓰지 않음",
+   "lines": [
+    9,
+    42
+   ],
+   "refs": []
+  },
+  "test/logic/account_sync/login_persistence_test.dart": {
+   "old": "test/audit_stage2_test.dart",
+   "title": "로그인 유지: 다시 켜도 그 계정과 데이터",
+   "lines": [
+    55
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/structure_roots_and_order_test.dart": {
+   "old": "test/audit_stage3_test.dart",
+   "title": "구조 편집: 영역(루트) 표시와 순서",
+   "lines": [
+    19,
+    41,
+    52
+   ],
+   "refs": [
+    "B390",
+    "B128",
+    "D136"
+   ]
+  },
+  "test/logic/tracker/monotonic_clock_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "측정: 기기 시각을 바꿔도 경과는 그대로",
+   "lines": [
+    28,
+    47
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/crash_recovery_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "측정: 앱이 죽은 뒤 다시 열 때 복구",
+   "lines": [
+    63,
+    92,
+    108
+   ],
+   "refs": [
+    "B689"
+   ]
+  },
+  "test/logic/planner_calendar/midnight_crossing_records_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "자정을 넘긴 기록: 일 보기와 기록 고치기",
+   "lines": [
+    152,
+    168,
+    179
+   ],
+   "refs": [
+    "B681",
+    "C64",
+    "B683"
+   ]
+  },
+  "test/logic/settings/week_start_day_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "주 시작 요일 설정",
+   "lines": [
+    206,
+    221
+   ],
+   "refs": [
+    "B684"
+   ]
+  },
+  "test/logic/settings/day_start_change_keeps_past_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "하루 시작 시각을 바꿔도 지난 기록의 날짜는 그대로",
+   "lines": [
+    262
+   ],
+   "refs": [
+    "B681"
+   ]
+  },
+  "test/logic/tracker/multi_segment_session_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "측정: 여러 구간 세션의 계획·등록",
+   "lines": [
+    292,
+    313
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/exam_running_template_removed_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "시험: 진행 중 템플릿이 없어져도 이어짐",
+   "lines": [
+    344,
+    365
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/week_start_row_test.dart": {
+   "old": "test/audit_stage4_test.dart",
+   "title": "∞ 보기: 주 시작 요일",
+   "lines": [
+    383
+   ],
+   "refs": [
+    "B684"
+   ]
+  },
+  "test/logic/tracker/node_timer_inherit_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "포모도로 시간: 중간 노드 값을 아래 대상이 물려받음",
+   "lines": [
+    14
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/picker_new_node_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "대상 고르기 창: + 로 새 노드",
+   "lines": [
+    52
+   ],
+   "refs": []
+  },
+  "test/logic/reminder/routine_day_rollover_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "루틴: 날짜가 넘어가면 체크가 풀림",
+   "lines": [
+    75
+   ],
+   "refs": []
+  },
+  "test/logic/reminder/review_postpone_count_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "복습 미루기: 미룬 횟수",
+   "lines": [
+    93
+   ],
+   "refs": [
+    "B631"
+   ]
+  },
+  "test/logic/reminder/todo_to_plan_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "투두 기한 → 플래너 계획",
+   "lines": [
+    117
+   ],
+   "refs": [
+    "B609",
+    "B359"
+   ]
+  },
+  "test/logic/planner/plan_progress_from_records_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "계획 진행: 이은 기록의 양으로 계산",
+   "lines": [
+    174
+   ],
+   "refs": []
+  },
+  "test/logic/data/new_ids_unique_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "새 id: 연달아 만들어도 겹치지 않음",
+   "lines": [
+    203
+   ],
+   "refs": []
+  },
+  "test/logic/planner/needs_check_auto_test.dart": {
+   "old": "test/audit_stage5_test.dart",
+   "title": "확인 필요: 기한 지난 계획에 자동 생성",
+   "lines": [
+    231
+   ],
+   "refs": []
+  },
+  "test/logic/planner_calendar/occupied_blocks_from_template_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "점유 시간: 기간 템플릿에서 읽음",
+   "lines": [
+    24,
+    31,
+    64
+   ],
+   "refs": [
+    "C58",
+    "C61"
+   ]
+  },
+  "test/logic/planner_calendar/now_line_real_clock_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "주·일 보기: 지금 시각 선",
+   "lines": [
+    78
+   ],
+   "refs": [
+    "C63"
+   ]
+  },
+  "test/logic/data/texts_from_data_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "글자·숫자는 데이터에서 계산(지어낸 값 없음)",
+   "lines": [
+    94,
+    111,
+    134,
+    146
+   ],
+   "refs": [
+    "C58",
+    "C61"
+   ]
+  },
+  "test/logic/planner/new_plan_amount_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "새 계획의 분량: 사용자가 넣은 값",
+   "lines": [
+    157
+   ],
+   "refs": [
+    "C58",
+    "C61"
+   ]
+  },
+  "test/render/snackbar/snackbar_one_line_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "스낵바: 한 줄 말줄임",
+   "lines": [
+    184
+   ],
+   "refs": [
+    "C43"
+   ]
+  },
+  "test/logic/tracker/fullscreen_rotate_dial_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "전체화면 타이머: 돌리면 원판 크기를 다시 맞춤",
+   "lines": [
+    199
+   ],
+   "refs": [
+    "C24"
+   ]
+  },
+  "test/render/fixed_buttons/sheet_buttons_fixed_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "시트: 버튼은 고정",
+   "lines": [
+    241,
+    248
+   ],
+   "refs": [
+    "C53"
+   ]
+  },
+  "test/logic/common/sheet_buttons_fixed_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "시트: 버튼은 고정",
+   "lines": [
+    255,
+    267
+   ],
+   "refs": [
+    "C53"
+   ]
+  },
+  "test/render/safe_area/safe_area_edges_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함",
+   "lines": [
+    321,
+    337
+   ],
+   "refs": [
+    "C54"
+   ]
+  },
+  "test/logic/tracker/result_sheet_inset_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "측정 결과 창: 버튼은 아래 인셋 밖",
+   "lines": [
+    343
+   ],
+   "refs": [
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/common/full_menu_selection_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "전체 메뉴: 지금 화면 선택 표시",
+   "lines": [
+    362
+   ],
+   "refs": [
+    "C50"
+   ]
+  },
+  "test/logic/analysis/graph_recent_30_days_test.dart": {
+   "old": "test/audit_stage6_test.dart",
+   "title": "분석 그래프: '최근 30일 활동'",
+   "lines": [
+    383,
+    403
+   ],
+   "refs": []
+  },
+  "test/logic/dashboard/widget_settings_drag_test.dart": {
+   "old": "test/av_fixes_test.dart",
+   "title": "대시보드 설정: 손잡이로 순서 바꾸기, 끌어내려 빼기",
+   "lines": [
+    45,
+    65,
+    77
+   ],
+   "refs": []
+  },
+  "test/render/selection_style/plan_record_toggle_style_test.dart": {
+   "old": "test/av_fixes_test.dart",
+   "title": "캘린더 계획/기록 칸: 켜진 칸 표시",
+   "lines": [
+    86
+   ],
+   "refs": [
+    "D40"
+   ]
+  },
+  "test/logic/common/theme_dot_colors_test.dart": {
+   "old": "test/av_fixes_test.dart",
+   "title": "측정 중 점·∞ 노란 점 색: 테마 색",
+   "lines": [
+    110
+   ],
+   "refs": []
+  },
+  "test/render/infinite_anchor_dot/theme_dot_colors_test.dart": {
+   "old": "test/av_fixes_test.dart",
+   "title": "측정 중 점·∞ 노란 점 색: 테마 색",
+   "lines": [
+    122,
+    148
+   ],
+   "refs": []
+  },
+  "test/logic/onboarding/sub_input_focus_test.dart": {
+   "old": "test/av_fixes_test.dart",
+   "title": "나에게 맞추기 4/8: 하위 입력칸 포커스 유지",
+   "lines": [
+    166
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/selected_day_fill_test.dart": {
+   "old": "test/az_decisions_test.dart",
+   "title": "∞ 보기: 고른 날 표시",
+   "lines": [
+    48
+   ],
+   "refs": [
+    "D90"
+   ]
+  },
+  "test/logic/planner_calendar/date_popup_test.dart": {
+   "old": "test/az_decisions_test.dart",
+   "title": "연·월 보기: 날짜를 누르면 작은 창",
+   "lines": [
+    76,
+    128
+   ],
+   "refs": [
+    "D94",
+    "B487",
+    "B488"
+   ]
+  },
+  "test/logic/onboarding/measure_step_box_test.dart": {
+   "old": "test/az_decisions_test.dart",
+   "title": "나에게 맞추기 측정 방식: '지금 정하는 것' 상자",
+   "lines": [
+    156
+   ],
+   "refs": [
+    "D111"
+   ]
+  },
+  "test/render/other/default_timer_mode_test.dart": {
+   "old": "test/az_decisions_test.dart",
+   "title": "설정: 반 칸 모양 이름, 타이머 기본 모드",
+   "lines": [
+    178
+   ],
+   "refs": []
+  },
+  "test/logic/settings/default_timer_mode_test.dart": {
+   "old": "test/az_decisions_test.dart",
+   "title": "설정: 반 칸 모양 이름, 타이머 기본 모드",
+   "lines": [
+    200
+   ],
+   "refs": []
+  },
+  "test/logic/planner_template/date_item_no_time_test.dart": {
+   "old": "test/az_decisions_test.dart",
+   "title": "날짜 항목: 시각 종류 없음",
+   "lines": [
+    218
+   ],
+   "refs": [
+    "D98"
+   ]
+  },
+  "test/logic/dashboard/week_record_baseline_test.dart": {
+   "old": "test/bf_week_widget_test.dart",
+   "title": "일주일 기록: 고른 날은 기준선에 표시",
+   "lines": [
+    32
+   ],
+   "refs": [
+    "D79"
+   ]
+  },
+  "test/render/week_record_baseline/week_record_baseline_test.dart": {
+   "old": "test/bf_week_widget_test.dart",
+   "title": "일주일 기록: 고른 날은 기준선에 표시",
+   "lines": [
+    52
+   ],
+   "refs": [
+    "D79"
+   ]
+  },
+  "test/logic/common/no_shadow_test.dart": {
+   "old": "test/bh_no_shadow_test.dart",
+   "title": "그림자 없음",
+   "lines": [
+    51,
+    83,
+    94,
+    122,
+    137,
+    178
+   ],
+   "refs": [
+    "C17",
+    "D35",
+    "D37"
+   ]
+  },
+  "test/logic/common/time_wheel_look_test.dart": {
+   "old": "test/bi_time_wheel_test.dart",
+   "title": "시각 휠: 모양과 만질 때 동작",
+   "lines": [
+    54,
+    59,
+    98,
+    113
+   ],
+   "refs": [
+    "D49",
+    "D50"
+   ]
+  },
+  "test/logic/planner_calendar/day_start_axis_test.dart": {
+   "old": "test/calendar_day_start_test.dart",
+   "title": "주·일 보기: 세로축은 하루 시작 시각부터",
+   "lines": [
+    38,
+    76
+   ],
+   "refs": [
+    "B681"
+   ]
+  },
+  "test/logic/planner_template/date_items_and_dday_test.dart": {
+   "old": "test/calendar_marks_l4_test.dart",
+   "title": "템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기",
+   "lines": [
+    51,
+    93,
+    126,
+    167,
+    242
+   ],
+   "refs": [
+    "B534",
+    "B536",
+    "D96",
+    "D98",
+    "D99"
+   ]
+  },
+  "test/render/dday/date_items_and_dday_test.dart": {
+   "old": "test/calendar_marks_l4_test.dart",
+   "title": "템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기",
+   "lines": [
+    82
+   ],
+   "refs": [
+    "B534",
+    "B536",
+    "D96",
+    "D98",
+    "D99"
+   ]
+  },
+  "test/logic/planner_calendar/week_view_cards_test.dart": {
+   "old": "test/calendar_redesign_f_test.dart",
+   "title": "주 보기: 계획·기록 카드, 보기 토글",
+   "lines": [
+    64,
+    89,
+    116
+   ],
+   "refs": [
+    "B489",
+    "D93"
+   ]
+  },
+  "test/logic/planner_calendar/month_view_chips_test.dart": {
+   "old": "test/calendar_redesign_f_test.dart",
+   "title": "월 보기: 칩, +N",
+   "lines": [
+    154,
+    197
+   ],
+   "refs": [
+    "B488"
+   ]
+  },
+  "test/logic/planner_gantt/gantt_rows_and_toggle_test.dart": {
+   "old": "test/calendar_redesign_f_test.dart",
+   "title": "간트: 영역 줄 펼치기, 보기 토글",
+   "lines": [
+    220,
+    239
+   ],
+   "refs": []
+  },
+  "test/logic/planner_calendar/calendar_sizes_structure_test.dart": {
+   "old": "test/calendar_redesign_f_test.dart",
+   "title": "캘린더·간트: 크기마다 같은 구조",
+   "lines": [
+    262
+   ],
+   "refs": [
+    "C25",
+    "C23"
+   ]
+  },
+  "test/logic/planner_calendar/plan_record_show_toggle_test.dart": {
+   "old": "test/calendar_show_z_test.dart",
+   "title": "주·일 보기: 계획만·기록만, 카드 제목",
+   "lines": [
+    49,
+    93,
+    111
+   ],
+   "refs": []
+  },
+  "test/render/catalog/catalog_shots_test.dart": {
+   "old": "test/catalog/catalog_shots_test.dart",
+   "title": "화면 스크린샷 모음(CATALOG_SHOTS=1일 때만)",
+   "lines": [
+    466,
+    480
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/goal_graph_no_hint_test.dart": {
+   "old": "test/cleanup_j_test.dart",
+   "title": "목표 그래프: 안내 문장 없음, 2층 경로",
+   "lines": [
+    11
+   ],
+   "refs": [
+    "C13",
+    "D30"
+   ]
+  },
+  "test/render/other/reminder_card_remaining_test.dart": {
+   "old": "test/cleanup_j_test.dart",
+   "title": "'오늘 남은 것'은 대시보드 리마인더 카드에",
+   "lines": [
+    37
+   ],
+   "refs": []
+  },
+  "test/logic/dashboard/reminder_card_remaining_test.dart": {
+   "old": "test/cleanup_j_test.dart",
+   "title": "'오늘 남은 것'은 대시보드 리마인더 카드에",
+   "lines": [
+    45
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/clock_fits_cell_test.dart": {
+   "old": "test/clock_fit_ac_test.dart",
+   "title": "시험 원·포모도로 원판: 칸 안에 그림",
+   "lines": [
+    74,
+    90
+   ],
+   "refs": [
+    "C24"
+   ]
+  },
+  "test/render/coachmark_help/coachmark_in_frame_test.dart": {
+   "old": "test/coachmark_frame_test.dart",
+   "title": "처음 사용 안내: 틀 안에서도 강조 자리",
+   "lines": [
+    9
+   ],
+   "refs": [
+    "D110",
+    "C13"
+   ]
+  },
+  "test/logic/common/coachmark_first_visit_test.dart": {
+   "old": "test/coachmark_o_test.dart",
+   "title": "처음 사용 안내와 ? 도움말",
+   "lines": [
+    61,
+    98,
+    119,
+    129
+   ],
+   "refs": [
+    "D110",
+    "C13"
+   ]
+  },
+  "test/render/coachmark_help/coachmark_first_visit_test.dart": {
+   "old": "test/coachmark_o_test.dart",
+   "title": "처음 사용 안내와 ? 도움말",
+   "lines": [
+    147
+   ],
+   "refs": [
+    "D110",
+    "C13"
+   ]
+  },
+  "test/logic/dashboard/today_study_levels_test.dart": {
+   "old": "test/dashboard_study_levels_r_test.dart",
+   "title": "'오늘 공부 시간' 위젯: 계층별 목록",
+   "lines": [
+    46,
+    78,
+    107,
+    134
+   ],
+   "refs": []
+  },
+  "test/logic/dashboard/widget_tap_targets_test.dart": {
+   "old": "test/dashboard_tap_au_test.dart",
+   "title": "'오늘 공부 시간'·'확인 필요'를 누르면 가는 곳",
+   "lines": [
+    30,
+    80,
+    110
+   ],
+   "refs": [
+    "D76"
+   ]
+  },
+  "test/logic/dashboard/widget_catalog_test.dart": {
+   "old": "test/dashboard_widgets_s_test.dart",
+   "title": "대시보드 위젯: 투두·내 영역·분석 위젯, 기간·비교, 빈 상태",
+   "lines": [
+    50,
+    84,
+    93,
+    118,
+    149,
+    182,
+    205,
+    229,
+    250,
+    282,
+    303,
+    315
+   ],
+   "refs": []
+  },
+  "test/logic/planner_template/date_item_dots_test.dart": {
+   "old": "test/date_item_dots_at_test.dart",
+   "title": "날짜 항목: 달력 날짜 칸의 점",
+   "lines": [
+    71,
+    80,
+    127,
+    148
+   ],
+   "refs": [
+    "D97",
+    "B539"
+   ]
+  },
+  "test/logic/common/date_time_picker_test.dart": {
+   "old": "test/date_time_picker_x_test.dart",
+   "title": "일시 고르기 창",
+   "lines": [
+    49,
+    67,
+    92
+   ],
+   "refs": [
+    "D51",
+    "B684",
+    "B540"
+   ]
+  },
+  "test/render/fixed_buttons/date_time_picker_test.dart": {
+   "old": "test/date_time_picker_x_test.dart",
+   "title": "일시 고르기 창",
+   "lines": [
+    128
+   ],
+   "refs": [
+    "D51",
+    "B684",
+    "B540"
+   ]
+  },
+  "test/logic/common/time_range_input_test.dart": {
+   "old": "test/datetime_unify_t_test.dart",
+   "title": "시간 범위 입력: 시작·끝 일시",
+   "lines": [
+    25,
+    56,
+    88
+   ],
+   "refs": [
+    "C64",
+    "C67",
+    "B683"
+   ]
+  },
+  "test/render/nav_selection/full_menu_rows_test.dart": {
+   "old": "test/drawer_q_test.dart",
+   "title": "전체 메뉴: 줄 모양, 접고 펴기",
+   "lines": [
+    83
+   ],
+   "refs": []
+  },
+  "test/logic/common/full_menu_rows_test.dart": {
+   "old": "test/drawer_q_test.dart",
+   "title": "전체 메뉴: 줄 모양, 접고 펴기",
+   "lines": [
+    129
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/exam_skip_subject_test.dart": {
+   "old": "test/exam_skip_j3_test.dart",
+   "title": "시험: 과목 넘기기 확인, 가운데 버튼",
+   "lines": [
+    41,
+    58,
+    70,
+    85
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/exam_timeline_test.dart": {
+   "old": "test/exam_timeline_h4_test.dart",
+   "title": "시험: 타임라인 표시 여부",
+   "lines": [
+    24,
+    38
+   ],
+   "refs": []
+  },
+  "test/logic/onboarding/first_run_flow_test.dart": {
+   "old": "test/first_run_test.dart",
+   "title": "첫 실행: 로그인 → 나에게 맞추기 → 대시보드",
+   "lines": [
+    28,
+    35,
+    43,
+    54
+   ],
+   "refs": [
+    "P26"
+   ]
+  },
+  "test/logic/tracker/fullscreen_clock_test.dart": {
+   "old": "test/fullscreen_clock_ratio_test.dart",
+   "title": "전체화면 시계: 크기 비율, 버튼 숨김",
+   "lines": [
+    58,
+    78
+   ],
+   "refs": [
+    "C24",
+    "B231"
+   ]
+  },
+  "test/logic/planner_area/goal_graph_area_pick_test.dart": {
+   "old": "test/goal_graph_area_o_test.dart",
+   "title": "목표 그래프: 영역 고르기",
+   "lines": [
+    23,
+    63,
+    76
+   ],
+   "refs": []
+  },
+  "test/render/overflow/goal_graph_area_pick_test.dart": {
+   "old": "test/goal_graph_area_o_test.dart",
+   "title": "목표 그래프: 영역 고르기",
+   "lines": [
+    108
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/node_segments_test.dart": {
+   "old": "test/hierarchy_timer_test.dart",
+   "title": "측정: 한 번에 노드 하나, 구간, 상위 시간",
+   "lines": [
+    71,
+    90,
+    117,
+    132,
+    147,
+    177,
+    196,
+    207
+   ],
+   "refs": [
+    "B287",
+    "B288",
+    "B289",
+    "B301",
+    "B304",
+    "B306"
+   ]
+  },
+  "test/logic/tracker/measuring_target_test.dart": {
+   "old": "test/hierarchy_timer_test.dart",
+   "title": "측정 화면: 대상 칸, 옮기기, 고르기 창",
+   "lines": [
+    229,
+    246,
+    276,
+    302,
+    321
+   ],
+   "refs": [
+    "B287",
+    "B288",
+    "B289",
+    "B301",
+    "B304",
+    "B306"
+   ]
+  },
+  "test/logic/tracker/result_sheet_plans_test.dart": {
+   "old": "test/hierarchy_timer_test.dart",
+   "title": "측정 결과 창: 계획 체크, 계층별 시간",
+   "lines": [
+    350,
+    382
+   ],
+   "refs": [
+    "B287",
+    "B288",
+    "B289",
+    "B301",
+    "B304",
+    "B306"
+   ]
+  },
+  "test/logic/data/migration_v3_v4_measure_test.dart": {
+   "old": "test/hierarchy_timer_test.dart",
+   "title": "저장 형식 v3 → v4: 기록·대상·측정 중",
+   "lines": [
+    440,
+    456,
+    473,
+    512,
+    525
+   ],
+   "refs": [
+    "B287",
+    "B288",
+    "B289",
+    "B301",
+    "B304",
+    "B306"
+   ]
+  },
+  "test/logic/planner_calendar/holiday_marks_test.dart": {
+   "old": "test/holidays_l3_test.dart",
+   "title": "월 보기: 공휴일·대체공휴일 표시",
+   "lines": [
+    12
+   ],
+   "refs": [
+    "B540",
+    "B512",
+    "D95"
+   ]
+  },
+  "test/logic/planner_infinite/column_heads_test.dart": {
+   "old": "test/infinite_ba_test.dart",
+   "title": "∞ 보기: 1칸 폭 열 머리, 기간 줄",
+   "lines": [
+    57,
+    108
+   ],
+   "refs": [
+    "D86",
+    "D89",
+    "B477"
+   ]
+  },
+  "test/logic/planner_infinite/column_width_buttons_test.dart": {
+   "old": "test/infinite_ba_test.dart",
+   "title": "∞ 보기: 1·3·7 버튼",
+   "lines": [
+    139,
+    169
+   ],
+   "refs": [
+    "D86",
+    "D89",
+    "B477"
+   ]
+  },
+  "test/logic/planner_infinite/anchor_dot_drag_test.dart": {
+   "old": "test/infinite_ba_test.dart",
+   "title": "∞ 보기: 노란 점 끌기·자리",
+   "lines": [
+    189,
+    208,
+    230
+   ],
+   "refs": [
+    "D86",
+    "D89",
+    "B477"
+   ]
+  },
+  "test/logic/planner_infinite/folded_node_head_test.dart": {
+   "old": "test/infinite_ba_test.dart",
+   "title": "∞ 보기: 접힌 노드 머리",
+   "lines": [
+    252,
+    304
+   ],
+   "refs": [
+    "D86",
+    "D89",
+    "B477"
+   ]
+  },
+  "test/render/infinite_head/left_head_layout_test.dart": {
+   "old": "test/infinite_head_aq_test.dart",
+   "title": "∞ 보기: 왼쪽 위 머리 배치",
+   "lines": [
+    58,
+    67,
+    77
+   ],
+   "refs": [
+    "D83",
+    "D84",
+    "B460"
+   ]
+  },
+  "test/logic/planner_infinite/left_head_layout_test.dart": {
+   "old": "test/infinite_head_aq_test.dart",
+   "title": "∞ 보기: 왼쪽 위 머리 배치",
+   "lines": [
+    92,
+    127
+   ],
+   "refs": [
+    "D83",
+    "D84",
+    "B460"
+   ]
+  },
+  "test/render/infinite_head/left_head_merge_test.dart": {
+   "old": "test/infinite_head_aw_test.dart",
+   "title": "∞ 보기: 연·월·특이사항 머리 병합, 본문 라벨",
+   "lines": [
+    49
+   ],
+   "refs": [
+    "D85"
+   ]
+  },
+  "test/logic/planner_infinite/left_head_merge_test.dart": {
+   "old": "test/infinite_head_aw_test.dart",
+   "title": "∞ 보기: 연·월·특이사항 머리 병합, 본문 라벨",
+   "lines": [
+    98,
+    122
+   ],
+   "refs": [
+    "D85"
+   ]
+  },
+  "test/logic/planner_infinite/head_min_three_rows_test.dart": {
+   "old": "test/infinite_head_min3_bc_test.dart",
+   "title": "∞ 보기: 머리는 최소 3줄",
+   "lines": [
+    79,
+    84,
+    109,
+    120,
+    130
+   ],
+   "refs": [
+    "D87"
+   ]
+  },
+  "test/render/infinite_head/head_min_three_rows_test.dart": {
+   "old": "test/infinite_head_min3_bc_test.dart",
+   "title": "∞ 보기: 머리는 최소 3줄",
+   "lines": [
+    141
+   ],
+   "refs": [
+    "D87"
+   ]
+  },
+  "test/render/infinite_head/head_from_tree_test.dart": {
+   "old": "test/infinite_header_l1_test.dart",
+   "title": "∞ 보기: 머리줄은 트리에서",
+   "lines": [
+    28
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/head_from_tree_test.dart": {
+   "old": "test/infinite_header_l1_test.dart",
+   "title": "∞ 보기: 머리줄은 트리에서",
+   "lines": [
+    43,
+    80
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/year_month_labels_test.dart": {
+   "old": "test/infinite_labels_ai_test.dart",
+   "title": "∞ 보기: 왼쪽 달력 연·월 라벨",
+   "lines": [
+    62,
+    111,
+    152,
+    173,
+    196
+   ],
+   "refs": [
+    "D85"
+   ]
+  },
+  "test/logic/planner_infinite/lone_area_merge_test.dart": {
+   "old": "test/infinite_lone_area_ar_test.dart",
+   "title": "∞ 보기: 하위 없는 영역 칸 병합",
+   "lines": [
+    40
+   ],
+   "refs": [
+    "D88"
+   ]
+  },
+  "test/logic/planner_infinite/no_side_detail_test.dart": {
+   "old": "test/infinite_view_stage_b_test.dart",
+   "title": "∞ 보기: 오른쪽 상세 영역 없음",
+   "lines": [
+    38
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/anchor_dot_scroll_test.dart": {
+   "old": "test/infinite_view_stage_b_test.dart",
+   "title": "∞ 보기: 노란 점과 스크롤",
+   "lines": [
+    48,
+    65,
+    95
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/endless_range_test.dart": {
+   "old": "test/infinite_view_stage_b_test.dart",
+   "title": "∞ 보기: 범위 무한, 오늘 버튼",
+   "lines": [
+    117
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/cell_count_units_test.dart": {
+   "old": "test/infinite_view_stage_b_test.dart",
+   "title": "∞ 보기: 단위별 칸 수 버튼",
+   "lines": [
+    137,
+    155
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/year_unit_layout_test.dart": {
+   "old": "test/infinite_view_stage_b_test.dart",
+   "title": "∞ 보기: 연 단위 배치",
+   "lines": [
+    181
+   ],
+   "refs": []
+  },
+  "test/render/overflow/year_unit_layout_test.dart": {
+   "old": "test/infinite_view_stage_b_test.dart",
+   "title": "∞ 보기: 연 단위 배치",
+   "lines": [
+    205
+   ],
+   "refs": []
+  },
+  "test/logic/common/input_screen_host_test.dart": {
+   "old": "test/input_host_y_test.dart",
+   "title": "입력 화면: 연 곳으로 돌아감, 나가기 확인",
+   "lines": [
+    35,
+    50,
+    63,
+    77,
+    89,
+    115,
+    134,
+    147
+   ],
+   "refs": []
+  },
+  "test/render/overflow/layout_overflow_test.dart": {
+   "old": "test/layout_overflow_test.dart",
+   "title": "화면별 overflow·두 줄 글자 검사",
+   "lines": [
+    1292,
+    1314,
+    1329,
+    1338,
+    1349,
+    1364
+   ],
+   "refs": [
+    "C25",
+    "C23",
+    "C45",
+    "C60"
+   ]
+  },
+  "test/logic/tracker/exam_leave_block_test.dart": {
+   "old": "test/leave_block_j5_test.dart",
+   "title": "시험 중: 트래커 밖으로 나가지 않음",
+   "lines": [
+    31,
+    42,
+    54,
+    65,
+    91
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/one_measurement_at_a_time_test.dart": {
+   "old": "test/measurement_rules_test.dart",
+   "title": "측정: 한 번에 하나, 측정 중 칸 이동",
+   "lines": [
+    120,
+    153,
+    163,
+    175,
+    188
+   ],
+   "refs": [
+    "B287"
+   ]
+  },
+  "test/logic/tracker/measurement_restore_test.dart": {
+   "old": "test/measurement_rules_test.dart",
+   "title": "측정: 저장 → 다시 열기 복원",
+   "lines": [
+    218,
+    240
+   ],
+   "refs": [
+    "B689"
+   ]
+  },
+  "test/logic/tracker/background_elapsed_test.dart": {
+   "old": "test/measurement_rules_test.dart",
+   "title": "측정: 백그라운드에 있던 시간 반영",
+   "lines": [
+    251,
+    262,
+    285
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/exam_template_kind_storage_test.dart": {
+   "old": "test/measurement_rules_test.dart",
+   "title": "시험 템플릿 종류: 저장 값",
+   "lines": [
+    305
+   ],
+   "refs": []
+  },
+  "test/logic/settings/motivation_text_default_test.dart": {
+   "old": "test/motivation_empty_ap_test.dart",
+   "title": "동기부여 문구: 기본은 빈 값",
+   "lines": [
+    14,
+    20,
+    51
+   ],
+   "refs": [
+    "D65"
+   ]
+  },
+  "test/render/onboarding/motivation_text_default_test.dart": {
+   "old": "test/motivation_empty_ap_test.dart",
+   "title": "동기부여 문구: 기본은 빈 값",
+   "lines": [
+    39
+   ],
+   "refs": [
+    "D65"
+   ]
+  },
+  "test/logic/settings/motivation_hint_test.dart": {
+   "old": "test/motivation_hint_ax_test.dart",
+   "title": "동기부여 문구 입력칸 힌트",
+   "lines": [
+    18,
+    30
+   ],
+   "refs": [
+    "D65"
+   ]
+  },
+  "test/logic/common/prime_color_single_source_test.dart": {
+   "old": "test/nav_and_wrap_test.dart",
+   "title": "프라임 컬러: 한 곳에서 정의",
+   "lines": [
+    86
+   ],
+   "refs": [
+    "C50",
+    "C51",
+    "D39",
+    "C46"
+   ]
+  },
+  "test/render/nav_selection/nav_selection_test.dart": {
+   "old": "test/nav_and_wrap_test.dart",
+   "title": "내비게이션 선택 표시",
+   "lines": [
+    101
+   ],
+   "refs": [
+    "C50",
+    "C51",
+    "D39",
+    "C46"
+   ]
+  },
+  "test/logic/common/nav_selection_test.dart": {
+   "old": "test/nav_and_wrap_test.dart",
+   "title": "내비게이션 선택 표시",
+   "lines": [
+    121,
+    228
+   ],
+   "refs": [
+    "C50",
+    "C51",
+    "D39",
+    "C46"
+   ]
+  },
+  "test/logic/common/truncated_text_reveal_test.dart": {
+   "old": "test/nav_and_wrap_test.dart",
+   "title": "잘린 글자 전체 보기",
+   "lines": [
+    293,
+    309,
+    363,
+    372,
+    380
+   ],
+   "refs": [
+    "C50",
+    "C51",
+    "D39",
+    "C46"
+   ]
+  },
+  "test/logic/planner_area/node_hide_test.dart": {
+   "old": "test/node_hide_test.dart",
+   "title": "노드 숨기기·숨김 풀기",
+   "lines": [
+    15
+   ],
+   "refs": [
+    "B122",
+    "B392"
+   ]
+  },
+  "test/logic/planner_area/node_lifecycle_test.dart": {
+   "old": "test/node_lifecycle_n_test.dart",
+   "title": "노드 생성·만료·삭제",
+   "lines": [
+    24,
+    35,
+    51,
+    68,
+    88,
+    114,
+    146
+   ],
+   "refs": []
+  },
+  "test/logic/common/inbox_badge_test.dart": {
+   "old": "test/notification_inbox_test.dart",
+   "title": "알림 배지 숫자",
+   "lines": [
+    53,
+    86
+   ],
+   "refs": []
+  },
+  "test/logic/common/app_bar_actions_test.dart": {
+   "old": "test/notification_inbox_test.dart",
+   "title": "앱 바 오른쪽 버튼",
+   "lines": [
+    59
+   ],
+   "refs": []
+  },
+  "test/logic/common/inbox_sections_actions_test.dart": {
+   "old": "test/notification_inbox_test.dart",
+   "title": "알림함: 구역·순서, 처리",
+   "lines": [
+    113,
+    132,
+    158,
+    171,
+    218
+   ],
+   "refs": []
+  },
+  "test/logic/planner_infinite/notes_head_count_test.dart": {
+   "old": "test/notification_inbox_test.dart",
+   "title": "∞ 보기 특이사항 머리: 처리할 것 개수",
+   "lines": [
+    242
+   ],
+   "refs": [
+    "B483"
+   ]
+  },
+  "test/render/other/no_reason_add_button_test.dart": {
+   "old": "test/notification_inbox_test.dart",
+   "title": "플래너 도구 줄: 사유 추가 버튼 없음",
+   "lines": [
+    278
+   ],
+   "refs": []
+  },
+  "test/logic/planner/notes_list_handling_test.dart": {
+   "old": "test/notification_inbox_test.dart",
+   "title": "특이사항 목록: 확인 항목 처리 창",
+   "lines": [
+    287
+   ],
+   "refs": [
+    "B483"
+   ]
+  },
+  "test/logic/common/number_field_test.dart": {
+   "old": "test/number_field_be_test.dart",
+   "title": "숫자 입력칸",
+   "lines": [
+    29,
+    70,
+    101
+   ],
+   "refs": [
+    "D44",
+    "D45",
+    "D47"
+   ]
+  },
+  "test/logic/onboarding/first_area_step_test.dart": {
+   "old": "test/onboarding_area_ag_test.dart",
+   "title": "나에게 맞추기 4/8 첫 영역 만들기",
+   "lines": [
+    82,
+    98,
+    115,
+    138,
+    155,
+    189,
+    204
+   ],
+   "refs": [
+    "D58",
+    "D59",
+    "D60"
+   ]
+  },
+  "test/logic/onboarding/exam_preview_test.dart": {
+   "old": "test/onboarding_exam_preview_bb_test.dart",
+   "title": "나에게 맞추기 5/8 시험 미리보기",
+   "lines": [
+    66,
+    104,
+    119
+   ],
+   "refs": [
+    "D63"
+   ]
+  },
+  "test/logic/onboarding/sub_node_limit_test.dart": {
+   "old": "test/onboarding_kids_ay_test.dart",
+   "title": "나에게 맞추기 4/8 하위 노드 3개까지",
+   "lines": [
+    69
+   ],
+   "refs": [
+    "D62"
+   ]
+  },
+  "test/logic/onboarding/steps_and_previews_test.dart": {
+   "old": "test/onboarding_o_test.dart",
+   "title": "나에게 맞추기: 단계, 기본값, 미리보기, 둘러보기",
+   "lines": [
+    58,
+    95,
+    104,
+    129,
+    155,
+    180,
+    195,
+    213,
+    257
+   ],
+   "refs": []
+  },
+  "test/logic/planner_template/template_calendar_marks_test.dart": {
+   "old": "test/period_template_calendar_test.dart",
+   "title": "기간 템플릿의 캘린더 표시",
+   "lines": [
+    27,
+    69,
+    82
+   ],
+   "refs": [
+    "B526",
+    "B527",
+    "B528",
+    "B529",
+    "B530"
+   ]
+  },
+  "test/render/template_calendar_marks/template_calendar_marks_test.dart": {
+   "old": "test/period_template_calendar_test.dart",
+   "title": "기간 템플릿의 캘린더 표시",
+   "lines": [
+    105
+   ],
+   "refs": [
+    "B526",
+    "B527",
+    "B528",
+    "B529",
+    "B530"
+   ]
+  },
+  "test/logic/planner_template/template_manage_test.dart": {
+   "old": "test/period_template_manage_test.dart",
+   "title": "기간 템플릿 관리: 캘린더에서 보기·편집·끝내기",
+   "lines": [
+    20,
+    46,
+    57,
+    74,
+    106
+   ],
+   "refs": [
+    "B523",
+    "B524",
+    "B525",
+    "D132"
+   ]
+  },
+  "test/logic/planner/plan_input_node_tree_test.dart": {
+   "old": "test/plan_lane_tree_test.dart",
+   "title": "계획 입력: 영역·노드 고르기 트리",
+   "lines": [
+    13
+   ],
+   "refs": []
+  },
+  "test/logic/planner/plan_hours_amount_saved_test.dart": {
+   "old": "test/plan_lane_tree_test.dart",
+   "title": "시간식 계획: 시간 양 저장",
+   "lines": [
+    36
+   ],
+   "refs": []
+  },
+  "test/logic/planner/design_settings_test.dart": {
+   "old": "test/planner_design_l2_test.dart",
+   "title": "플래너 디자인 설정",
+   "lines": [
+    26,
+    39,
+    61,
+    96
+   ],
+   "refs": [
+    "B540",
+    "B684"
+   ]
+  },
+  "test/render/overflow/toolbar_period_row_test.dart": {
+   "old": "test/planner_toolbar_h3_test.dart",
+   "title": "플래너 툴바: 기간 줄",
+   "lines": [
+    18
+   ],
+   "refs": []
+  },
+  "test/logic/planner/toolbar_period_row_test.dart": {
+   "old": "test/planner_toolbar_h3_test.dart",
+   "title": "플래너 툴바: 기간 줄",
+   "lines": [
+    47
+   ],
+   "refs": []
+  },
+  "test/render/other/view_and_unit_switch_test.dart": {
+   "old": "test/planner_view_p_test.dart",
+   "title": "플래너: 보기 전환, 단위 전환",
+   "lines": [
+    40,
+    110
+   ],
+   "refs": []
+  },
+  "test/logic/planner/view_and_unit_switch_test.dart": {
+   "old": "test/planner_view_p_test.dart",
+   "title": "플래너: 보기 전환, 단위 전환",
+   "lines": [
+    48,
+    68,
+    100,
+    140
+   ],
+   "refs": []
+  },
+  "test/render/fixed_form/view_and_unit_switch_test.dart": {
+   "old": "test/planner_view_p_test.dart",
+   "title": "플래너: 보기 전환, 단위 전환",
+   "lines": [
+    177
+   ],
+   "refs": []
+  },
+  "test/logic/onboarding/pomodoro_cycle_bar_test.dart": {
+   "old": "test/pomodoro_cycle_ah_test.dart",
+   "title": "나에게 맞추기 포모도로 단계: 한 사이클 막대",
+   "lines": [
+    46,
+    102
+   ],
+   "refs": [
+    "D64"
+   ]
+  },
+  "test/render/onboarding/pomodoro_cycle_bar_test.dart": {
+   "old": "test/pomodoro_cycle_ah_test.dart",
+   "title": "나에게 맞추기 포모도로 단계: 한 사이클 막대",
+   "lines": [
+    78
+   ],
+   "refs": [
+    "D64"
+   ]
+  },
+  "test/pure/time_range_instants_test.dart": {
+   "old": "test/pure/datetime_unify_t_test.dart",
+   "title": "시간 범위는 시작·끝 일시로 저장하고 날은 계산",
+   "lines": [
+    23,
+    80,
+    110,
+    151,
+    204,
+    216,
+    235
+   ],
+   "refs": [
+    "C64",
+    "C67",
+    "B683"
+   ]
+  },
+  "test/pure/study_time_union_test.dart": {
+   "old": "test/pure/study_time_union_aa_test.dart",
+   "title": "공부 시간 합계: 기간 안으로 자르고 겹치는 시간은 한 번",
+   "lines": [
+    31,
+    45,
+    67,
+    76,
+    93,
+    114,
+    130
+   ],
+   "refs": []
+  },
+  "test/pure/study_date_utils_test.dart": {
+   "old": "test/pure/timer_and_date_test.dart",
+   "title": "날짜 인덱스·하루 시작 경계 계산",
+   "lines": [
+    10,
+    18
+   ],
+   "refs": []
+  },
+  "test/pure/timer_settings_inherit_test.dart": {
+   "old": "test/pure/timer_and_date_test.dart",
+   "title": "타이머 설정 상속, 한 바퀴 길이",
+   "lines": [
+    59,
+    87
+   ],
+   "refs": []
+  },
+  "test/logic/planner/reason_cover_test.dart": {
+   "old": "test/reason_cover_test.dart",
+   "title": "사유가 든 날 덮기",
+   "lines": [
+    17
+   ],
+   "refs": [
+    "B573"
+   ]
+  },
+  "test/logic/planner/red_day_settings_test.dart": {
+   "old": "test/red_day_marks_at_test.dart",
+   "title": "빨간 날 설정",
+   "lines": [
+    42,
+    66,
+    86
+   ],
+   "refs": [
+    "B540",
+    "B512",
+    "D95"
+   ]
+  },
+  "test/logic/reminder/no_header_row_test.dart": {
+   "old": "test/reminder_header_v_test.dart",
+   "title": "리마인더: 본문 위 날짜·설정 줄 없음",
+   "lines": [
+    12
+   ],
+   "refs": []
+  },
+  "test/render/fixed_buttons/input_frame_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "입력 화면 공통 틀: 버튼 고정, 줄바꿈",
+   "lines": [
+    65
+   ],
+   "refs": []
+  },
+  "test/render/other/input_frame_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "입력 화면 공통 틀: 버튼 고정, 줄바꿈",
+   "lines": [
+    77
+   ],
+   "refs": []
+  },
+  "test/logic/common/input_frame_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "입력 화면 공통 틀: 버튼 고정, 줄바꿈",
+   "lines": [
+    87,
+    99
+   ],
+   "refs": []
+  },
+  "test/render/one_line_ellipsis/input_frame_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "입력 화면 공통 틀: 버튼 고정, 줄바꿈",
+   "lines": [
+    105
+   ],
+   "refs": []
+  },
+  "test/logic/reminder/todo_add_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "리마인더 추가: 투두",
+   "lines": [
+    157,
+    170
+   ],
+   "refs": []
+  },
+  "test/logic/reminder/review_add_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "리마인더 추가: 복습",
+   "lines": [
+    206
+   ],
+   "refs": []
+  },
+  "test/logic/reminder/routine_add_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "리마인더 추가: 루틴",
+   "lines": [
+    228,
+    250,
+    267,
+    280,
+    316
+   ],
+   "refs": []
+  },
+  "test/render/other/routine_add_test.dart": {
+   "old": "test/reminder_input_u_test.dart",
+   "title": "리마인더 추가: 루틴",
+   "lines": [
+    259
+   ],
+   "refs": []
+  },
+  "test/render/nav_selection/mini_tab_no_dot_test.dart": {
+   "old": "test/reminder_stage_e_test.dart",
+   "title": "리마인더 미니 탭: 점 없음",
+   "lines": [
+    11
+   ],
+   "refs": []
+  },
+  "test/logic/data/seed_once_and_reset_test.dart": {
+   "old": "test/seed_and_reset_test.dart",
+   "title": "예시 데이터는 한 번만, 데이터 초기화",
+   "lines": [
+    59,
+    79,
+    94,
+    105,
+    117,
+    134,
+    143,
+    177
+   ],
+   "refs": [
+    "C59",
+    "C69",
+    "C60"
+   ]
+  },
+  "test/logic/planner_infinite/selection_ring_test.dart": {
+   "old": "test/selection_ring_test.dart",
+   "title": "∞ 보기: 선택 테두리",
+   "lines": [
+    123,
+    128,
+    137,
+    148,
+    160,
+    181,
+    219,
+    239,
+    266,
+    287,
+    301
+   ],
+   "refs": []
+  },
+  "test/logic/common/selection_style_test.dart": {
+   "old": "test/selection_style_aj_test.dart",
+   "title": "고르기 표시: 드롭다운·칩·메뉴·시트",
+   "lines": [
+    38,
+    67,
+    96,
+    109
+   ],
+   "refs": []
+  },
+  "test/logic/planner/toolbar_selection_style_test.dart": {
+   "old": "test/selection_style_ak_test.dart",
+   "title": "플래너 툴바: 단위 전환·보기 버튼 선택 표시",
+   "lines": [
+    25,
+    82
+   ],
+   "refs": [
+    "D40"
+   ]
+  },
+  "test/logic/settings/motivation_save_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정: 동기부여 문구 저장",
+   "lines": [
+    65
+   ],
+   "refs": []
+  },
+  "test/logic/settings/timer_defaults_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정: 타이머 기본값 입력",
+   "lines": [
+    103
+   ],
+   "refs": [
+    "D44",
+    "D47"
+   ]
+  },
+  "test/logic/settings/review_intervals_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정: 복습 간격, 미루기 제한",
+   "lines": [
+    165
+   ],
+   "refs": [
+    "D44",
+    "D47"
+   ]
+  },
+  "test/render/number_field/review_intervals_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정: 복습 간격, 미루기 제한",
+   "lines": [
+    202
+   ],
+   "refs": [
+    "D44",
+    "D47"
+   ]
+  },
+  "test/logic/settings/color_pairs_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정·트래커: 포모도로 색 쌍",
+   "lines": [
+    231,
+    293,
+    354
+   ],
+   "refs": []
+  },
+  "test/logic/settings/top_chips_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정 상단 칩",
+   "lines": [
+    321
+   ],
+   "refs": [
+    "C48"
+   ]
+  },
+  "test/render/other/removed_items_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "설정: 없앤 항목",
+   "lines": [
+    386
+   ],
+   "refs": []
+  },
+  "test/logic/onboarding/entry_and_back_test.dart": {
+   "old": "test/settings_behavior_test.dart",
+   "title": "나에게 맞추기: 첫 실행과 설정에서 들어올 때",
+   "lines": [
+    400,
+    411
+   ],
+   "refs": []
+  },
+  "test/logic/common/side_nav_width_test.dart": {
+   "old": "test/side_nav_fit_test.dart",
+   "title": "왼쪽 서랍·레일: 폭, 하위 메뉴 선택",
+   "lines": [
+    111,
+    150
+   ],
+   "refs": []
+  },
+  "test/render/nav_selection/side_nav_width_test.dart": {
+   "old": "test/side_nav_fit_test.dart",
+   "title": "왼쪽 서랍·레일: 폭, 하위 메뉴 선택",
+   "lines": [
+    215
+   ],
+   "refs": []
+  },
+  "test/logic/dashboard/week_time_graph_test.dart": {
+   "old": "test/stage_d_charts_test.dart",
+   "title": "주간 시간 그래프(대시보드·분석 공용)",
+   "lines": [
+    29
+   ],
+   "refs": []
+  },
+  "test/render/other/week_time_graph_test.dart": {
+   "old": "test/stage_d_charts_test.dart",
+   "title": "주간 시간 그래프(대시보드·분석 공용)",
+   "lines": [
+    54,
+    75
+   ],
+   "refs": []
+  },
+  "test/render/overflow/graph_view_layout_test.dart": {
+   "old": "test/stage_d_charts_test.dart",
+   "title": "분석 그래프 뷰: 배치",
+   "lines": [
+    86
+   ],
+   "refs": []
+  },
+  "test/logic/analysis/graph_view_layout_test.dart": {
+   "old": "test/stage_d_charts_test.dart",
+   "title": "분석 그래프 뷰: 배치",
+   "lines": [
+    132
+   ],
+   "refs": []
+  },
+  "test/logic/planner_area/structure_add_inline_test.dart": {
+   "old": "test/structure_add_o_test.dart",
+   "title": "구조 편집: 그 자리에서 영역·하위 추가",
+   "lines": [
+    52,
+    87,
+    102
+   ],
+   "refs": [
+    "B390"
+   ]
+  },
+  "test/logic/dashboard/today_study_overlap_test.dart": {
+   "old": "test/study_time_union_aa_test.dart",
+   "title": "'오늘 공부 시간': 겹치는 기록, 일주일 기록 범례",
+   "lines": [
+    13,
+    46
+   ],
+   "refs": []
+  },
+  "test/logic/account_sync/sync_requests_test.dart": {
+   "old": "test/sync_backup_test.dart",
+   "title": "동기화: 요청, 실패, 충돌",
+   "lines": [
+    88,
+    101,
+    119,
+    128,
+    142,
+    155,
+    183
+   ],
+   "refs": [
+    "B690"
+   ]
+  },
+  "test/logic/account_sync/backup_file_test.dart": {
+   "old": "test/sync_backup_test.dart",
+   "title": "백업: 파일 내보내기·가져오기",
+   "lines": [
+    211,
+    244
+   ],
+   "refs": [
+    "B690"
+   ]
+  },
+  "test/logic/data/migration_v18_v19_account_test.dart": {
+   "old": "test/sync_backup_test.dart",
+   "title": "저장 형식 v18 → v19: 계정의 서버 판·지문",
+   "lines": [
+    254
+   ],
+   "refs": [
+    "B690"
+   ]
+  },
+  "test/logic/dashboard/today_study_graphs_test.dart": {
+   "old": "test/today_study_graphs_an_test.dart",
+   "title": "'오늘 공부 시간' 그래프 세 가지",
+   "lines": [
+    59,
+    84,
+    120,
+    129,
+    154
+   ],
+   "refs": [
+    "D78"
+   ]
+  },
+  "test/logic/tracker/pomodoro_controls_test.dart": {
+   "old": "test/tracker_controls_test.dart",
+   "title": "포모도로 조작 버튼: 취소·시작·정지",
+   "lines": [
+    76,
+    99,
+    126
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/stopwatch_no_level_times_test.dart": {
+   "old": "test/tracker_controls_test.dart",
+   "title": "스톱워치: 계층별 시간 없음",
+   "lines": [
+    148
+   ],
+   "refs": []
+  },
+  "test/render/nav_selection/mini_tab_no_shadow_test.dart": {
+   "old": "test/tracker_controls_test.dart",
+   "title": "트래커 미니 탭: 그림자 없음",
+   "lines": [
+    157
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/number_style_sheet_test.dart": {
+   "old": "test/tracker_controls_test.dart",
+   "title": "숫자 표시 시트: 가로 폰",
+   "lines": [
+    175
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/dial_stars_test.dart": {
+   "old": "test/tracker_controls_test.dart",
+   "title": "포모도로 원판: 별과 눈금",
+   "lines": [
+    196
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/log_list_sort_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커 기록: 노드별 합계·시간순, 정렬",
+   "lines": [
+    103
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/render/common_skeleton/safe_area_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커: 안전 영역",
+   "lines": [
+    138
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/tracker/safe_area_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커: 안전 영역",
+   "lines": [
+    155
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/render/nav_selection/safe_area_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커: 안전 영역",
+   "lines": [
+    165
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/tracker/skeleton_same_places_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커 공통 골격: 세 칸의 자리",
+   "lines": [
+    186
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/render/common_skeleton/skeleton_same_places_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커 공통 골격: 세 칸의 자리",
+   "lines": [
+    216
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/tracker/result_sheet_buttons_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "측정 결과 창: 버튼이 보임",
+   "lines": [
+    260,
+    289
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/tracker/exam_tab_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "시험 칸: 취소, 앱 바, 템플릿 고르기",
+   "lines": [
+    318,
+    340,
+    350
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/render/common_skeleton/screen_layout_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험",
+   "lines": [
+    381,
+    402
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/tracker/screen_layout_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험",
+   "lines": [
+    416,
+    457
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/render/other/screen_layout_test.dart": {
+   "old": "test/tracker_skeleton_test.dart",
+   "title": "트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험",
+   "lines": [
+    447
+   ],
+   "refs": [
+    "C52",
+    "C53",
+    "C54"
+   ]
+  },
+  "test/logic/tracker/pomodoro_remaining_calc_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "포모도로 칸: 남은 시간 계산",
+   "lines": [
+    82,
+    89,
+    95,
+    101,
+    107,
+    112
+   ],
+   "refs": [
+    "B227"
+   ]
+  },
+  "test/logic/tracker/tabs_and_views_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "트래커 칸과 보기 캡슐",
+   "lines": [
+    120,
+    133
+   ],
+   "refs": [
+    "B227"
+   ]
+  },
+  "test/render/nav_selection/tabs_and_views_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "트래커 칸과 보기 캡슐",
+   "lines": [
+    158
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/view_swipe_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "트래커 보기 스와이프",
+   "lines": [
+    189,
+    253,
+    267,
+    281,
+    319,
+    352
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/stopwatch_laps_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "스톱워치: 구간 기록·목록",
+   "lines": [
+    367,
+    395,
+    476
+   ],
+   "refs": []
+  },
+  "test/logic/tracker/tab_lock_while_measuring_test.dart": {
+   "old": "test/tracker_tabs_test.dart",
+   "title": "측정 중: 다른 측정 칸으로 못 감",
+   "lines": [
+    453
+   ],
+   "refs": []
+  },
+  "test/logic/data/seed_integrity_test.dart": {
+   "old": "test/unit/seed_integrity_test.dart",
+   "title": "예시 데이터가 앱 데이터 규칙과 맞는지",
+   "lines": [
+    9,
+    21,
+    34
+   ],
+   "refs": [
+    "C59"
+   ]
+  },
+  "test/logic/account_sync/storage_fallback_test.dart": {
+   "old": "test/unit/storage_test.dart",
+   "title": "저장소: SharedPreferences 폴백(웹)",
+   "lines": [
+    10,
+    25
+   ],
+   "refs": []
+  },
+  "test/logic/settings/day_start_wheel_test.dart": {
+   "old": "test/wheel_ae_test.dart",
+   "title": "하루 시작 시각 휠",
+   "lines": [
+    56,
+    69,
+    80,
+    95
+   ],
+   "refs": [
+    "D43",
+    "D57"
+   ]
+  },
+  "test/render/other/app_smoke_test.dart": {
+   "old": "test/widget_test.dart",
+   "title": "앱 띄우기와 메인 페이지 전환",
+   "lines": [
+    8
+   ],
+   "refs": []
+  }
+ },
+ "entry": {
+  "test/flows/flows_1210_test.dart": [
+   "test/logic/flows/usage_flows_test.dart",
+   "사용 흐름 F1~F10을 위젯 테스트 실행기로 돌리는 입구(선언은 integration_test/flows_1210.dart)"
+  ]
+ }
+}
