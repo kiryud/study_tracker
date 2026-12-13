@@ -1,4 +1,4 @@
-// 기능: 플래너: 보기 전환, 단위 전환
+// 기능: ∞ 보기: 좌측 상단 맨 위 행에는 1·3·7 버튼만
 // 근거: 근거 못 찾음
 // 옮기기 전: test/planner_view_p_test.dart
 //
@@ -24,14 +24,6 @@ Future<AppHarness> _open(
 }
 
 void main() {
-  testWidgets('하위 탭 이름은 플래너(캘린더 아님), 화면 제목도 플래너', (t) async {
-    final h = await _open(t);
-    expect(PlannerSubTab.planner.label, '플래너');
-    expect(find.text('캘린더'), findsNothing, reason: '보기 버튼은 ∞, 하위 탭은 플래너');
-    expect(find.text('플래너'), findsWidgets);
-    await h.dispose();
-  });
-
   testWidgets('∞ 좌측 상단 맨 위 행에는 1·3·7 버튼만(연·월·주·일 없음)', (t) async {
     final h = await _open(t);
     final top = t.getRect(find.byKey(const ValueKey('inf_lane_cells')));

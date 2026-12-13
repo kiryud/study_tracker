@@ -1282,8 +1282,13 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 |---|---|---|---|---|---|
 | `integration_test/app_test.dart:9` | study_tracker 통합 구동 스모크 테스트 | 그리기 | 근거 못 찾음 | 기본 390×844 / 배율 1.0 | 안 돌림 |
 | `logic/common/inbox_sections_actions_test.dart:53` | 알림함: 구역·순서(사유 필요 먼저), 끈 구역은 숨김 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/common/main_pages_switch_test.dart:11` | 대시보드 렌더링 및 5대 메인 페이지 전환 검증 (태블릿 레이아웃) | 그리기 | 근거 못 찾음 | 1194×834 / 배율 1.0 | 통과 1 |
+| `logic/dashboard/week_time_graph_legend_and_analysis_test.dart:26` | D-1 주간 시간 그래프 범례 항목: 색·영역 이름·그날 합계·비율(전체는 100%) | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
+| `logic/dashboard/week_time_graph_legend_and_analysis_test.dart:47` | D-1 주간 시간 그래프 분석 날짜별 시간도 같은 그래프 | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
 | `logic/dashboard/widget_settings_drag_test.dart:46` | 대시보드 설정 기본 끌기 손잡이 없이 왼쪽 손잡이 하나, 손잡이로 순서 바꾸기 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/dashboard/widget_tap_targets_test.dart:35` | 오늘 공부 시간 → 트래커 기록, 오늘 묶음이 맨 위 | 둘 다 | decisions.md:76 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/planner/no_reason_add_button_test.dart:45` | 플래너 도구 줄에 따로 사유 기록 추가 버튼 없음(사유는 확인 항목에서만) | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/planner/sub_tab_named_planner_test.dart:26` | 하위 탭 이름은 플래너(캘린더 아님), 화면 제목도 플래너 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/planner/view_and_unit_switch_test.dart:107` | 간트 축척: 단위를 바꾸면 하루 폭이 그 단위 값 | 둘 다 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
 | `logic/planner_area/structure_tree_fold_test.dart:49` | 360: 구조 편집은 전체 깊이 트리, 중간 노드도 접고 편다 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 1280: 구조 편집은 전체 깊이 트리, 중간 노드도 접고 편다) | 둘 다 | 근거 못 찾음 | 폭 360, 700, 1280 / 배율 1.0 | 통과 3 |
 | `logic/planner_calendar/day_start_axis_test.dart:43` | day · 하루 시작 04:00: 01–02시 기록 자리와 지금 선 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: week · 하루 시작 00:00: 01–02시 기록 자리와 지금 선) | 둘 다 | 뼈대:681 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 4 |
@@ -1295,23 +1300,18 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/planner_infinite/selection_ring_test.dart:292` | 화면 영역 선이 없는 변: 줄 선이 칸 가장자리(0)에 붙음 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900, 30×30) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/selection_ring_test.dart:306` | 화면 영역 선과 줄 선 사이 틈 없음: 영역 안쪽 끝 = 줄 바깥 끝 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900, 30×30) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/year_unit_layout_test.dart:25` | 연 단위: 왼쪽 연도 줄과 본문 오늘 선이 같은 줄에 있다 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/reminder/no_remaining_today_on_reminder_test.dart:15` | J-2 리마인더 화면에는 오늘 남은 것이 없다 | 그리기 | 근거 못 찾음 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/reminder/routine_add_test.dart:110` | 루틴 요일: 프리셋은 요일을 한 번에, 직접 바꾸면 프리셋 선택이 풀림 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 320×700, 390×844) / 배율 1.0 | 통과 1 |
+| `logic/settings/half_cell_names_and_mode_choices_test.dart:21` | AZ-7·AZ-6 설정: 반 칸 모양 이름, 기본 모드 고르기 | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
+| `logic/settings/removed_speed_chip_and_tutorial_replay_test.dart:43` | 타이머 배속 전환 칩과 튜토리얼 다시 보기 항목이 없다 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/tracker/cancel_button_back_icon_test.dart:53` | 2026-12-08 트래커 취소 버튼은 뒤로가기 아이콘 | 그리기 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/exam_tab_test.dart:84` | 시험 칸 템플릿 고르기: 종합과 과목별 사이에 구분선과 제목, 고르면 시작 | 둘 다 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/measuring_target_test.dart:61` | 화면 측정 중에도 트래커에 계층별 시간 표시 없음, 시계·버튼 위치 그대로 | 둘 다 | 뼈대:287, 뼈대:288, 뼈대:289, 뼈대:301, 뼈대:304, 뼈대:306 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/pomodoro_controls_test.dart:79` | 순서: 취소 · 시작 · 정지, 측정 전에는 취소·정지 꺼짐 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 2 |
 | `logic/tracker/screen_layout_test.dart:86` | 2026-12-08 트래커 복합 시험: 타임라인(지금 단계 강조)·전체 진행, 막대 = 숫자 폭, 원으로 넘김 | 둘 다 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/other/app_smoke_test.dart:11` | 대시보드 렌더링 및 5대 메인 페이지 전환 검증 (태블릿 레이아웃) | 그리기 | 근거 못 찾음 | 1194×834 / 배율 1.0 | 통과 1 |
-| `render/other/default_timer_mode_test.dart:21` | AZ-7·AZ-6 설정: 반 칸 모양 이름, 기본 모드 고르기 | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
-| `render/other/input_frame_test.dart:34` | 공통 틀 키보드가 올라오면 버튼은 키보드 위 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/other/no_reason_add_button_test.dart:45` | 플래너 도구 줄에 따로 사유 기록 추가 버튼 없음(사유는 확인 항목에서만) | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/other/reminder_card_remaining_test.dart:15` | J-2 리마인더 화면에는 오늘 남은 것이 없다 | 그리기 | 근거 못 찾음 | 390×844 / 배율 1.0 | 통과 1 |
-| `render/other/removed_items_test.dart:43` | 타이머 배속 전환 칩과 튜토리얼 다시 보기 항목이 없다 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/other/routine_add_test.dart:34` | 루틴 넓은 창은 수량·단위가 나란히 | 그리기 | 근거 못 찾음 | 840×1000 / 배율 1.0 | 통과 1 |
-| `render/other/screen_layout_test.dart:53` | 2026-12-08 트래커 취소 버튼은 뒤로가기 아이콘 | 그리기 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/other/view_and_unit_switch_test.dart:27` | 하위 탭 이름은 플래너(캘린더 아님), 화면 제목도 플래너 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/other/view_and_unit_switch_test.dart:35` | ∞ 좌측 상단 맨 위 행에는 1·3·7 버튼만(연·월·주·일 없음) | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/other/week_time_graph_test.dart:26` | D-1 주간 시간 그래프 범례 항목: 색·영역 이름·그날 합계·비율(전체는 100%) | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
-| `render/other/week_time_graph_test.dart:47` | D-1 주간 시간 그래프 분석 날짜별 시간도 같은 그래프 | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
+| `render/fixed_buttons/input_buttons_above_keyboard_test.dart:34` | 공통 틀 키보드가 올라오면 버튼은 키보드 위 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `render/fixed_form/routine_amount_unit_side_by_side_test.dart:34` | 루틴 넓은 창은 수량·단위가 나란히 | 그리기 | 근거 못 찾음 | 840×1000 / 배율 1.0 | 통과 1 |
+| `render/infinite_head/top_row_only_137_buttons_test.dart:27` | ∞ 좌측 상단 맨 위 행에는 1·3·7 버튼만(연·월·주·일 없음) | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 
 ## expect가 없는 것
 

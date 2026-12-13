@@ -1,0 +1,29 @@
+{
+ "moves": {
+  "test/render/other/app_smoke_test.dart": "test/logic/common/main_pages_switch_test.dart",
+  "test/render/other/default_timer_mode_test.dart": "test/logic/settings/half_cell_names_and_mode_choices_test.dart",
+  "test/render/other/input_frame_test.dart": "test/render/fixed_buttons/input_buttons_above_keyboard_test.dart",
+  "test/render/other/no_reason_add_button_test.dart": "test/logic/planner/no_reason_add_button_test.dart",
+  "test/render/other/reminder_card_remaining_test.dart": "test/logic/reminder/no_remaining_today_on_reminder_test.dart",
+  "test/render/other/removed_items_test.dart": "test/logic/settings/removed_speed_chip_and_tutorial_replay_test.dart",
+  "test/render/other/routine_add_test.dart": "test/render/fixed_form/routine_amount_unit_side_by_side_test.dart",
+  "test/render/other/screen_layout_test.dart": "test/logic/tracker/cancel_button_back_icon_test.dart",
+  "test/render/other/week_time_graph_test.dart": "test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart"
+ },
+ "by_decl": {
+  "test/planner_view_p_test.dart:40": "test/logic/planner/sub_tab_named_planner_test.dart",
+  "test/planner_view_p_test.dart:110": "test/render/infinite_head/top_row_only_137_buttons_test.dart"
+ },
+ "titles": {
+  "test/logic/common/main_pages_switch_test.dart": "앱 띄우기와 메인 페이지 전환",
+  "test/logic/settings/half_cell_names_and_mode_choices_test.dart": "설정: 반 칸 모양 이름, 기본 모드 고르기",
+  "test/render/fixed_buttons/input_buttons_above_keyboard_test.dart": "입력 화면 공통 틀: 키보드가 올라오면 버튼은 키보드 위",
+  "test/logic/reminder/no_remaining_today_on_reminder_test.dart": "리마인더 화면에는 '오늘 남은 것'이 없다",
+  "test/logic/settings/removed_speed_chip_and_tutorial_replay_test.dart": "설정: 타이머 배속 칩·튜토리얼 다시 보기 항목 없음",
+  "test/render/fixed_form/routine_amount_unit_side_by_side_test.dart": "리마인더 추가(루틴): 넓은 창은 수량·단위가 나란히",
+  "test/logic/tracker/cancel_button_back_icon_test.dart": "트래커: 취소 버튼은 뒤로가기 아이콘",
+  "test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart": "주간 시간 그래프: 범례 항목, 분석 날짜별 시간도 같은 그래프",
+  "test/logic/planner/sub_tab_named_planner_test.dart": "플래너: 하위 탭 이름과 화면 제목",
+  "test/render/infinite_head/top_row_only_137_buttons_test.dart": "∞ 보기: 좌측 상단 맨 위 행에는 1·3·7 버튼만"
+ }
+}

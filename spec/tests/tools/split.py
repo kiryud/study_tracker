@@ -1,5 +1,6 @@
 # 테스트 파일 분리(spec/tests/queue_1213b.md).
-#   python3 split.py map   <repo> <dump.json>   → spec/tests/split_map_1213.md, split_map_1213.json
+#   python3 split.py map   <repo> spec/tests/tools/decls_before_split.json   → spec/tests/split_map_1213.md, split_map_1213.json
+#     (queue_1213c 에서 자리·이름을 고친 것은 renames_1213c.json 을 읽어 반영한다)
 #   python3 split.py apply <repo> <dump.json>   → 표대로 새 파일을 만들고 옛 파일을 지운다
 # dump.json 은 gen_docs.py 가 내는 선언 목록(파일, 줄, 이름, 분류, 구성 요소, 근거).
 import json, os, re, sys, collections
@@ -7,6 +8,9 @@ import json, os, re, sys, collections
 mode, repo, dump = sys.argv[1:4]
 APP = f'{repo}/frontend/study_tracker'
 T = json.load(open(dump))
+_rn = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'renames_1213c.json')
+RN = json.load(open(_rn)) if os.path.exists(_rn) else dict(moves={}, by_decl={})
+TITLE_FIX = RN.get('titles', {})
 
 # 옛 파일 → [(새 파일(폴더/이름), 기능 한 줄, 옛 줄 목록 또는 None=나머지 전부)]
 # 폴더는 test/logic/ 아래. 분류가 "그리기"인 선언은 같은 이름으로 test/render/<구성 요소>/ 로 간다.
@@ -326,6 +330,9 @@ for t in T:
         new = f'test/render/{comp_dir(t["comp"])}/{name}_test.dart'
     else:
         new = f'test/logic/{folder}/{name}_test.dart'
+    if mode == 'map':
+        new = RN['by_decl'].get(f'{f}:{t["line"]}', RN['moves'].get(new, new))
+        title = TITLE_FIX.get(new, title)
     d = targets.setdefault(new, dict(old=f, title=title, lines=[], cls=set(), refs=[], folder=folder))
     assert d['old'] == f, ('두 옛 파일이 같은 새 파일로 감', new, d['old'], f)
     d['lines'].append(t['line'])
@@ -354,7 +361,7 @@ if mode == 'map':
          '`spec/tests/queue_1213b.md`의 1단계. 테스트 선언마다 옛 위치와 새 파일을 적었다. 이 표대로 옮긴다.', '',
          '## 나눈 기준', '',
          '- 로직(`test/logic/<기능>/`): 분류가 "로직", "둘 다"인 선언. "둘 다"는 쪼개지 않고 로직 쪽에 둔다(쪼갤지 사용자 판단 필요).',
-         '- 그리기(`test/render/<구성 요소>/`): 분류가 "그리기"인 선언. 구성 요소는 `render_tests.md`의 구성 요소 가운데 그 테스트가 맞는 첫 번째(좁은 구성 요소 먼저, overflow·글자 배율·한 줄은 맨 뒤)다. 어디에도 맞지 않으면 `other`.',
+         '- 그리기(`test/render/<구성 요소>/`): 분류가 "그리기"인 선언. 구성 요소는 `render_tests.md`의 구성 요소 가운데 그 테스트가 맞는 첫 번째(좁은 구성 요소 먼저, overflow·글자 배율·한 줄은 맨 뒤)다. 어디에도 맞지 않던 10개 파일(`other`)은 2026-12-13 밤에 하나씩 보고 구성 요소 폴더나 기능 폴더로 옮겼다(`queue_1213c.md` 1번). 이름이 겹치던 파일도 그때 고쳤다(2번).',
          '- 순수(`test/pure/`): 경로는 그대로. 작업 묶음 글자가 붙은 파일 이름만 고치고, 두 기능이 섞인 파일 하나만 나눈다.',
          '- 분류는 `logic_tests.md` "읽는 법"의 규칙으로 정한 것이다.',
          '- 새 파일 하나는 옛 파일 하나에서만 나온다(보조 함수를 그대로 가져가 테스트 내용이 바뀌지 않게 하려고). 그래서 같은 기능 폴더 안에서 파일을 잘게 나눴다.',
@@ -373,7 +380,7 @@ if mode == 'map':
     rdirs = sorted({new.split('/')[2] for new in targets if new.startswith('test/render/')})
     title_of = {v: k for k, v in COMP}
     for r in rdirs:
-        M.append(f'| `test/render/{r}/` | {title_of.get(r, "스크린샷 모음" if r == "catalog" else "어느 구성 요소에도 맞지 않은 그리기 테스트")} |')
+        M.append(f'| `test/render/{r}/` | {title_of.get(r, "스크린샷 모음")} |')
     M += ['', '## 새 파일 목록', '', '| 새 파일 | 기능 | 선언 수 | 분류 | 옛 파일 |', '|---|---|---|---|---|']
     for new, d in sorted(targets.items()):
         M.append(f'| `{new}` | {esc(d["title"])} | {len(d["lines"])} | {" · ".join(sorted(d["cls"]))} | `{d["old"]}` |')
