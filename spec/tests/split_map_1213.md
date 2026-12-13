@@ -65,27 +65,27 @@
 | `test/logic/account_sync/storage_fallback_test.dart` | 저장소: SharedPreferences 폴백(웹) | 2 | 로직 | `test/unit/storage_test.dart` |
 | `test/logic/account_sync/sync_requests_test.dart` | 동기화: 요청, 실패, 충돌 | 7 | 로직 | `test/sync_backup_test.dart` |
 | `test/logic/analysis/graph_recent_30_days_test.dart` | 분석 그래프: '최근 30일 활동' | 2 | 로직 | `test/audit_stage6_test.dart` |
-| `test/logic/analysis/graph_view_layout_test.dart` | 분석 그래프 뷰: 배치 | 1 | 둘 다 | `test/stage_d_charts_test.dart` |
+| `test/logic/analysis/graph_view_canvas_fills_test.dart` | 분석 그래프 뷰: 배치 | 1 | 둘 다 | `test/stage_d_charts_test.dart` |
 | `test/logic/common/app_bar_actions_test.dart` | 앱 바 오른쪽 버튼 | 1 | 둘 다 | `test/notification_inbox_test.dart` |
 | `test/logic/common/coachmark_first_visit_test.dart` | 처음 사용 안내와 ? 도움말 | 4 | 로직 | `test/coachmark_o_test.dart` |
 | `test/logic/common/date_time_picker_test.dart` | 일시 고르기 창 | 3 | 로직 | `test/date_time_picker_x_test.dart` |
-| `test/logic/common/full_menu_rows_test.dart` | 전체 메뉴: 줄 모양, 접고 펴기 | 1 | 둘 다 | `test/drawer_q_test.dart` |
+| `test/logic/common/full_menu_rows_fold_test.dart` | 전체 메뉴: 줄 모양, 접고 펴기 | 1 | 둘 다 | `test/drawer_q_test.dart` |
 | `test/logic/common/full_menu_selection_test.dart` | 전체 메뉴: 지금 화면 선택 표시 | 1 | 둘 다 | `test/audit_stage6_test.dart` |
 | `test/logic/common/inbox_badge_test.dart` | 알림 배지 숫자 | 2 | 로직 | `test/notification_inbox_test.dart` |
 | `test/logic/common/inbox_review_time_test.dart` | 알림함: 복습 알림은 정한 시각부터 | 1 | 로직 | `test/am2_reviews_test.dart` |
 | `test/logic/common/inbox_sections_actions_test.dart` | 알림함: 구역·순서, 처리 | 5 | 둘 다 · 로직 | `test/notification_inbox_test.dart` |
-| `test/logic/common/input_frame_test.dart` | 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 2 | 둘 다 · 로직 | `test/reminder_input_u_test.dart` |
+| `test/logic/common/input_frame_inset_and_word_wrap_test.dart` | 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 2 | 둘 다 · 로직 | `test/reminder_input_u_test.dart` |
 | `test/logic/common/input_screen_host_test.dart` | 입력 화면: 연 곳으로 돌아감, 나가기 확인 | 8 | 로직 | `test/input_host_y_test.dart` |
 | `test/logic/common/main_pages_switch_test.dart` | 앱 띄우기와 메인 페이지 전환 | 1 | 그리기 | `test/widget_test.dart` |
-| `test/logic/common/nav_selection_test.dart` | 내비게이션 선택 표시 | 2 | 둘 다 | `test/nav_and_wrap_test.dart` |
+| `test/logic/common/mini_tab_and_rail_selection_test.dart` | 내비게이션 선택 표시 | 2 | 둘 다 | `test/nav_and_wrap_test.dart` |
 | `test/logic/common/no_shadow_test.dart` | 그림자 없음 | 6 | 둘 다 · 로직 | `test/bh_no_shadow_test.dart` |
 | `test/logic/common/number_field_test.dart` | 숫자 입력칸 | 3 | 로직 | `test/number_field_be_test.dart` |
 | `test/logic/common/prime_color_single_source_test.dart` | 프라임 컬러: 한 곳에서 정의 | 1 | 로직 | `test/nav_and_wrap_test.dart` |
 | `test/logic/common/selection_style_test.dart` | 고르기 표시: 드롭다운·칩·메뉴·시트 | 4 | 둘 다 | `test/selection_style_aj_test.dart` |
-| `test/logic/common/sheet_buttons_fixed_test.dart` | 시트: 버튼은 고정 | 2 | 둘 다 | `test/audit_stage6_test.dart` |
-| `test/logic/common/side_nav_width_test.dart` | 왼쪽 서랍·레일: 폭, 하위 메뉴 선택 | 2 | 둘 다 | `test/side_nav_fit_test.dart` |
+| `test/logic/common/sheet_save_buttons_fixed_test.dart` | 시트: 버튼은 고정 | 2 | 둘 다 | `test/audit_stage6_test.dart` |
+| `test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart` | 왼쪽 서랍·레일: 폭, 하위 메뉴 선택 | 2 | 둘 다 | `test/side_nav_fit_test.dart` |
 | `test/logic/common/text_input_composing_test.dart` | 입력칸: 한글 조합 중 밑줄 없음, 모든 입력칸은 AppTextEditingController | 3 | 로직 | `test/app_text_controller_af_test.dart` |
-| `test/logic/common/theme_dot_colors_test.dart` | 측정 중 점·∞ 노란 점 색: 테마 색 | 1 | 로직 | `test/av_fixes_test.dart` |
+| `test/logic/common/theme_has_dot_colors_test.dart` | 측정 중 점·∞ 노란 점 색: 테마 색 | 1 | 로직 | `test/av_fixes_test.dart` |
 | `test/logic/common/time_range_input_test.dart` | 시간 범위 입력: 시작·끝 일시 | 3 | 로직 | `test/datetime_unify_t_test.dart` |
 | `test/logic/common/time_wheel_look_test.dart` | 시각 휠: 모양과 만질 때 동작 | 4 | 둘 다 · 로직 | `test/bi_time_wheel_test.dart` |
 | `test/logic/common/truncated_text_reveal_test.dart` | 잘린 글자 전체 보기 | 5 | 둘 다 · 로직 | `test/nav_and_wrap_test.dart` |
@@ -119,13 +119,13 @@
 | `test/logic/planner/new_plan_amount_test.dart` | 새 계획의 분량: 사용자가 넣은 값 | 1 | 로직 | `test/audit_stage6_test.dart` |
 | `test/logic/planner/no_reason_add_button_test.dart` | 플래너 도구 줄: 사유 추가 버튼 없음 | 1 | 그리기 | `test/notification_inbox_test.dart` |
 | `test/logic/planner/notes_list_handling_test.dart` | 특이사항 목록: 확인 항목 처리 창 | 1 | 로직 | `test/notification_inbox_test.dart` |
+| `test/logic/planner/period_arrows_change_period_test.dart` | 플래너 툴바: 기간 줄 | 1 | 로직 | `test/planner_toolbar_h3_test.dart` |
 | `test/logic/planner/plan_hours_amount_saved_test.dart` | 시간식 계획: 시간 양 저장 | 1 | 로직 | `test/plan_lane_tree_test.dart` |
 | `test/logic/planner/plan_input_node_tree_test.dart` | 계획 입력: 영역·노드 고르기 트리 | 1 | 둘 다 | `test/plan_lane_tree_test.dart` |
 | `test/logic/planner/plan_progress_from_records_test.dart` | 계획 진행: 이은 기록의 양으로 계산 | 1 | 로직 | `test/audit_stage5_test.dart` |
 | `test/logic/planner/reason_cover_test.dart` | 사유가 든 날 덮기 | 1 | 로직 | `test/reason_cover_test.dart` |
 | `test/logic/planner/red_day_settings_test.dart` | 빨간 날 설정 | 3 | 로직 | `test/red_day_marks_at_test.dart` |
 | `test/logic/planner/sub_tab_named_planner_test.dart` | 플래너: 하위 탭 이름과 화면 제목 | 1 | 그리기 | `test/planner_view_p_test.dart` |
-| `test/logic/planner/toolbar_period_row_test.dart` | 플래너 툴바: 기간 줄 | 1 | 로직 | `test/planner_toolbar_h3_test.dart` |
 | `test/logic/planner/toolbar_selection_style_test.dart` | 플래너 툴바: 단위 전환·보기 버튼 선택 표시 | 2 | 둘 다 | `test/selection_style_ak_test.dart` |
 | `test/logic/planner/view_and_unit_switch_test.dart` | 플래너: 보기 전환, 단위 전환 | 4 | 둘 다 · 로직 | `test/planner_view_p_test.dart` |
 | `test/logic/planner_area/area_detail_placement_test.dart` | 영역 관리: 노드를 누르면 본문 자리에 상세 | 1 | 로직 | `test/area_management_stage_c_test.dart` |
@@ -133,8 +133,8 @@
 | `test/logic/planner_area/goal_graph_area_pick_test.dart` | 목표 그래프: 영역 고르기 | 3 | 로직 | `test/goal_graph_area_o_test.dart` |
 | `test/logic/planner_area/goal_graph_no_hint_test.dart` | 목표 그래프: 안내 문장 없음, 2층 경로 | 1 | 로직 | `test/cleanup_j_test.dart` |
 | `test/logic/planner_area/landscape_layout_test.dart` | 영역 관리: 가로 폰 배치 | 1 | 로직 | `test/area_management_stage_c_test.dart` |
+| `test/logic/planner_area/node_create_expire_delete_test.dart` | 노드 생성·만료·삭제 | 7 | 로직 | `test/node_lifecycle_n_test.dart` |
 | `test/logic/planner_area/node_hide_test.dart` | 노드 숨기기·숨김 풀기 | 1 | 둘 다 | `test/node_hide_test.dart` |
-| `test/logic/planner_area/node_lifecycle_test.dart` | 노드 생성·만료·삭제 | 7 | 로직 | `test/node_lifecycle_n_test.dart` |
 | `test/logic/planner_area/structure_add_inline_test.dart` | 구조 편집: 그 자리에서 영역·하위 추가 | 3 | 둘 다 · 로직 | `test/structure_add_o_test.dart` |
 | `test/logic/planner_area/structure_reorder_drag_test.dart` | 구조 편집: 끌어서 순서 바꾸기 | 1 | 로직 | `test/area_management_stage_c_test.dart` |
 | `test/logic/planner_area/structure_roots_and_order_test.dart` | 구조 편집: 영역(루트) 표시와 순서 | 3 | 로직 | `test/audit_stage3_test.dart` |
@@ -152,15 +152,15 @@
 | `test/logic/planner_gantt/gantt_rows_and_toggle_test.dart` | 간트: 영역 줄 펼치기, 보기 토글 | 2 | 로직 | `test/calendar_redesign_f_test.dart` |
 | `test/logic/planner_infinite/anchor_dot_drag_test.dart` | ∞ 보기: 노란 점 끌기·자리 | 3 | 둘 다 · 로직 | `test/infinite_ba_test.dart` |
 | `test/logic/planner_infinite/anchor_dot_scroll_test.dart` | ∞ 보기: 노란 점과 스크롤 | 3 | 둘 다 · 로직 | `test/infinite_view_stage_b_test.dart` |
+| `test/logic/planner_infinite/body_month_year_labels_numbers_only_test.dart` | ∞ 보기: 연·월·특이사항 머리 병합, 본문 라벨 | 2 | 로직 | `test/infinite_head_aw_test.dart` |
+| `test/logic/planner_infinite/calendar_fold_button_and_unit_heads_test.dart` | ∞ 보기: 왼쪽 위 머리 배치 | 2 | 둘 다 · 로직 | `test/infinite_head_aq_test.dart` |
 | `test/logic/planner_infinite/cell_count_units_test.dart` | ∞ 보기: 단위별 칸 수 버튼 | 2 | 로직 | `test/infinite_view_stage_b_test.dart` |
 | `test/logic/planner_infinite/column_heads_test.dart` | ∞ 보기: 1칸 폭 열 머리, 기간 줄 | 2 | 둘 다 · 로직 | `test/infinite_ba_test.dart` |
 | `test/logic/planner_infinite/column_width_buttons_test.dart` | ∞ 보기: 1·3·7 버튼 | 2 | 로직 | `test/infinite_ba_test.dart` |
 | `test/logic/planner_infinite/endless_range_test.dart` | ∞ 보기: 범위 무한, 오늘 버튼 | 1 | 둘 다 | `test/infinite_view_stage_b_test.dart` |
 | `test/logic/planner_infinite/folded_node_head_test.dart` | ∞ 보기: 접힌 노드 머리 | 2 | 둘 다 · 로직 | `test/infinite_ba_test.dart` |
-| `test/logic/planner_infinite/head_from_tree_test.dart` | ∞ 보기: 머리줄은 트리에서 | 2 | 둘 다 · 로직 | `test/infinite_header_l1_test.dart` |
 | `test/logic/planner_infinite/head_min_three_rows_test.dart` | ∞ 보기: 머리는 최소 3줄 | 5 | 로직 | `test/infinite_head_min3_bc_test.dart` |
-| `test/logic/planner_infinite/left_head_layout_test.dart` | ∞ 보기: 왼쪽 위 머리 배치 | 2 | 둘 다 · 로직 | `test/infinite_head_aq_test.dart` |
-| `test/logic/planner_infinite/left_head_merge_test.dart` | ∞ 보기: 연·월·특이사항 머리 병합, 본문 라벨 | 2 | 로직 | `test/infinite_head_aw_test.dart` |
+| `test/logic/planner_infinite/head_rows_and_fold_button_test.dart` | ∞ 보기: 머리줄은 트리에서 | 2 | 둘 다 · 로직 | `test/infinite_header_l1_test.dart` |
 | `test/logic/planner_infinite/lone_area_merge_test.dart` | ∞ 보기: 하위 없는 영역 칸 병합 | 1 | 둘 다 | `test/infinite_lone_area_ar_test.dart` |
 | `test/logic/planner_infinite/no_side_detail_test.dart` | ∞ 보기: 오른쪽 상세 영역 없음 | 1 | 로직 | `test/infinite_view_stage_b_test.dart` |
 | `test/logic/planner_infinite/notes_head_count_test.dart` | ∞ 보기 특이사항 머리: 처리할 것 개수 | 1 | 둘 다 | `test/notification_inbox_test.dart` |
@@ -168,7 +168,7 @@
 | `test/logic/planner_infinite/selection_ring_test.dart` | ∞ 보기: 선택 테두리 | 11 | 둘 다 · 로직 | `test/selection_ring_test.dart` |
 | `test/logic/planner_infinite/week_start_row_test.dart` | ∞ 보기: 주 시작 요일 | 1 | 로직 | `test/audit_stage4_test.dart` |
 | `test/logic/planner_infinite/year_month_labels_test.dart` | ∞ 보기: 왼쪽 달력 연·월 라벨 | 5 | 둘 다 · 로직 | `test/infinite_labels_ai_test.dart` |
-| `test/logic/planner_infinite/year_unit_layout_test.dart` | ∞ 보기: 연 단위 배치 | 1 | 둘 다 | `test/infinite_view_stage_b_test.dart` |
+| `test/logic/planner_infinite/year_row_matches_today_line_test.dart` | ∞ 보기: 연 단위 배치 | 1 | 둘 다 | `test/infinite_view_stage_b_test.dart` |
 | `test/logic/planner_template/date_item_dots_test.dart` | 날짜 항목: 달력 날짜 칸의 점 | 4 | 둘 다 · 로직 | `test/date_item_dots_at_test.dart` |
 | `test/logic/planner_template/date_item_no_time_test.dart` | 날짜 항목: 시각 종류 없음 | 1 | 로직 | `test/az_decisions_test.dart` |
 | `test/logic/planner_template/date_items_and_dday_test.dart` | 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 5 | 둘 다 · 로직 | `test/calendar_marks_l4_test.dart` |
@@ -234,58 +234,58 @@
 | `test/logic/tracker/result_sheet_inset_test.dart` | 측정 결과 창: 버튼은 아래 인셋 밖 | 1 | 둘 다 | `test/audit_stage6_test.dart` |
 | `test/logic/tracker/result_sheet_plans_test.dart` | 측정 결과 창: 계획 체크, 계층별 시간 | 2 | 로직 | `test/hierarchy_timer_test.dart` |
 | `test/logic/tracker/result_sheet_restore_test.dart` | 측정 결과 창: 앱을 다시 열면 다시 뜸 | 2 | 로직 | `test/audit_stage1_test.dart` |
-| `test/logic/tracker/safe_area_test.dart` | 트래커: 안전 영역 | 1 | 둘 다 | `test/tracker_skeleton_test.dart` |
-| `test/logic/tracker/screen_layout_test.dart` | 트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험 | 2 | 둘 다 | `test/tracker_skeleton_test.dart` |
-| `test/logic/tracker/skeleton_same_places_test.dart` | 트래커 공통 골격: 세 칸의 자리 | 1 | 둘 다 | `test/tracker_skeleton_test.dart` |
+| `test/logic/tracker/skeleton_slots_same_places_test.dart` | 트래커 공통 골격: 세 칸의 자리 | 1 | 둘 다 | `test/tracker_skeleton_test.dart` |
 | `test/logic/tracker/stopwatch_laps_test.dart` | 스톱워치: 구간 기록·목록 | 3 | 둘 다 · 로직 | `test/tracker_tabs_test.dart` |
 | `test/logic/tracker/stopwatch_no_level_times_test.dart` | 스톱워치: 계층별 시간 없음 | 1 | 로직 | `test/tracker_controls_test.dart` |
 | `test/logic/tracker/tab_lock_while_measuring_test.dart` | 측정 중: 다른 측정 칸으로 못 감 | 1 | 로직 | `test/tracker_tabs_test.dart` |
-| `test/logic/tracker/tabs_and_views_test.dart` | 트래커 칸과 보기 캡슐 | 2 | 로직 | `test/tracker_tabs_test.dart` |
+| `test/logic/tracker/tracker_break_toggle_and_combined_exam_test.dart` | 트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험 | 2 | 둘 다 | `test/tracker_skeleton_test.dart` |
+| `test/logic/tracker/tracker_capsule_tabs_and_dial_countdown_test.dart` | 트래커 칸과 보기 캡슐 | 2 | 로직 | `test/tracker_tabs_test.dart` |
+| `test/logic/tracker/tracker_safe_area_result_buttons_test.dart` | 트래커: 안전 영역 | 1 | 둘 다 | `test/tracker_skeleton_test.dart` |
 | `test/logic/tracker/view_swipe_test.dart` | 트래커 보기 스와이프 | 6 | 둘 다 · 로직 | `test/tracker_tabs_test.dart` |
 | `test/pure/study_date_utils_test.dart` | 날짜 인덱스·하루 시작 경계 계산 | 2 | 로직 | `test/pure/timer_and_date_test.dart` |
 | `test/pure/study_time_union_test.dart` | 공부 시간 합계: 기간 안으로 자르고 겹치는 시간은 한 번 | 7 | 로직 | `test/pure/study_time_union_aa_test.dart` |
 | `test/pure/time_range_instants_test.dart` | 시간 범위는 시작·끝 일시로 저장하고 날은 계산 | 7 | 로직 | `test/pure/datetime_unify_t_test.dart` |
 | `test/pure/timer_settings_inherit_test.dart` | 타이머 설정 상속, 한 바퀴 길이 | 2 | 로직 | `test/pure/timer_and_date_test.dart` |
 | `test/render/catalog/catalog_shots_test.dart` | 화면 스크린샷 모음(CATALOG_SHOTS=1일 때만) | 2 | expect 없음 | `test/catalog/catalog_shots_test.dart` |
-| `test/render/coachmark_help/coachmark_first_visit_test.dart` | 처음 사용 안내와 ? 도움말 | 1 | 그리기 | `test/coachmark_o_test.dart` |
+| `test/render/coachmark_help/coachmark_box_inside_screen_test.dart` | 처음 사용 안내와 ? 도움말 | 1 | 그리기 | `test/coachmark_o_test.dart` |
 | `test/render/coachmark_help/coachmark_in_frame_test.dart` | 처음 사용 안내: 틀 안에서도 강조 자리 | 1 | 그리기 | `test/coachmark_frame_test.dart` |
-| `test/render/common_skeleton/safe_area_test.dart` | 트래커: 안전 영역 | 1 | 그리기 | `test/tracker_skeleton_test.dart` |
-| `test/render/common_skeleton/screen_layout_test.dart` | 트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험 | 2 | 그리기 | `test/tracker_skeleton_test.dart` |
-| `test/render/common_skeleton/skeleton_same_places_test.dart` | 트래커 공통 골격: 세 칸의 자리 | 1 | 그리기 | `test/tracker_skeleton_test.dart` |
-| `test/render/dday/date_items_and_dday_test.dart` | 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 1 | 그리기 | `test/calendar_marks_l4_test.dart` |
-| `test/render/fixed_buttons/date_time_picker_test.dart` | 일시 고르기 창 | 1 | 그리기 | `test/date_time_picker_x_test.dart` |
+| `test/render/common_skeleton/skeleton_dial_diameter_test.dart` | 트래커 공통 골격: 세 칸의 자리 | 1 | 그리기 | `test/tracker_skeleton_test.dart` |
+| `test/render/common_skeleton/tracker_clock_ratio_and_target_row_top_test.dart` | 트래커 화면 배치: 시계 크기, 목차줄, 휴식 토글, 복합 시험 | 2 | 그리기 | `test/tracker_skeleton_test.dart` |
+| `test/render/common_skeleton/tracker_safe_area_body_to_edge_test.dart` | 트래커: 안전 영역 | 1 | 그리기 | `test/tracker_skeleton_test.dart` |
+| `test/render/dday/template_tab_name_no_dday_in_design_settings_test.dart` | 템플릿 탭: 날짜 항목·D-day 넣기·고치기·지우기 | 1 | 그리기 | `test/calendar_marks_l4_test.dart` |
+| `test/render/fixed_buttons/date_time_picker_buttons_inside_screen_test.dart` | 일시 고르기 창 | 1 | 그리기 | `test/date_time_picker_x_test.dart` |
 | `test/render/fixed_buttons/input_buttons_above_keyboard_test.dart` | 입력 화면 공통 틀: 키보드가 올라오면 버튼은 키보드 위 | 1 | 그리기 | `test/reminder_input_u_test.dart` |
-| `test/render/fixed_buttons/input_frame_test.dart` | 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 1 | 그리기 | `test/reminder_input_u_test.dart` |
-| `test/render/fixed_buttons/sheet_buttons_fixed_test.dart` | 시트: 버튼은 고정 | 2 | 그리기 | `test/audit_stage6_test.dart` |
+| `test/render/fixed_buttons/input_buttons_fixed_bottom_test.dart` | 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 1 | 그리기 | `test/reminder_input_u_test.dart` |
+| `test/render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart` | 시트: 버튼은 고정 | 2 | 그리기 | `test/audit_stage6_test.dart` |
 | `test/render/fixed_form/routine_amount_unit_side_by_side_test.dart` | 리마인더 추가(루틴): 넓은 창은 수량·단위가 나란히 | 1 | 그리기 | `test/reminder_input_u_test.dart` |
-| `test/render/fixed_form/view_and_unit_switch_test.dart` | 플래너: 보기 전환, 단위 전환 | 1 | 그리기 | `test/planner_view_p_test.dart` |
-| `test/render/infinite_anchor_dot/theme_dot_colors_test.dart` | 측정 중 점·∞ 노란 점 색: 테마 색 | 2 | 그리기 | `test/av_fixes_test.dart` |
-| `test/render/infinite_head/head_from_tree_test.dart` | ∞ 보기: 머리줄은 트리에서 | 1 | 그리기 | `test/infinite_header_l1_test.dart` |
-| `test/render/infinite_head/head_min_three_rows_test.dart` | ∞ 보기: 머리는 최소 3줄 | 1 | 그리기 | `test/infinite_head_min3_bc_test.dart` |
-| `test/render/infinite_head/left_head_layout_test.dart` | ∞ 보기: 왼쪽 위 머리 배치 | 3 | 그리기 | `test/infinite_head_aq_test.dart` |
-| `test/render/infinite_head/left_head_merge_test.dart` | ∞ 보기: 연·월·특이사항 머리 병합, 본문 라벨 | 1 | 그리기 | `test/infinite_head_aw_test.dart` |
+| `test/render/fixed_form/toolbar_items_no_overlap_test.dart` | 플래너: 보기 전환, 단위 전환 | 1 | 그리기 | `test/planner_view_p_test.dart` |
+| `test/render/infinite_anchor_dot/dots_use_theme_colors_test.dart` | 측정 중 점·∞ 노란 점 색: 테마 색 | 2 | 그리기 | `test/av_fixes_test.dart` |
+| `test/render/infinite_head/head_deep_area_rows_test.dart` | ∞ 보기: 머리는 최소 3줄 | 1 | 그리기 | `test/infinite_head_min3_bc_test.dart` |
+| `test/render/infinite_head/head_names_from_tree_test.dart` | ∞ 보기: 머리줄은 트리에서 | 1 | 그리기 | `test/infinite_header_l1_test.dart` |
+| `test/render/infinite_head/left_head_5x3_10x3_test.dart` | ∞ 보기: 왼쪽 위 머리 배치 | 3 | 그리기 | `test/infinite_head_aq_test.dart` |
+| `test/render/infinite_head/left_head_merged_cells_test.dart` | ∞ 보기: 연·월·특이사항 머리 병합, 본문 라벨 | 1 | 그리기 | `test/infinite_head_aw_test.dart` |
 | `test/render/infinite_head/top_row_only_137_buttons_test.dart` | ∞ 보기: 좌측 상단 맨 위 행에는 1·3·7 버튼만 | 1 | 그리기 | `test/planner_view_p_test.dart` |
-| `test/render/nav_selection/full_menu_rows_test.dart` | 전체 메뉴: 줄 모양, 접고 펴기 | 1 | 그리기 | `test/drawer_q_test.dart` |
+| `test/render/nav_selection/bottom_nav_selection_test.dart` | 내비게이션 선택 표시 | 1 | 그리기 | `test/nav_and_wrap_test.dart` |
+| `test/render/nav_selection/full_menu_rows_same_as_side_nav_test.dart` | 전체 메뉴: 줄 모양, 접고 펴기 | 1 | 그리기 | `test/drawer_q_test.dart` |
 | `test/render/nav_selection/mini_tab_no_dot_test.dart` | 리마인더 미니 탭: 점 없음 | 1 | 그리기 | `test/reminder_stage_e_test.dart` |
 | `test/render/nav_selection/mini_tab_no_shadow_test.dart` | 트래커 미니 탭: 그림자 없음 | 1 | 그리기 | `test/tracker_controls_test.dart` |
-| `test/render/nav_selection/nav_selection_test.dart` | 내비게이션 선택 표시 | 1 | 그리기 | `test/nav_and_wrap_test.dart` |
-| `test/render/nav_selection/safe_area_test.dart` | 트래커: 안전 영역 | 1 | 그리기 | `test/tracker_skeleton_test.dart` |
-| `test/render/nav_selection/side_nav_width_test.dart` | 왼쪽 서랍·레일: 폭, 하위 메뉴 선택 | 1 | 그리기 | `test/side_nav_fit_test.dart` |
-| `test/render/nav_selection/tabs_and_views_test.dart` | 트래커 칸과 보기 캡슐 | 1 | 그리기 | `test/tracker_tabs_test.dart` |
-| `test/render/number_field/review_intervals_test.dart` | 설정: 복습 간격, 미루기 제한 | 1 | 그리기 | `test/settings_behavior_test.dart` |
-| `test/render/onboarding/motivation_text_default_test.dart` | 동기부여 문구: 기본은 빈 값 | 1 | 그리기 | `test/motivation_empty_ap_test.dart` |
-| `test/render/onboarding/pomodoro_cycle_bar_test.dart` | 나에게 맞추기 포모도로 단계: 한 사이클 막대 | 1 | 그리기 | `test/pomodoro_cycle_ah_test.dart` |
-| `test/render/one_line_ellipsis/input_frame_test.dart` | 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 1 | 그리기 | `test/reminder_input_u_test.dart` |
-| `test/render/overflow/goal_graph_area_pick_test.dart` | 목표 그래프: 영역 고르기 | 1 | 그리기 | `test/goal_graph_area_o_test.dart` |
-| `test/render/overflow/graph_view_layout_test.dart` | 분석 그래프 뷰: 배치 | 1 | 그리기 | `test/stage_d_charts_test.dart` |
+| `test/render/nav_selection/side_nav_width_236_test.dart` | 왼쪽 서랍·레일: 폭, 하위 메뉴 선택 | 1 | 그리기 | `test/side_nav_fit_test.dart` |
+| `test/render/nav_selection/tracker_safe_area_bottom_nav_test.dart` | 트래커: 안전 영역 | 1 | 그리기 | `test/tracker_skeleton_test.dart` |
+| `test/render/nav_selection/view_capsule_icons_only_test.dart` | 트래커 칸과 보기 캡슐 | 1 | 그리기 | `test/tracker_tabs_test.dart` |
+| `test/render/number_field/postpone_limit_number_fields_test.dart` | 설정: 복습 간격, 미루기 제한 | 1 | 그리기 | `test/settings_behavior_test.dart` |
+| `test/render/onboarding/motivation_input_empty_with_hint_test.dart` | 동기부여 문구: 기본은 빈 값 | 1 | 그리기 | `test/motivation_empty_ap_test.dart` |
+| `test/render/onboarding/pomodoro_bar_zero_break_test.dart` | 나에게 맞추기 포모도로 단계: 한 사이클 막대 | 1 | 그리기 | `test/pomodoro_cycle_ah_test.dart` |
+| `test/render/one_line_ellipsis/input_help_wraps_at_spaces_test.dart` | 입력 화면 공통 틀: 버튼 고정, 줄바꿈 | 1 | 그리기 | `test/reminder_input_u_test.dart` |
+| `test/render/overflow/goal_graph_area_name_no_overflow_test.dart` | 목표 그래프: 영역 고르기 | 1 | 그리기 | `test/goal_graph_area_o_test.dart` |
+| `test/render/overflow/graph_view_no_overlap_test.dart` | 분석 그래프 뷰: 배치 | 1 | 그리기 | `test/stage_d_charts_test.dart` |
+| `test/render/overflow/infinite_units_no_layout_error_test.dart` | ∞ 보기: 연 단위 배치 | 1 | 그리기 | `test/infinite_view_stage_b_test.dart` |
 | `test/render/overflow/layout_overflow_test.dart` | 화면별 overflow·두 줄 글자 검사 | 6 | 그리기 | `test/layout_overflow_test.dart` |
-| `test/render/overflow/toolbar_period_row_test.dart` | 플래너 툴바: 기간 줄 | 1 | 그리기 | `test/planner_toolbar_h3_test.dart` |
-| `test/render/overflow/year_unit_layout_test.dart` | ∞ 보기: 연 단위 배치 | 1 | 그리기 | `test/infinite_view_stage_b_test.dart` |
+| `test/render/overflow/period_row_below_toolbar_test.dart` | 플래너 툴바: 기간 줄 | 1 | 그리기 | `test/planner_toolbar_h3_test.dart` |
 | `test/render/safe_area/safe_area_edges_test.dart` | 안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함 | 2 | 그리기 | `test/audit_stage6_test.dart` |
 | `test/render/selection_style/plan_record_toggle_style_test.dart` | 캘린더 계획/기록 칸: 켜진 칸 표시 | 1 | 그리기 | `test/av_fixes_test.dart` |
 | `test/render/snackbar/snackbar_one_line_test.dart` | 스낵바: 한 줄 말줄임 | 1 | 그리기 | `test/audit_stage6_test.dart` |
-| `test/render/template_calendar_marks/template_calendar_marks_test.dart` | 기간 템플릿의 캘린더 표시 | 1 | 그리기 | `test/period_template_calendar_test.dart` |
-| `test/render/week_record_baseline/week_record_baseline_test.dart` | 일주일 기록: 고른 날은 기준선에 표시 | 1 | 그리기 | `test/bf_week_widget_test.dart` |
+| `test/render/template_calendar_marks/template_marks_absent_without_template_test.dart` | 기간 템플릿의 캘린더 표시 | 1 | 그리기 | `test/period_template_calendar_test.dart` |
+| `test/render/week_record_baseline/analysis_daily_time_baseline_test.dart` | 일주일 기록: 고른 날은 기준선에 표시 | 1 | 그리기 | `test/bf_week_widget_test.dart` |
 | `test/logic/flows/usage_flows_test.dart` | 사용 흐름 F1~F10을 위젯 테스트 실행기로 돌리는 입구(선언은 integration_test/flows_1210.dart) | 0 | — | `test/flows/flows_1210_test.dart` |
 
 새 파일 228개. 선언 697개 가운데 옮기는 것 517개, 그대로 두는 것 180개.
@@ -375,10 +375,10 @@
 | `test/audit_stage6_test.dart:157` | 새 계획의 분량은 사용자가 넣은 값(없으면 0, 지어내지 않음) | 로직 | `test/logic/planner/new_plan_amount_test.dart` |
 | `test/audit_stage6_test.dart:184` | 스낵바 글자는 한 줄 말줄임 | 그리기 | `test/render/snackbar/snackbar_one_line_test.dart` |
 | `test/audit_stage6_test.dart:199` | 전체화면 타이머를 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤(세로 폰을 눕힘) | 로직 | `test/logic/tracker/fullscreen_rotate_dial_test.dart` |
-| `test/audit_stage6_test.dart:241` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 | 그리기 | `test/render/fixed_buttons/sheet_buttons_fixed_test.dart` |
-| `test/audit_stage6_test.dart:248` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 대상 고르기 확정 | 그리기 | `test/render/fixed_buttons/sheet_buttons_fixed_test.dart` |
-| `test/audit_stage6_test.dart:255` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/sheet_buttons_fixed_test.dart` |
-| `test/audit_stage6_test.dart:267` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/sheet_buttons_fixed_test.dart` |
+| `test/audit_stage6_test.dart:241` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 | 그리기 | `test/render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart` |
+| `test/audit_stage6_test.dart:248` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 대상 고르기 확정 | 그리기 | `test/render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart` |
+| `test/audit_stage6_test.dart:255` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/sheet_save_buttons_fixed_test.dart` |
+| `test/audit_stage6_test.dart:267` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/sheet_save_buttons_fixed_test.dart` |
 | `test/audit_stage6_test.dart:321` | 안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함 입력 화면(계획 입력) | 그리기 | `test/render/safe_area/safe_area_edges_test.dart` |
 | `test/audit_stage6_test.dart:337` | 안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함 로그인 화면 | 그리기 | `test/render/safe_area/safe_area_edges_test.dart` |
 | `test/audit_stage6_test.dart:343` | 측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/result_sheet_inset_test.dart` |
@@ -389,9 +389,9 @@
 | `test/av_fixes_test.dart:65` | 대시보드 설정 배치된 위젯을 목록 아래(배치되지 않은 구역)로 끌어내려 놓으면 빠진다 | 로직 | `test/logic/dashboard/widget_settings_drag_test.dart` |
 | `test/av_fixes_test.dart:77` | 대시보드 설정 목록 안에서 놓으면 빠지지 않는다 | 로직 | `test/logic/dashboard/widget_settings_drag_test.dart` |
 | `test/av_fixes_test.dart:86` | 캘린더 계획/기록 칸: 켜진 칸은 프라임 바탕 + 흰 글자, 굵기 차이 없음 | 그리기 | `test/render/selection_style/plan_record_toggle_style_test.dart` |
-| `test/av_fixes_test.dart:110` | 측정 중 점·∞ 기준 점 색은 테마에 있고 다크 값이 따로 있다 | 로직 | `test/logic/common/theme_dot_colors_test.dart` |
-| `test/av_fixes_test.dart:122` | light: 측정 중 점과 노란 점이 테마 색을 쓴다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: dark: 측정 중 점과 노란 점이 테마 색을 쓴다) | 그리기 | `test/render/infinite_anchor_dot/theme_dot_colors_test.dart` |
-| `test/av_fixes_test.dart:148` | ∞ 보기 노란 점은 AppColors.anchorDot | 그리기 | `test/render/infinite_anchor_dot/theme_dot_colors_test.dart` |
+| `test/av_fixes_test.dart:110` | 측정 중 점·∞ 기준 점 색은 테마에 있고 다크 값이 따로 있다 | 로직 | `test/logic/common/theme_has_dot_colors_test.dart` |
+| `test/av_fixes_test.dart:122` | light: 측정 중 점과 노란 점이 테마 색을 쓴다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: dark: 측정 중 점과 노란 점이 테마 색을 쓴다) | 그리기 | `test/render/infinite_anchor_dot/dots_use_theme_colors_test.dart` |
+| `test/av_fixes_test.dart:148` | ∞ 보기 노란 점은 AppColors.anchorDot | 그리기 | `test/render/infinite_anchor_dot/dots_use_theme_colors_test.dart` |
 | `test/av_fixes_test.dart:166` | 나에게 맞추기 4/8: Enter로 하위를 넣은 뒤에도 입력칸 포커스 유지 | 로직 | `test/logic/onboarding/sub_input_focus_test.dart` |
 | `test/az_decisions_test.dart:48` | AZ-1 ∞ 고른 날: 프라임 바탕 + 흰 글자, 굵게 안 함 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: AZ-1 ∞ 고른 날: 프라임 바탕 + 흰 글자, 굵게 안 함 (1280 s=1.3)) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/selected_day_fill_test.dart` |
 | `test/az_decisions_test.dart:76` | AZ-2 월 보기 날짜 → 작은 창, [일 보기]로 일 보기 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: AZ-2 월 보기 날짜 → 작은 창, [일 보기]로 일 보기 (1280 s=1.3)) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_calendar/date_popup_test.dart` |
@@ -401,7 +401,7 @@
 | `test/az_decisions_test.dart:200` | AZ-6 기본 모드: 카운트업으로 두면 다시 켤 때 스톱워치 칸 | 로직 | `test/logic/settings/default_timer_mode_test.dart` |
 | `test/az_decisions_test.dart:218` | AZ-3 날짜 항목에는 시각 종류가 없다(저장 형식: days·repeat만) | 로직 | `test/logic/planner_template/date_item_no_time_test.dart` |
 | `test/bf_week_widget_test.dart:32` | 폭 320.0 배율 1.0: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 폭 1280.0 배율 1.3: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/dashboard/week_record_baseline_test.dart` |
-| `test/bf_week_widget_test.dart:52` | 분석 날짜별 시간도 대시보드와 같은 기준선 표시 | 그리기 | `test/render/week_record_baseline/week_record_baseline_test.dart` |
+| `test/bf_week_widget_test.dart:52` | 분석 날짜별 시간도 대시보드와 같은 기준선 표시 | 그리기 | `test/render/week_record_baseline/analysis_daily_time_baseline_test.dart` |
 | `test/bh_no_shadow_test.dart:51` | 테마: 떠 있는 버튼·대화상자·메뉴·시트·스낵바·카드 그림자 0 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/no_shadow_test.dart` |
 | `test/bh_no_shadow_test.dart:83` | 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (1280 s=1.3)) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/no_shadow_test.dart` |
 | `test/bh_no_shadow_test.dart:94` | ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (1280 s=1.3)) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/no_shadow_test.dart` |
@@ -415,7 +415,7 @@
 | `test/calendar_day_start_test.dart:38` | day · 하루 시작 04:00: 01–02시 기록 자리와 지금 선 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: week · 하루 시작 00:00: 01–02시 기록 자리와 지금 선) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_calendar/day_start_axis_test.dart` |
 | `test/calendar_day_start_test.dart:76` | 끌어 만들기: 하루 시작 04:00이면 맨 아래 칸이 03:30–04:00 | 로직 | `test/logic/planner_calendar/day_start_axis_test.dart` |
 | `test/calendar_marks_l4_test.dart:51` | 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (320.0) … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (1280.0)) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_template/date_items_and_dday_test.dart` |
-| `test/calendar_marks_l4_test.dart:82` | 탭 이름은 템플릿, 플래너 디자인 설정에는 D-day·반복 일정이 없다 | 그리기 | `test/render/dday/date_items_and_dday_test.dart` |
+| `test/calendar_marks_l4_test.dart:82` | 탭 이름은 템플릿, 플래너 디자인 설정에는 D-day·반복 일정이 없다 | 그리기 | `test/render/dday/template_tab_name_no_dday_in_design_settings_test.dart` |
 | `test/calendar_marks_l4_test.dart:93` | D-day: 기본은 남은 날, 지난 날·둘 다로 바꿀 수 있다 | 로직 | `test/logic/planner_template/date_items_and_dday_test.dart` |
 | `test/calendar_marks_l4_test.dart:126` | 날짜 항목 n일마다: 기준일부터 간격(일)마다, 숫자만 받는다 | 로직 | `test/logic/planner_template/date_items_and_dday_test.dart` |
 | `test/calendar_marks_l4_test.dart:167` | 날짜 항목: 하루(색 자동) → 기간 → 반복 → 시각, 지우기는 확인 뒤 | 로직 | `test/logic/planner_template/date_items_and_dday_test.dart` |
@@ -443,7 +443,7 @@
 | `test/coachmark_o_test.dart:98` | 건너뛰면 저장되고 다시 열어도 안 뜸, 데이터 초기화하면 다시 뜸 | 로직 | `test/logic/common/coachmark_first_visit_test.dart` |
 | `test/coachmark_o_test.dart:119` | 미리보기(나에게 맞추기 둘러보기) 안에서는 안 뜸 | 로직 | `test/logic/common/coachmark_first_visit_test.dart` |
 | `test/coachmark_o_test.dart:129` | 데이터가 없어도: 없는 대상은 건너뛰고 오류 없음 | 로직 | `test/logic/common/coachmark_first_visit_test.dart` |
-| `test/coachmark_o_test.dart:147` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | `test/render/coachmark_help/coachmark_first_visit_test.dart` |
+| `test/coachmark_o_test.dart:147` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | `test/render/coachmark_help/coachmark_box_inside_screen_test.dart` |
 | `test/dashboard_study_levels_r_test.dart:46` | 오늘 기록이 있는 노드만, 처음은 영역만 펼침, 상위 시간 = 하위 합 | 로직 | `test/logic/dashboard/today_study_levels_test.dart` |
 | `test/dashboard_study_levels_r_test.dart:78` | 펼쳐서 측정 중인 노드까지: 측정 중 표시, 시간이 실시간으로 늘어남 | 로직 | `test/logic/dashboard/today_study_levels_test.dart` |
 | `test/dashboard_study_levels_r_test.dart:107` | 만료된 노드라도 오늘 기록이 있으면 보인다 | 로직 | `test/logic/dashboard/today_study_levels_test.dart` |
@@ -470,12 +470,12 @@
 | `test/date_time_picker_x_test.dart:49` | 달력은 설정의 주 시작 요일부터 | 로직 | `test/logic/common/date_time_picker_test.dart` |
 | `test/date_time_picker_x_test.dart:67` | 빨간 날: 일요일·공휴일은 빨강, 평일은 아님 | 로직 | `test/logic/common/date_time_picker_test.dart` |
 | `test/date_time_picker_x_test.dart:92` | 하루 시작(04:00) 뒤 자정을 넘긴 01시는 다음 날짜로 | 로직 | `test/logic/common/date_time_picker_test.dart` |
-| `test/date_time_picker_x_test.dart:128` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | `test/render/fixed_buttons/date_time_picker_test.dart` |
+| `test/date_time_picker_x_test.dart:128` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | `test/render/fixed_buttons/date_time_picker_buttons_inside_screen_test.dart` |
 | `test/datetime_unify_t_test.dart:25` | 기록 고치기: 끝 날짜를 다음 날로 넣어 저장 | 로직 | `test/logic/common/time_range_input_test.dart` |
 | `test/datetime_unify_t_test.dart:56` | 기록 고치기: 끝이 시작보다 이르거나 미래면 칸 아래 한 줄, 저장 막힘 | 로직 | `test/logic/common/time_range_input_test.dart` |
 | `test/datetime_unify_t_test.dart:88` | 플래너 기록 입력: 하루 시작 시각을 넘는 기록을 넣고 두 날에 나뉨 | 로직 | `test/logic/common/time_range_input_test.dart` |
-| `test/drawer_q_test.dart:83` | 600×900: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양) | 그리기 | `test/render/nav_selection/full_menu_rows_test.dart` |
-| `test/drawer_q_test.dart:129` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/full_menu_rows_test.dart` |
+| `test/drawer_q_test.dart:83` | 600×900: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양) | 그리기 | `test/render/nav_selection/full_menu_rows_same_as_side_nav_test.dart` |
+| `test/drawer_q_test.dart:129` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/full_menu_rows_fold_test.dart` |
 | `test/exam_skip_j3_test.dart:41` | 일반 화면: 넘기기 → 취소면 단계 그대로 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 전체화면: 넘기기 → 취소면 단계 그대로) | 로직 | `test/logic/tracker/exam_skip_subject_test.dart` |
 | `test/exam_skip_j3_test.dart:58` | 일반 화면: 넘기기 → 넘기기면 다음 단계 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 전체화면: 넘기기 → 넘기기면 다음 단계) | 로직 | `test/logic/tracker/exam_skip_subject_test.dart` |
 | `test/exam_skip_j3_test.dart:70` | 마지막 과목은 시험을 마칠지 묻는다 | 로직 | `test/logic/tracker/exam_skip_subject_test.dart` |
@@ -491,7 +491,7 @@
 | `test/goal_graph_area_o_test.dart:23` | 처음에는 첫 영역, 고르면 그 영역 그래프와 이름, 다시 열어도 그대로 | 로직 | `test/logic/planner_area/goal_graph_area_pick_test.dart` |
 | `test/goal_graph_area_o_test.dart:63` | 고른 영역이 만료되면 빈칸 대신 첫 영역 | 로직 | `test/logic/planner_area/goal_graph_area_pick_test.dart` |
 | `test/goal_graph_area_o_test.dart:76` | 영역 이름을 바꾸면: 트리 노드에 이어진 칸은 남고 경로 글자뿐인 칸은 빠진다 | 로직 | `test/logic/planner_area/goal_graph_area_pick_test.dart` |
-| `test/goal_graph_area_o_test.dart:108` | 320.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 600.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음) | 그리기 | `test/render/overflow/goal_graph_area_pick_test.dart` |
+| `test/goal_graph_area_o_test.dart:108` | 320.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 600.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음) | 그리기 | `test/render/overflow/goal_graph_area_name_no_overflow_test.dart` |
 | `test/hierarchy_timer_test.dart:71` | 측정·구간 중간 노드(수학)를 잼: 기록 구간 하나가 그 노드 | 로직 | `test/logic/tracker/node_segments_test.dart` |
 | `test/hierarchy_timer_test.dart:90` | 측정·구간 노드를 바꾸면 구간이 끊기고 바로 이어짐, 상위 계층 기록은 저장 안 함 | 로직 | `test/logic/tracker/node_segments_test.dart` |
 | `test/hierarchy_timer_test.dart:117` | 측정·구간 이 계층만 멈추면 재는 노드를 부모로 옮겨 계속 잼 | 로직 | `test/logic/tracker/node_segments_test.dart` |
@@ -522,23 +522,23 @@
 | `test/infinite_ba_test.dart:230` | BA-3 week: 노란 점 중심은 특이사항 열 오른쪽 세로선 위 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: BA-3 month: 노란 점 중심은 특이사항 열 오른쪽 세로선 위) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/anchor_dot_drag_test.dart` |
 | `test/infinite_ba_test.dart:252` | BA-4 접힌 노드 머리 접힌 영역·가운데 단계: 1칸 열 하나, 이름 칸 아래는 접기 버튼(빈 칸 없음) | 로직 | `test/logic/planner_infinite/folded_node_head_test.dart` |
 | `test/infinite_ba_test.dart:304` | BA-4 접힌 노드 머리 화면: 다단계 영역을 접으면 1칸만 남는다(하위 열·계획 막대 없음) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/folded_node_head_test.dart` |
-| `test/infinite_head_aq_test.dart:58` | 접힘: 5×3 배치 | 그리기 | `test/render/infinite_head/left_head_layout_test.dart` |
-| `test/infinite_head_aq_test.dart:67` | 펼침: 10×3 배치, 요일 7칸 | 그리기 | `test/render/infinite_head/left_head_layout_test.dart` |
-| `test/infinite_head_aq_test.dart:77` | 가로 접힘 초기화 버튼이 없고 특이사항 머리에 글자 이름이 없다 | 그리기 | `test/render/infinite_head/left_head_layout_test.dart` |
-| `test/infinite_head_aq_test.dart:92` | 달력 접기 버튼은 주 단위에서만 누를 수 있다 | 로직 | `test/logic/planner_infinite/left_head_layout_test.dart` |
-| `test/infinite_head_aq_test.dart:127` | 연 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 일 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/left_head_layout_test.dart` |
-| `test/infinite_head_aw_test.dart:49` | 접힘 5×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 펼침 10×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸) | 그리기 | `test/render/infinite_head/left_head_merge_test.dart` |
-| `test/infinite_head_aw_test.dart:98` | 주 단위 본문 월 라벨에는 "월"이 없다(숫자만), 연도는 네 자리 세로 | 로직 | `test/logic/planner_infinite/left_head_merge_test.dart` |
-| `test/infinite_head_aw_test.dart:122` | 월·연 단위 본문 칸도 머리에 단위가 있으므로 숫자만 | 로직 | `test/logic/planner_infinite/left_head_merge_test.dart` |
+| `test/infinite_head_aq_test.dart:58` | 접힘: 5×3 배치 | 그리기 | `test/render/infinite_head/left_head_5x3_10x3_test.dart` |
+| `test/infinite_head_aq_test.dart:67` | 펼침: 10×3 배치, 요일 7칸 | 그리기 | `test/render/infinite_head/left_head_5x3_10x3_test.dart` |
+| `test/infinite_head_aq_test.dart:77` | 가로 접힘 초기화 버튼이 없고 특이사항 머리에 글자 이름이 없다 | 그리기 | `test/render/infinite_head/left_head_5x3_10x3_test.dart` |
+| `test/infinite_head_aq_test.dart:92` | 달력 접기 버튼은 주 단위에서만 누를 수 있다 | 로직 | `test/logic/planner_infinite/calendar_fold_button_and_unit_heads_test.dart` |
+| `test/infinite_head_aq_test.dart:127` | 연 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 일 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/calendar_fold_button_and_unit_heads_test.dart` |
+| `test/infinite_head_aw_test.dart:49` | 접힘 5×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 펼침 10×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸) | 그리기 | `test/render/infinite_head/left_head_merged_cells_test.dart` |
+| `test/infinite_head_aw_test.dart:98` | 주 단위 본문 월 라벨에는 "월"이 없다(숫자만), 연도는 네 자리 세로 | 로직 | `test/logic/planner_infinite/body_month_year_labels_numbers_only_test.dart` |
+| `test/infinite_head_aw_test.dart:122` | 월·연 단위 본문 칸도 머리에 단위가 있으므로 숫자만 | 로직 | `test/logic/planner_infinite/body_month_year_labels_numbers_only_test.dart` |
 | `test/infinite_head_min3_bc_test.dart:79` | 모델 영역이 없으면 3행 | 로직 | `test/logic/planner_infinite/head_min_three_rows_test.dart` |
 | `test/infinite_head_min3_bc_test.dart:84` | 모델 영역만 있거나(1단계) 영역 + 대상(2단계)이어도 3행 | 로직 | `test/logic/planner_infinite/head_min_three_rows_test.dart` |
 | `test/infinite_head_min3_bc_test.dart:109` | 모델 4단계 영역이면 4행 | 로직 | `test/logic/planner_infinite/head_min_three_rows_test.dart` |
 | `test/infinite_head_min3_bc_test.dart:120` | 빈 상태: 머리 3줄, 왼쪽은 1줄·2줄 요일·3줄 요일 이름 | 로직 | `test/logic/planner_infinite/head_min_three_rows_test.dart` |
 | `test/infinite_head_min3_bc_test.dart:130` | 얕은 영역만: 머리 3줄 그대로 | 로직 | `test/logic/planner_infinite/head_min_three_rows_test.dart` |
-| `test/infinite_head_min3_bc_test.dart:141` | 깊은 영역: 분류 머리가 단계 수만큼, 왼쪽은 2줄이 늘어난다 | 그리기 | `test/render/infinite_head/head_min_three_rows_test.dart` |
-| `test/infinite_header_l1_test.dart:28` | 머리줄에는 트리 노드 이름만(계획 제목 없음), 행 수는 트리에서 | 그리기 | `test/render/infinite_head/head_from_tree_test.dart` |
-| `test/infinite_header_l1_test.dart:43` | 노드를 보이면 행이 늘고 왼쪽 위 윗줄은 맨 위에 고정(K-1) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/head_from_tree_test.dart` |
-| `test/infinite_header_l1_test.dart:80` | 접기 버튼: 누르면 하위가 한 열로 접히고 저장, 다시 누르면 풀림 | 로직 | `test/logic/planner_infinite/head_from_tree_test.dart` |
+| `test/infinite_head_min3_bc_test.dart:141` | 깊은 영역: 분류 머리가 단계 수만큼, 왼쪽은 2줄이 늘어난다 | 그리기 | `test/render/infinite_head/head_deep_area_rows_test.dart` |
+| `test/infinite_header_l1_test.dart:28` | 머리줄에는 트리 노드 이름만(계획 제목 없음), 행 수는 트리에서 | 그리기 | `test/render/infinite_head/head_names_from_tree_test.dart` |
+| `test/infinite_header_l1_test.dart:43` | 노드를 보이면 행이 늘고 왼쪽 위 윗줄은 맨 위에 고정(K-1) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/head_rows_and_fold_button_test.dart` |
+| `test/infinite_header_l1_test.dart:80` | 접기 버튼: 누르면 하위가 한 열로 접히고 저장, 다시 누르면 풀림 | 로직 | `test/logic/planner_infinite/head_rows_and_fold_button_test.dart` |
 | `test/infinite_labels_ai_test.dart:62` | 주 단위: 달마다 월 칸 하나(그 달에 시작하는 주 수만큼), 연도는 세로 4글자 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/year_month_labels_test.dart` |
 | `test/infinite_labels_ai_test.dart:111` | 스크롤: 라벨은 묶음 안에서 화면 위에 붙었다가 묶음 끝에서 밀려난다 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/year_month_labels_test.dart` |
 | `test/infinite_labels_ai_test.dart:152` | 주 시작 요일을 바꾸면 묶음이 바뀐다 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/year_month_labels_test.dart` |
@@ -552,8 +552,8 @@
 | `test/infinite_view_stage_b_test.dart:117` | 끝없이 내려가도 오늘 버튼으로 돌아온다(범위 무한) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/endless_range_test.dart` |
 | `test/infinite_view_stage_b_test.dart:137` | 좌측 상단 칸 수 버튼은 연 단위에서도 1·3·7을 돈다 | 로직 | `test/logic/planner_infinite/cell_count_units_test.dart` |
 | `test/infinite_view_stage_b_test.dart:155` | year 단위: 전체 1칸 뒤 열 하나를 3·7로 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: day 단위: 전체 1칸 뒤 열 하나를 3·7로) | 로직 | `test/logic/planner_infinite/cell_count_units_test.dart` |
-| `test/infinite_view_stage_b_test.dart:181` | 연 단위: 왼쪽 연도 줄과 본문 오늘 선이 같은 줄에 있다 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/year_unit_layout_test.dart` |
-| `test/infinite_view_stage_b_test.dart:205` | 360×780 연 단위: 레이아웃 오류 없음 … (같은 선언이 이름만 바꿔 16번 돈다. 마지막: 844×390 일 단위: 레이아웃 오류 없음) | 그리기 | `test/render/overflow/year_unit_layout_test.dart` |
+| `test/infinite_view_stage_b_test.dart:181` | 연 단위: 왼쪽 연도 줄과 본문 오늘 선이 같은 줄에 있다 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_infinite/year_row_matches_today_line_test.dart` |
+| `test/infinite_view_stage_b_test.dart:205` | 360×780 연 단위: 레이아웃 오류 없음 … (같은 선언이 이름만 바꿔 16번 돈다. 마지막: 844×390 일 단위: 레이아웃 오류 없음) | 그리기 | `test/render/overflow/infinite_units_no_layout_error_test.dart` |
 | `test/input_host_y_test.dart:35` | 영역 관리에서 연 계획 입력: 제목은 앱 바에 한 번, 하위 탭 줄 숨김 | 로직 | `test/logic/common/input_screen_host_test.dart` |
 | `test/input_host_y_test.dart:50` | 저장하면 연 곳(영역 관리)으로 | 로직 | `test/logic/common/input_screen_host_test.dart` |
 | `test/input_host_y_test.dart:63` | 대시보드에서 연 계획 입력은 나가면 대시보드로 | 로직 | `test/logic/common/input_screen_host_test.dart` |
@@ -586,27 +586,27 @@
 | `test/measurement_rules_test.dart:305` | 시험 템플릿 종류: 저장 값은 예전 문자열 그대로 | 로직 | `test/logic/tracker/exam_template_kind_storage_test.dart` |
 | `test/motivation_empty_ap_test.dart:14` | 처음 상태의 문구는 빈 값, 띠 보이기는 켜짐 | 로직 | `test/logic/settings/motivation_text_default_test.dart` |
 | `test/motivation_empty_ap_test.dart:20` | 처음에는 대시보드 띠 없음, 문구를 넣으면 보이고 비우면 다시 없음 | 로직 | `test/logic/settings/motivation_text_default_test.dart` |
-| `test/motivation_empty_ap_test.dart:39` | 설정 문구 입력칸: 비어 있고 힌트가 보임 | 그리기 | `test/render/onboarding/motivation_text_default_test.dart` |
+| `test/motivation_empty_ap_test.dart:39` | 설정 문구 입력칸: 비어 있고 힌트가 보임 | 그리기 | `test/render/onboarding/motivation_input_empty_with_hint_test.dart` |
 | `test/motivation_empty_ap_test.dart:51` | 나에게 맞추기 마지막 단계: 줄마다 힌트, 비우면 미리보기 띠 없음 | 로직 | `test/logic/settings/motivation_text_default_test.dart` |
 | `test/motivation_hint_ax_test.dart:18` | 힌트 문장은 하나, 예시·인용 없음 | 로직 | `test/logic/settings/motivation_hint_test.dart` |
 | `test/motivation_hint_ax_test.dart:30` | 320: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 1280: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/settings/motivation_hint_test.dart` |
 | `test/nav_and_wrap_test.dart:86` | 프라임 컬러는 한 곳(AppColors.primaryColor)에서 라이트·다크 공통 | 로직 | `test/logic/common/prime_color_single_source_test.dart` |
-| `test/nav_and_wrap_test.dart:101` | 하단 내비: 선택 칸은 프라임 배경 + 흰 아이콘·글자 | 그리기 | `test/render/nav_selection/nav_selection_test.dart` |
-| `test/nav_and_wrap_test.dart:121` | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/nav_selection_test.dart` |
-| `test/nav_and_wrap_test.dart:228` | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/nav_selection_test.dart` |
+| `test/nav_and_wrap_test.dart:101` | 하단 내비: 선택 칸은 프라임 배경 + 흰 아이콘·글자 | 그리기 | `test/render/nav_selection/bottom_nav_selection_test.dart` |
+| `test/nav_and_wrap_test.dart:121` | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/mini_tab_and_rail_selection_test.dart` |
+| `test/nav_and_wrap_test.dart:228` | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/mini_tab_and_rail_selection_test.dart` |
 | `test/nav_and_wrap_test.dart:293` | 잘린 글자 전체 보기 길게 누르면 전체 글자, 떼면 잠시 뒤 닫힘 | 로직 | `test/logic/common/truncated_text_reveal_test.dart` |
 | `test/nav_and_wrap_test.dart:309` | 잘린 글자 전체 보기 앱이 창 안의 틀에서 옮겨지고 줄어도 말풍선은 누른 자리 바로 위 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/truncated_text_reveal_test.dart` |
 | `test/nav_and_wrap_test.dart:363` | 잘린 글자 전체 보기 잘리지 않은 글자는 말풍선 없음 | 로직 | `test/logic/common/truncated_text_reveal_test.dart` |
 | `test/nav_and_wrap_test.dart:372` | 잘린 글자 전체 보기 짧게 누르면 버튼은 그대로 동작하고 말풍선 없음 | 로직 | `test/logic/common/truncated_text_reveal_test.dart` |
 | `test/nav_and_wrap_test.dart:380` | 잘린 글자 전체 보기 마우스를 올려 두면 전체 글자, 벗어나면 닫힘 | 로직 | `test/logic/common/truncated_text_reveal_test.dart` |
 | `test/node_hide_test.dart:15` | 320 배율 1.0: ⋯ 숨기기 → 숨김 줄 → 숨김 풀기 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: ⋯ 숨기기 → 숨김 줄 → 숨김 풀기) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_area/node_hide_test.dart` |
-| `test/node_lifecycle_n_test.dart:24` | 새 노드는 만든 실제 시각을 갖고, 추정값이 아니다 | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
-| `test/node_lifecycle_n_test.dart:35` | 예시의 기간 지난 노드는 켤 때 끝난 다음 날 하루 시작으로 자동 만료 | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
-| `test/node_lifecycle_n_test.dart:51` | 직접 만료 → 대상 고르기에서 빠지고, 되돌리면 다시 고를 수 있음 | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
-| `test/node_lifecycle_n_test.dart:68` | 측정 중인 노드가 만료되면 그 시각에 측정을 멈추고 기록으로 저장 | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
-| `test/node_lifecycle_n_test.dart:88` | 삭제: 하위·계획·기록이 함께 지워지고 다른 노드 기록은 그대로 | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
-| `test/node_lifecycle_n_test.dart:114` | 구조 편집 ⋯ 삭제: 개수를 적은 확인 창, 대신 만료하기 | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
-| `test/node_lifecycle_n_test.dart:146` | 다시 켜도 만료 값이 남는다(저장) | 로직 | `test/logic/planner_area/node_lifecycle_test.dart` |
+| `test/node_lifecycle_n_test.dart:24` | 새 노드는 만든 실제 시각을 갖고, 추정값이 아니다 | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
+| `test/node_lifecycle_n_test.dart:35` | 예시의 기간 지난 노드는 켤 때 끝난 다음 날 하루 시작으로 자동 만료 | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
+| `test/node_lifecycle_n_test.dart:51` | 직접 만료 → 대상 고르기에서 빠지고, 되돌리면 다시 고를 수 있음 | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
+| `test/node_lifecycle_n_test.dart:68` | 측정 중인 노드가 만료되면 그 시각에 측정을 멈추고 기록으로 저장 | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
+| `test/node_lifecycle_n_test.dart:88` | 삭제: 하위·계획·기록이 함께 지워지고 다른 노드 기록은 그대로 | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
+| `test/node_lifecycle_n_test.dart:114` | 구조 편집 ⋯ 삭제: 개수를 적은 확인 창, 대신 만료하기 | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
+| `test/node_lifecycle_n_test.dart:146` | 다시 켜도 만료 값이 남는다(저장) | 로직 | `test/logic/planner_area/node_create_expire_delete_test.dart` |
 | `test/notification_inbox_test.dart:53` | 배지 숫자: 100 이상은 99+ | 로직 | `test/logic/common/inbox_badge_test.dart` |
 | `test/notification_inbox_test.dart:59` | 앱 바 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴, 본문 위 떠 있는 ?는 없음 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/app_bar_actions_test.dart` |
 | `test/notification_inbox_test.dart:86` | 배지: 알림함 개수, 설정 스위치를 따라 바뀜 | 로직 | `test/logic/common/inbox_badge_test.dart` |
@@ -644,7 +644,7 @@
 | `test/period_template_calendar_test.dart:27` | 320 배율 1.0: 월 보기 띠 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 월 보기 띠) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_template/template_calendar_marks_test.dart` |
 | `test/period_template_calendar_test.dart:69` | 320 배율 1.0: 연 보기 이름표 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 연 보기 이름표) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_template/template_calendar_marks_test.dart` |
 | `test/period_template_calendar_test.dart:82` | 320 배율 1.0: ∞ 보기 세로 선, 주 보기 블록 이름 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: ∞ 보기 세로 선, 주 보기 블록 이름) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_template/template_calendar_marks_test.dart` |
-| `test/period_template_calendar_test.dart:105` | 템플릿이 없으면 띠·이름표·선이 없다 | 그리기 | `test/render/template_calendar_marks/template_calendar_marks_test.dart` |
+| `test/period_template_calendar_test.dart:105` | 템플릿이 없으면 띠·이름표·선이 없다 | 그리기 | `test/render/template_calendar_marks/template_marks_absent_without_template_test.dart` |
 | `test/period_template_manage_test.dart:20` | 320 배율 1.0: 버튼 셋이 넘치지 않고 편집이 채워진 입력 화면을 연다 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 버튼 셋이 넘치지 않고 편집이 채워진 입력 화면을 연다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_template/template_manage_test.dart` |
 | `test/period_template_manage_test.dart:46` | 캘린더에서 보기: 그 기간 첫날이 든 월 보기로 간다 | 로직 | `test/logic/planner_template/template_manage_test.dart` |
 | `test/period_template_manage_test.dart:57` | 끝내기: 끝날만 당겨지고 목록에 남는다. 범위 밖 날은 바꾸지 않는다 | 로직 | `test/logic/planner_template/template_manage_test.dart` |
@@ -656,17 +656,17 @@
 | `test/planner_design_l2_test.dart:39` | 머리줄 노드 스위치는 노드의 머리줄 보이기 값을 바꾼다(영역은 스위치 없음) | 로직 | `test/logic/planner/design_settings_test.dart` |
 | `test/planner_design_l2_test.dart:61` | 주 시작 요일·하루 시작 시각은 앱 설정과 같은 값 | 로직 | `test/logic/planner/design_settings_test.dart` |
 | `test/planner_design_l2_test.dart:96` | 빨간 날 토글: 저장되고 월 보기 날짜 색에 반영 | 로직 | `test/logic/planner/design_settings_test.dart` |
-| `test/planner_toolbar_h3_test.dart:18` | 360×780: 기간 줄은 툴바 아래 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 기간 줄은 툴바 아래) | 그리기 | `test/render/overflow/toolbar_period_row_test.dart` |
-| `test/planner_toolbar_h3_test.dart:47` | 화살표로 기간이 바뀐다 | 로직 | `test/logic/planner/toolbar_period_row_test.dart` |
+| `test/planner_toolbar_h3_test.dart:18` | 360×780: 기간 줄은 툴바 아래 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 기간 줄은 툴바 아래) | 그리기 | `test/render/overflow/period_row_below_toolbar_test.dart` |
+| `test/planner_toolbar_h3_test.dart:47` | 화살표로 기간이 바뀐다 | 로직 | `test/logic/planner/period_arrows_change_period_test.dart` |
 | `test/planner_view_p_test.dart:40` | 하위 탭 이름은 플래너(캘린더 아님), 화면 제목도 플래너 | 그리기 | `test/logic/planner/sub_tab_named_planner_test.dart` |
 | `test/planner_view_p_test.dart:48` | 보기 버튼: 지금 보기 이름, 누르면 세 보기가 펼쳐지고 고르면 접힌다 | 로직 | `test/logic/planner/view_and_unit_switch_test.dart` |
 | `test/planner_view_p_test.dart:68` | 단위 전환은 세 보기가 같이 쓰고, 보기마다 따로 기억(다시 열어도) | 로직 | `test/logic/planner/view_and_unit_switch_test.dart` |
 | `test/planner_view_p_test.dart:100` | 연 → 월, 월 → 일 바로 가기는 캘린더 보기의 단위를 바꾼다 | 로직 | `test/logic/planner/view_and_unit_switch_test.dart` |
 | `test/planner_view_p_test.dart:110` | ∞ 좌측 상단 맨 위 행에는 1·3·7 버튼만(연·월·주·일 없음) | 그리기 | `test/render/infinite_head/top_row_only_137_buttons_test.dart` |
 | `test/planner_view_p_test.dart:140` | 간트 축척: 단위를 바꾸면 하루 폭이 그 단위 값 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner/view_and_unit_switch_test.dart` |
-| `test/planner_view_p_test.dart:177` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | `test/render/fixed_form/view_and_unit_switch_test.dart` |
+| `test/planner_view_p_test.dart:177` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | `test/render/fixed_form/toolbar_items_no_overlap_test.dart` |
 | `test/pomodoro_cycle_ah_test.dart:46` | 원판 없음, 두 줄 막대, 입력을 바꾸면 비율이 바뀐다, 색은 색 쌍 | 로직 | `test/logic/onboarding/pomodoro_cycle_bar_test.dart` |
-| `test/pomodoro_cycle_ah_test.dart:78` | 휴식 0분: 집중 한 칸만, 깨지지 않는다 | 그리기 | `test/render/onboarding/pomodoro_cycle_bar_test.dart` |
+| `test/pomodoro_cycle_ah_test.dart:78` | 휴식 0분: 집중 한 칸만, 깨지지 않는다 | 그리기 | `test/render/onboarding/pomodoro_bar_zero_break_test.dart` |
 | `test/pomodoro_cycle_ah_test.dart:102` | 320.0 폭 · 글자 1.3: 넘치지 않음 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 1280.0 폭 · 글자 1.3: 넘치지 않음) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/onboarding/pomodoro_cycle_bar_test.dart` |
 | `test/pure/app_data_test.dart:51` | 저장: 목표 그래프·노드 연결·영역 색 관문·간선·연결·루트 색이 저장 후 다시 불러와도 같음 | 로직 | 그대로 |
 | `test/pure/app_data_test.dart:92` | 저장: 목표 그래프·노드 연결·영역 색 v4 → v5: 관문·간선·연결이 없으면 빈 값, 있으면 그대로 | 로직 | 그대로 |
@@ -860,11 +860,11 @@
 | `test/red_day_marks_at_test.dart:66` | 직접 고른 색: 창에서 팔레트 칸을 누르면 그 색, 닫기는 그대로 | 로직 | `test/logic/planner/red_day_settings_test.dart` |
 | `test/red_day_marks_at_test.dart:86` | 달력: 토요일 공휴일은 공휴일 색, 직접 고른 색이 월 보기에 그대로 | 로직 | `test/logic/planner/red_day_settings_test.dart` |
 | `test/reminder_header_v_test.dart:12` | 리마인더 모든 하위 화면에 날짜·설정 버튼 없음 | 로직 | `test/logic/reminder/no_header_row_test.dart` |
-| `test/reminder_input_u_test.dart:65` | 공통 틀 버튼은 아래에 고정 [취소][저장], 내용만 스크롤 | 그리기 | `test/render/fixed_buttons/input_frame_test.dart` |
+| `test/reminder_input_u_test.dart:65` | 공통 틀 버튼은 아래에 고정 [취소][저장], 내용만 스크롤 | 그리기 | `test/render/fixed_buttons/input_buttons_fixed_bottom_test.dart` |
 | `test/reminder_input_u_test.dart:77` | 공통 틀 키보드가 올라오면 버튼은 키보드 위 | 그리기 | `test/render/fixed_buttons/input_buttons_above_keyboard_test.dart` |
-| `test/reminder_input_u_test.dart:87` | 공통 틀 아래 제스처 바(인셋)는 피한다 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/input_frame_test.dart` |
-| `test/reminder_input_u_test.dart:99` | 공통 틀 어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자 | 로직 | `test/logic/common/input_frame_test.dart` |
-| `test/reminder_input_u_test.dart:105` | 공통 틀 설명 문장은 띄어쓰기에서만 줄이 바뀐다 | 그리기 | `test/render/one_line_ellipsis/input_frame_test.dart` |
+| `test/reminder_input_u_test.dart:87` | 공통 틀 아래 제스처 바(인셋)는 피한다 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/input_frame_inset_and_word_wrap_test.dart` |
+| `test/reminder_input_u_test.dart:99` | 공통 틀 어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자 | 로직 | `test/logic/common/input_frame_inset_and_word_wrap_test.dart` |
+| `test/reminder_input_u_test.dart:105` | 공통 틀 설명 문장은 띄어쓰기에서만 줄이 바뀐다 | 그리기 | `test/render/one_line_ellipsis/input_help_wraps_at_spaces_test.dart` |
 | `test/reminder_input_u_test.dart:157` | 투두 이름만이면 기한 없는 투두, 노드는 고르면 저장 | 로직 | `test/logic/reminder/todo_add_test.dart` |
 | `test/reminder_input_u_test.dart:170` | 투두 기한을 넣으면 노드가 있어야 저장, 저장하면 바로 플래너 계획(일시) | 로직 | `test/logic/reminder/todo_add_test.dart` |
 | `test/reminder_input_u_test.dart:206` | 복습 간격 칩 없음, 설정 간격을 그대로, 노드는 아무 깊이 | 로직 | `test/logic/reminder/review_add_test.dart` |
@@ -903,7 +903,7 @@
 | `test/settings_behavior_test.dart:65` | 동기부여 문구는 저장을 눌러야 반영되고 4번째 줄은 들어가지 않는다 | 로직 | `test/logic/settings/motivation_save_test.dart` |
 | `test/settings_behavior_test.dart:103` | 타이머 기본값: 숫자 입력칸, 휠·−/+ 없음, 범위 밖은 최소·최대로 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/settings/timer_defaults_test.dart` |
 | `test/settings_behavior_test.dart:165` | 복습 간격: 숫자 입력 + 추가, 다 지우면 안내 문구, 간격 없이 복습 등록 | 로직 | `test/logic/settings/review_intervals_test.dart` |
-| `test/settings_behavior_test.dart:202` | 미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로 | 그리기 | `test/render/number_field/review_intervals_test.dart` |
+| `test/settings_behavior_test.dart:202` | 미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로 | 그리기 | `test/render/number_field/postpone_limit_number_fields_test.dart` |
 | `test/settings_behavior_test.dart:231` | 색 쌍: + 로 추가하면 선택, 기본 쌍은 × 없음, 직접 만든 쌍은 눌러 고치고 ×로 삭제 | 로직 | `test/logic/settings/color_pairs_test.dart` |
 | `test/settings_behavior_test.dart:293` | 색 계산: 휴식=서브, 2바퀴째·아우라는 흰색을 섞은 값, 기본 휴식 색 | 로직 | `test/logic/settings/color_pairs_test.dart` |
 | `test/settings_behavior_test.dart:321` | 설정 상단 칩: 들어가면 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/settings/top_chips_test.dart` |
@@ -911,14 +911,14 @@
 | `test/settings_behavior_test.dart:386` | 타이머 배속 전환 칩과 튜토리얼 다시 보기 항목이 없다 | 그리기 | `test/logic/settings/removed_speed_chip_and_tutorial_replay_test.dart` |
 | `test/settings_behavior_test.dart:400` | 나에게 맞추기: 첫 실행이면 첫 단계에 이전이 없고 설명 건너뛰기도 없다 | 로직 | `test/logic/onboarding/entry_and_back_test.dart` |
 | `test/settings_behavior_test.dart:411` | 나에게 맞추기: 설정에서 들어오면 첫 단계 이전으로 설정에 돌아간다 | 로직 | `test/logic/onboarding/entry_and_back_test.dart` |
-| `test/side_nav_fit_test.dart:111` | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/side_nav_width_test.dart` |
-| `test/side_nav_fit_test.dart:150` | 하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/side_nav_width_test.dart` |
-| `test/side_nav_fit_test.dart:215` | 가로 폰이 아니면 그대로 236 | 그리기 | `test/render/nav_selection/side_nav_width_test.dart` |
+| `test/side_nav_fit_test.dart:111` | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart` |
+| `test/side_nav_fit_test.dart:150` | 하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/common/side_nav_landscape_width_and_sub_selection_test.dart` |
+| `test/side_nav_fit_test.dart:215` | 가로 폰이 아니면 그대로 236 | 그리기 | `test/render/nav_selection/side_nav_width_236_test.dart` |
 | `test/stage_d_charts_test.dart:29` | D-1 주간 시간 그래프 대시보드 일주일 기록: 공용 그래프, 범례 기본은 오늘, 요일을 누르면 그날 | 로직 | `test/logic/dashboard/week_time_graph_test.dart` |
 | `test/stage_d_charts_test.dart:54` | D-1 주간 시간 그래프 범례 항목: 색·영역 이름·그날 합계·비율(전체는 100%) | 그리기 | `test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart` |
 | `test/stage_d_charts_test.dart:75` | D-1 주간 시간 그래프 분석 날짜별 시간도 같은 그래프 | 그리기 | `test/logic/dashboard/week_time_graph_legend_and_analysis_test.dart` |
-| `test/stage_d_charts_test.dart:86` | D-2 그래프 뷰 360×780: 점·이름이 서로 겹치지 않고 진도 막대가 없다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: D-2 그래프 뷰 844×390: 점·이름이 서로 겹치지 않고 진도 막대가 없다) | 그리기 | `test/render/overflow/graph_view_layout_test.dart` |
-| `test/stage_d_charts_test.dart:132` | D-2 그래프 뷰 834×1194: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: D-2 그래프 뷰 1280×900: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/analysis/graph_view_layout_test.dart` |
+| `test/stage_d_charts_test.dart:86` | D-2 그래프 뷰 360×780: 점·이름이 서로 겹치지 않고 진도 막대가 없다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: D-2 그래프 뷰 844×390: 점·이름이 서로 겹치지 않고 진도 막대가 없다) | 그리기 | `test/render/overflow/graph_view_no_overlap_test.dart` |
+| `test/stage_d_charts_test.dart:132` | D-2 그래프 뷰 834×1194: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: D-2 그래프 뷰 1280×900: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/analysis/graph_view_canvas_fills_test.dart` |
 | `test/structure_add_o_test.dart:52` | 영역 추가 → 하위 추가 → 그 아래 하위 추가, 모두 그 자리에서 | 로직 | `test/logic/planner_area/structure_add_inline_test.dart` |
 | `test/structure_add_o_test.dart:87` | 취소하거나 비워 두면 만들지 않는다 | 로직 | `test/logic/planner_area/structure_add_inline_test.dart` |
 | `test/structure_add_o_test.dart:102` | 320.0 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 840.0 폭 1.3배: 적는 줄과 + 버튼이 넘치지 않음) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/planner_area/structure_add_inline_test.dart` |
@@ -947,30 +947,30 @@
 | `test/tracker_controls_test.dart:175` | 가로 폰 숫자 표시 시트: 견본 세 개가 가로 한 줄 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/number_style_sheet_test.dart` |
 | `test/tracker_controls_test.dart:196` | 원판: 별은 눈금 자리 위, 별 바깥 끝 = 눈금 바깥 끝, 칸 맞춤이면 눈금 지름 = 칸 | 로직 | `test/logic/tracker/dial_stars_test.dart` |
 | `test/tracker_skeleton_test.dart:103` | 트래커 기록: 노드별 합계·시간순, 기록 0/1/30개, 정렬, 마우스 이동 기록 0개 · 시간순 최근 순 → 노드별 합계(많은 순·적은 순) … (같은 선언이 이름만 바꿔 9번 돈다. 마지막: 트래커 기록: 노드별 합계·시간순, 기록 0/1/30개, 정렬, 마우스 이동 기록 30개 · 시간순 긴 순 → 노드별 합계(많은 순·적은 순)) | 로직 | `test/logic/tracker/log_list_sort_test.dart` |
-| `test/tracker_skeleton_test.dart:138` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖 | 그리기 | `test/render/common_skeleton/safe_area_test.dart` |
-| `test/tracker_skeleton_test.dart:155` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 결과 창 버튼은 아래 인셋 밖 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/safe_area_test.dart` |
-| `test/tracker_skeleton_test.dart:165` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 390x844(아래 인셋 34): 하단 내비는 인셋 밖, 배경은 끝까지 | 그리기 | `test/render/nav_selection/safe_area_test.dart` |
-| `test/tracker_skeleton_test.dart:186` | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/skeleton_same_places_test.dart` |
-| `test/tracker_skeleton_test.dart:216` | 공통 골격: 세 칸의 자리 같음 780x360: 눈금 바깥 지름 ≥ 본문 높이 - 16 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 844x390: 눈금 바깥 지름 ≥ 본문 높이 - 16) | 그리기 | `test/render/common_skeleton/skeleton_same_places_test.dart` |
+| `test/tracker_skeleton_test.dart:138` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖 | 그리기 | `test/render/common_skeleton/tracker_safe_area_body_to_edge_test.dart` |
+| `test/tracker_skeleton_test.dart:155` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 결과 창 버튼은 아래 인셋 밖 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/tracker_safe_area_result_buttons_test.dart` |
+| `test/tracker_skeleton_test.dart:165` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 390x844(아래 인셋 34): 하단 내비는 인셋 밖, 배경은 끝까지 | 그리기 | `test/render/nav_selection/tracker_safe_area_bottom_nav_test.dart` |
+| `test/tracker_skeleton_test.dart:186` | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/skeleton_slots_same_places_test.dart` |
+| `test/tracker_skeleton_test.dart:216` | 공통 골격: 세 칸의 자리 같음 780x360: 눈금 바깥 지름 ≥ 본문 높이 - 16 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 844x390: 눈금 바깥 지름 ≥ 본문 높이 - 16) | 그리기 | `test/render/common_skeleton/skeleton_dial_diameter_test.dart` |
 | `test/tracker_skeleton_test.dart:260` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 시험 과목 6개(바로 멈춤) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 시험 과목 6개(모두 끝까지 씀)) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/result_sheet_buttons_test.dart` |
 | `test/tracker_skeleton_test.dart:289` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 스톱워치 구간 50개 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 스톱워치 구간 50개) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/result_sheet_buttons_test.dart` |
 | `test/tracker_skeleton_test.dart:318` | 시험 칸 취소: 확인 창에서 버리면 기록·결과 창 없이 끝 | 로직 | `test/logic/tracker/exam_tab_test.dart` |
 | `test/tracker_skeleton_test.dart:340` | 시험 칸 시험 중에도 앱 바는 트래커, 뒤로가기 없음 | 로직 | `test/logic/tracker/exam_tab_test.dart` |
 | `test/tracker_skeleton_test.dart:350` | 시험 칸 템플릿 고르기: 종합과 과목별 사이에 구분선과 제목, 고르면 시작 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/exam_tab_test.dart` |
-| `test/tracker_skeleton_test.dart:381` | 2026-12-08 트래커 390x844: 시계는 칸의 1.0 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 2026-12-08 트래커 768x1024: 시계는 칸의 0.65) | 그리기 | `test/render/common_skeleton/screen_layout_test.dart` |
-| `test/tracker_skeleton_test.dart:402` | 2026-12-08 트래커 목차줄(대상 칸)은 세로·가로 모두 맨 위 | 그리기 | `test/render/common_skeleton/screen_layout_test.dart` |
-| `test/tracker_skeleton_test.dart:416` | 2026-12-08 트래커 포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/screen_layout_test.dart` |
+| `test/tracker_skeleton_test.dart:381` | 2026-12-08 트래커 390x844: 시계는 칸의 1.0 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 2026-12-08 트래커 768x1024: 시계는 칸의 0.65) | 그리기 | `test/render/common_skeleton/tracker_clock_ratio_and_target_row_top_test.dart` |
+| `test/tracker_skeleton_test.dart:402` | 2026-12-08 트래커 목차줄(대상 칸)은 세로·가로 모두 맨 위 | 그리기 | `test/render/common_skeleton/tracker_clock_ratio_and_target_row_top_test.dart` |
+| `test/tracker_skeleton_test.dart:416` | 2026-12-08 트래커 포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/tracker_break_toggle_and_combined_exam_test.dart` |
 | `test/tracker_skeleton_test.dart:447` | 2026-12-08 트래커 취소 버튼은 뒤로가기 아이콘 | 그리기 | `test/logic/tracker/cancel_button_back_icon_test.dart` |
-| `test/tracker_skeleton_test.dart:457` | 2026-12-08 트래커 복합 시험: 타임라인(지금 단계 강조)·전체 진행, 막대 = 숫자 폭, 원으로 넘김 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/screen_layout_test.dart` |
+| `test/tracker_skeleton_test.dart:457` | 2026-12-08 트래커 복합 시험: 타임라인(지금 단계 강조)·전체 진행, 막대 = 숫자 폭, 원으로 넘김 | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/tracker_break_toggle_and_combined_exam_test.dart` |
 | `test/tracker_tabs_test.dart:82` | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 휴식 켬: 집중 중에는 집중 남은 시간 | 로직 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` |
 | `test/tracker_tabs_test.dart:89` | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 휴식 켬: 휴식 중에는 휴식 남은 시간 | 로직 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` |
 | `test/tracker_tabs_test.dart:95` | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 휴식 켬: 다음 사이클 집중으로 돌아옴 | 로직 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` |
 | `test/tracker_tabs_test.dart:101` | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 휴식 끔: 지금 바퀴(집중+휴식 30분)의 남은 시간 | 로직 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` |
 | `test/tracker_tabs_test.dart:107` | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 시작 전에는 집중 길이(휴식 켬) / 바퀴 길이(휴식 끔) | 로직 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` |
 | `test/tracker_tabs_test.dart:112` | 포모도로 칸 계산: 원판과 카운트다운은 같은 규격 스톱워치는 지난 시간 | 로직 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` |
-| `test/tracker_tabs_test.dart:120` | 위 캡슐은 포모도로 \| 스톱워치 \| 시험 \| 기록 | 로직 | `test/logic/tracker/tabs_and_views_test.dart` |
-| `test/tracker_tabs_test.dart:133` | 포모도로 칸: 측정 중 원판 ↔ 카운트다운, 측정은 그대로 | 로직 | `test/logic/tracker/tabs_and_views_test.dart` |
-| `test/tracker_tabs_test.dart:158` | 보기 캡슐은 아이콘만: 시계 \| LED 숫자 | 그리기 | `test/render/nav_selection/tabs_and_views_test.dart` |
+| `test/tracker_tabs_test.dart:120` | 위 캡슐은 포모도로 \| 스톱워치 \| 시험 \| 기록 | 로직 | `test/logic/tracker/tracker_capsule_tabs_and_dial_countdown_test.dart` |
+| `test/tracker_tabs_test.dart:133` | 포모도로 칸: 측정 중 원판 ↔ 카운트다운, 측정은 그대로 | 로직 | `test/logic/tracker/tracker_capsule_tabs_and_dial_countdown_test.dart` |
+| `test/tracker_tabs_test.dart:158` | 보기 캡슐은 아이콘만: 시계 \| LED 숫자 | 그리기 | `test/render/nav_selection/view_capsule_icons_only_test.dart` |
 | `test/tracker_tabs_test.dart:189` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리) | 둘 다 (쪼갤지 사용자 판단 필요) | `test/logic/tracker/view_swipe_test.dart` |
 | `test/tracker_tabs_test.dart:253` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 빠른 플링: 짧게 튕겨도 넘어가고, 끝에서는 멈춤 | 로직 | `test/logic/tracker/view_swipe_test.dart` |
 | `test/tracker_tabs_test.dart:267` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 트랙패드: 네이티브(PanZoom) 드래그 | 로직 | `test/logic/tracker/view_swipe_test.dart` |

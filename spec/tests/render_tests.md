@@ -82,9 +82,9 @@
 
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
-| `logic/analysis/graph_view_layout_test.dart:17` | D-2 그래프 뷰 834×1194: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: D-2 그래프 뷰 1280×900: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다) | 둘 다 | 834×1194, 1280×900 / 배율 1.0 | 통과 2 |
+| `logic/analysis/graph_view_canvas_fills_test.dart:17` | D-2 그래프 뷰 834×1194: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: D-2 그래프 뷰 1280×900: 캔버스가 남은 화면을 다 쓰고 점이 고르게 퍼진다) | 둘 다 | 834×1194, 1280×900 / 배율 1.0 | 통과 2 |
 | `logic/common/coachmark_first_visit_test.dart:134` | 데이터가 없어도: 없는 대상은 건너뛰고 오류 없음 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 / 빈 | 통과 1 |
-| `logic/common/full_menu_rows_test.dart:82` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 | 폭 320, 600 / 배율 1.0, 1.3 | 통과 4 |
+| `logic/common/full_menu_rows_fold_test.dart:82` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 | 폭 320, 600 / 배율 1.0, 1.3 | 통과 4 |
 | `logic/common/no_shadow_test.dart:88` | 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/common/no_shadow_test.dart:99` | ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/common/time_wheel_look_test.dart:118` | 설정 하루 시작 시각: 320 × 1.0 높이 고정 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 설정 하루 시작 시각: 1280 × 1.3 높이 고정) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
@@ -119,21 +119,21 @@
 | `logic/settings/motivation_hint_test.dart:35` | 320: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 1280: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0 | 통과 4 |
 | `logic/tracker/result_sheet_buttons_test.dart:82` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 시험 과목 6개(바로 멈춤) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 시험 과목 6개(모두 끝까지 씀)) | 둘 다 | 320×640, 390×844, 780×360, 844×390 / 배율 1.0 | 통과 8 |
 | `logic/tracker/result_sheet_buttons_test.dart:111` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 스톱워치 구간 50개 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 스톱워치 구간 50개) | 둘 다 | 320×640, 390×844, 780×360, 844×390 / 배율 1.0 | 통과 4 |
-| `logic/tracker/skeleton_same_places_test.dart:62` | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 둘 다 | 390×844, 780×360, 844×390 / 배율 1.0 | 통과 3 |
-| `render/coachmark_help/coachmark_first_visit_test.dart:71` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
-| `render/fixed_buttons/date_time_picker_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
-| `render/fixed_form/view_and_unit_switch_test.dart:44` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
-| `render/nav_selection/full_menu_rows_test.dart:88` | 600×900: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양) | 그리기 | 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
-| `render/overflow/goal_graph_area_pick_test.dart:28` | 320.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 600.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음) | 그리기 | 폭 320, 600 / 배율 1.3 | 통과 2 |
-| `render/overflow/graph_view_layout_test.dart:23` | D-2 그래프 뷰 360×780: 점·이름이 서로 겹치지 않고 진도 막대가 없다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: D-2 그래프 뷰 844×390: 점·이름이 서로 겹치지 않고 진도 막대가 없다) | 그리기 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
+| `logic/tracker/skeleton_slots_same_places_test.dart:62` | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 둘 다 | 390×844, 780×360, 844×390 / 배율 1.0 | 통과 3 |
+| `render/coachmark_help/coachmark_box_inside_screen_test.dart:71` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
+| `render/fixed_buttons/date_time_picker_buttons_inside_screen_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
+| `render/fixed_form/toolbar_items_no_overlap_test.dart:44` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
+| `render/nav_selection/full_menu_rows_same_as_side_nav_test.dart:88` | 600×900: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양) | 그리기 | 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
+| `render/overflow/goal_graph_area_name_no_overflow_test.dart:28` | 320.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 600.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음) | 그리기 | 폭 320, 600 / 배율 1.3 | 통과 2 |
+| `render/overflow/graph_view_no_overlap_test.dart:23` | D-2 그래프 뷰 360×780: 점·이름이 서로 겹치지 않고 진도 막대가 없다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: D-2 그래프 뷰 844×390: 점·이름이 서로 겹치지 않고 진도 막대가 없다) | 그리기 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
+| `render/overflow/infinite_units_no_layout_error_test.dart:31` | 360×780 연 단위: 레이아웃 오류 없음 … (같은 선언이 이름만 바꿔 16번 돈다. 마지막: 844×390 일 단위: 레이아웃 오류 없음) | 그리기 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0 | 통과 16 |
 | `render/overflow/layout_overflow_test.dart:1297` | Noto Sans KR이 실제로 불러와졌다 (테스트 글꼴 Ahem이 아님) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 320×640, 740×360, 780×360, 844×390) / 배율 1.0 | 통과 1 |
 | `render/overflow/layout_overflow_test.dart:1319` | 빈 상태: 화면마다 레이아웃 오류·허용 구역 밖 두 줄 글자가 없다 | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 / 빈 | 통과 376 |
 | `render/overflow/layout_overflow_test.dart:1334` | 예시 데이터: 화면마다 레이아웃 오류·허용 구역 밖 두 줄 글자가 없다 | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 1016 |
 | `render/overflow/layout_overflow_test.dart:1343` | 설정 화면 좁은 폭 360·375·395 | 그리기 | 폭 360, 375, 395 / 배율 1.0, 1.3 | 통과 6 |
 | `render/overflow/layout_overflow_test.dart:1354` | 시트·입력 화면: 가로 폰과 좁은 폰 크기 | 그리기 | 780×360, 844×390, 320×640 / 배율 1.0, 1.3 | 통과 144 |
 | `render/overflow/layout_overflow_test.dart:1369` | 가로로 눕힌 폰 | 그리기 | 844×390, 780×360, 740×360 / 배율 1.0, 1.3 | 통과 120 |
-| `render/overflow/toolbar_period_row_test.dart:23` | 360×780: 기간 줄은 툴바 아래 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 기간 줄은 툴바 아래) | 그리기 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
-| `render/overflow/year_unit_layout_test.dart:31` | 360×780 연 단위: 레이아웃 오류 없음 … (같은 선언이 이름만 바꿔 16번 돈다. 마지막: 844×390 일 단위: 레이아웃 오류 없음) | 그리기 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0 | 통과 16 |
+| `render/overflow/period_row_below_toolbar_test.dart:23` | 360×780: 기간 줄은 툴바 아래 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 기간 줄은 툴바 아래) | 그리기 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
 
 ## 글자 배율 1.3
 
@@ -155,14 +155,14 @@
 
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
-| `logic/common/full_menu_rows_test.dart:82` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 | 폭 320, 600 / 배율 1.0, 1.3 | 통과 4 |
+| `logic/common/full_menu_rows_fold_test.dart:82` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 | 폭 320, 600 / 배율 1.0, 1.3 | 통과 4 |
 | `logic/common/no_shadow_test.dart:88` | 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/common/no_shadow_test.dart:99` | ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: ∞ 보기: 노란 점 번짐·고른 칸 고리 그림자 없음, 고리는 테두리 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/common/no_shadow_test.dart:127` | 연·월 작은 창: elevation 0 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 연·월 작은 창: elevation 0 (1280 s=1.3)) | 로직 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/common/no_shadow_test.dart:142` | 대화상자·아래 시트·고르기 메뉴·스낵바: 그림자 없음 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 대화상자·아래 시트·고르기 메뉴·스낵바: 그림자 없음 (1280 s=1.3)) | 로직 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
-| `logic/common/sheet_buttons_fixed_test.dart:24` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
-| `logic/common/sheet_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
-| `logic/common/side_nav_width_test.dart:116` | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 둘 다 | 740×360, 844×390 / 배율 1.0, 1.3 | 통과 4 |
+| `logic/common/sheet_save_buttons_fixed_test.dart:24` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
+| `logic/common/sheet_save_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
+| `logic/common/side_nav_landscape_width_and_sub_selection_test.dart:116` | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 둘 다 | 740×360, 844×390 / 배율 1.0, 1.3 | 통과 4 |
 | `logic/common/time_wheel_look_test.dart:118` | 설정 하루 시작 시각: 320 × 1.0 높이 고정 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 설정 하루 시작 시각: 1280 × 1.3 높이 고정) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/dashboard/today_study_graphs_test.dart:159` | 폭 320.0 · 글자 1.3: 넘침 없음, 1×1 안에 그래프 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 폭 1280.0 · 글자 1.3: 넘침 없음, 1×1 안에 그래프) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.3 | 통과 4 |
 | `logic/dashboard/today_study_levels_test.dart:139` | 320×640 배율 1.3: 목록이 길어도 위젯 크기는 그대로, 목록만 스크롤 … (같은 선언이 이름만 바꿔 5번 돈다. 마지막: 844×390 배율 1.3: 목록이 길어도 위젯 크기는 그대로, 목록만 스크롤) | 둘 다 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.3 | 통과 5 |
@@ -188,12 +188,12 @@
 | `logic/planner_template/template_manage_test.dart:30` | 320 배율 1.0: 버튼 셋이 넘치지 않고 편집이 채워진 입력 화면을 연다 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 버튼 셋이 넘치지 않고 편집이 채워진 입력 화면을 연다) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/reminder/review_daily_test.dart:67` | 일일: 오늘 기록한 노드 목록, 하나씩 체크, 다 하면 성공 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 일일: 오늘 기록한 노드 목록, 하나씩 체크, 다 하면 성공 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/reminder/review_weekly_test.dart:61` | 주간: 정한 요일부터 보이고 미루기 없음 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 주간: 정한 요일부터 보이고 미루기 없음 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
-| `render/coachmark_help/coachmark_first_visit_test.dart:71` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
-| `render/fixed_buttons/date_time_picker_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
-| `render/fixed_buttons/sheet_buttons_fixed_test.dart:29` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
-| `render/fixed_buttons/sheet_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 대상 고르기 확정 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
-| `render/fixed_form/view_and_unit_switch_test.dart:44` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
-| `render/overflow/goal_graph_area_pick_test.dart:28` | 320.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 600.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음) | 그리기 | 폭 320, 600 / 배율 1.3 | 통과 2 |
+| `render/coachmark_help/coachmark_box_inside_screen_test.dart:71` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
+| `render/fixed_buttons/date_time_picker_buttons_inside_screen_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
+| `render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart:29` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
+| `render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 대상 고르기 확정 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
+| `render/fixed_form/toolbar_items_no_overlap_test.dart:44` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
+| `render/overflow/goal_graph_area_name_no_overflow_test.dart:28` | 320.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 600.0 폭 1.3배: 영역 이름 칸이 비지 않고 넘치지 않음) | 그리기 | 폭 320, 600 / 배율 1.3 | 통과 2 |
 | `render/overflow/layout_overflow_test.dart:1297` | Noto Sans KR이 실제로 불러와졌다 (테스트 글꼴 Ahem이 아님) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 320×640, 740×360, 780×360, 844×390) / 배율 1.0 | 통과 1 |
 | `render/overflow/layout_overflow_test.dart:1319` | 빈 상태: 화면마다 레이아웃 오류·허용 구역 밖 두 줄 글자가 없다 | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 / 빈 | 통과 376 |
 | `render/overflow/layout_overflow_test.dart:1334` | 예시 데이터: 화면마다 레이아웃 오류·허용 구역 밖 두 줄 글자가 없다 | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 1016 |
@@ -222,8 +222,8 @@
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
 | `logic/account_sync/sync_requests_test.dart:184` | 동기화: 실제 요청, 실패는 실패로, 충돌은 진짜 충돌일 때만 화면: 충돌 아닐 때는 창 없이 한 줄, 충돌이면 창에서 고름 | 로직 | 기본 390×844 / 배율 1.0 | 통과 1 |
-| `logic/common/input_frame_test.dart:30` | 공통 틀 어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×800) / 배율 1.0 | 통과 1 |
-| `logic/common/nav_selection_test.dart:83` | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `logic/common/input_frame_inset_and_word_wrap_test.dart:30` | 공통 틀 어절 단위 줄바꿈: 어절 안 글자 사이에만 줄바꿈 금지 문자 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×800) / 배율 1.0 | 통과 1 |
+| `logic/common/mini_tab_and_rail_selection_test.dart:83` | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/time_range_input_test.dart:61` | 기록 고치기: 끝이 시작보다 이르거나 미래면 칸 아래 한 줄, 저장 막힘 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/common/truncated_text_reveal_test.dart:64` | 잘린 글자 전체 보기 앱이 창 안의 틀에서 옮겨지고 줄어도 말풍선은 누른 자리 바로 위 | 둘 다 | 1000×1400 / 배율 1.0 | 통과 1 |
 | `logic/dashboard/widget_catalog_test.dart:320` | 빈 상태: 한 줄 안내만, 위젯을 누르면 그 화면으로 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 / 빈 | 통과 1 |
@@ -235,7 +235,7 @@
 | `logic/settings/motivation_hint_test.dart:35` | 320: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 1280: 설정·나에게 맞추기 8/8 힌트가 같은 한 줄) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0 | 통과 4 |
 | `logic/settings/top_chips_test.dart:51` | 설정 상단 칩: 들어가면 폭 전체에 펼치고, 모자라면 한 줄 가로 스크롤 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/tracker/number_style_sheet_test.dart:54` | 가로 폰 숫자 표시 시트: 견본 세 개가 가로 한 줄 | 둘 다 | 844×390 / 배율 1.0 | 통과 1 |
-| `render/one_line_ellipsis/input_frame_test.dart:18` | 공통 틀 설명 문장은 띄어쓰기에서만 줄이 바뀐다 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `render/one_line_ellipsis/input_help_wraps_at_spaces_test.dart:18` | 공통 틀 설명 문장은 띄어쓰기에서만 줄이 바뀐다 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `render/overflow/layout_overflow_test.dart:1297` | Noto Sans KR이 실제로 불러와졌다 (테스트 글꼴 Ahem이 아님) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 320×640, 740×360, 780×360, 844×390) / 배율 1.0 | 통과 1 |
 | `render/overflow/layout_overflow_test.dart:1319` | 빈 상태: 화면마다 레이아웃 오류·허용 구역 밖 두 줄 글자가 없다 | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 / 빈 | 통과 376 |
 | `render/overflow/layout_overflow_test.dart:1334` | 예시 데이터: 화면마다 레이아웃 오류·허용 구역 밖 두 줄 글자가 없다 | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 1016 |
@@ -330,19 +330,19 @@
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
 | `logic/common/app_bar_actions_test.dart:45` | 앱 바 오른쪽: 도움말 · 알림 · 프로필 · 전체 메뉴, 본문 위 떠 있는 ?는 없음 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `logic/common/full_menu_rows_test.dart:82` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 | 폭 320, 600 / 배율 1.0, 1.3 | 통과 4 |
+| `logic/common/full_menu_rows_fold_test.dart:82` | 320 배율 1.0: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 600 배율 1.3: 전체 메뉴는 같은 줄 위젯, 펼치기 표시로 하위 항목을 접고 편다) | 둘 다 | 폭 320, 600 / 배율 1.0, 1.3 | 통과 4 |
 | `logic/common/full_menu_selection_test.dart:15` | 전체 메뉴의 하위 항목: 지금 화면은 프라임 배경 + 흰 글자 | 둘 다 | 1280×800 / 배율 1.0 | 통과 1 |
 | `logic/common/input_screen_host_test.dart:40` | 영역 관리에서 연 계획 입력: 제목은 앱 바에 한 번, 하위 탭 줄 숨김 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×800, 390×844) / 배율 1.0 | 통과 1 |
 | `logic/common/input_screen_host_test.dart:55` | 저장하면 연 곳(영역 관리)으로 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×800, 390×844) / 배율 1.0 | 통과 1 |
 | `logic/common/input_screen_host_test.dart:82` | 손대지 않았으면 내비로 바로 나가고, 입력은 남지 않는다 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×800, 390×844) / 배율 1.0 | 통과 1 |
 | `logic/common/input_screen_host_test.dart:94` | 입력한 뒤 내비로 나가면 확인: 계속 작성은 그대로, 나가기는 버리고 이동 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×800, 390×844) / 배율 1.0 | 통과 1 |
 | `logic/common/input_screen_host_test.dart:139` | 넓은 창의 좌측 내비도 같은 확인 | 로직 | 1280×800 / 배율 1.0 | 통과 1 |
-| `logic/common/nav_selection_test.dart:83` | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
-| `logic/common/nav_selection_test.dart:190` | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `logic/common/mini_tab_and_rail_selection_test.dart:83` | 미니 탭: 캡슐, 아이콘 옆 이름 한 줄, 선택 표시 통일, 제안한 아이콘 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `logic/common/mini_tab_and_rail_selection_test.dart:190` | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/no_shadow_test.dart:88` | 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 전체 메뉴 서랍: 그림자 없음, 뒤 어두운 막은 그대로 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/common/prime_color_single_source_test.dart:6` | 프라임 컬러는 한 곳(AppColors.primaryColor)에서 라이트·다크 공통 | 로직 | 기본 390×844 / 배율 1.0 | 통과 1 |
-| `logic/common/side_nav_width_test.dart:116` | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 둘 다 | 740×360, 844×390 / 배율 1.0, 1.3 | 통과 4 |
-| `logic/common/side_nav_width_test.dart:155` | 하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감 | 둘 다 | 1280×800 / 배율 1.0 | 통과 1 |
+| `logic/common/side_nav_landscape_width_and_sub_selection_test.dart:116` | 가로 폰 844x390 s=1.0: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 가로 폰 740x360 s=1.3: 이름은 안 잘리고, 가장 긴 줄 뒤 여백이 스페이스 한 칸) | 둘 다 | 740×360, 844×390 / 배율 1.0, 1.3 | 통과 4 |
+| `logic/common/side_nav_landscape_width_and_sub_selection_test.dart:155` | 하위 메뉴 선택: 글자 둘레(±6)만 칠하고 들여쓰기 빈자리는 안 칠함, 줄 전체를 눌러도 감 | 둘 다 | 1280×800 / 배율 1.0 | 통과 1 |
 | `logic/common/truncated_text_reveal_test.dart:48` | 잘린 글자 전체 보기 길게 누르면 전체 글자, 떼면 잠시 뒤 닫힘 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1000×1400) / 배율 1.0 | 통과 1 |
 | `logic/common/truncated_text_reveal_test.dart:64` | 잘린 글자 전체 보기 앱이 창 안의 틀에서 옮겨지고 줄어도 말풍선은 누른 자리 바로 위 | 둘 다 | 1000×1400 / 배율 1.0 | 통과 1 |
 | `logic/common/truncated_text_reveal_test.dart:118` | 잘린 글자 전체 보기 잘리지 않은 글자는 말풍선 없음 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1000×1400) / 배율 1.0 | 통과 1 |
@@ -351,21 +351,21 @@
 | `logic/tracker/exam_leave_block_test.dart:36` | 시험 중 하단 내비 → 트래커 그대로, 스낵바 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/exam_leave_block_test.dart:47` | 시험 중 notifier로 옮겨도 막힌다(전체 메뉴·딥 이동 공통) | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/exam_leave_block_test.dart:96` | 포모도로 중 하단 내비 → 옮겨지고, 돌아오면 측정이 이어짐 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
-| `logic/tracker/screen_layout_test.dart:55` | 2026-12-08 트래커 포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/stopwatch_laps_test.dart:45` | 스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `logic/tracker/tabs_and_views_test.dart:52` | 위 캡슐은 포모도로 \| 스톱워치 \| 시험 \| 기록 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/tracker/tracker_break_toggle_and_combined_exam_test.dart:55` | 2026-12-08 트래커 포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/tracker/tracker_capsule_tabs_and_dial_countdown_test.dart:52` | 위 캡슐은 포모도로 \| 스톱워치 \| 시험 \| 기록 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/view_swipe_test.dart:60` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/view_swipe_test.dart:124` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 빠른 플링: 짧게 튕겨도 넘어가고, 끝에서는 멈춤 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/view_swipe_test.dart:138` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 트랙패드: 네이티브(PanZoom) 드래그 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/view_swipe_test.dart:152` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 트랙패드: 웹 휠 신호(PointerScrollEvent), 관성은 한 쪽으로 끝 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/view_swipe_test.dart:190` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 보기 캡슐: 누르면 그 쪽으로 넘어가고, 천천히 끌어도 옮겨짐 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/nav_selection/full_menu_rows_test.dart:88` | 600×900: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양) | 그리기 | 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
+| `render/nav_selection/bottom_nav_selection_test.dart:72` | 하단 내비: 선택 칸은 프라임 배경 + 흰 아이콘·글자 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `render/nav_selection/full_menu_rows_same_as_side_nav_test.dart:88` | 600×900: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 844×390: 큰 항목·하위 항목 줄이 좌측 내비와 같은 모양) | 그리기 | 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0 | 통과 4 |
 | `render/nav_selection/mini_tab_no_dot_test.dart:16` | 360: 미니 탭 칸에 점이 없다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 1280: 미니 탭 칸에 점이 없다) | 그리기 | 폭 360, 1280 / 배율 1.0 | 통과 2 |
 | `render/nav_selection/mini_tab_no_shadow_test.dart:55` | 미니 탭 캡슐에 그림자 없음 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/nav_selection/nav_selection_test.dart:72` | 하단 내비: 선택 칸은 프라임 배경 + 흰 아이콘·글자 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
-| `render/nav_selection/safe_area_test.dart:53` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 390x844(아래 인셋 34): 하단 내비는 인셋 밖, 배경은 끝까지 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
-| `render/nav_selection/side_nav_width_test.dart:52` | 가로 폰이 아니면 그대로 236 | 그리기 | 1280×700 / 배율 1.0 | 통과 1 |
-| `render/nav_selection/tabs_and_views_test.dart:44` | 보기 캡슐은 아이콘만: 시계 \| LED 숫자 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `render/nav_selection/side_nav_width_236_test.dart:52` | 가로 폰이 아니면 그대로 236 | 그리기 | 1280×700 / 배율 1.0 | 통과 1 |
+| `render/nav_selection/tracker_safe_area_bottom_nav_test.dart:53` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 390x844(아래 인셋 34): 하단 내비는 인셋 밖, 배경은 끝까지 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
+| `render/nav_selection/view_capsule_icons_only_test.dart:44` | 보기 캡슐은 아이콘만: 시계 \| LED 숫자 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 
 ## 고르기 표시(프라임 바탕 + 흰 글자)
 
@@ -386,7 +386,7 @@
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
 | `logic/common/full_menu_selection_test.dart:15` | 전체 메뉴의 하위 항목: 지금 화면은 프라임 배경 + 흰 글자 | 둘 다 | 1280×800 / 배율 1.0 | 통과 1 |
-| `logic/common/nav_selection_test.dart:190` | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `logic/common/mini_tab_and_rail_selection_test.dart:190` | 좌측 레일·서랍: 선택 행은 프라임 배경 + 흰 글자, 알약 없음 | 둘 다 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/prime_color_single_source_test.dart:6` | 프라임 컬러는 한 곳(AppColors.primaryColor)에서 라이트·다크 공통 | 로직 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/selection_style_test.dart:43` | 드롭다운: 펼친 목록의 고른 항목만 프라임 + 흰 글자, 체크·굵기 차이 없음 | 둘 다 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/selection_style_test.dart:72` | 칩: 고른 칩만 흰 글자, 체크 표시 없음(테마 한 곳) | 둘 다 | 390×844 / 배율 1.0 | 통과 1 |
@@ -396,7 +396,7 @@
 | `logic/planner/toolbar_selection_style_test.dart:30` | 390.0: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 1280.0: 단위 전환 고른 칸만 프라임 바탕 + 흰 글자) | 둘 다 | 폭 390, 1280 / 배율 1.0 | 통과 2 |
 | `logic/planner/toolbar_selection_style_test.dart:87` | 보기 버튼은 프라임 바탕 + 흰 글자, 꺾쇠 없음; 메뉴는 고른 항목만 프라임 | 둘 다 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/selected_day_fill_test.dart:48` | AZ-1 ∞ 고른 날: 프라임 바탕 + 흰 글자, 굵게 안 함 (320 s=1.0) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: AZ-1 ∞ 고른 날: 프라임 바탕 + 흰 글자, 굵게 안 함 (1280 s=1.3)) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
-| `render/nav_selection/nav_selection_test.dart:72` | 하단 내비: 선택 칸은 프라임 배경 + 흰 아이콘·글자 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `render/nav_selection/bottom_nav_selection_test.dart:72` | 하단 내비: 선택 칸은 프라임 배경 + 흰 아이콘·글자 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `render/selection_style/plan_record_toggle_style_test.dart:20` | 캘린더 계획/기록 칸: 켜진 칸은 프라임 바탕 + 흰 글자, 굵기 차이 없음 | 그리기 | 1280×900 / 배율 1.0 | 통과 1 |
 
 ## 공통 골격(같은 역할은 같은 자리·같은 크기)
@@ -420,14 +420,14 @@
 | `logic/onboarding/first_area_step_test.dart:209` | 하위 0·3개에서 입력칸·버튼 자리 같음(예시 데이터) … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 하위 0·3개에서 입력칸·버튼 자리 같음(빈 데이터)) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 2 |
 | `logic/planner_infinite/anchor_dot_scroll_test.dart:89` | 노란 점은 스크롤해도 같은 자리, 스크롤은 격자선에 맞춰 멈춘다 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_template/date_items_and_dday_test.dart:54` | 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (320.0) … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 세 구역의 추가 버튼은 같은 위젯·왼쪽 끝·높이 (1280.0)) | 둘 다 | 폭 320, 840, 1280 / 배율 1.0 | 통과 3 |
-| `logic/tracker/screen_layout_test.dart:55` | 2026-12-08 트래커 포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `logic/tracker/skeleton_same_places_test.dart:62` | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 둘 다 | 390×844, 780×360, 844×390 / 배율 1.0 | 통과 3 |
+| `logic/tracker/skeleton_slots_same_places_test.dart:62` | 공통 골격: 세 칸의 자리 같음 780x360: 대상·옵션·조작·시계 칸 위치·크기 같음 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 390x844: 대상·옵션·조작·시계 칸 위치·크기 같음) | 둘 다 | 390×844, 780×360, 844×390 / 배율 1.0 | 통과 3 |
 | `logic/tracker/stopwatch_laps_test.dart:45` | 스톱워치 세로: 숫자 → 버튼 → 구간 기록 → 구간 목록(남는 높이) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/tracker/tracker_break_toggle_and_combined_exam_test.dart:55` | 2026-12-08 트래커 포모도로 휴식 토글: 켬·끔, 측정 중에는 안 바뀜 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/view_swipe_test.dart:60` | 보기 스와이프: 시계는 PageView, 캡슐과 양방향 느린 드래그: 손가락을 따라 움직이고, 놓으면 넘어감(측정 중, 버튼 제자리) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/common_skeleton/safe_area_test.dart:57` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖 | 그리기 | 780×360 / 배율 1.0 | 통과 1 |
-| `render/common_skeleton/screen_layout_test.dart:62` | 2026-12-08 트래커 390x844: 시계는 칸의 1.0 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 2026-12-08 트래커 768x1024: 시계는 칸의 0.65) | 그리기 | 390×844, 768×1024, 780×360, 1024×768 / 배율 1.0 | 통과 4 |
-| `render/common_skeleton/screen_layout_test.dart:83` | 2026-12-08 트래커 목차줄(대상 칸)은 세로·가로 모두 맨 위 | 그리기 | 390×844, 844×390 / 배율 1.0 | 통과 1 |
-| `render/common_skeleton/skeleton_same_places_test.dart:58` | 공통 골격: 세 칸의 자리 같음 780x360: 눈금 바깥 지름 ≥ 본문 높이 - 16 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 844x390: 눈금 바깥 지름 ≥ 본문 높이 - 16) | 그리기 | 780×360, 844×390 / 배율 1.0 | 통과 2 |
+| `render/common_skeleton/skeleton_dial_diameter_test.dart:58` | 공통 골격: 세 칸의 자리 같음 780x360: 눈금 바깥 지름 ≥ 본문 높이 - 16 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 공통 골격: 세 칸의 자리 같음 844x390: 눈금 바깥 지름 ≥ 본문 높이 - 16) | 그리기 | 780×360, 844×390 / 배율 1.0 | 통과 2 |
+| `render/common_skeleton/tracker_clock_ratio_and_target_row_top_test.dart:62` | 2026-12-08 트래커 390x844: 시계는 칸의 1.0 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 2026-12-08 트래커 768x1024: 시계는 칸의 0.65) | 그리기 | 390×844, 768×1024, 780×360, 1024×768 / 배율 1.0 | 통과 4 |
+| `render/common_skeleton/tracker_clock_ratio_and_target_row_top_test.dart:83` | 2026-12-08 트래커 목차줄(대상 칸)은 세로·가로 모두 맨 위 | 그리기 | 390×844, 844×390 / 배율 1.0 | 통과 1 |
+| `render/common_skeleton/tracker_safe_area_body_to_edge_test.dart:57` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖 | 그리기 | 780×360 / 배율 1.0 | 통과 1 |
 
 ## 버튼 고정, 내용만 스크롤
 
@@ -447,17 +447,17 @@
 
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
-| `logic/common/sheet_buttons_fixed_test.dart:24` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
-| `logic/common/sheet_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
+| `logic/common/sheet_save_buttons_fixed_test.dart:24` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 보기 만들기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
+| `logic/common/sheet_save_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 기록 고치기 저장 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 둘 다 | 780×360 / 배율 1.3 | 통과 1 |
 | `logic/dashboard/today_study_levels_test.dart:139` | 320×640 배율 1.3: 목록이 길어도 위젯 크기는 그대로, 목록만 스크롤 … (같은 선언이 이름만 바꿔 5번 돈다. 마지막: 844×390 배율 1.3: 목록이 길어도 위젯 크기는 그대로, 목록만 스크롤) | 둘 다 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.3 | 통과 5 |
 | `logic/onboarding/steps_and_previews_test.dart:262` | O-7: 320×640 모든 단계에서 버튼은 화면 안에 고정 … (같은 선언이 이름만 바꿔 5번 돈다. 마지막: O-7: 844×390 모든 단계에서 버튼은 화면 안에 고정) | 둘 다 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0 | 통과 5 |
 | `logic/tracker/result_sheet_buttons_test.dart:82` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 시험 과목 6개(바로 멈춤) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 시험 과목 6개(모두 끝까지 씀)) | 둘 다 | 320×640, 390×844, 780×360, 844×390 / 배율 1.0 | 통과 8 |
 | `logic/tracker/result_sheet_buttons_test.dart:111` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 스톱워치 구간 50개 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 스톱워치 구간 50개) | 둘 다 | 320×640, 390×844, 780×360, 844×390 / 배율 1.0 | 통과 4 |
 | `logic/tracker/stopwatch_laps_test.dart:73` | 스톱워치 구간 55개: 최신이 맨 아래, 목록 안에서만 스크롤, 숫자·버튼 그대로 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/fixed_buttons/date_time_picker_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
-| `render/fixed_buttons/input_frame_test.dart:34` | 공통 틀 버튼은 아래에 고정 [취소][저장], 내용만 스크롤 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `render/fixed_buttons/sheet_buttons_fixed_test.dart:29` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
-| `render/fixed_buttons/sheet_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 대상 고르기 확정 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
+| `render/fixed_buttons/date_time_picker_buttons_inside_screen_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
+| `render/fixed_buttons/input_buttons_fixed_bottom_test.dart:34` | 공통 틀 버튼은 아래에 고정 [취소][저장], 내용만 스크롤 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart:29` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
+| `render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart:36` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 대상 고르기 확정 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
 
 ## 안전 영역(본문은 끝까지, 누르는 요소만 인셋을 피함)
 
@@ -478,14 +478,14 @@
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
 | `logic/common/coachmark_first_visit_test.dart:66` | 처음 들어오면 안내, 끝까지 보면 다시 안 뜸(저장), ? → 다시 보기로 다시 뜸 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
-| `logic/common/input_frame_test.dart:18` | 공통 틀 아래 제스처 바(인셋)는 피한다 | 둘 다 | 1280×800 / 배율 1.0 | 통과 1 |
+| `logic/common/input_frame_inset_and_word_wrap_test.dart:18` | 공통 틀 아래 제스처 바(인셋)는 피한다 | 둘 다 | 1280×800 / 배율 1.0 | 통과 1 |
 | `logic/tracker/exam_running_template_removed_test.dart:37` | 진행 중 시험의 템플릿이 없어져도 시험 전체 화면이 그려지고 끝까지 감 | 로직 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `logic/tracker/exam_subject_start_times_test.dart:17` | #4 시험 과목마다 실제 시작 시각 끝까지 치른 시험: 과목 기록이 단계 시작 시각에, 세션 머리는 전체 범위 | 로직 | 기본 390×844 / 배율 1.0 | 통과 1 |
 | `logic/tracker/result_sheet_buttons_test.dart:82` | 결과 창: 버튼이 보이고 overflow 없음 780x360: 시험 과목 6개(바로 멈춤) … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 결과 창: 버튼이 보이고 overflow 없음 320x640: 시험 과목 6개(모두 끝까지 씀)) | 둘 다 | 320×640, 390×844, 780×360, 844×390 / 배율 1.0 | 통과 8 |
 | `logic/tracker/result_sheet_inset_test.dart:7` | 측정 결과 창 버튼은 아래 인셋(홈 표시줄) 밖 | 둘 다 | 1024×420 / 배율 1.0 | 통과 1 |
-| `logic/tracker/safe_area_test.dart:57` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 결과 창 버튼은 아래 인셋 밖 | 둘 다 | 780×360 / 배율 1.0 | 통과 1 |
-| `render/common_skeleton/safe_area_test.dart:57` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖 | 그리기 | 780×360 / 배율 1.0 | 통과 1 |
-| `render/nav_selection/safe_area_test.dart:53` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 390x844(아래 인셋 34): 하단 내비는 인셋 밖, 배경은 끝까지 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
+| `logic/tracker/tracker_safe_area_result_buttons_test.dart:57` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 결과 창 버튼은 아래 인셋 밖 | 둘 다 | 780×360 / 배율 1.0 | 통과 1 |
+| `render/common_skeleton/tracker_safe_area_body_to_edge_test.dart:57` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 780x360: 시계 칸 위·아래 여백 같고 본문은 화면 아래 끝까지, 레일은 왼쪽 인셋 밖 | 그리기 | 780×360 / 배율 1.0 | 통과 1 |
+| `render/nav_selection/tracker_safe_area_bottom_nav_test.dart:53` | 안전 영역: 아래 인셋 21·왼쪽 인셋 47 390x844(아래 인셋 34): 하단 내비는 인셋 밖, 배경은 끝까지 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
 | `render/safe_area/safe_area_edges_test.dart:46` | 안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함 입력 화면(계획 입력) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 844×390) / 배율 1.0 | 통과 1 |
 | `render/safe_area/safe_area_edges_test.dart:62` | 안전 영역: 본문은 끝까지, 누르는 요소만 인셋을 피함 로그인 화면 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 844×390) / 배율 1.0 | 통과 1 |
 
@@ -554,7 +554,7 @@
 | `logic/tracker/fullscreen_clock_test.dart:63` | 폰 세로 dial: 짧은 변의 0.85 … (같은 선언이 이름만 바꿔 32번 돈다. 마지막: 태블릿 가로 exam 회전: 짧은 변의 0.85) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1180×820, 390×844, 820×1180, 844×390) / 배율 1.0 | 통과 32 |
 | `logic/tracker/fullscreen_clock_test.dart:83` | 버튼은 시계 위에 떠 있고 자동으로 숨었다가 탭하면 다시 보인다 | 둘 다 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/tracker/fullscreen_rotate_dial_test.dart:9` | 전체화면 타이머를 돌리면 원판 크기를 돌린 뒤의 칸에 맞춤(세로 폰을 눕힘) | 로직 | 390×844 / 배율 1.0 | 통과 1 |
-| `render/common_skeleton/screen_layout_test.dart:62` | 2026-12-08 트래커 390x844: 시계는 칸의 1.0 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 2026-12-08 트래커 768x1024: 시계는 칸의 0.65) | 그리기 | 390×844, 768×1024, 780×360, 1024×768 / 배율 1.0 | 통과 4 |
+| `render/common_skeleton/tracker_clock_ratio_and_target_row_top_test.dart:62` | 2026-12-08 트래커 390x844: 시계는 칸의 1.0 … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 2026-12-08 트래커 768x1024: 시계는 칸의 0.65) | 그리기 | 390×844, 768×1024, 780×360, 1024×768 / 배율 1.0 | 통과 4 |
 
 ## 상시 설명 문구 없음
 
@@ -602,9 +602,9 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/common/coachmark_first_visit_test.dart:103` | 건너뛰면 저장되고 다시 열어도 안 뜸, 데이터 초기화하면 다시 뜸 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/common/coachmark_first_visit_test.dart:124` | 미리보기(나에게 맞추기 둘러보기) 안에서는 안 뜸 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/common/coachmark_first_visit_test.dart:134` | 데이터가 없어도: 없는 대상은 건너뛰고 오류 없음 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 / 빈 | 통과 1 |
-| `render/coachmark_help/coachmark_first_visit_test.dart:71` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
+| `render/coachmark_help/coachmark_box_inside_screen_test.dart:71` | 320×640 배율 1.0: 설명 상자는 늘 화면 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 설명 상자는 늘 화면 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
 | `render/coachmark_help/coachmark_in_frame_test.dart:14` | 틀 안에서도 강조와 설명 상자가 대상 자리에 온다 | 그리기 | 900×1200 / 배율 1.0 | 통과 1 |
-| `render/fixed_buttons/sheet_buttons_fixed_test.dart:29` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
+| `render/fixed_buttons/sheet_close_confirm_buttons_fixed_test.dart:29` | 시트 버튼은 고정(가로 폰 780×360, 글자 1.3배) 도움말 닫기 (보조 함수(expectOnScreen·expectEdgeToEdge) 안에서 expect) | 그리기 | 780×360 / 배율 1.3 | 통과 1 |
 
 ## 스낵바(토스트 아님, 한 줄)
 
@@ -647,7 +647,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
 | `logic/planner_calendar/calendar_sizes_structure_test.dart:70` | F-5 크기마다 같은 구조, 오류 없음 360×780 배율 1.0 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: F-5 크기마다 같은 구조, 오류 없음 844×390 배율 1.3) | 둘 다 | 360×780, 700×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 8 |
-| `render/fixed_form/view_and_unit_switch_test.dart:44` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
+| `render/fixed_form/toolbar_items_no_overlap_test.dart:44` | 320×640 배율 1.0: 툴바 요소가 겹치지 않고 툴바 안 … (같은 선언이 이름만 바꿔 10번 돈다. 마지막: 844×390 배율 1.3: 툴바 요소가 겹치지 않고 툴바 안) | 그리기 | 320×640, 600×900, 840×1000, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 10 |
 
 ## 시각 휠
 
@@ -696,7 +696,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/common/number_field_test.dart:75` | 루틴 수량 시트: 숫자 입력칸으로 고쳐 저장, 휠·−/+ 없음 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/number_field_test.dart:106` | 입력칸은 0~999, 999 넘게 적으면 999, 비우면 원래 값 | 로직 | 폭 999 / 배율 1.0 | 통과 1 |
 | `logic/settings/timer_defaults_test.dart:64` | 타이머 기본값: 숫자 입력칸, 휠·−/+ 없음, 범위 밖은 최소·최대로 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/number_field/review_intervals_test.dart:63` | 미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `render/number_field/postpone_limit_number_fields_test.dart:63` | 미루기 제한 횟수·미루는 간격: 숫자 입력칸, 범위 밖은 최대로 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 
 ## 날짜 입력 미니 달력
 
@@ -719,7 +719,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/common/date_time_picker_test.dart:54` | 달력은 설정의 주 시작 요일부터 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/date_time_picker_test.dart:72` | 빨간 날: 일요일·공휴일은 빨강, 평일은 아님 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/common/date_time_picker_test.dart:97` | 하루 시작(04:00) 뒤 자정을 넘긴 01시는 다음 날짜로 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
-| `render/fixed_buttons/date_time_picker_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
+| `render/fixed_buttons/date_time_picker_buttons_inside_screen_test.dart:39` | 320×700 배율 1.0: 잘리지 않고 버튼이 화면 안 … (같은 선언이 이름만 바꿔 6번 돈다. 마지막: 1280×800 배율 1.3: 잘리지 않고 버튼이 화면 안) | 그리기 | 320×700, 844×390, 1280×800 / 배율 1.0, 1.3 | 통과 6 |
 
 ## ∞ 보기 머리(3줄, 병합, 1·3·7, 최소 3줄, 빈 칸 병합)
 
@@ -740,35 +740,35 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/planner_infinite/anchor_dot_drag_test.dart:44` | BA-2 노란 점 머리 위까지 끌어 첫 줄(0)에 놓은 뒤에도 다시 끌 수 있다(마우스) | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/anchor_dot_drag_test.dart:63` | BA-2 노란 점 머리 툴팁은 위로 떠 본문을 덮지 않는다 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/anchor_dot_drag_test.dart:85` | BA-3 week: 노란 점 중심은 특이사항 열 오른쪽 세로선 위 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: BA-3 month: 노란 점 중심은 특이사항 열 오른쪽 세로선 위) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
+| `logic/planner_infinite/body_month_year_labels_numbers_only_test.dart:37` | 주 단위 본문 월 라벨에는 "월"이 없다(숫자만), 연도는 네 자리 세로 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/planner_infinite/body_month_year_labels_numbers_only_test.dart:61` | 월·연 단위 본문 칸도 머리에 단위가 있으므로 숫자만 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/planner_infinite/calendar_fold_button_and_unit_heads_test.dart:30` | 달력 접기 버튼은 주 단위에서만 누를 수 있다 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/planner_infinite/calendar_fold_button_and_unit_heads_test.dart:65` | 연 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 일 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 3 |
 | `logic/planner_infinite/column_heads_test.dart:39` | 1칸 폭 열: 머리는 색 점, 열 이름은 막대 안에 세로로 (s=1.0) … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 1칸 폭 열: 머리는 색 점, 열 이름은 막대 안에 세로로 (s=1.3)) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0, 1.3 | 통과 2 |
 | `logic/planner_infinite/column_heads_test.dart:90` | 기간 줄(주차·D-day)은 영역마다 한 줄: 가운데 단계에는 없음 (year) … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 기간 줄(주차·D-day)은 영역마다 한 줄: 가운데 단계에는 없음 (day)) | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 4 |
 | `logic/planner_infinite/column_width_buttons_test.dart:37` | BA-1 1·3·7 버튼 따로 정한 열·접힌 영역·가운데 단계까지 모두 같은 칸 수 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/column_width_buttons_test.dart:67` | BA-1 1·3·7 버튼 누를 때마다 1 → 3 → 7 → 1, 매번 모든 열이 같은 값 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/folded_node_head_test.dart:33` | BA-4 접힌 노드 머리 접힌 영역·가운데 단계: 1칸 열 하나, 이름 칸 아래는 접기 버튼(빈 칸 없음) | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/folded_node_head_test.dart:85` | BA-4 접힌 노드 머리 화면: 다단계 영역을 접으면 1칸만 남는다(하위 열·계획 막대 없음) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `logic/planner_infinite/head_from_tree_test.dart:33` | 노드를 보이면 행이 늘고 왼쪽 위 윗줄은 맨 위에 고정(K-1) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `logic/planner_infinite/head_from_tree_test.dart:70` | 접기 버튼: 누르면 하위가 한 열로 접히고 저장, 다시 누르면 풀림 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/head_min_three_rows_test.dart:76` | 모델 영역이 없으면 3행 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/head_min_three_rows_test.dart:81` | 모델 영역만 있거나(1단계) 영역 + 대상(2단계)이어도 3행 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/head_min_three_rows_test.dart:106` | 모델 4단계 영역이면 4행 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/head_min_three_rows_test.dart:117` | 빈 상태: 머리 3줄, 왼쪽은 1줄·2줄 요일·3줄 요일 이름 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 / 빈 | 통과 1 |
 | `logic/planner_infinite/head_min_three_rows_test.dart:127` | 얕은 영역만: 머리 3줄 그대로 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 / 빈 | 통과 1 |
-| `logic/planner_infinite/left_head_layout_test.dart:30` | 달력 접기 버튼은 주 단위에서만 누를 수 있다 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `logic/planner_infinite/left_head_layout_test.dart:65` | 연 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다 … (같은 선언이 이름만 바꿔 3번 돈다. 마지막: 일 단위: 머리 칸이 본문 열과 맞고 열 이름이 있다) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 3 |
-| `logic/planner_infinite/left_head_merge_test.dart:37` | 주 단위 본문 월 라벨에는 "월"이 없다(숫자만), 연도는 네 자리 세로 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `logic/planner_infinite/left_head_merge_test.dart:61` | 월·연 단위 본문 칸도 머리에 단위가 있으므로 숫자만 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/planner_infinite/head_rows_and_fold_button_test.dart:33` | 노드를 보이면 행이 늘고 왼쪽 위 윗줄은 맨 위에 고정(K-1) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/planner_infinite/head_rows_and_fold_button_test.dart:70` | 접기 버튼: 누르면 하위가 한 열로 접히고 저장, 다시 누르면 풀림 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/lone_area_merge_test.dart:45` | 하위 없는 영역: 빈 줄 칸 없이 영역 칸 병합(3행) … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 하위 없는 영역: 빈 줄 칸 없이 영역 칸 병합(4행 이상)) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
 | `logic/planner_infinite/year_month_labels_test.dart:67` | 주 단위: 달마다 월 칸 하나(그 달에 시작하는 주 수만큼), 연도는 세로 4글자 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/year_month_labels_test.dart:116` | 스크롤: 라벨은 묶음 안에서 화면 위에 붙었다가 묶음 끝에서 밀려난다 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/year_month_labels_test.dart:157` | 주 시작 요일을 바꾸면 묶음이 바뀐다 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/year_month_labels_test.dart:178` | day 단위도 같은 규칙: 연도 세로, 묶음 하나 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: month 단위도 같은 규칙: 연도 세로, 묶음 하나) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
 | `logic/planner_infinite/year_month_labels_test.dart:201` | 달력을 접어도 같은 규칙 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/infinite_head/head_from_tree_test.dart:33` | 머리줄에는 트리 노드 이름만(계획 제목 없음), 행 수는 트리에서 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/infinite_head/head_min_three_rows_test.dart:72` | 깊은 영역: 분류 머리가 단계 수만큼, 왼쪽은 2줄이 늘어난다 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 / 빈 | 통과 1 |
-| `render/infinite_head/left_head_layout_test.dart:63` | 접힘: 5×3 배치 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/infinite_head/left_head_layout_test.dart:72` | 펼침: 10×3 배치, 요일 7칸 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/infinite_head/left_head_layout_test.dart:82` | 가로 접힘 초기화 버튼이 없고 특이사항 머리에 글자 이름이 없다 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/infinite_head/left_head_merge_test.dart:48` | 접힘 5×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 펼침 10×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
+| `render/infinite_head/head_deep_area_rows_test.dart:72` | 깊은 영역: 분류 머리가 단계 수만큼, 왼쪽은 2줄이 늘어난다 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 / 빈 | 통과 1 |
+| `render/infinite_head/head_names_from_tree_test.dart:33` | 머리줄에는 트리 노드 이름만(계획 제목 없음), 행 수는 트리에서 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `render/infinite_head/left_head_5x3_10x3_test.dart:63` | 접힘: 5×3 배치 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `render/infinite_head/left_head_5x3_10x3_test.dart:72` | 펼침: 10×3 배치, 요일 7칸 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `render/infinite_head/left_head_5x3_10x3_test.dart:82` | 가로 접힘 초기화 버튼이 없고 특이사항 머리에 글자 이름이 없다 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `render/infinite_head/left_head_merged_cells_test.dart:48` | 접힘 5×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 펼침 10×3: 연·월·특이사항 머리는 2·3줄을 하나로 병합한 칸) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
 
 ## ∞ 보기 노란 점
 
@@ -793,8 +793,8 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/planner_infinite/anchor_dot_scroll_test.dart:42` | 노란 점: 꾹 눌러 두 칸 내리면 저장값 2, 점도 두 칸 아래 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/anchor_dot_scroll_test.dart:59` | 노란 점: 스크롤 영역 위에서 바로 끌어도 점만 움직임(touch) … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: 노란 점: 스크롤 영역 위에서 바로 끌어도 점만 움직임(mouse)) | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
 | `logic/planner_infinite/anchor_dot_scroll_test.dart:89` | 노란 점은 스크롤해도 같은 자리, 스크롤은 격자선에 맞춰 멈춘다 | 둘 다 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
-| `render/infinite_anchor_dot/theme_dot_colors_test.dart:22` | light: 측정 중 점과 노란 점이 테마 색을 쓴다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: dark: 측정 중 점과 노란 점이 테마 색을 쓴다) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
-| `render/infinite_anchor_dot/theme_dot_colors_test.dart:48` | ∞ 보기 노란 점은 AppColors.anchorDot | 그리기 | 1280×900 / 배율 1.0 | 통과 1 |
+| `render/infinite_anchor_dot/dots_use_theme_colors_test.dart:22` | light: 측정 중 점과 노란 점이 테마 색을 쓴다 … (같은 선언이 이름만 바꿔 2번 돈다. 마지막: dark: 측정 중 점과 노란 점이 테마 색을 쓴다) | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 2 |
+| `render/infinite_anchor_dot/dots_use_theme_colors_test.dart:48` | ∞ 보기 노란 점은 AppColors.anchorDot | 그리기 | 1280×900 / 배율 1.0 | 통과 1 |
 
 ## ∞ 보기 고른 날(프라임 채움)
 
@@ -927,7 +927,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/planner_template/template_calendar_marks_test.dart:40` | 320 배율 1.0: 월 보기 띠 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 월 보기 띠) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/planner_template/template_calendar_marks_test.dart:97` | 320 배율 1.0: 연 보기 이름표 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: 연 보기 이름표) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
 | `logic/planner_template/template_calendar_marks_test.dart:113` | 320 배율 1.0: ∞ 보기 세로 선, 주 보기 블록 이름 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 1280 배율 1.3: ∞ 보기 세로 선, 주 보기 블록 이름) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
-| `render/template_calendar_marks/template_calendar_marks_test.dart:16` | 템플릿이 없으면 띠·이름표·선이 없다 | 그리기 | 390×844 / 배율 1.0 / 빈 | 통과 1 |
+| `render/template_calendar_marks/template_marks_absent_without_template_test.dart:16` | 템플릿이 없으면 띠·이름표·선이 없다 | 그리기 | 390×844 / 배율 1.0 / 빈 | 통과 1 |
 
 ## 사유가 든 날 덮기
 
@@ -992,8 +992,8 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/settings/motivation_text_default_test.dart:19` | 처음 상태의 문구는 빈 값, 띠 보이기는 켜짐 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 / 빈 | 통과 1 |
 | `logic/settings/motivation_text_default_test.dart:25` | 처음에는 대시보드 띠 없음, 문구를 넣으면 보이고 비우면 다시 없음 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/settings/motivation_text_default_test.dart:44` | 나에게 맞추기 마지막 단계: 줄마다 힌트, 비우면 미리보기 띠 없음 | 로직 | 390×844 / 배율 1.0 | 통과 1 |
-| `render/onboarding/motivation_text_default_test.dart:17` | 설정 문구 입력칸: 비어 있고 힌트가 보임 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
-| `render/onboarding/pomodoro_cycle_bar_test.dart:18` | 휴식 0분: 집중 한 칸만, 깨지지 않는다 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `render/onboarding/motivation_input_empty_with_hint_test.dart:17` | 설정 문구 입력칸: 비어 있고 힌트가 보임 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
+| `render/onboarding/pomodoro_bar_zero_break_test.dart:18` | 휴식 0분: 집중 한 칸만, 깨지지 않는다 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
 
 ## 대시보드 일주일 기록 기준선
 
@@ -1014,7 +1014,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | 테스트 | 뜻(테스트 이름) | 분류 | 범위 | 실행 |
 |---|---|---|---|---|
 | `logic/dashboard/week_record_baseline_test.dart:36` | 폭 320.0 배율 1.0: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음 … (같은 선언이 이름만 바꿔 8번 돈다. 마지막: 폭 1280.0 배율 1.3: 대시보드 일주일 기록은 기준선 표시, 아래 안내 글자 없음) | 둘 다 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 | 통과 8 |
-| `render/week_record_baseline/week_record_baseline_test.dart:35` | 분석 날짜별 시간도 대시보드와 같은 기준선 표시 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
+| `render/week_record_baseline/analysis_daily_time_baseline_test.dart:35` | 분석 날짜별 시간도 대시보드와 같은 기준선 표시 | 그리기 | 390×844 / 배율 1.0 | 통과 1 |
 
 ## 대시보드 '오늘 공부 시간' 그래프 3종
 
@@ -1109,7 +1109,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 |---|---|---|---|---|
 | `logic/planner_infinite/column_heads_test.dart:90` | 기간 줄(주차·D-day)은 영역마다 한 줄: 가운데 단계에는 없음 (year) … (같은 선언이 이름만 바꿔 4번 돈다. 마지막: 기간 줄(주차·D-day)은 영역마다 한 줄: 가운데 단계에는 없음 (day)) | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 4 |
 | `logic/planner_template/date_items_and_dday_test.dart:85` | D-day: 기본은 남은 날, 지난 날·둘 다로 바꿀 수 있다 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900, 320×640, 390×844, 840×900) / 배율 1.0 | 통과 1 |
-| `render/dday/date_items_and_dday_test.dart:27` | 탭 이름은 템플릿, 플래너 디자인 설정에는 D-day·반복 일정이 없다 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `render/dday/template_tab_name_no_dday_in_design_settings_test.dart:27` | 탭 이름은 템플릿, 플래너 디자인 설정에는 D-day·반복 일정이 없다 | 그리기 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 
 ## 빈 상태(데이터가 없어도 깨지지 않음)
 
@@ -1299,7 +1299,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/planner_infinite/selection_ring_test.dart:271` | 화면 그리는 위치: 영역은 칸 바깥 격자선, 줄은 영역 선 바로 안에 붙음(틈 없음) | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900, 30×30) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/selection_ring_test.dart:292` | 화면 영역 선이 없는 변: 줄 선이 칸 가장자리(0)에 붙음 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900, 30×30) / 배율 1.0 | 통과 1 |
 | `logic/planner_infinite/selection_ring_test.dart:306` | 화면 영역 선과 줄 선 사이 틈 없음: 영역 안쪽 끝 = 줄 바깥 끝 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900, 30×30) / 배율 1.0 | 통과 1 |
-| `logic/planner_infinite/year_unit_layout_test.dart:25` | 연 단위: 왼쪽 연도 줄과 본문 오늘 선이 같은 줄에 있다 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
+| `logic/planner_infinite/year_row_matches_today_line_test.dart:25` | 연 단위: 왼쪽 연도 줄과 본문 오늘 선이 같은 줄에 있다 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 1280×900) / 배율 1.0 | 통과 1 |
 | `logic/reminder/no_remaining_today_on_reminder_test.dart:15` | J-2 리마인더 화면에는 오늘 남은 것이 없다 | 그리기 | 근거 못 찾음 | 390×844 / 배율 1.0 | 통과 1 |
 | `logic/reminder/routine_add_test.dart:110` | 루틴 요일: 프리셋은 요일을 한 번에, 직접 바꾸면 프리셋 선택이 풀림 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 320×700, 390×844) / 배율 1.0 | 통과 1 |
 | `logic/settings/half_cell_names_and_mode_choices_test.dart:21` | AZ-7·AZ-6 설정: 반 칸 모양 이름, 기본 모드 고르기 | 그리기 | 근거 못 찾음 | 1280×900 / 배율 1.0 | 통과 1 |
@@ -1308,7 +1308,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/tracker/exam_tab_test.dart:84` | 시험 칸 템플릿 고르기: 종합과 과목별 사이에 구분선과 제목, 고르면 시작 | 둘 다 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/measuring_target_test.dart:61` | 화면 측정 중에도 트래커에 계층별 시간 표시 없음, 시계·버튼 위치 그대로 | 둘 다 | 뼈대:287, 뼈대:288, 뼈대:289, 뼈대:301, 뼈대:304, 뼈대:306 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/tracker/pomodoro_controls_test.dart:79` | 순서: 취소 · 시작 · 정지, 측정 전에는 취소·정지 꺼짐 | 둘 다 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 2 |
-| `logic/tracker/screen_layout_test.dart:86` | 2026-12-08 트래커 복합 시험: 타임라인(지금 단계 강조)·전체 진행, 막대 = 숫자 폭, 원으로 넘김 | 둘 다 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
+| `logic/tracker/tracker_break_toggle_and_combined_exam_test.dart:86` | 2026-12-08 트래커 복합 시험: 타임라인(지금 단계 강조)·전체 진행, 막대 = 숫자 폭, 원으로 넘김 | 둘 다 | CLAUDE.md:52, CLAUDE.md:53, CLAUDE.md:54 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `render/fixed_buttons/input_buttons_above_keyboard_test.dart:34` | 공통 틀 키보드가 올라오면 버튼은 키보드 위 | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `render/fixed_form/routine_amount_unit_side_by_side_test.dart:34` | 루틴 넓은 창은 수량·단위가 나란히 | 그리기 | 근거 못 찾음 | 840×1000 / 배율 1.0 | 통과 1 |
 | `render/infinite_head/top_row_only_137_buttons_test.dart:27` | ∞ 좌측 상단 맨 위 행에는 1·3·7 버튼만(연·월·주·일 없음) | 그리기 | 근거 못 찾음 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
