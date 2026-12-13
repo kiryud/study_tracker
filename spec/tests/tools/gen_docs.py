@@ -15,6 +15,11 @@ _sm = f'{root}/spec/tests/split_map_1213.json'
 SM = json.load(open(_sm)) if os.path.exists(_sm) else dict(targets={}, entry={})
 OLD_OF = {k: v['old'] for k, v in SM['targets'].items()}
 TITLE_OF = {k: v['title'] for k, v in SM['targets'].items()}
+# 다섯 칸 판정(본문을 읽어 정한 것). 있으면 글자 규칙으로 낸 값 대신 이 값을 쓴다.
+_jp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'judgments.json')
+JUDG = json.load(open(_jp))['tests'] if os.path.exists(_jp) else {}
+JCOLS = ('전제', '동작', '안쪽', '바깥쪽')
+changed = collections.Counter()
 FLOW_ENTRY = next((v[0] for v in SM['entry'].values()), 'test/flows/flows_1210_test.dart')
 FEATURE = {
     'dashboard': '대시보드', 'tracker': '트래커', 'planner': '플래너 공통', 'planner_infinite': '플래너 ∞ 보기',
@@ -180,12 +185,19 @@ def scales_of(names, t):
     return sorted(sc)
 
 
+def yn(b):
+    return '있음' if b else '없음'
+
+
 tests = []  # 평평한 목록
 for x in D:
     f = x['file']
     of = OLD_OF.get(f, f)  # 옮기기 전 파일(근거·구성 요소 규칙은 이 이름으로 맞춘다)
+    _seen = collections.Counter()
     for t in x['tests']:
         key = f'{f}:{t["line"]}'
+        _seen[t['name']] += 1
+        jkey = f"{f}::{t['name']}" + (f"#{_seen[t['name']]}" if _seen[t['name']] > 1 else '')
         inst = INST.get(key, [])
         if f == 'integration_test/flows_1210.dart':
             inst = [i for i in next((v for k, v in INST.items() if k.startswith(FLOW_ENTRY + ':')), []) if i[0].startswith(t['name'].split(' ')[0] + ' ')]
@@ -237,6 +249,22 @@ for x in D:
             rend = geom > 0 or (t['take_exc'] and len(names) > 1 and bool(ws))
             logi = st > 0 or t['gest'] or bool(nonnav) or (val > 0 and ui == 0)
             cls = '둘 다' if rend and logi else '그리기' if rend else '로직' if logi else '그리기'
+        mech = dict(분류=cls, 전제=yn(t['pre']), 동작=yn(t['gest'] or bool(nonnav)), 안쪽=yn(st > 0 or val > 0), 바깥쪽=yn(ui > 0))
+        if cls == 'expect 없음':
+            mech.update(전제='없음', 안쪽='없음', 바깥쪽='없음')
+        j = JUDG.get(jkey)
+        if JUDG and j is None:
+            j = dict(분류=cls, **{c: '판정 없음(judgments.json 에 없음)' for c in JCOLS})
+        j = j or mech
+        for c in ('분류',) + JCOLS:
+            if j[c] != mech[c]:
+                changed[c] += 1
+        if any(j[c] != mech[c] for c in ('분류',) + JCOLS):
+            changed['테스트'] += 1
+        changed['애매'] += any(j[c].startswith('애매') for c in JCOLS)
+        cls = j['분류']
+        if j is not mech:
+            helper_note = ''
         res = collections.Counter(i[1] for i in inst)
         if not inst:
             run = '안 돌림'
@@ -257,8 +285,8 @@ for x in D:
         note = next((msg for (fp, npat), msg in NOTES_BY_NAME.items() if fp in of and npat in match_name), '')
         tests.append(dict(
             f=f, of=of, note=note, line=t['line'], name=full, decl=t['name'], names=names, refs=rs, cls=cls, run=run, res=res,
-            pre=t['pre'], act=t['gest'] or bool(nonnav), act_calc=(not t['gest'] and not nonnav and exp > 0),
-            inner=st > 0 or (val > 0), outer=ui > 0, exp=exp, helper_note=helper_note,
+            pre=j['전제'] == '있음', act=j['동작'] == '있음', inner=j['안쪽'] == '있음', outer=j['바깥쪽'] == '있음', judg=j,
+            exp=exp, helper_note=helper_note,
             where=' · '.join(where), ws=ws, whs=whs, scs=scs, empty=t['empty'], kw=t['kw'], head=x['head'],
             skipdecl=t['skip'], pure=is_pure, bsizes=[(int(a), int(b)) for a, b in t['sizes']], fsizes=[(int(a), int(b)) for a, b in x['file_sizes']], t=t, noti=t['noti'], ninst=len(names),
         ))
@@ -267,10 +295,6 @@ by_file = collections.OrderedDict()
 for t in tests:
     by_file.setdefault(t['f'], []).append(t)
 HEAD = {x['file']: x['head'] for x in D}
-
-
-def yn(b):
-    return '있음' if b else '없음'
 
 
 def reftxt(t):
@@ -287,7 +311,8 @@ def ref_index(used):
 
 # ───────────────────────── logic_tests.md
 L = []
-logic = [t for t in tests if t['cls'] in ('로직', '둘 다', 'expect 없음') and 'catalog_shots' not in t['f']]
+logic = [t for t in tests if (t['cls'] in ('로직', '둘 다', 'expect 없음') or t['f'].startswith('test/logic/')) and 'catalog_shots' not in t['f']]
+misplaced = [t for t in tests if t['cls'] == '그리기' and t['f'].startswith('test/logic/')]
 total_decl = len(tests)
 total_inst = sum(t['ninst'] for t in tests)
 cnt = collections.Counter(t['cls'] for t in tests)
@@ -300,18 +325,19 @@ L += [
     '## 읽는 법',
     '',
     '- 테스트 하나 = `testWidgets(...)`/`test(...)` 선언 하나. 반복문 안의 선언은 여러 번 돌지만 한 줄로 적고 "실행" 칸에 돈 횟수를 적었다.',
-    f'- 전체 선언 {total_decl}개(실행 {total_inst}번) 가운데 이 문서에는 분류가 "로직", "둘 다", "expect 없음"인 {len(logic)}개를 적었다. "그리기"만인 것은 `render_tests.md`에 있다.',
+    f'- 전체 선언 {total_decl}개(실행 {total_inst}번) 가운데 이 문서에는 분류가 "로직", "둘 다", "expect 없음"인 것과 `test/logic/` 아래 있는 것을 모두, {len(logic)}개 적었다. `test/render/` 아래 "그리기"는 `render_tests.md`에 있다.',
     '- **가정(테스트 이름)**: 테스트 이름이 곧 그 테스트가 맞다고 가정하는 동작이다. 확인해 주실 것은 줄마다 같다: "이 테스트는 이름에 적힌 대로 동작해야 한다고 가정한다. 이 가정이 맞는가?" 이름만으로 뜻을 알 수 없으면 그 줄을 알려 주면 풀어 쓴다.',
     '- **의도**: 파일마다 "머리말"로 옮겨 적었다. 머리말은 옮기기 전 테스트 파일 맨 위 주석이고 테스트를 쓸 때 Claude가 적은 말이다. 사용자 말이 아니다.',
     '- **파일**: 2026-12-13에 기능·화면 단위로 나눴다(`split_map_1213.md`). 로직은 `test/logic/<기능>/`, 그리기는 `test/render/<구성 요소>/`, 순수 계산은 `test/pure/`. **위치** 칸은 새 파일의 기능 이름이다.',
     '- 분류가 "둘 다"인 테스트는 쪼개지 않고 로직 쪽 파일에 두었다. **쪼갤지 사용자 판단 필요.**',
+    f'- 본문을 읽어 다시 판정하니 `test/logic/` 아래에 분류가 "그리기"인 선언이 {len(misplaced)}개 있다(표의 분류 칸). 파일은 옮기지 않았다. **`test/render/`로 옮길지 사용자 판단 필요.**',
     '- **근거**: 사용자 말(`spec/decisions.md`), 설계 문서 (최신), `CLAUDE.md` 가운데 이 테스트의 주제와 맞는 줄. 파일 주제와 테스트 이름으로 맞췄고, 테스트가 기대하는 값 하나하나를 그 줄과 대조하지는 않았다. 맞는 줄을 찾지 못하면 "근거 못 찾음"이다. 머리말이 드는 `issues_1208` 등은 근거로 치지 않았다. "뼈대"는 `뼈대 설계 (최신).md`, "연결"은 `페이지와 연결 (최신).md`다. 줄 내용은 "근거로 든 줄"에 옮겼다.',
-    '- 아래 다섯 칸은 테스트 본문을 글자 규칙으로 읽어 채웠다. expect가 변수나 파일 안 보조 함수를 거쳐 값을 보면 변수 대입을 따라가 판정했는데, 놓친 곳이 있을 수 있다. 이상한 줄은 알려 달라.',
-    '  - **분류**: expect가 화면 위치·크기·색·모양을 보면 "그리기", 상태를 보거나 누르기·입력 같은 동작 뒤 결과를 보면 "로직", 둘 다면 "둘 다". `test/pure`, `test/unit`은 모두 "로직". expect가 하나도 없으면 "expect 없음".',
-    '  - **전제**: 첫 동작보다 앞에 expect가 있는가(시작 상태를 먼저 통과시키는가).',
-    '  - **동작**: 누르기·끌기·입력, 또는 상태를 바꾸는 호출이 있는가. "계산"은 그런 동작 없이 함수 결과만 보는 테스트다.',
+    '- 아래 다섯 칸은 테스트 본문을 읽어 판정했다(`queue_1213c.md` 3번). 판정은 `spec/tests/tools/judgments.json`에 있고 이 문서는 그 파일을 읽어 만든다. 판정이 틀린 줄은 알려 주면 그 파일을 고친다. 판정하기 애매한 칸은 "애매: 이유"로 적었다.',
+    '  - **분류**: 화면 위치·크기·색·모양만 보면 "그리기", 상태나 동작 뒤 결과(화면에 무엇이 있고 없는지 포함)를 보면 "로직", 한 테스트가 둘을 다 보면 "둘 다". `test/pure`는 모두 "로직". expect가 하나도 없으면 "expect 없음".',
+    '  - **전제**: 첫 동작보다 앞에서 시작 상태를 expect로 확인하는가. 보조 함수 안의 expect도 첫 동작보다 앞이면 센다.',
+    '  - **동작**: 사용자 동작(누르기·끌기·입력)이나 상태를 바꾸는 호출(notifier 호출, 시간 흐르게 하기, 시각 바꾸기, 다시 띄우기 등)이 있는가. 보조 함수 안에서 해도 센다. 처음 앱을 띄우는 것은 세지 않는다.',
     '  - **안쪽**: 상태·저장 값·함수 결과를 보는 expect가 있는가.',
-    '  - **바깥쪽**: 화면에 보이는 것(`find.…`, 위치·크기)을 보는 expect가 있는가.',
+    '  - **바깥쪽**: 화면에 보이는 것(`find.…`, 위젯 속성, 위치·크기·색)을 보는 expect가 있는가. 상태 객체 값만 보면 바깥쪽이 아니다.',
     f'- **실행**: `flutter test` 결과(2026-12-13). 크롬: {chrome_note}',
     '',
     '## 요약',
@@ -368,16 +394,13 @@ for f, ts in lf.items():
     body.append(f'- 머리말(옮기기 전 테스트 파일에 적혀 있던 말): {esc(hd)}' if hd else '- 머리말 없음')
     body += ['', '| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |', '|---|---|---|---|---|---|---|---|---|---|']
     for t in ts:
-        act = '있음' if t['act'] else ('계산' if t['act_calc'] else '없음')
         name = esc(t['name'])
         if t['helper_note']:
             name += f' ({t["helper_note"]})'
         if bool(t['note']):
             name += ' **(따로 확인할 것 참고)**'
-        if t['cls'] == 'expect 없음':
-            body.append(f'| {t["line"]} | {name} | {t["cls"]} | {esc(t["where"])} | {reftxt(t)} | 없음 | {yn(t["act"])} | 없음 | 없음 | {t["run"]} |')
-        else:
-            body.append(f'| {t["line"]} | {name} | {t["cls"]} | {esc(t["where"])} | {reftxt(t)} | {yn(t["pre"])} | {act} | {yn(t["inner"])} | {yn(t["outer"])} | {t["run"]} |')
+        jd = t['judg']
+        body.append(f'| {t["line"]} | {name} | {t["cls"]} | {esc(t["where"])} | {reftxt(t)} | ' + ' | '.join(esc(jd[c]) for c in JCOLS) + f' | {t["run"]} |')
     body.append('')
 logic_used = set(used_refs)
 L += ['## 근거로 든 줄', ''] + ref_index(logic_used) + ['']
@@ -477,7 +500,7 @@ O += [
     '- 구성 요소 목록은 `CLAUDE.md` "지켜야 할 것"과 `spec/decisions.md`에서 뽑았다. 사용자가 한 말은 맨 아래 "근거로 든 줄"에 줄 그대로 옮겼다.',
     '- 테스트를 구성 요소에 넣는 일은 파일 이름·테스트 이름·본문에 나오는 위젯 이름으로 했다. 한 테스트가 여러 구성 요소에 들어갈 수 있다. 잘못 들어간 줄은 알려 달라.',
     '- **뜻**: 테스트 이름을 그대로 적었다. 이름이 곧 그 테스트가 확인하는 내용이다.',
-    '- 파일은 2026-12-13에 나눴다(`split_map_1213.md`). 분류가 "그리기"인 선언은 `test/render/<구성 요소>/`에, "둘 다"와 "로직"은 `test/logic/<기능>/`에 있다. "둘 다"는 쪼개지 않았다(쪼갤지 사용자 판단 필요).',
+    '- 파일은 2026-12-13에 나눴다(`split_map_1213.md`). `test/render/<구성 요소>/`에는 "그리기"만 있다(숫자 입력칸 하나만 "둘 다"). `test/logic/<기능>/`에는 "로직"·"둘 다"와, 본문을 읽어 다시 판정했을 때 "그리기"로 바뀐 선언이 남아 있다(옮기지 않음, 사용자 판단 필요). "둘 다"는 쪼개지 않았다(쪼갤지 사용자 판단 필요).',
     '- **범위**: 테스트 이름과 본문에 적힌 창 크기·글자 배율이다. 파일 어디에도 크기가 없으면 테스트 기본값 390×844, 배율 1.0이다. 이름·본문에는 없고 파일의 보조 함수가 크기를 정하는 테스트는 "이름·본문에 크기 없음"으로 적고 아래 표의 칸에는 세지 않았다. "빈"은 데이터 없이 띄운다는 뜻이다.',
     '- **빠진 칸**: 폭 320·600·840·1280 × 배율 1.0·1.3 × 데이터 있음·없음 가운데 그 구성 요소의 테스트가 하나도 돌지 않은 칸이다. `CLAUDE.md:25`가 네 폭을, `CLAUDE.md:23`이 배율 1.3을, `CLAUDE.md:60`이 빈 상태를 말한다.',
     f'- **실행**: `flutter test` 결과(2026-12-13).',
@@ -659,6 +682,7 @@ O += ['', '## 근거로 든 줄', ''] + ref_index(set(used_refs)) + ['']
 open(f'{root}/spec/tests/render_tests.md', 'w').write('\n'.join(O))
 
 # ───────────────────────── 보고용 숫자
+print('판정이 글자 규칙과 다른 수', dict(changed))
 print('선언', total_decl, '실행', total_inst, dict(cnt))
 print('근거 못 찾음(전체)', sum(1 for t in tests if not t['refs']), '로직 문서 안', tot['nr'])
 print('바깥쪽 없음(로직 문서)', tot['no'], '전제 없음', tot['npre'])
