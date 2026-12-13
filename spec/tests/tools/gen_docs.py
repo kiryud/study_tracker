@@ -60,6 +60,7 @@ def R(s):
 
 # 근거 규칙: (파일 정규식, 이름 정규식 또는 None, 근거 줄들). 파일 주제·테스트 이름으로 맞춘 것이다.
 RULES = [
+    (r'flows_1210', r'^F1 ', R('P28 P35 P40 D147')),
     (r'am2_reviews|pure/periodic_review', None, R('B623 B625 B631 B606 D106 D107')),
     (r'app_text_controller_af', None, R('C49 D42')),
     (r'area_node_detail', None, R('B389 B393')),
