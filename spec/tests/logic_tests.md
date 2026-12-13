@@ -26,7 +26,7 @@
 | 파일 | 테스트 수 | 실행 횟수 | 근거 못 찾음 | 전제 없음 | 바깥쪽 결과 없음 | 통과·실패·skip |
 |---|---|---|---|---|---|---|
 | `integration_test/app_test.dart` | 1 | 0 | 1 | 1 | 0 | 통과 0 · 실패 0 · skip 0 · 안 돌림 1 |
-| `integration_test/flows_1210.dart` | 10 | 10 | 10 | 10 | 10 | 통과 10 · 실패 0 · skip 0 |
+| `integration_test/flows_1210.dart` | 10 | 10 | 10 | 9 | 9 | 통과 10 · 실패 0 · skip 0 |
 | `test/logic/account_sync/backup_file_test.dart` | 2 | 2 | 0 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/account_sync/login_persistence_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/account_sync/profile_db_isolation_test.dart` | 2 | 2 | 2 | 1 | 2 | 통과 2 · 실패 0 · skip 0 |
@@ -219,7 +219,7 @@
 | `test/pure/time_zone_test.dart` | 3 | 3 | 0 | 3 | 3 | 통과 3 · 실패 0 · skip 0 |
 | `test/pure/timer_settings_inherit_test.dart` | 2 | 2 | 2 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
 | `test/pure/web_int_safety_test.dart` | 2 | 2 | 0 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
-| **합계** | **602** | **795** | **258** | **589** | **334** | 통과 795 · 실패 0 · skip 0 |
+| **합계** | **602** | **795** | **258** | **588** | **333** | 통과 795 · 실패 0 · skip 0 |
 
 바깥쪽 결과가 없는 것 가운데 `test/pure`, `test/unit`은 화면 없이 함수만 부르는 테스트다.
 
@@ -227,16 +227,15 @@
 
 ### expect가 없는 테스트
 
-- `integration_test/flows_1210.dart:151` F1 첫 실행 → 나에게 맞추기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:223` F2 영역과 노드 만들기 — 기대를 확인하는 줄이 없다. 누를 것이 화면에 없으면 "막힘"으로 적고 넘어간다. (통과 1)
-- `integration_test/flows_1210.dart:231` F3 계획 세우기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:269` F4 측정해서 기록 남기기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:323` F5 확인 필요 처리와 사유 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:372` F6 분석과 회고 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:397` F7 루틴 만들고 체크 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:422` F8 복습 등록하고 미루기·완료 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:462` F9 투두 만들고 기한 정하기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
-- `integration_test/flows_1210.dart:507` F10 실시간이 아닌 기록 추가 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:215` F2 영역과 노드 만들기 — 기대를 확인하는 줄이 없다. 누를 것이 화면에 없으면 "막힘"으로 적고 넘어간다. (통과 1)
+- `integration_test/flows_1210.dart:223` F3 계획 세우기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:261` F4 측정해서 기록 남기기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:315` F5 확인 필요 처리와 사유 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:364` F6 분석과 회고 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:389` F7 루틴 만들고 체크 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:414` F8 복습 등록하고 미루기·완료 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:454` F9 투두 만들고 기한 정하기 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
+- `integration_test/flows_1210.dart:499` F10 실시간이 아닌 기록 추가 — `_expect`는 기대와 다르면 그 흐름을 "막힘"으로 `spec/flow_test_1210.jsonl`에 적고 넘어간다. 테스트는 실패하지 않는다. (통과 1)
 - `test/render/catalog/catalog_shots_test.dart:471` catalog shots (CATALOG_SHOTS=1일 때만) — 스크린샷을 찍는 용도다. `CATALOG_SHOTS=1`일 때만 돈다. (skip 1)
 - `test/render/catalog/catalog_shots_test.dart:485` testWidgets(base, (t) async { (이름이 변수) — 스크린샷을 찍는 용도다. `CATALOG_SHOTS=1`일 때만 돈다. (안 돌림)
 
@@ -380,16 +379,16 @@
 
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
-| 151 | F1 첫 실행 → 나에게 맞추기 | expect 없음 | 페이지 onboarding | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 223 | F2 영역과 노드 만들기 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 231 | F3 계획 세우기 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 269 | F4 측정해서 기록 남기기 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 323 | F5 확인 필요 처리와 사유 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 372 | F6 분석과 회고 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 397 | F7 루틴 만들고 체크 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 422 | F8 복습 등록하고 미루기·완료 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 462 | F9 투두 만들고 기한 정하기 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
-| 507 | F10 실시간이 아닌 기록 추가 | expect 없음 | 페이지 onboarding · 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 158 | F1 첫 실행 → 나에게 맞추기 | 로직 | 페이지 specialList | 근거 못 찾음 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
+| 215 | F2 영역과 노드 만들기 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 223 | F3 계획 세우기 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 261 | F4 측정해서 기록 남기기 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 315 | F5 확인 필요 처리와 사유 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 364 | F6 분석과 회고 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 389 | F7 루틴 만들고 체크 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 414 | F8 복습 등록하고 미루기·완료 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 454 | F9 투두 만들고 기한 정하기 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+| 499 | F10 실시간이 아닌 기록 추가 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
 
 ## `test/logic/account_sync/backup_file_test.dart`
 

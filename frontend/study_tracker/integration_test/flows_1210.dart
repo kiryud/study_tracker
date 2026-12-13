@@ -17,6 +17,10 @@ import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/enum/app_enums.dart';
 import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
+import 'package:study_tracker/ui/pages/auth/auth_pages.dart';
+import 'package:study_tracker/ui/pages/auth/onboarding_page.dart';
+import 'package:study_tracker/ui/pages/dashboard/dashboard_page.dart';
+import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
 
 import '../test/helpers/app_harness.dart';
 
@@ -148,35 +152,25 @@ void flowsMain() {
     if (f.existsSync()) f.deleteSync();
   });
 
+  // 첫 실행은 로그인 화면 → 게스트로 시작하기 → 나에게 맞추기 → 대시보드
+  // (연결:28~40, 결정 2026-12-13 "게스트로 로그인이 있으니까 그쪽으로").
+  // 이 흐름은 expect로 확인하므로 어긋나면 테스트가 실패한다.
   testWidgets('F1 첫 실행 → 나에게 맞추기', (t) async {
+    FirstRunGate.enabled = true;
+    addTearDown(() => FirstRunGate.enabled = false);
     final h = await _launchEmpty(t);
     final f = _Flow('F1 첫 실행 → 나에게 맞추기', t);
-    await f.step('빈 데이터로 첫 화면', () async {
-      _expect(h.st.nodes.isEmpty && h.st.bars.isEmpty, '데이터가 비어 있음');
-    });
-    await f.step('첫 실행이면 나에게 맞추기가 스스로 뜸', () async {
-      _expect(
-        find.byKey(const ValueKey('onb_next')).evaluate().isNotEmpty,
-        '첫 화면에 나에게 맞추기(onb_next)가 보임',
-      );
-    });
-    // 스스로 뜨지 않으면 직접 열어서 나머지를 본다
-    if (f.blockedAt != null) {
-      f
-        ..done.add('(나에게 맞추기를 주소로 직접 엶)')
-        ..blockedAt = null;
-      final keepWhy = f.why;
-      appRouter.go(AppPage.onboarding.path);
-      await _settle(t);
-      f.why = null;
-      await f.step('나에게 맞추기 화면', () async {
-        _expect(
-          find.byKey(const ValueKey('onb_next')).evaluate().isNotEmpty,
-          '주소로 열면 나에게 맞추기가 보임',
-        );
-      });
-      f.done.add('※ 스스로 뜨지 않았음: $keepWhy');
-    }
+    addTearDown(f.save);
+    // 전제: 빈 데이터, 첫 화면은 로그인 화면
+    expect(h.st.nodes, isEmpty);
+    expect(h.st.bars, isEmpty);
+    expect(h.st.hasCompletedOnboarding, isFalse);
+    expect(find.byType(LoginPage), findsOneWidget);
+
+    await f.step('게스트로 시작하기', () => _text(t, '게스트로 시작하기'));
+    expect(f.blockedAt, isNull, reason: f.why);
+    expect(find.byType(OnboardingFitPage), findsOneWidget);
+
     await f.step('다음을 눌러 첫 영역 만들기 단계까지', () async {
       for (
         var i = 0;
@@ -186,11 +180,10 @@ void flowsMain() {
       ) {
         await _key(t, 'onb_next');
       }
-      _expect(
-        find.byKey(const ValueKey('onb_area_name')).evaluate().isNotEmpty,
-        '영역 이름 입력칸이 보임',
-      );
     });
+    expect(f.blockedAt, isNull, reason: f.why);
+    expect(find.byKey(const ValueKey('onb_area_name')), findsOneWidget);
+
     await f.step('첫 영역 이름 입력', () async {
       await _type(
         t,
@@ -207,16 +200,15 @@ void flowsMain() {
       ) {
         await _key(t, 'onb_next');
       }
-      _expect(
-        find.byKey(const ValueKey('onb_next')).evaluate().isEmpty,
-        '나에게 맞추기가 닫힘',
-      );
     });
-    await f.step('끝나면 맞추기 완료로 저장되고 영역이 생김', () async {
-      _expect(h.st.hasCompletedOnboarding, 'hasCompletedOnboarding');
-      _expect(h.st.tree.roots.any((n) => n.name == '공부'), '영역 "공부"가 생김');
-    });
-    f.save();
+    expect(f.blockedAt, isNull, reason: f.why);
+
+    // 안쪽: 맞추기 완료가 저장되고 영역 "공부" 하나만 생김
+    expect(h.st.hasCompletedOnboarding, isTrue);
+    expect([for (final n in h.st.tree.roots) n.name], ['공부']);
+    // 바깥쪽: 나에게 맞추기가 닫히고 대시보드
+    expect(find.byType(OnboardingFitPage), findsNothing);
+    expect(find.byType(DashboardPage), findsOneWidget);
     await h.dispose();
   });
 
