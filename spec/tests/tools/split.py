@@ -476,7 +476,7 @@ def subset(src, keep):
         if m:
             a = ls[i]
             e = match(src, a + l.index('('), '(', ')')
-            conts.append((a, stmt_end(src, e)))
+            conts.append((a, stmt_end(src, e), False, i + 1))
             continue
         m = re.match(r'^(\s*)(for|if) \(', l)
         if m:
@@ -489,11 +489,11 @@ def subset(src, keep):
                 continue
             be = match(src, j, '{', '}')
             rest = src[be + 1:be + 8].lstrip()
-            assert not rest.startswith('else'), ('if-else 안의 테스트는 다루지 않음', i + 1)
-            conts.append((a, stmt_end(src, be)))
+            conts.append((a, stmt_end(src, be), rest.startswith('else'), i + 1))
     cuts = []
-    for a, b in conts:
+    for a, b, has_else, ln in conts:
         inside = [d for d in decls if a <= d[1] and d[2] <= b]
+        assert not (inside and has_else), ('if-else 안의 테스트는 다루지 않음', ln)
         if inside and not any(d[0] in keep for d in inside):
             cuts.append((with_comments(src, a), b))
     for ln, a, b in decls:
