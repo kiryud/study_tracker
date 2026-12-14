@@ -276,7 +276,8 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 데이터 초기화: 지금 프로필 DB의 앱 데이터와 스냅샷을 지운다. 로그인
-  /// 계정은 남기고, 예시 데이터는 다시 넣지 않는다.
+  /// 계정은 남기고, 예시 데이터는 다시 넣지 않는다. 서버 판과 맞춘 기록은
+  /// 지워서 내려받기로 서버 저장본을 다시 받을 수 있게 한다.
   Future<void> resetAppData() async {
     final db = ref.read(sqliteServiceProvider);
     await db.openForUser(isGuest: state.user.isGuest, uuid: state.user.uuid);
@@ -288,6 +289,7 @@ class AppStateNotifier extends Notifier<AppState> {
           hasCompletedOnboarding: state.hasCompletedOnboarding,
         )
         .withPeriodicReviewStart();
+    state = state.copyWith(user: state.user.afterDataReset(_dataFingerprint));
     await _persist();
   }
 

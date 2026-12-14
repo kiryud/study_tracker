@@ -2061,6 +2061,20 @@ class UserAccount {
     );
   }
 
+  /// 이 기기 데이터를 비웠음: 서버 판과 맞춘 기록을 지우고, 비운 데이터의
+  /// 지문 [emptyFingerprint]를 기준으로 삼는다. 그래서 다음 내려받기는 충돌
+  /// 없이 서버 저장본을 받고, 다음 올리기는 빈 데이터로 서버를 덮지 않는다
+  /// (서버가 앞서 있다고 알린다).
+  UserAccount afterDataReset(String emptyFingerprint) => UserAccount(
+    uuid: uuid,
+    userId: userId,
+    nickname: nickname,
+    email: email,
+    isGuest: isGuest,
+    lastSyncMs: lastSyncMs,
+    syncedFingerprint: emptyFingerprint,
+  );
+
   Map<String, dynamic> toJson() => {
     'uuid': uuid,
     'userId': userId,
