@@ -123,7 +123,7 @@
 
 ### 남은 것(이번 범위 밖, 확인 필요)
 
-- 서버(backend)가 아직 없다. 동기화 약속(`POST sync/upload`·`GET sync/download`, 판 번호·409)은 앱 쪽 `auth_api_service.dart`에 적어 두었고 서버를 이대로 만들어야 한다.
+- 서버(backend)가 아직 없다. (2026-12-14: `backend/`에 Go 서버를 만듦. 약속은 그대로 따름) 동기화 약속(`POST sync/upload`·`GET sync/download`, 판 번호·409)은 앱 쪽 `auth_api_service.dart`에 적어 두었고 서버를 이대로 만들어야 한다.
 - 소셜 로그인은 아직 가짜 계정을 만든다(감사 항목 아님).
 - 시간식 계획의 '시간 양'·'반복' 입력은 아직 저장하지 않는다.
 - 예시 템플릿의 `warning` 글자는 저장값이다(계산 아님).

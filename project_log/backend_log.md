@@ -131,3 +131,10 @@ record SignupRequest(string Id, string Nick, string Pw);
 record LoginRequest(string Id, string Pw);
 record AuthResponse(string Uuid, string Nick);
 ```
+
+
+## 2026-12-14 Go 서버
+
+- 서버 규모상 역할(가입·로그인·동기화)이 거의 없어서, 의존성 주입 같은 복잡한 프레임워크가 아니라 Go 표준 라이브러리만으로 만들었다(외부 패키지 없음).
+- 앱 `auth_api_service.dart`의 약속(signup·login·sync/upload·sync/download)을 그대로 따른다. 자세한 것은 `backend/README.md`.
+- 밖으로는 맥미니에서 Tailscale Funnel로 연다.

@@ -50,7 +50,7 @@
 - **아키텍처:** Monolithic 3-Tier API Server (`User Service` + `SQLite Backup Data Service`)
   - 핵심 학습 데이터 연산 및 조회는 클라이언트 내부 SQLite에서 처리하며, 백엔드 서버는 **사용자 인증(계정 관리)**과 **사용자별 SQLite `.db` 파일 백업·복원 및 메타데이터 관리**에 집중한다.
 - **서버 환경:**
-  - **본 서버:** Docker Compose 기반 (Nginx - Spring Boot (Java, Gradle) - PostgreSQL)
+  - **본 서버:** Go 표준 라이브러리 단일 서버(`backend/`). 서버 규모상 역할이 거의 없어 의존성 주입 같은 복잡한 프레임워크가 아니라 간단한 Go를 골랐다. (2026-12-14 바꿈. 이전: Docker Compose 기반 Nginx - Spring Boot (Java, Gradle) - PostgreSQL)
   - **임시 API 서버 (개발 및 테스트용):** FastAPI(Python) 또는 ASP.NET Core Minimal API(C#) 기반 경량 컨테이너 서버 (`:8080`, `/api/v1/*`)
 - **인증 방식:**
   - 자체 회원가입/로그인 (`id`, `nick`, `pw` 기반 가입 및 `UUIDv7`, `nick` 반환 / JWT 발급)

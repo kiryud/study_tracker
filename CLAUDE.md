@@ -70,3 +70,4 @@
 
 ## 위치
 - Flutter 앱: `frontend/study_tracker`
+- 서버: `backend` (Go 표준 라이브러리만, 외부 패키지 없음)
