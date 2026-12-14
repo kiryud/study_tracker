@@ -42,20 +42,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       context.showAppSnackBar(res.message);
       return;
     }
-    context.go(AppPage.onboarding.path);
+    _goAfterSignIn(context, ref);
   }
 
   Future<void> _handleSocial(String providerName) async {
     await ref.read(appStateProvider.notifier).socialLogin(providerName);
     if (!mounted) return;
     context.showAppSnackBar('$providerName 인증 화면에서 돌아왔어요.');
-    context.go(AppPage.onboarding.path);
+    _goAfterSignIn(context, ref);
   }
 
   Future<void> _handleGuest() async {
     await ref.read(appStateProvider.notifier).continueAsGuest();
     if (!mounted) return;
-    context.go(AppPage.onboarding.path);
+    _goAfterSignIn(context, ref);
   }
 
   @override
@@ -278,7 +278,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       context.showAppSnackBar(res.message);
       return;
     }
-    context.go(AppPage.onboarding.path);
+    _goAfterSignIn(context, ref);
   }
 
   @override
@@ -461,4 +461,12 @@ class _FindAccountPageState extends State<FindAccountPage> {
       ),
     );
   }
+}
+
+/// 로그인 화면의 갈래(로그인·가입·소셜·게스트)를 지난 뒤: 이 기기에서 나에게
+/// 맞추기를 아직 마치지 않았으면 맞추기로, 마쳤으면 바로 대시보드로
+/// (페이지와 연결 '첫 실행 흐름': 두 번째부터는 바로 대시보드).
+void _goAfterSignIn(BuildContext context, WidgetRef ref) {
+  final done = ref.read(appStateProvider).hasCompletedOnboarding;
+  context.go(done ? AppPage.home.path : AppPage.onboarding.path);
 }
