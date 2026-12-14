@@ -372,11 +372,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            RichText(
+            // Text.rich: 앱 글꼴·글자 배율을 물려받는다(RichText는 안 받음)
+            Text.rich(
               key: const ValueKey('study_total'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              text: TextSpan(
+              TextSpan(
                 style: TextStyle(fontSize: 28, color: c.ink),
                 children: [
                   TextSpan(text: '${mins ~/ 60}'),
@@ -632,10 +633,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             Expanded(
               child: ClippedColumn(
                 children: [
-                  RichText(
+                  Text.rich(
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    text: TextSpan(
+                    TextSpan(
                       style: TextStyle(fontSize: 26, color: c.ink),
                       children: [
                         TextSpan(text: '${openChecks.length}'),
