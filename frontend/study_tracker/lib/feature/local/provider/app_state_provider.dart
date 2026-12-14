@@ -20,6 +20,7 @@ import '../../../models/tracker_levels.dart';
 import '../../timer/service/timer_service.dart';
 import '../../../models/pomodoro_color_pair.dart';
 import '../../remote/provider/auth_provider.dart';
+import '../../remote/service/auth_api_service.dart' show SignedIn;
 import 'local_db_provider.dart';
 import '../../../ui/widget/common/max_lines_formatter.dart';
 import '../../../core/utils/new_id.dart';
@@ -299,8 +300,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final res = await ref
         .read(authApiServiceProvider)
         .login(id: id, password: password);
-    if (res is Success<UserAccount>) await _switchProfile(res.data);
-    return res;
+    return _signIn(res);
   }
 
   Future<Result<UserAccount>> signup({
@@ -312,8 +312,21 @@ class AppStateNotifier extends Notifier<AppState> {
     final res = await ref
         .read(authApiServiceProvider)
         .signup(id: id, nickname: nickname, password: password, email: email);
-    if (res is Success<UserAccount>) await _switchProfile(res.data);
-    return res;
+    return _signIn(res);
+  }
+
+  /// 로그인·가입 성공: 서버가 준 토큰을 계정 밖(기기 세션 저장소)에 두고
+  /// 프로필을 바꾼다. 토큰은 앱 상태·프로필 DB·동기화 스냅샷에 들어가지 않는다.
+  /// 서버 없이 들어오면(토큰 null) 그 계정의 예전 토큰도 지운다.
+  Future<Result<UserAccount>> _signIn(Result<SignedIn> res) async {
+    switch (res) {
+      case Failure(:final message, :final statusCode):
+        return Failure(message, statusCode: statusCode);
+      case Success(data: (:final account, :final token)):
+        await ref.read(sessionStoreProvider).saveToken(account.uuid, token);
+        await _switchProfile(account);
+        return Success(account);
+    }
   }
 
   Future<UserAccount> socialLogin(String providerName) async {
@@ -321,13 +334,20 @@ class AppStateNotifier extends Notifier<AppState> {
         .read(authApiServiceProvider)
         .socialLogin(providerName);
     final user = (res as Success<UserAccount>).data;
+    await ref.read(sessionStoreProvider).saveToken(user.uuid, null);
     await _switchProfile(user);
     return user;
   }
 
   Future<void> continueAsGuest() => _switchProfile(UserAccount.guest);
 
-  Future<void> logout() => _switchProfile(UserAccount.guest);
+  /// 로그아웃: 나가는 계정의 토큰을 지우고 게스트로 바꾼다.
+  Future<void> logout() async {
+    if (!state.user.isGuest) {
+      await ref.read(sessionStoreProvider).saveToken(state.user.uuid, null);
+    }
+    await _switchProfile(UserAccount.guest);
+  }
 
   Future<void> applyOnboardingSettings({
     ThemeSetting? theme,
@@ -406,7 +426,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final res = await ref
         .read(authApiServiceProvider)
         .uploadSnapshot(
-          uuid: state.user.uuid,
+          token: await ref.read(sessionStoreProvider).tokenFor(state.user.uuid),
           baseRevision: state.user.syncRevision,
           force: force,
           snapshot: snap,
@@ -430,7 +450,9 @@ class AppStateNotifier extends Notifier<AppState> {
     assert(!state.user.isGuest, '게스트는 서버와 동기화하지 않는다');
     final res = await ref
         .read(authApiServiceProvider)
-        .downloadSnapshot(uuid: state.user.uuid);
+        .downloadSnapshot(
+          token: await ref.read(sessionStoreProvider).tokenFor(state.user.uuid),
+        );
     switch (res) {
       case Failure(:final message):
         return SyncFailed(message);
@@ -995,8 +1017,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final at = hide ? _actionNow() : null;
     state = state.copyWith(
       nodes: [
-        for (final x in state.tree.nodes)
-          x.id == nodeId ? x.withHidden(at) : x,
+        for (final x in state.tree.nodes) x.id == nodeId ? x.withHidden(at) : x,
       ],
     );
     _persist();

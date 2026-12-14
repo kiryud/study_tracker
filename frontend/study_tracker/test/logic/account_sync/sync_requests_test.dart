@@ -17,8 +17,10 @@ import 'package:study_tracker/models/sync_outcome.dart';
 
 import '../../helpers/app_harness.dart';
 
-/// 약속대로 답하는 메모리 서버(동기화만. 로그인은 503 → 오프라인 로그인)
+/// 약속(backend/README.md)대로 답하는 메모리 서버: 로그인하면 토큰을 주고,
+/// 동기화는 그 토큰(Bearer 헤더)이 없거나 다르면 401. 가입 등 나머지는 503.
 class FakeSyncServer {
+  static const token = 'fake-token';
   int? revision;
   Map<String, dynamic>? snapshot;
   int uploads = 0;
@@ -26,6 +28,22 @@ class FakeSyncServer {
 
   late final client = MockClient((req) async {
     if (down) throw http.ClientException('offline');
+    if (req.url.path.endsWith('/auth/login')) {
+      final body = jsonDecode(req.body) as Map<String, dynamic>;
+      final id = body['id'] as String;
+      return http.Response(
+        jsonEncode({
+          'uuid': AuthApiService.offlineUuid('id', id),
+          'nick': id,
+          'token': token,
+        }),
+        200,
+      );
+    }
+    if (req.url.path.contains('/sync/') &&
+        req.headers['Authorization'] != 'Bearer $token') {
+      return http.Response('', 401);
+    }
     if (req.url.path.endsWith('/sync/upload')) {
       final body = jsonDecode(req.body) as Map<String, dynamic>;
       if (body['force'] != true && body['baseRevision'] != revision) {
@@ -87,8 +105,9 @@ Future<AppHarness> loggedIn(WidgetTester t, FakeSyncServer server) async {
 void main() {
   group('동기화: 실제 요청, 실패는 실패로, 충돌은 진짜 충돌일 때만', () {
     testWidgets('서버에 연결 못 하면 실패를 알리고 아무것도 바꾸지 않음', (t) async {
-      final server = FakeSyncServer()..down = true;
+      final server = FakeSyncServer();
       final h = await loggedIn(t, server);
+      server.down = true; // 로그인(토큰 받기) 뒤에 연결이 끊김
       final before = h.st.user;
       final up = await h.n.uploadToServer();
       expect(up, isA<SyncFailed>());

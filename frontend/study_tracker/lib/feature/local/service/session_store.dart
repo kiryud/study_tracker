@@ -24,4 +24,28 @@ class SessionStore {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, jsonEncode(user.toJson()));
   }
+
+  /// 서버가 준 로그인 토큰. 계정([UserAccount])·앱 상태와 따로 두어 프로필
+  /// DB와 동기화 스냅샷에 들어가지 않는다. 서버 없이 만든 계정은 없음.
+  static String _tokenKey(String uuid) => 'session:token:$uuid';
+
+  Future<String?> tokenFor(String uuid) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final t = prefs.getString(_tokenKey(uuid));
+      return (t == null || t.isEmpty) ? null : t;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [token]이 null이면 지운다(서버 없이 들어온 계정, 로그아웃).
+  Future<void> saveToken(String uuid, String? token) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (token == null || token.isEmpty) {
+      await prefs.remove(_tokenKey(uuid));
+    } else {
+      await prefs.setString(_tokenKey(uuid), token);
+    }
+  }
 }
