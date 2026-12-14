@@ -302,7 +302,31 @@ class AppStateNotifier extends Notifier<AppState> {
     final res = await ref
         .read(authApiServiceProvider)
         .login(id: id, password: password);
-    return _signIn(res);
+    final signed = await _signIn(res);
+    if (signed is Success<UserAccount>) await _afterLogin();
+    return signed;
+  }
+
+  /// 이미 있는 계정으로 로그인한 뒤: 나에게 맞추기는 띄우지 않는다(마친 것으로).
+  /// 이 기기에서 서버와 맞춘 적 없는 프로필이 처음 상태 그대로면, 그 상태를
+  /// 동기화 기준으로 삼는다. 그래야 새 기기의 첫 내려받기가 "둘 다 바뀌었어요"
+  /// 충돌 없이 서버 저장본을 받는다. 게스트 데이터를 옮겨 왔거나 이 기기에
+  /// 쓰던 데이터가 있으면 기준을 두지 않는다(내려받기가 충돌로 묻는다).
+  Future<void> _afterLogin() async {
+    // 처음 상태와 비교한다. 주기 복습 시작일은 프로필을 만든 날이라(사용자가
+    // 만든 것이 아님) 지금 프로필의 값을 그대로 쓴다.
+    final empty = _profileState(
+      null,
+      state.user,
+    ).copyWith(periodicReviewSinceDay: state.periodicReviewSinceDay);
+    final fresh =
+        state.user.syncRevision == null &&
+        _dataFingerprint == _fingerprintOfData(empty);
+    state = state.copyWith(hasCompletedOnboarding: true);
+    if (fresh) {
+      state = state.copyWith(user: state.user.afterDataReset(_dataFingerprint));
+    }
+    await _persist();
   }
 
   Future<Result<UserAccount>> signup({
@@ -401,8 +425,10 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 이 기기 앱 데이터의 지문(계정 줄은 빼고: 동기화하면 계정 줄이 바뀐다)
-  String get _dataFingerprint =>
-      fingerprintOf(jsonEncode(state.toPersistJson()..remove('user')));
+  String get _dataFingerprint => _fingerprintOfData(state);
+
+  static String _fingerprintOfData(AppState s) =>
+      fingerprintOf(jsonEncode(s.toPersistJson()..remove('user')));
 
   /// 마지막으로 서버와 맞춘 뒤 이 기기에서 바뀐 것이 있음
   bool get changedSinceSync => _dataFingerprint != state.user.syncedFingerprint;

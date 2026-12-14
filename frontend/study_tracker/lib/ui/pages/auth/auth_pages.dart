@@ -42,7 +42,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       context.showAppSnackBar(res.message);
       return;
     }
-    _goAfterSignIn(context, ref);
+    // 이미 있는 계정: 나에게 맞추기 없이 대시보드로
+    context.go(AppPage.home.path);
   }
 
   Future<void> _handleSocial(String providerName) async {
@@ -278,7 +279,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       context.showAppSnackBar(res.message);
       return;
     }
-    _goAfterSignIn(context, ref);
+    // 새 계정: 나에게 맞추기부터
+    context.go(AppPage.onboarding.path);
   }
 
   @override
@@ -463,9 +465,9 @@ class _FindAccountPageState extends State<FindAccountPage> {
   }
 }
 
-/// 로그인 화면의 갈래(로그인·가입·소셜·게스트)를 지난 뒤: 이 기기에서 나에게
-/// 맞추기를 아직 마치지 않았으면 맞추기로, 마쳤으면 바로 대시보드로
-/// (페이지와 연결 '첫 실행 흐름': 두 번째부터는 바로 대시보드).
+/// 소셜·게스트로 들어간 뒤: 이 기기에서 나에게 맞추기를 아직 마치지 않았으면
+/// 맞추기로, 마쳤으면 바로 대시보드로(페이지와 연결 '첫 실행 흐름': 두 번째부터는
+/// 바로 대시보드). 아이디 로그인은 늘 대시보드, 가입은 늘 맞추기로 간다.
 void _goAfterSignIn(BuildContext context, WidgetRef ref) {
   final done = ref.read(appStateProvider).hasCompletedOnboarding;
   context.go(done ? AppPage.home.path : AppPage.onboarding.path);
