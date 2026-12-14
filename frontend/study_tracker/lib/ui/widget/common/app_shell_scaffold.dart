@@ -174,9 +174,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final inputOpen = _inputHost.open != null;
     // 처음 켠 사람은 로그인 화면부터(페이지와 연결 '첫 실행 흐름'). 로그인
     // 화면의 어느 갈래든 나에게 맞추기로 이어지고, 마치면 여기로 돌아온다.
-    final firstRun = ref.watch(
-      appStateProvider.select((s) => s.needsFirstRun),
-    );
+    final firstRun = ref.watch(appStateProvider.select((s) => s.needsFirstRun));
     if (firstRun && FirstRunGate.enabled) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) context.go(AppPage.login.path);
@@ -234,7 +232,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     );
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
         left: false,
@@ -388,29 +386,47 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ],
                   ),
                 ),
-
-                // 4) 폰 세로 하단 내비게이션
-                if (isPhone)
-                  ColoredBox(
-                    color: c.surf,
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        left: inset.left,
-                        right: inset.right,
-                        bottom: inset.bottom,
-                      ),
-                      child: _buildPhoneBottomNav(c, st, notifier),
-                    ),
-                  ),
               ],
             ),
-
-            // 5) 우측 End Drawer 오버레이 (열면 햄버거와 같은 자리에 닫기 › 배치)
-            if (_endDrawerOpen)
-              _buildEndDrawerOverlay(context, c, st, notifier),
           ],
         ),
       ),
+      // 4) 폰 세로 하단 내비게이션: 스캐폴드의 내비 자리에 두어 스낵바가
+      // 내비 위에 뜬다(내비를 덮지 않음)
+      bottomNavigationBar: isPhone
+          ? ColoredBox(
+              color: c.surf,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: inset.left,
+                  right: inset.right,
+                  bottom: inset.bottom,
+                ),
+                child: _buildPhoneBottomNav(c, st, notifier),
+              ),
+            )
+          : null,
+    );
+    // 5) 우측 End Drawer 오버레이 (열면 햄버거와 같은 자리에 닫기 › 배치):
+    // 하단 내비까지 덮도록 스캐폴드 위에 놓는다
+    if (!_endDrawerOpen) return scaffold;
+    return Stack(
+      children: [
+        scaffold,
+        Positioned.fill(
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              left: false,
+              right: false,
+              bottom: false,
+              child: Stack(
+                children: [_buildEndDrawerOverlay(context, c, st, notifier)],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
