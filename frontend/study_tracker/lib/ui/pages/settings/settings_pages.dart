@@ -820,20 +820,25 @@ class _SectionContainer extends StatelessWidget {
         color: highlighted ? c.priC.withValues(alpha: 0.5) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: c.priText,
+      // 투명 Material: 잠깐 강조하는 배경 위에서도 줄을 누른 물결이 보이게
+      // (배경 칠이 줄의 물결을 가리지 않음)
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: c.priText,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          ...children,
-        ],
+            const SizedBox(height: 6),
+            ...children,
+          ],
+        ),
       ),
     );
   }
