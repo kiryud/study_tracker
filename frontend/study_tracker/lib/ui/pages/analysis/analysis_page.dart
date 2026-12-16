@@ -1376,7 +1376,7 @@ class _RetroListScreen extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '날짜별 회고 문서 (근거 + 생각 중첩)',
+                        '날짜별 회고 문서',
                         style: TextStyle(fontSize: 12, color: c.mute),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

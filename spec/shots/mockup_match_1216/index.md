@@ -21,3 +21,4 @@
 | 트래커(포모도로·카운트다운·카운트업·시험·기록) | [tracker.md](tracker.md) | 0 | 9 | 10 |
 | 플래너(∞·연·월·주·일·간트·영역 관리) | [planner.md](planner.md) | 0 | 23 | 21 |
 | 리마인더 | [reminder.md](reminder.md) | 0 | 7 | 2 |
+| 분석(기본 보기·그래프 뷰·회고) | [analysis.md](analysis.md) | 1 | 5 | 6 |
