@@ -4,13 +4,15 @@
 //       기다리는 동작을 시작한 버튼과 그 화면의 다른 실행 버튼은 끝날 때까지
 //       잠근다. 같은 공통 위젯·패턴을 쓴다."
 //
-// 그리기 테스트: 아래 [_cases] 14가지(화면 × 누르는 버튼) × 폭 320·600·840·1280
+// 그리기 테스트: 아래 [_cases] 13가지(화면 × 누르는 버튼) × 폭 320·600·840·1280
 // × 글자 배율 1.0·1.3 마다
 // - 전제: 그 화면의 버튼(하나하나 열거)이 모두 눌린다
 // - I/O(서버·프로필 DB·파일)를 붙잡아 둔 채 버튼을 누르면 열거한 버튼이 모두
 //   비활성이고, 그 화면 안에 눌리는 잉크 요소가 하나도 없다
 // - I/O를 풀어 주면 화면이 넘어갔거나, 남아 있으면 버튼이 모두 다시 눌린다
 // - 그리기 오류(overflow)가 없다
+// 로그인 화면의 소셜(G)은 2026-12-16부터 I/O를 하지 않아 뺐다
+// (render/auth/social_unsupported_test.dart가 본다).
 import 'dart:async';
 import 'dart:convert';
 
@@ -204,15 +206,6 @@ final List<_Case> _cases = [
     buttons: _loginButtons,
   ),
   (
-    name: '로그인 화면: 소셜(G)',
-    page: LoginPage,
-    loggedIn: false,
-    open: _goLogin,
-    prepare: _none,
-    press: (t) => _tap(t, _ink('G')),
-    buttons: _loginButtons,
-  ),
-  (
     name: '로그인 화면: 게스트로 시작하기',
     page: LoginPage,
     loggedIn: false,
@@ -306,7 +299,7 @@ final List<_Case> _cases = [
 void main() {
   tearDown(resetTestClock);
 
-  test('열거한 경우는 14가지', () => expect(_cases.length, 14));
+  test('열거한 경우는 13가지', () => expect(_cases.length, 13));
 
   for (final c in _cases) {
     for (final w in _widths) {

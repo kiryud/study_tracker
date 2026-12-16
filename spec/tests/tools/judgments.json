@@ -4937,7 +4937,7 @@
    "바깥쪽": "있음"
   }
  },
- "test/render/io_lock/io_lock_buttons_test.dart::열거한 경우는 14가지": {
+ "test/render/io_lock/io_lock_buttons_test.dart::열거한 경우는 13가지": {
   "분류": "그리기",
   "전제": "없음",
   "동작": "없음",
@@ -4949,6 +4949,13 @@
   "전제": "있음",
   "동작": "있음",
   "안쪽": "없음",
+  "바깥쪽": "있음"
+ },
+ "test/render/auth/social_unsupported_test.dart::로그인 화면 소셜 $icon: 회색, 누르면 스낵바만 w=${w.toInt()} s=$s": {
+  "분류": "그리기",
+  "전제": "있음",
+  "동작": "있음",
+  "안쪽": "있음",
   "바깥쪽": "있음"
  }
 }
