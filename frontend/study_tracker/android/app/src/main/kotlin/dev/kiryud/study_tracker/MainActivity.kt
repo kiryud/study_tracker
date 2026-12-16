@@ -1,6 +1,7 @@
 package dev.kiryud.study_tracker
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -14,7 +15,11 @@ class MainActivity : FlutterActivity() {
         /// 알림·위젯을 눌러 앱을 열 때 갈 곳(Dart의 openFromOutside)
         const val EXTRA_OPEN = "st_open"
         private const val REQ_NOTIF = 7
+        private const val REQ_SAVE_DOCUMENT = 8
     }
+
+    /// 저장 위치 창이 떠 있는 동안의 내보내기 요청(쓸 글자, Dart에 돌려줄 결과)
+    private var pendingSave: Pair<String, MethodChannel.Result>? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -51,6 +56,11 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "takeInbox" -> result.success(Bridge.takeInbox(this))
+                "saveDocument" -> saveDocument(
+                    call.argument<String>("name") ?: "",
+                    call.argument<String>("text") ?: "",
+                    result,
+                )
                 else -> result.notImplemented()
             }
         }
@@ -73,6 +83,41 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         val where = intent.getStringExtra(EXTRA_OPEN) ?: return
         Bridge.deliver(this, "open", mapOf("where" to where)) { Bridge.keepOpen(it, where) }
+    }
+
+    /// 내보내기: 저장 위치 창을 띄운다. 결과는 [onActivityResult]에서 돌려준다
+    /// (true 저장함, false 사용자가 취소, error 못 씀).
+    private fun saveDocument(name: String, text: String, result: MethodChannel.Result) {
+        if (pendingSave != null) {
+            result.error("busy", "save already in progress", null)
+            return
+        }
+        pendingSave = text to result
+        try {
+            startActivityForResult(Bridge.createDocumentIntent(name), REQ_SAVE_DOCUMENT)
+        } catch (e: Exception) {
+            pendingSave = null
+            result.error("no_picker", e.message, null)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_SAVE_DOCUMENT) return
+        val (text, result) = pendingSave ?: return
+        pendingSave = null
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            result.success(false)
+            return
+        }
+        val app = applicationContext
+        Thread {
+            val failure = runCatching { Bridge.writeDocument(app, uri, text) }.exceptionOrNull()
+            runOnUiThread {
+                if (failure == null) result.success(true) else result.error("write_failed", failure.message, null)
+            }
+        }.start()
     }
 
     /// 알림 권한(Android 13+)은 처음 측정을 시작할 때 한 번 묻는다. 거부해도

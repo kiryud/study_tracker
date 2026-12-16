@@ -1,6 +1,8 @@
 package dev.kiryud.study_tracker
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
@@ -89,6 +91,23 @@ object Bridge {
         p.edit().remove(KEY_STOP).remove(KEY_ROUTINES).remove(KEY_OPEN).commit()
         val alive = if (MeasureService.running) loadSpec(c)?.optString("key") else null
         return mapOf("stop" to stop, "aliveKey" to alive, "routineChecks" to routines, "open" to open)
+    }
+
+    // ── 내보내기(백업 파일 저장) ──
+
+    /// 저장 위치를 고르는 시스템 창. [fileName]이 기본 파일 이름이다.
+    fun createDocumentIntent(fileName: String): Intent =
+        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, fileName)
+        }
+
+    /// 고른 [uri]에 [text]를 쓴다(있던 내용은 지움). 못 쓰면 예외.
+    fun writeDocument(c: Context, uri: Uri, text: String) {
+        val out = c.contentResolver.openOutputStream(uri, "wt")
+            ?: throw java.io.IOException("openOutputStream returned null")
+        out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     }
 
     private fun toMap(o: JSONObject): Map<String, Any?> =

@@ -594,8 +594,9 @@ class AppStateNotifier extends Notifier<AppState> {
     return true;
   }
 
-  /// 내보내기: 지금 프로필 DB의 모든 칸을 파일 하나(JSON)로 저장
-  Future<String> exportBackup() async {
+  /// 내보내기: 지금 프로필 DB의 모든 칸을 파일 하나(JSON)로 저장. 돌려주는
+  /// 글자는 스낵바 문구이고, 알릴 것이 없으면 null.
+  Future<String?> exportBackup() async {
     await _persist();
     final db = ref.read(sqliteServiceProvider);
     final snap = await db.exportFullSnapshot();
@@ -603,10 +604,10 @@ class AppStateNotifier extends Notifier<AppState> {
     final fileName =
         '${stem}_${StudyDateUtils.isoFromDayIndex(state.todayIndex)}.json';
     try {
-      final saved = await ref
-          .read(backupFileServiceProvider)
-          .save(fileName, jsonEncode(snap));
-      return saved ? '$fileName 으로 내보냈어요.' : '내보내기를 취소했어요.';
+      final files = ref.read(backupFileServiceProvider);
+      final saved = await files.save(fileName, jsonEncode(snap));
+      if (saved) return '$fileName 으로 내보냈어요.';
+      return files.announcesCancel ? '내보내기를 취소했어요.' : null;
     } catch (_) {
       return '파일을 저장하지 못했어요.';
     }

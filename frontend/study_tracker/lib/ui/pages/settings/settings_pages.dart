@@ -1119,7 +1119,7 @@ class _SyncPageState extends ConsumerState<SyncPage> with IoLock {
 
   Future<void> _handleExport() => runLocked(() async {
     final msg = await ref.read(appStateProvider.notifier).exportBackup();
-    if (mounted) context.showAppSnackBar(msg);
+    if (msg != null && mounted) context.showAppSnackBar(msg);
   });
 
   /// 결과를 알린다. 충돌이면(마지막 동기화 뒤에 양쪽이 다 바뀜) 어느 쪽을 쓸지 묻는다.

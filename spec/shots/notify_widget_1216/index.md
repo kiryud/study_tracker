@@ -390,3 +390,10 @@ I/O를 기다리지 않아 목록에 넣지 않은 것: 아이디·비밀번호 
 
 ## 소셜 아이콘 (2026-12-16)
 로그인 화면의 G·A·K를 회색으로 두고, 누르면 계정을 만들지 않고 스낵바 "지금은 지원하지 않아요."만 띄운다(커밋 `bf7ce52`, 근거: `spec/decisions.md` 끝 줄 2026-12-16 로그인). 태블릿에서 G를 한 번 눌러 확인: `social_unsupported_tablet.png`(스낵바가 뜨고, 뒤로 가면 프로필은 게스트 그대로).
+
+## 안드로이드 내보내기 (2026-12-16)
+
+- 원인: `file_selector_android`에 저장 위치 창(`getSaveLocation`)이 없어 안드로이드에서는 항상 "파일을 저장하지 못했어요."였다.
+- 고친 것: 안드로이드만 플랫폼 채널 `saveDocument`(MainActivity → `Bridge.createDocumentIntent`·`Bridge.writeDocument`, `ACTION_CREATE_DOCUMENT` · application/json)로 저장한다. 다른 플랫폼은 그대로다. 저장 위치 창을 취소하면 안드로이드에서는 스낵바가 없다.
+- 태블릿 확인: 내보내기 → Download에 `guest_2026-12-16.json` 저장(`export_android_saved_tablet.png`) → 그 파일을 가져오기 → 다시 내보낸 파일과 비교해 `collections`가 같음(다른 것은 `exportedAt`뿐). 취소했을 때 스낵바 없음.
+- 시연 데이터: 동기부여 문구 띠가 대시보드 맨 위에 보임(`motivation_band_tablet.png`).

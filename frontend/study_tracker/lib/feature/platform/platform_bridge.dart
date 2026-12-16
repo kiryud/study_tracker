@@ -5,6 +5,7 @@
 // - 복습 알림: 넘겨받은 목록대로 예약하고 그 시각에 알림을 띄운다.
 // - 앱 엔진이 없을 때 생긴 일(알림의 종료, 위젯의 루틴 체크, 알림·위젯을
 //   눌러 앱을 연 곳)을 받아 두었다가 [PlatformBridge.takeInbox]로 넘긴다.
+// - 내보내기: 저장 위치 창을 띄워 고른 곳에 백업 파일을 쓴다.
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -124,6 +125,15 @@ abstract final class PlatformBridge {
   /// 홈 화면 위젯 내용을 바꾼다
   static Future<void> updateWidgets(Map<String, Object?> payload) =>
       _call<void>('widgetsUpdate', {'payload': jsonEncode(payload)});
+
+  /// 저장 위치 창(ACTION_CREATE_DOCUMENT)을 띄워 [text]를 [fileName]으로
+  /// 저장한다. 사용자가 취소하면 false, 못 쓰면 예외(삼키지 않는다).
+  static Future<bool> saveDocument(String fileName, String text) async =>
+      await channel.invokeMethod<bool>('saveDocument', {
+        'name': fileName,
+        'text': text,
+      }) ??
+      false;
 
   static Future<T?> _call<T>(String method, [Object? args]) async {
     if (!enabled) return null;
