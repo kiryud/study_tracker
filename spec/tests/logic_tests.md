@@ -189,6 +189,7 @@
 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` | 6 | 6 | 0 | 6 | 6 | 통과 6 · 실패 0 · skip 0 |
 | `test/logic/tracker/result_sheet_plans_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/result_sheet_restore_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
+| `test/logic/tracker/status_bar_stop_test.dart` | 1 | 1 | 0 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/stopwatch_laps_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/stopwatch_no_level_times_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/tab_lock_while_measuring_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
@@ -2241,6 +2242,18 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 12 | #5 결과 창은 저장되고 다시 열면 다시 뜸 시험이 끝나 결과 창이 뜬 채 앱이 꺼짐 → 다시 열면 결과 창, 저장하면 기록 | 로직 | 트래커 › 측정 결과 창: 앱을 다시 열면 다시 뜸 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 47 | #5 결과 창은 저장되고 다시 열면 다시 뜸 일반 측정 결과 창(구간·구간 이름 포함)도 다시 열면 그대로 | 로직 | 트래커 › 측정 결과 창: 앱을 다시 열면 다시 뜸 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+
+## `test/logic/tracker/status_bar_stop_test.dart`
+
+- 기능: 상태 표시줄 알림의 종료 = 앱 안 모두 멈추기와 같은 기록 저장
+- 만든 날: 2026-12-16 (`spec/notify_widget_1216.md` 테스트 2번, 사용자 승인 "상단바 종료는 그거 맞고")
+- 의도: 알림의 종료가 앱 안 모두 멈추기와 다른 저장 코드를 타지 않는지 본다. 같은 5분 카운트업을 한 번은 앱 안에서 모두 멈추기 → 등록 없이 넘기기로, 한 번은 알림의 종료로 끝내고 남은 기록(시작·끝·노드·계획·등록 여부·종류·제목)을 견준다. 종료는 네이티브(`MeasureStopReceiver`)가 보내는 것과 같은 메시지를 `study_tracker/platform` 채널에 넣어 `PlatformBridgeHost` → `applyPlatformInbox` 길을 그대로 탄다.
+- 확인해 주실 것: (1) 알림의 종료로 남는 기록이 "등록 없이 넘기기"(플래너 등록 안 함)와 같아야 하는가. (2) 결과 창을 건너뛰므로 결과 창에서 대상을 고를 기회가 없다. 대상 없이 잰 측정은 노드 없는 기록으로 남는다. 이대로 맞는가.
+- 보지 않는 것: 앱이 꺼진 동안 종료를 눌렀다가 나중에 앱을 여는 경우(받아 둔 종료), 시험 측정의 종료, 일시정지 중 종료. 필요하면 따로 제안한다.
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 87 | 상태 표시줄의 종료: 앱 안 모두 멈추기와 같은 기록이 남고 측정 상태가 비며 결과 창은 안 뜸 | 로직 | 트래커 › 상태 표시줄 알림의 종료 | 뼈대:189, 뼈대:299 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/tracker/stopwatch_laps_test.dart`
 

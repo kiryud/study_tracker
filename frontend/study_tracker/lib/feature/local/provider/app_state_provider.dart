@@ -28,6 +28,8 @@ import 'dart:convert';
 import '../../../core/utils/fingerprint.dart';
 import '../../../models/sync_outcome.dart';
 import '../service/backup_file_service.dart';
+import '../../platform/measure_notice.dart';
+import '../../platform/platform_bridge.dart';
 
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
   AppStateNotifier.new,
@@ -66,6 +68,60 @@ class AppStateNotifier extends Notifier<AppState> {
   int _actionNow() {
     _tick(force: true);
     return state.nowEpochMs;
+  }
+
+  /// 앱 바깥에서 그 순간 [at]에 한 동작의 측정 시각. 그때까지 지난 시험
+  /// 단계는 넘긴다.
+  int _nowAt(ClockStamp at) {
+    final now = state.measureClock?.timelineAt(at) ?? at.wallMs;
+    _catchUpExam(now);
+    return now;
+  }
+
+  /// 상태 표시줄의 종료(뼈대 (최신):189): 모두 멈추기와 같고 기록은 저장한다.
+  /// 결과 창은 띄우지 않는다(등록 없이 넘기기와 같은 저장). 그 측정이 이미
+  /// 끝났으면 아무것도 안 한다.
+  void stopFromStatusBar(MeasureStop stop) {
+    if (state.pendingStopResult != null) return;
+    final run = state.activeRun;
+    final ex = state.activeExamRun;
+    if (run != null && run.sessionId == stop.key) {
+      stopActiveTimer(at: stop.at);
+    } else if (ex != null && examMeasureKey(ex) == stop.key) {
+      stopEntireExam(at: stop.at);
+    } else {
+      return;
+    }
+    finalizeStopResult(registerToPlanner: false);
+  }
+
+  /// 앱 바깥에서 받아 둔 것을 처리한다: 상태 표시줄의 종료, 위젯의 루틴 체크,
+  /// 알림·위젯을 눌러 연 곳.
+  void applyPlatformInbox(PlatformInbox inbox) {
+    if (inbox.stop case final stop?) stopFromStatusBar(stop);
+    for (final c in inbox.routineChecks) {
+      toggleRoutine(c.routineId, c.done, day: state.dayOf(c.atMs));
+    }
+    if (inbox.open case final open?) openFromOutside(open);
+  }
+
+  /// 알림·위젯을 눌러 들어온 곳(연결 (최신):51~54). 메인 탭이 막혀 있으면
+  /// 그대로 둔다.
+  void openFromOutside(String where) {
+    switch (where) {
+      case 'tracker':
+        selectMainTab(.tracker);
+      case 'reminder_routine':
+        navigateTo(mainTab: .reminder, reminderBranch: .routine);
+      default:
+        if (where == 'reminder_review' || where.startsWith('reminder_review:')) {
+          final kind = where.split(':').skip(1).firstOrNull;
+          if (navigateTo(mainTab: .reminder, reminderBranch: .review) == null &&
+              kind != null) {
+            setReminderReviewKind(ReviewKind.fromKey(kind));
+          }
+        }
+    }
   }
 
   /// '지금'을 실제 시계로 맞추고, 시간이 다 된 시험 단계를 넘긴다.
@@ -115,13 +171,29 @@ class AppStateNotifier extends Notifier<AppState> {
     final user = await ref.read(sessionStoreProvider).lastUser();
     await db.openForUser(isGuest: user.isGuest, uuid: user.uuid);
     await db.seedIfFresh(await ref.read(appSeedLoaderProvider)());
+    final inbox = await PlatformBridge.takeInbox();
     state = _profileState(
       await db.loadCollection('app_state_v1'),
       user,
     ).withTrackerStartMode();
-    _recoverDeadMeasurement();
+    // 앱 엔진이 없는 동안 상태 표시줄에서 종료했으면 그때 멈춘 기록으로 남긴다.
+    // 측정 알림이 계속 떠 있었으면(서비스가 살아 있음) 앱이 죽은 것이 아니므로
+    // 이어서 잰다.
+    applyPlatformInbox(inbox);
+    if (!_measureAliveOutside(inbox.aliveMeasureKey)) {
+      _recoverDeadMeasurement();
+    }
     _syncExpiry();
     _addMissingChecks();
+  }
+
+  /// 지금 측정이 앱 바깥(측정 알림 서비스)에서 [aliveKey]로 살아 있었는지
+  bool _measureAliveOutside(String? aliveKey) {
+    if (aliveKey == null) return false;
+    final run = state.activeRun;
+    final ex = state.activeExamRun;
+    return (run != null && run.sessionId == aliveKey) ||
+        (ex != null && examMeasureKey(ex) == aliveKey);
   }
 
   /// 앱을 켤 때 재던 측정(일시정지 아님)이 남아 있으면 앱이 그사이 죽은 것
@@ -1527,15 +1599,18 @@ class AppStateNotifier extends Notifier<AppState> {
   List<TimerSegment> _closedSegments(ActiveTimerRun run, int atMs) =>
       state.closedSegmentsOf(run, atMs);
 
-  void stopActiveTimer() {
-    final now = _actionNow();
+  /// 모두 멈추기(뼈대 (최신):299): 측정을 끝내고 결과 창으로. [at]이 있으면
+  /// 그때 멈춘 것으로(상태 표시줄의 종료, 뼈대 (최신):189).
+  void stopActiveTimer({ClockStamp? at}) {
+    final now = at == null ? _actionNow() : _nowAt(at);
     final run = state.activeRun;
     if (run == null) return;
     final endMs = run.paused ? (run.pausedAtMs ?? now) : now;
     final segments = _closedSegments(run, endMs);
     // 공부한 시간 = 구간의 합(일시정지·포모도로 휴식은 빠짐)
     final totalSec = segments.fold<double>(0, (a, s) => a + s.seconds);
-    final shift = state.measureClock?.shiftToWallAt(AppClock.read()) ?? 0;
+    final shift =
+        state.measureClock?.shiftToWallAt(at ?? AppClock.read()) ?? 0;
 
     state = state.copyWith(
       isTimerFullscreen: false,
@@ -1887,10 +1962,11 @@ class AppStateNotifier extends Notifier<AppState> {
     _persist();
   }
 
-  /// 시험 전체 멈추기: 지금 과목은 쓴 만큼 남기고 결과 창으로
-  void stopEntireExam() {
+  /// 시험 전체 멈추기: 지금 과목은 쓴 만큼 남기고 결과 창으로. [at]이
+  /// 있으면 그때 멈춘 것으로(상태 표시줄의 종료).
+  void stopEntireExam({ClockStamp? at}) {
     // 먼저 지금으로 맞춘다(그사이 시험이 끝났으면 이미 결과 창)
-    final now = _actionNow();
+    final now = at == null ? _actionNow() : _nowAt(at);
     final ex = state.activeExamRun;
     final tpl = state.activeExamTemplate;
     if (ex == null || tpl == null) return;
@@ -1899,6 +1975,7 @@ class AppStateNotifier extends Notifier<AppState> {
       ex,
       _outcomesWithStepEnded(ex, tpl, atMs: now, skip: false),
       endMs: now,
+      at: at,
     );
     _persist();
   }
@@ -1977,12 +2054,14 @@ class AppStateNotifier extends Notifier<AppState> {
     ActiveExamRun ex,
     List<ExamOutcomeRow> outcomes, {
     required int endMs,
+    ClockStamp? at,
   }) {
     final totalUsed = outcomes.fold<double>(
       0.0,
       (a, o) => a + (o.usedSeconds ?? 0.0),
     );
-    final shift = state.measureClock?.shiftToWallAt(AppClock.read()) ?? 0;
+    final shift =
+        state.measureClock?.shiftToWallAt(at ?? AppClock.read()) ?? 0;
     state = state.copyWith(
       isTimerFullscreen: false,
       isFullscreenRotated: false,
@@ -2597,8 +2676,9 @@ class AppStateNotifier extends Notifier<AppState> {
   // ──────────────────── 리마인더 동작 ────────────────────
 
   /// 오늘 했음 표시. 수량 루틴을 수량 없이 체크하면 오늘 수량을 목표로 채운다.
-  void toggleRoutine(String routineId, bool done) {
-    final today = state.todayIndex;
+  /// [day]가 있으면 그날(홈 화면 위젯에서 누른 날).
+  void toggleRoutine(String routineId, bool done, {int? day}) {
+    final today = day ?? state.todayIndex;
     state = state.copyWith(
       routines: [
         for (final r in state.routines)
