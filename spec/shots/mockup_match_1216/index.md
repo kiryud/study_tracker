@@ -22,3 +22,4 @@
 | 플래너(∞·연·월·주·일·간트·영역 관리) | [planner.md](planner.md) | 0 | 23 | 21 |
 | 리마인더 | [reminder.md](reminder.md) | 0 | 7 | 2 |
 | 분석(기본 보기·그래프 뷰·회고) | [analysis.md](analysis.md) | 1 | 5 | 6 |
+| 설정·프로필·동기화 | [settings.md](settings.md) | 1 | 14 | 14 |

@@ -560,7 +560,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('아우라 발광'),
+                            title: const Text('아우라'),
                             value: st.pomoAuraEnabled,
                             onChanged: (v) =>
                                 notifier.updateTimerSettings(auraEnabled: v),
