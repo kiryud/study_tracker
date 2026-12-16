@@ -7,6 +7,8 @@
     <color name="widget_mute">#FF5B616E</color>
     <color name="widget_pri">#FF50BCDF</color>
 
+    <!-- 바깥 모서리. Android 12 미만은 대시보드 위젯 카드와 같은 18, 12+는 values-v31 -->
+    <dimen name="widget_radius">18dp</dimen>
     <dimen name="widget_pad">10dp</dimen>
     <dimen name="widget_gap">4dp</dimen>
     <!-- 글자 배율을 따라 커지도록 줄 높이는 sp -->

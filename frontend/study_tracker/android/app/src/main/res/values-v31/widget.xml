@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: 위젯 바깥 모서리는 시스템(런처) 반지름을 쓴다. 런처가 위젯을 이 반지름으로
+     자르고 전환 애니메이션도 이 값으로 하므로, 다른 값을 쓰면 애니메이션 끝에 모서리가 달라
+     보인다(https://developer.android.com/about/versions/12/features/widgets).
+     안쪽 카드·칩이 생기면 @android:dimen/system_app_widget_inner_radius를 쓴다(지금은 없음). -->
+<resources>
+    <dimen name="widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+</resources>

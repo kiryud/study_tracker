@@ -119,7 +119,7 @@ object HomeWidgets {
         val v = RemoteViews(c.packageName, R.layout.widget_home)
         v.setTextViewText(R.id.widget_name, c.getString(spec.kind.nameRes))
         // 줄이 아닌 곳을 누르면 리마인더의 그 구역(연결 (최신):202~203)
-        v.setOnClickPendingIntent(R.id.widget_root, MeasureNotifier.openIntent(c, spec.kind.open, REQ_OPEN))
+        v.setOnClickPendingIntent(android.R.id.background, MeasureNotifier.openIntent(c, spec.kind.open, REQ_OPEN))
         val wide = spec.cols > 1
         v.setViewVisibility(R.id.widget_page, if (wide) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_col2, if (wide) View.VISIBLE else View.GONE)

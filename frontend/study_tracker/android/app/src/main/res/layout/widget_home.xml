@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 홈 화면 위젯의 공통 골격: 머리(페이지 아이콘 + 위젯 이름) + 줄들. 1×1은 한 칸, 2×1은 두 칸 -->
+<!-- 홈 화면 위젯의 공통 골격: 머리(페이지 아이콘 + 위젯 이름) + 줄들. 1×1은 한 칸, 2×1은 두 칸.
+     맨 바깥 요소의 id는 @android:id/background: Android 12+ 런처가 이 요소의 모서리를 위젯
+     모서리로 알고 앱 ↔ 위젯 전환 애니메이션을 맞춘다
+     (https://developer.android.com/about/versions/12/features/widgets) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
