@@ -54,6 +54,33 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
+        <!-- 홈 화면 위젯: 오늘의 복습·오늘의 루틴, 1×1과 2×1(뼈대 (최신):183~186) -->
+        <receiver android:name=".ReviewWidget1" android:exported="false" android:label="@string/widget_review">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_review_1"/>
+        </receiver>
+        <receiver android:name=".ReviewWidget2" android:exported="false" android:label="@string/widget_review">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_review_2"/>
+        </receiver>
+        <receiver android:name=".RoutineWidget1" android:exported="false" android:label="@string/widget_routine">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_routine_1"/>
+        </receiver>
+        <receiver android:name=".RoutineWidget2" android:exported="false" android:label="@string/widget_routine">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_routine_2"/>
+        </receiver>
+        <receiver android:name=".WidgetCheckReceiver" android:exported="false"/>
+        <receiver android:name=".WidgetDayReceiver" android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

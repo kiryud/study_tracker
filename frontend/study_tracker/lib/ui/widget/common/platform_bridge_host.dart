@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/router/app_page.dart';
 import '../../../app/router/app_router.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
+import '../../../feature/platform/home_widgets.dart';
 import '../../../feature/platform/measure_notice.dart';
 import '../../../feature/platform/platform_bridge.dart';
 import '../../../feature/platform/review_notices.dart';
@@ -57,7 +58,22 @@ class _PlatformBridgeHostState extends ConsumerState<PlatformBridgeHost> {
       },
       fireImmediately: true,
     );
+    // 홈 화면 위젯: 복습·루틴·날짜가 바뀔 때만 다시 보낸다
+    ref.listenManual(
+      appStateProvider.select((s) => s.initialized ? _widgetInputsOf(s) : null),
+      (_, inputs) {
+        if (inputs == null) return;
+        PlatformBridge.updateWidgets(
+          homeWidgetPayloadOf(ref.read(appStateProvider)),
+        );
+      },
+      fireImmediately: true,
+    );
   }
+
+  /// 위젯 내용이 달라질 수 있는 값들
+  static Object _widgetInputsOf(AppState s) =>
+      (s.todayIndex, s.reviews, s.routines, s.lanes, s.dayStartTime);
 
   /// 복습 알림 예약이 달라질 수 있는 값들(목록은 바뀔 때 새 객체가 된다)
   static Object _reviewInputsOf(AppState s) => (

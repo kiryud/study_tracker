@@ -46,6 +46,10 @@ class MainActivity : FlutterActivity() {
                     ReviewNotifier.set(this, call.argument<String>("list") ?: "[]")
                     result.success(null)
                 }
+                "widgetsUpdate" -> {
+                    HomeWidgets.set(this, call.argument<String>("payload") ?: "{}")
+                    result.success(null)
+                }
                 "takeInbox" -> result.success(Bridge.takeInbox(this))
                 else -> result.notImplemented()
             }

@@ -128,9 +128,12 @@ class ReviewAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = ReviewNotifier.onAlarm(context)
 }
 
-/// 기기를 다시 켜면 알람이 지워지므로 받아 둔 목록으로 다시 예약한다
+/// 기기를 다시 켜면 알람이 지워지므로 받아 둔 목록으로 다시 예약하고, 홈 화면
+/// 위젯도 지금 날짜로 다시 그린다(날 바뀜 예약 포함)
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) ReviewNotifier.onBoot(context)
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        ReviewNotifier.onBoot(context)
+        HomeWidgets.updateAll(context)
     }
 }
