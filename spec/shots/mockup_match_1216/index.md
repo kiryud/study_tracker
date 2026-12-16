@@ -23,3 +23,4 @@
 | 리마인더 | [reminder.md](reminder.md) | 0 | 7 | 2 |
 | 분석(기본 보기·그래프 뷰·회고) | [analysis.md](analysis.md) | 1 | 5 | 6 |
 | 설정·프로필·동기화 | [settings.md](settings.md) | 1 | 14 | 14 |
+| 로그인·가입·나에게 맞추기 | [auth.md](auth.md) | 0 | 10 | 4 |
