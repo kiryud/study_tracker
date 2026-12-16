@@ -297,6 +297,46 @@
 - (C) 위젯 글꼴은 기기 글꼴이다(RemoteViews는 앱 글꼴을 쓸 수 없다).
 - 알림 색은 프라임 컬러 값(`0xFF50BCDF`)을 Kotlin에 한 번 더 적었다. 테마와 한 곳에서 읽게 하려면 Dart가 넘기는 값에 색을 넣어야 한다.
 
+## 시연 빌드 (2026-12-16 밤, `build/demo_1217`)
+
+### 서버를 밖으로 열기
+- 맥미니(`jeong-macmini`)에 Tailscale Standalone판 1.106.6. 서버는 `caffeinate -i ./bin/study-tracker-server-darwin-arm64`(127.0.0.1:8080), 로그 `backend/logs/server.log`(git 무시, 커밋 `be9f131`).
+- `tailscale funnel --bg 8080` → `https://jeong-macmini.tail267c36.ts.net` (Funnel on, `/` → `http://127.0.0.1:8080`). 밖에서 열리는 것은 사용자가 폰 LTE로 health를 확인했다.
+- 맥미니에서 그 주소로: signup 201, 같은 아이디 409, 틀린 비번 login 401, login 200, 올리기 전 download 404, upload 200(`revision 1`), 토큰 없는 upload 401, download 200. 테스트 계정 `curltest_1216204655`이 서버에 남아 있다.
+- 8080을 잡고 있던 다른 프로젝트의 발표용 스크립트(`~/project_repo/mix_idea-demo/demo.sh`)는 사용자 말("걔 꺼야하는데")에 따라 `bash demo.sh stop`으로 껐다.
+
+### APK
+- `frontend/study_tracker/build/demo_1217/app-arm64-v8a-release.apk` (34.3MB, 커밋 `82d338a` 상태: A·B·C + 아래 두 고침). `--dart-define=API_HOST=https://jeong-macmini.tail267c36.ts.net`로 빌드했고, APK 안 문자열에 그 주소의 login·signup·sync 네 경로가 들어 있다.
+- 태블릿에는 `adb install -r`로 덮어 설치했다(처음 설치 시각 19:26 그대로, 데이터·홈 화면 위젯 유지). 가입은 하지 않았다.
+
+### 가입·로그인 실패 처리 (커밋 `1db2bc4`)
+근거: `spec/decisions.md:156`(2026-12-16 [말씀] 로그인), 설계 근거 (최신):502.
+- 예전: 가입·로그인 요청이 2초 안에 답이 없거나 오류가 나거나 200·201·401·409가 아닌 응답이면, 비밀번호가 틀려도 기기에서 토큰 없는 계정을 만들어 들여보내고 게스트 데이터를 그 계정 DB로 복사했다(첫 커밋 `8eee0e2`부터 있던 동작, 정한 설계 줄 없음).
+- 지금: 그런 때는 실패로 돌려주고 스낵바 "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." 프로필은 게스트 그대로, 게스트 데이터도 그대로. 기다리는 시간은 10초.
+- 그대로 둔 것: 이미 기기에 있는 토큰 없는 계정으로 앱이 열리는 것, 그 계정의 동기화가 "로그인이 필요해요. 다시 로그인해 주세요."로 실패하는 것(`spec/server_link_1214.md:14`, `:19`), 소셜 로그인 아이콘(지금도 서버 없이 기기에서 계정을 만든다. 지시 범위가 가입·로그인이라 건드리지 않았다).
+- 테스트: `test/logic/account_sync/auth_server_unreachable_test.dart`(승인: 위 말씀의 테스트 "그래"). 로그인·가입 × 시간 초과·500 = 4번. 문서 `spec/tests/logic_tests.md`의 같은 이름 구역(확인해 주실 것 세 가지, 테스트 도우미의 가짜 서버를 바꾼 이유 포함).
+- 검사: `flutter analyze` 오류·경고 0(안내 282개: 전부터 있던 것 + 새 테스트 파일의 `material.dart` 안내), `flutter test` 통과 2742·건너뜀 1·실패 0, 크롬 `test/pure` 통과 204·건너뜀 6, `flutter build web` 성공. 디스크 여유 빌드 전후 27GiB.
+
+### 실기기에서 찾은 것: release 빌드에 인터넷 권한이 없었다 (커밋 `82d338a`)
+- 위 고침을 넣은 APK로 틀린 비밀번호 로그인을 해 보니, 스낵바 "서버에 연결하지 못했어요…"가 바로 뜨고 `server.log`에는 login 요청이 찍히지 않았다(`D2_no_internet_permission_fails_at_once.png`).
+- 원인: `android.permission.INTERNET`이 debug·profile 매니페스트에만 있고 main에는 없었다. 설치된 앱의 권한 목록에도 없었다. 즉 그때까지의 release APK(백업 APK, 처음 만든 demo_1217 포함)는 서버에 닿을 수 없었고, 예전 코드에서는 그것이 조용히 오프라인 계정으로 넘어가 드러나지 않았다.
+- 고침: main 매니페스트에 그 권한 한 줄(근거: 뼈대 설계 (최신):697, `spec/server_link_1214.md`). 이 줄은 지시에 없던 것으로, 7번 확인이 막혀서 넣었다.
+
+### 태블릿 확인 (21:04~21:06, 인터넷 권한을 넣은 APK)
+
+| 본 것 | 결과 | 스크린샷·기록 |
+|---|---|---|
+| 태블릿 브라우저로 health(데우기) | `{"status":"ok"}`, `server.log`에 `GET /api/v1/health → 200` | `D0_tablet_browser_health.png` |
+| 앱 프로필(로그인 전) | 게스트 | `D1_profile_guest_before.png` |
+| 로그인 화면에서 테스트 아이디 + 틀린 비밀번호 1번 | 스낵바 "아이디 또는 비밀번호가 일치하지 않아요." | `D3_wrong_password_snackbar.png` |
+| 서버 로그 | `2026/12/16 21:06:26 POST /api/v1/auth/login → 401 (79ms)` | `backend/logs/server.log` |
+| 뒤로 가기 → 프로필 | 게스트 그대로 | `D4_profile_still_guest.png` |
+| 뒤로 가기 → 대시보드 | 오늘 공부 시간·옮길 측정 기록·루틴 체크 등 그대로 | `D5_dashboard_data_unchanged.png` |
+
+보지 않은 것: 태블릿에서 서버가 실제로 답하지 않을 때(10초 기다린 뒤 실패)의 화면(테스트로만 확인), 가입, 올바른 비밀번호 로그인, 동기화.
+
+기기에 남긴 것: 크롬에 health 탭 하나(두 번 열었지만 같은 주소), 앱은 대시보드(게스트). 브라우저 스크린샷은 다른 탭 제목이 보여 주소 줄과 본문만 잘라 넣었다.
+
 ## 시연용 백업 APK
 
 `frontend/study_tracker/build/demo_backup_1216/app-arm64-v8a-release.apk` (34MB, 커밋 `023353e` 상태, 알림·위젯 없음, 서버 주소는 기본값 `http://localhost:8080`)
