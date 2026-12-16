@@ -17,10 +17,12 @@
 
 | 페이지 | 문서 | 바로 고침 | 결정이 우선 | 보고만 |
 |---|---|---|---|---|
-| 대시보드(+공통 틀) | [dashboard.md](dashboard.md) | 0 | 11 | 9 |
-| 트래커(포모도로·카운트다운·카운트업·시험·기록) | [tracker.md](tracker.md) | 0 | 9 | 10 |
-| 플래너(∞·연·월·주·일·간트·영역 관리) | [planner.md](planner.md) | 0 | 23 | 21 |
+| 대시보드(+공통 틀) | [dashboard.md](dashboard.md) | 0 | 10 | 7 |
+| 트래커(포모도로·카운트다운·카운트업·시험·기록) | [tracker.md](tracker.md) | 0 | 6 | 9 |
+| 플래너(∞·연·월·주·일·간트·영역 관리) | [planner.md](planner.md) | 0 | 21 | 21 |
 | 리마인더 | [reminder.md](reminder.md) | 0 | 7 | 2 |
 | 분석(기본 보기·그래프 뷰·회고) | [analysis.md](analysis.md) | 1 | 5 | 6 |
-| 설정·프로필·동기화 | [settings.md](settings.md) | 1 | 14 | 14 |
+| 설정·프로필·동기화 | [settings.md](settings.md) | 1 | 15 | 15 |
 | 로그인·가입·나에게 맞추기 | [auth.md](auth.md) | 0 | 10 | 4 |
+
+수는 각 표의 분류 열 첫머리로 센 것이다(합계: 바로 고침 2, 결정이 우선 74, 보고만 64). '차이 아님' 줄은 세지 않았다.
