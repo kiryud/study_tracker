@@ -658,7 +658,7 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 ## 시각 휠
 
 - 사용자가 한 말(근거): decisions.md:43, decisions.md:48, decisions.md:49, decisions.md:50, decisions.md:57
-- 테스트 8개(실행 15번)
+- 테스트 9개(실행 23번)
 
 확인 범위:
 
@@ -681,6 +681,9 @@ overflow 검사(`layout_overflow_test.dart`)가 띄우는 화면 가운데 이�
 | `logic/settings/day_start_wheel_test.dart:85` | 키보드 입력: 오후·시·분, 범위 밖 분은 59로 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `logic/settings/day_start_wheel_test.dart:100` | 세 곳이 같은 하루 시작 시각을 보인다 | 로직 | 이름·본문에 크기 없음(파일에 적힌 크기: 390×844) / 배율 1.0 | 통과 1 |
 | `render/time_wheel/time_wheel_no_selected_box_test.dart:32` | 고른 값 뒤 둥근 바탕 상자 없음 | 그리기 | 기본 390×844 / 배율 1.0 | 통과 1 |
+| `render/time_wheel/settings_review_time_wheels_test.dart:49` | 복습 알림 시각 휠 셋: 같은 모양, overflow 없음 … (같은 선언이 이름만 바꿔 8번 돈다. 처음: w=320 s=1.0, 마지막: w=1280 s=1.3) | 그리기 | 폭 320, 600, 840, 1280 / 배율 1.0, 1.3 / 높이 900 / 데이터 있음(예시 데이터) | 통과 8 |
+
+- 2026-12-16 덧붙임: 설정 > 리마인더의 복습 알림 시각 휠 셋(간격·일일·주간). 근거: 뼈대:66 "간격 복습 알림 시각, 일일 복습 알림 시각, 주간 복습 알림 시각(시각은 시각 휠)", `spec/notify_widget_1216.md` B "시각 휠, 일일·주간과 같은 모양". 여덟 가지(폭 4 × 배율 2)마다 보는 것: 세 줄이 간격 → 일일 → 주간 순서로 놓이는가, 세 휠의 크기와 왼쪽·오른쪽 자리가 같은가, 라벨이 한 줄인가, 그리기 오류(overflow)가 없는가. 앱 글꼴(Noto Sans KR)을 불러와 잰다. 데이터 없음(빈 상태)은 설정 화면이 데이터와 상관없어 돌리지 않았다.
 
 ## 숫자 입력칸(숫자 휠 없음)
 

@@ -2,6 +2,7 @@
 //
 // 네이티브(MainActivity.kt의 `study_tracker/platform`)가 하는 일:
 // - 측정 알림: 포그라운드 서비스와 상태 표시줄 알림을 띄우고 내린다.
+// - 복습 알림: 넘겨받은 목록대로 예약하고 그 시각에 알림을 띄운다.
 // - 앱 엔진이 없을 때 생긴 일(알림의 종료, 위젯의 루틴 체크, 알림·위젯을
 //   눌러 앱을 연 곳)을 받아 두었다가 [PlatformBridge.takeInbox]로 넘긴다.
 import 'dart:convert';
@@ -115,6 +116,10 @@ abstract final class PlatformBridge {
   static Future<void> showMeasure(String? json) => json == null
       ? _call<void>('measureHide')
       : _call<void>('measureShow', {'spec': json});
+
+  /// 복습 알림 예약을 [json](review_notices.dart의 목록)으로 통째로 바꾼다
+  static Future<void> setReviewNotices(String json) =>
+      _call<void>('reviewSet', {'list': json});
 
   /// 홈 화면 위젯 내용을 바꾼다
   static Future<void> updateWidgets(Map<String, Object?> payload) =>

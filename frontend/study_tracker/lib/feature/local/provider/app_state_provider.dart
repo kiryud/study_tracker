@@ -96,31 +96,38 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// 앱 바깥에서 받아 둔 것을 처리한다: 상태 표시줄의 종료, 위젯의 루틴 체크,
-  /// 알림·위젯을 눌러 연 곳.
-  void applyPlatformInbox(PlatformInbox inbox) {
+  /// 알림·위젯을 눌러 연 곳. 눌러서 연 곳으로 옮겼으면 true(메인 페이지 위에
+  /// 다른 화면이 떠 있으면 부른 쪽이 메인 페이지로 돌아간다).
+  bool applyPlatformInbox(PlatformInbox inbox) {
     if (inbox.stop case final stop?) stopFromStatusBar(stop);
     for (final c in inbox.routineChecks) {
       toggleRoutine(c.routineId, c.done, day: state.dayOf(c.atMs));
     }
-    if (inbox.open case final open?) openFromOutside(open);
+    return switch (inbox.open) {
+      final open? => openFromOutside(open),
+      null => false,
+    };
   }
 
-  /// 알림·위젯을 눌러 들어온 곳(연결 (최신):51~54). 메인 탭이 막혀 있으면
-  /// 그대로 둔다.
-  void openFromOutside(String where) {
+  /// 알림·위젯을 눌러 들어온 곳(연결 (최신):51~54)으로 옮긴다. 메인 탭이 막혀
+  /// 있으면 그대로 두고 false.
+  bool openFromOutside(String where) {
     switch (where) {
       case 'tracker':
-        selectMainTab(.tracker);
+        return selectMainTab(.tracker) == null;
       case 'reminder_routine':
-        navigateTo(mainTab: .reminder, reminderBranch: .routine);
+        return navigateTo(mainTab: .reminder, reminderBranch: .routine) == null;
       default:
-        if (where == 'reminder_review' || where.startsWith('reminder_review:')) {
-          final kind = where.split(':').skip(1).firstOrNull;
-          if (navigateTo(mainTab: .reminder, reminderBranch: .review) == null &&
-              kind != null) {
-            setReminderReviewKind(ReviewKind.fromKey(kind));
-          }
+        if (where != 'reminder_review' &&
+            !where.startsWith('reminder_review:')) {
+          return false;
         }
+        if (navigateTo(mainTab: .reminder, reminderBranch: .review) != null) {
+          return false;
+        }
+        final kind = where.split(':').skip(1).firstOrNull;
+        if (kind != null) setReminderReviewKind(ReviewKind.fromKey(kind));
+        return true;
     }
   }
 
@@ -2970,11 +2977,13 @@ class AppStateNotifier extends Notifier<AppState> {
     int? maxPostponements,
     int? missDelayDays,
     int? weeklyReviewWeekday,
+    int? intervalReviewMinute,
     int? dailyReviewMinute,
     int? weeklyReviewMinute,
   }) {
     state = state.copyWith(
       weeklyReviewWeekday: weeklyReviewWeekday,
+      intervalReviewMinute: intervalReviewMinute,
       dailyReviewMinute: dailyReviewMinute,
       weeklyReviewMinute: weeklyReviewMinute,
       reviewIntervals: intervals,

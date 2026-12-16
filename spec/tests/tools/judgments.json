@@ -2010,6 +2010,13 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
+  "test/logic/reminder/review_push_schedule_test.dart::복습 알림 예약: 종류별로 그 날 그 시각, 두 번 계산해도 같음, 끄면 없음": {
+   "분류": "로직",
+   "전제": "있음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
   "test/logic/reminder/review_weekly_test.dart::주간: 정한 요일부터 보이고 미루기 없음 ($tag)": {
    "분류": "둘 다",
    "전제": "없음",
@@ -3375,6 +3382,20 @@
    "안쪽": "있음",
    "바깥쪽": "없음"
   },
+  "test/pure/migration_test.dart::예전 자료는 그때 쓰던 일일 복습 알림 시각과 같게": {
+   "분류": "로직",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "있음",
+   "바깥쪽": "없음"
+  },
+  "test/pure/migration_test.dart::이미 값이 있으면 그대로, 다시 옮겨도 같음": {
+   "분류": "로직",
+   "전제": "없음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "없음"
+  },
   "test/pure/migration_test.dart::최신 버전, 줄에서 area·path·parts를 지움(parts는 v23에서 트리로)": {
    "분류": "로직",
    "전제": "없음",
@@ -4661,6 +4682,13 @@
    "전제": "없음",
    "동작": "있음",
    "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
+  "test/render/time_wheel/settings_review_time_wheels_test.dart::복습 알림 시각 휠 셋: 같은 모양, overflow 없음 w=${w.toInt()} s=$s": {
+   "분류": "그리기",
+   "전제": "없음",
+   "동작": "없음",
+   "안쪽": "없음",
    "바깥쪽": "있음"
   },
   "test/render/time_wheel/time_wheel_no_selected_box_test.dart::고른 값 뒤 둥근 바탕 상자 없음": {

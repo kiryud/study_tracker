@@ -141,6 +141,7 @@
 | `test/logic/reminder/review_daily_test.dart` | 3 | 10 | 0 | 3 | 0 | 통과 10 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_interval_list_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_postpone_count_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
+| `test/logic/reminder/review_push_schedule_test.dart` | 1 | 1 | 0 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_weekly_test.dart` | 2 | 9 | 0 | 2 | 0 | 통과 9 · 실패 0 · skip 0 |
 | `test/logic/reminder/routine_add_test.dart` | 4 | 4 | 4 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/reminder/routine_day_rollover_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
@@ -207,7 +208,7 @@
 | `test/pure/infinite_header_test.dart` | 10 | 10 | 6 | 10 | 10 | 통과 10 · 실패 0 · skip 0 |
 | `test/pure/korean_holidays_test.dart` | 5 | 26 | 0 | 5 | 5 | 통과 26 · 실패 0 · skip 0 |
 | `test/pure/korean_particle_test.dart` | 2 | 2 | 2 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
-| `test/pure/migration_test.dart` | 44 | 44 | 0 | 44 | 44 | 통과 44 · 실패 0 · skip 0 |
+| `test/pure/migration_test.dart` | 46 | 46 | 0 | 46 | 46 | 통과 46 · 실패 0 · skip 0 |
 | `test/pure/node_hidden_test.dart` | 2 | 2 | 0 | 1 | 2 | 통과 2 · 실패 0 · skip 0 |
 | `test/pure/node_lifecycle_test.dart` | 9 | 9 | 9 | 9 | 9 | 통과 9 · 실패 0 · skip 0 |
 | `test/pure/node_tree_test.dart` | 24 | 24 | 24 | 24 | 24 | 통과 24 · 실패 0 · skip 0 |
@@ -1703,6 +1704,18 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 7 | 복습 미루기 어제 놓친 복습을 미루면 미룸은 한 번만 늘어남 | 로직 | 리마인더 › 복습 미루기: 미룬 횟수 | 뼈대:631 | 애매: 날을 넘기는 준비(시간 흐르게 하기) 뒤, 미루기 전에 시작 상태를 확인함 | 있음 | 있음 | 없음 | 통과 1 |
 
+## `test/logic/reminder/review_push_schedule_test.dart`
+
+- 기능: 복습 OS 푸시 알림의 예약 계산
+- 만든 날: 2026-12-16 (`spec/notify_widget_1216.md` 테스트 1번, 사용자 승인 "ㅇㅇ")
+- 의도: 예약이 복습 데이터와 설정에서만 계산되고, 몇 번 다시 계산·전송해도 같은지 본다. 예시 데이터로 앱을 띄워 알림 시각 셋(간격 07:10, 일일 20:30, 주간 09:00)을 정하고 간격 복습을 하나 더한 뒤, 예약 목록(`reviewNoticesOf`)의 종류별 날·시각과 네이티브로 간 마지막 예약(`reviewSet`)을 본다. 그다음 복습과 상관없는 화면 이동에는 다시 보내지 않는지, 복습 알림을 끄면 빈 목록이 가는지 본다.
+- 확인해 주실 것: (1) 간격 복습은 같은 예정일 것을 알림 한 장으로 묶는다(제목 "간격 복습 n개", 본문은 복습 이름들). 하나씩 따로 알려야 하는가. (2) 일일·주간 복습 알림은 그날·그 주에 측정·기록한 노드가 있을 때만 예약된다(앱 안 알림함과 같은 규칙). 공부한 것이 없는 날에도 매일 알려야 하는가. (3) 놓친(예정일이 지난) 복습은 알리지 않는다. 이대로 맞는가.
+- 보지 않는 것: 예약한 시각에 OS가 실제로 알림을 띄우는지(실기기에서 확인: `spec/shots/notify_widget_1216/index.md`), 기기를 다시 켠 뒤 다시 예약되는지.
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 44 | 복습 알림 예약: 종류별로 그 날 그 시각, 두 번 계산해도 같음, 끄면 없음 | 로직 | 리마인더 › 복습 알림 예약 | 뼈대:66, 뼈대:609 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
+
 ## `test/logic/reminder/review_weekly_test.dart`
 
 - 기능: 주간 복습: 정한 요일, 놓치면 안 함
@@ -2524,6 +2537,10 @@
 | 879 | v28 → v29: 본 안내는 비어 있고 저장·불러오기 그대로 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 892 | v27 → v28: 목표 그래프 영역은 비어 있고(첫 영역을 고름) 저장·불러오기 그대로 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 906 | v22 → v23: 줄 parts를 트리로(줄·중간 노드는 머리줄에 보이기, 다른 이름은 줄인 이름) | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 976 | v39 → v40 간격 복습 알림 시각 예전 자료는 그때 쓰던 일일 복습 알림 시각과 같게 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 988 | v39 → v40 간격 복습 알림 시각 이미 값이 있으면 그대로, 다시 옮겨도 같음 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
+
+- 2026-12-16 덧붙임(v39 → v40 두 줄): `spec/notify_widget_1216.md`에서 승인받은 세 개에 들지 않는다. CLAUDE.md:68 "저장 형식을 바꾸면 … 옮기는 함수와 테스트를 둔다"에 따라 간격 복습 알림 시각 칸을 더하면서 넣었다. 확인해 주실 것: 예전 자료의 간격 복습 알림 시각을 그때 쓰던 일일 복습 알림 시각과 같게 두는 것이 맞는가(지시서 B의 "추정"). 필요 없으면 지운다.
 
 ## `test/pure/node_hidden_test.dart`
 

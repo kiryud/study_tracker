@@ -971,4 +971,28 @@ void main() {
     final back = AppState.initial().mergePersisted(st.toPersistJson());
     expect(back.tree.nodeOf('math')!.shortName, '수학 개념');
   });
+
+  group('v39 → v40 간격 복습 알림 시각', () {
+    test('예전 자료는 그때 쓰던 일일 복습 알림 시각과 같게', () {
+      final j = migrateAppStateJson({
+        'schemaVersion': 39,
+        'dailyReviewMinute': 22 * 60 + 30,
+        'weeklyReviewMinute': 8 * 60,
+      });
+      expect(j['schemaVersion'], AppState.schemaVersion);
+      expect(j['intervalReviewMinute'], 22 * 60 + 30);
+      expect(j['dailyReviewMinute'], 22 * 60 + 30);
+      expect(j['weeklyReviewMinute'], 8 * 60);
+    });
+
+    test('이미 값이 있으면 그대로, 다시 옮겨도 같음', () {
+      final once = migrateAppStateJson({
+        'schemaVersion': 39,
+        'intervalReviewMinute': 7 * 60,
+        'dailyReviewMinute': 21 * 60,
+      });
+      expect(once['intervalReviewMinute'], 7 * 60);
+      expect(migrateAppStateJson(once), once);
+    });
+  });
 }

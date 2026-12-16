@@ -42,6 +42,10 @@ class MainActivity : FlutterActivity() {
                     MeasureNotifier.hide(this)
                     result.success(null)
                 }
+                "reviewSet" -> {
+                    ReviewNotifier.set(this, call.argument<String>("list") ?: "[]")
+                    result.success(null)
+                }
                 "takeInbox" -> result.success(Bridge.takeInbox(this))
                 else -> result.notImplemented()
             }

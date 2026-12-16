@@ -746,6 +746,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           for (final (label, key, minute, save)
                               in <(String, String, int, void Function(int))>[
                                 (
+                                  '간격 복습 알림 시각',
+                                  'settings_interval_review_time',
+                                  st.intervalReviewMinute,
+                                  (m) => notifier.updateReminderSettings(
+                                    intervalReviewMinute: m,
+                                  ),
+                                ),
+                                (
                                   '일일 복습 알림 시각',
                                   'settings_daily_review_time',
                                   st.dailyReviewMinute,
