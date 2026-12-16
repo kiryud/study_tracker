@@ -78,6 +78,13 @@
    "안쪽": "애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음)",
    "바깥쪽": "애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음)"
   },
+  "test/logic/account_sync/auth_server_unreachable_test.dart::${door.label}: 서버가 ${server.label} → 실패 스낵바, 게스트 그대로, 계정 DB 없음": {
+   "분류": "로직",
+   "전제": "있음",
+   "동작": "있음",
+   "안쪽": "있음",
+   "바깥쪽": "있음"
+  },
   "test/logic/account_sync/backup_file_test.dart::내보낸 파일을 가져오면 그때 데이터로 돌아감(확인 창을 거쳐)": {
    "분류": "로직",
    "전제": "없음",
