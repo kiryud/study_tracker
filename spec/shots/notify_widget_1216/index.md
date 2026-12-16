@@ -387,3 +387,6 @@ I/O를 기다리지 않아 목록에 넣지 않은 것: 아이디·비밀번호 
 `frontend/study_tracker/build/demo_backup_1216/app-arm64-v8a-release.apk` (34MB, 커밋 `023353e` 상태, 알림·위젯 없음, 서버 주소는 기본값 `http://localhost:8080`)
 
 이 APK의 `libapp.so`에서 주소 문자열을 꺼내 보면 서버 주소는 `http://localhost:8080`뿐이고 `ts.net` 주소는 없다. `--dart-define=API_HOST=…` 없이 빌드된 것으로 보이며, 이 APK로는 기기에서 서버에 닿지 않는다(로컬 기능은 된다). 서버 연결까지 시연하려면 주소를 넣어 다시 빌드해야 한다.
+
+## 소셜 아이콘 (2026-12-16)
+로그인 화면의 G·A·K를 회색으로 두고, 누르면 계정을 만들지 않고 스낵바 "지금은 지원하지 않아요."만 띄운다(커밋 `bf7ce52`, 근거: `spec/decisions.md` 끝 줄 2026-12-16 로그인). 태블릿에서 G를 한 번 눌러 확인: `social_unsupported_tablet.png`(스낵바가 뜨고, 뒤로 가면 프로필은 게스트 그대로).
