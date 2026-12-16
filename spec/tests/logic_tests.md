@@ -27,6 +27,7 @@
 |---|---|---|---|---|---|---|
 | `integration_test/app_test.dart` | 1 | 0 | 1 | 1 | 0 | 통과 0 · 실패 0 · skip 0 · 안 돌림 1 |
 | `integration_test/flows_1210.dart` | 10 | 10 | 9 | 9 | 9 | 통과 10 · 실패 0 · skip 0 |
+| `test/logic/account_sync/auth_server_unreachable_test.dart` | 1 | 4 | 4 | 4 | 4 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/account_sync/backup_file_test.dart` | 2 | 2 | 0 | 2 | 1 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/account_sync/login_persistence_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/account_sync/profile_db_isolation_test.dart` | 2 | 2 | 2 | 1 | 2 | 통과 2 · 실패 0 · skip 0 |
@@ -141,12 +142,14 @@
 | `test/logic/reminder/review_daily_test.dart` | 3 | 10 | 0 | 3 | 0 | 통과 10 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_interval_list_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_postpone_count_test.dart` | 1 | 1 | 0 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
+| `test/logic/reminder/review_push_schedule_test.dart` | 1 | 1 | 0 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/review_weekly_test.dart` | 2 | 9 | 0 | 2 | 0 | 통과 9 · 실패 0 · skip 0 |
 | `test/logic/reminder/routine_add_test.dart` | 4 | 4 | 4 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
 | `test/logic/reminder/routine_day_rollover_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/todo_add_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/reminder/todo_done_stays_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/reminder/todo_to_plan_test.dart` | 1 | 1 | 0 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
+| `test/logic/reminder/widget_routine_check_test.dart` | 1 | 1 | 1 | 1 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/color_pairs_test.dart` | 3 | 3 | 3 | 3 | 1 | 통과 3 · 실패 0 · skip 0 |
 | `test/logic/settings/day_start_change_keeps_past_test.dart` | 1 | 1 | 0 | 0 | 1 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/settings/day_start_wheel_test.dart` | 4 | 4 | 0 | 4 | 1 | 통과 4 · 실패 0 · skip 0 |
@@ -189,6 +192,7 @@
 | `test/logic/tracker/pomodoro_remaining_calc_test.dart` | 6 | 6 | 0 | 6 | 6 | 통과 6 · 실패 0 · skip 0 |
 | `test/logic/tracker/result_sheet_plans_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/result_sheet_restore_test.dart` | 2 | 2 | 0 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
+| `test/logic/tracker/status_bar_stop_test.dart` | 1 | 1 | 0 | 0 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/stopwatch_laps_test.dart` | 2 | 2 | 2 | 2 | 0 | 통과 2 · 실패 0 · skip 0 |
 | `test/logic/tracker/stopwatch_no_level_times_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
 | `test/logic/tracker/tab_lock_while_measuring_test.dart` | 1 | 1 | 1 | 1 | 0 | 통과 1 · 실패 0 · skip 0 |
@@ -206,7 +210,7 @@
 | `test/pure/infinite_header_test.dart` | 10 | 10 | 6 | 10 | 10 | 통과 10 · 실패 0 · skip 0 |
 | `test/pure/korean_holidays_test.dart` | 5 | 26 | 0 | 5 | 5 | 통과 26 · 실패 0 · skip 0 |
 | `test/pure/korean_particle_test.dart` | 2 | 2 | 2 | 2 | 2 | 통과 2 · 실패 0 · skip 0 |
-| `test/pure/migration_test.dart` | 44 | 44 | 0 | 44 | 44 | 통과 44 · 실패 0 · skip 0 |
+| `test/pure/migration_test.dart` | 46 | 46 | 0 | 46 | 46 | 통과 46 · 실패 0 · skip 0 |
 | `test/pure/node_hidden_test.dart` | 2 | 2 | 0 | 1 | 2 | 통과 2 · 실패 0 · skip 0 |
 | `test/pure/node_lifecycle_test.dart` | 9 | 9 | 9 | 9 | 9 | 통과 9 · 실패 0 · skip 0 |
 | `test/pure/node_tree_test.dart` | 24 | 24 | 24 | 24 | 24 | 통과 24 · 실패 0 · skip 0 |
@@ -393,6 +397,20 @@
 | 414 | F8 복습 등록하고 미루기·완료 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
 | 454 | F9 투두 만들고 기한 정하기 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
 | 499 | F10 실시간이 아닌 기록 추가 | expect 없음 | 페이지 specialList | 근거 못 찾음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 있음 | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 애매: expect가 아니라 파일 안 _expect로 확인함(어긋나도 실패하지 않고 막힌 단계로 적음) | 통과 1 |
+
+## `test/logic/account_sync/auth_server_unreachable_test.dart`
+
+- 기능: 가입·로그인에서 서버에 닿지 못하면 실패(계정을 기기에서 지어내지 않음)
+- 만든 날: 2026-12-16 (`spec/decisions.md` 2026-12-16 [말씀](로그인), 테스트 "그래"로 승인)
+- 의도: 예전에는 가입·로그인 요청이 2초 안에 답이 없거나 오류가 나면, 비밀번호가 틀려도 기기에서 계정을 만들어 들여보내고 게스트 데이터를 그 계정 DB로 복사했다. 이제는 실패로 돌아오고 게스트가 그대로 남는지 본다. 예시 데이터가 든 게스트로 앱을 띄우고, 서버가 답하지 않는 경우(10초를 다 기다림)와 500으로 답하는 경우 각각에 로그인 화면·회원가입 화면에서 아이디·비밀번호를 적고 버튼을 누른다(2 × 2 = 4번).
+- 확인해 주실 것: (1) 시간 초과는 10초를 다 기다린 뒤에 스낵바가 뜬다. 기다리는 동안 로그인 버튼은 눌리지 않게 잠기지만 회원가입 화면의 "가입하고 시작하기"는 잠기지 않는다(전부터 그랬고 이번에 고치지 않았다). 잠가야 하는가. (2) 200·201·401·409가 아닌 응답(500 등)도 같은 문구 "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요."로 알린다. 이대로 맞는가. (3) 소셜 로그인 아이콘은 지금도 서버 없이 기기에서 계정을 만들어 들어간다(이번 지시 범위가 가입·로그인이라 그대로 뒀다). 이것도 막아야 하는가.
+- 보지 않는 것: 서버가 200·201·401·409로 답할 때(전과 같음, `sync_requests_test` 등), 이미 기기에 있는 토큰 없는 계정으로 앱이 열리는 것(`login_persistence_test`), 실제 네트워크 오류(연결 거부 등: 같은 catch 길).
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 63 | ${door.label}: 서버가 ${server.label} → 실패 스낵바, 게스트 그대로, 계정 DB 없음 (같은 선언이 4번 돈다: 로그인·가입 × 답하지 않음(시간 초과)·500으로 답함) | 로직 | 로그인 화면 · 회원가입 화면 | decisions.md:156, 설계 근거:502 | 있음 | 있음 | 있음 | 있음 | 통과 4 |
+
+- 2026-12-16 덧붙임(테스트 도우미): `test/helpers/app_harness.dart`의 기본 가짜 서버(`offlineServer`)는 그동안 모든 요청에 503으로 답했고, 로그인이 필요한 테스트는 앱이 기기에서 지어낸 계정으로 들어갔다. 그 동작을 없앴으므로 가짜 서버가 가입·로그인만 받아 주게 바꿨다(201·200, 토큰과 uuid는 주지 않음 → 앱이 전과 같은 uuid의 토큰 없는 계정으로 들어감). 그 밖의 요청은 전처럼 503. 이 변경이 없으면 `login_persistence_test`(다시 켜도 로그인이 유지됨)와 `profile_db_isolation_test`(게스트 → 로그인 → …) 둘이 로그인에서 실패한다. 두 테스트의 본문과 기대는 고치지 않았다.
 
 ## `test/logic/account_sync/backup_file_test.dart`
 
@@ -1702,6 +1720,18 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 7 | 복습 미루기 어제 놓친 복습을 미루면 미룸은 한 번만 늘어남 | 로직 | 리마인더 › 복습 미루기: 미룬 횟수 | 뼈대:631 | 애매: 날을 넘기는 준비(시간 흐르게 하기) 뒤, 미루기 전에 시작 상태를 확인함 | 있음 | 있음 | 없음 | 통과 1 |
 
+## `test/logic/reminder/review_push_schedule_test.dart`
+
+- 기능: 복습 OS 푸시 알림의 예약 계산
+- 만든 날: 2026-12-16 (`spec/notify_widget_1216.md` 테스트 1번, 사용자 승인 "ㅇㅇ")
+- 의도: 예약이 복습 데이터와 설정에서만 계산되고, 몇 번 다시 계산·전송해도 같은지 본다. 예시 데이터로 앱을 띄워 알림 시각 셋(간격 07:10, 일일 20:30, 주간 09:00)을 정하고 간격 복습을 하나 더한 뒤, 예약 목록(`reviewNoticesOf`)의 종류별 날·시각과 네이티브로 간 마지막 예약(`reviewSet`)을 본다. 그다음 복습과 상관없는 화면 이동에는 다시 보내지 않는지, 복습 알림을 끄면 빈 목록이 가는지 본다.
+- 확인해 주실 것: (1) 간격 복습은 같은 예정일 것을 알림 한 장으로 묶는다(제목 "간격 복습 n개", 본문은 복습 이름들). 하나씩 따로 알려야 하는가. (2) 일일·주간 복습 알림은 그날·그 주에 측정·기록한 노드가 있을 때만 예약된다(앱 안 알림함과 같은 규칙). 공부한 것이 없는 날에도 매일 알려야 하는가. (3) 놓친(예정일이 지난) 복습은 알리지 않는다. 이대로 맞는가.
+- 보지 않는 것: 예약한 시각에 OS가 실제로 알림을 띄우는지(실기기에서 확인: `spec/shots/notify_widget_1216/index.md`), 기기를 다시 켠 뒤 다시 예약되는지.
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 44 | 복습 알림 예약: 종류별로 그 날 그 시각, 두 번 계산해도 같음, 끄면 없음 | 로직 | 리마인더 › 복습 알림 예약 | 뼈대:66, 뼈대:609 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
+
 ## `test/logic/reminder/review_weekly_test.dart`
 
 - 기능: 주간 복습: 정한 요일, 놓치면 안 함
@@ -1766,6 +1796,18 @@
 | 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
 |---|---|---|---|---|---|---|---|---|---|
 | 15 | 투두 ↔ 플래너 계획 기한 창에서 명칭·기간·노드로 계획을 만들고, 완료는 양쪽이 같음 | 로직 | 리마인더 › 투두 기한 → 플래너 계획 | 뼈대:609, 뼈대:359 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
+
+## `test/logic/reminder/widget_routine_check_test.dart`
+
+- 기능: 홈 화면 위젯의 루틴 체크
+- 만든 날: 2026-12-16 (`spec/notify_widget_1216.md` 테스트 3번, 사용자 명시 승인)
+- 의도: 위젯에서 한 체크가 앱의 루틴 체크와 같은 저장(그날의 체크)이 되고, 앱이 그것을 잃지 않는지 본다. 예시 데이터로 앱을 띄워 오늘 안 한 루틴 둘을 고른다. (1) 앱이 켜져 있을 때 위젯이 보내는 것과 같은 메시지로 첫 루틴을 체크하고, (2) 앱을 끈 사이 위젯에서 둘째 루틴을 체크한 것으로 해 두고(네이티브가 받아 둔 것) 앱을 다시 켠다. 그 뒤 저장된 상태, 리마인더 루틴 화면의 체크박스, 위젯으로 보낸 마지막 내용을 보고, 앱을 한 번 더 껐다 켜도 남는지 본다.
+- 확인해 주실 것: (1) 체크는 위젯을 누른 순간이 든 날(하루 시작 시각 기준)의 체크가 된다. 앱을 다음 날에 켜도 누른 날의 체크로 들어간다. 이대로 맞는가. (2) 수량 루틴(예: 영단어 0/30개)을 위젯에서 체크하면 앱의 체크박스를 누를 때와 같이 그날 수량이 목표로 찬다. 위젯에서는 수량 루틴을 체크하지 못하게 해야 하는가.
+- 보지 않는 것: 위젯이 실제로 그려지는 것, 위젯을 누르면 네이티브가 메시지를 보내는 것, 앱이 꺼져 있을 때 위젯 그림이 바로 바뀌는 것(실기기에서 확인: `spec/shots/notify_widget_1216/index.md`).
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 54 | 위젯의 루틴 체크: 그날 체크로 저장되고, 화면·위젯에 보이고, 앱을 다시 켜도 남음 | 로직 | 리마인더 › 루틴 · 홈 화면 위젯 | 연결:54, 연결:203 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
 
 ## `test/logic/settings/color_pairs_test.dart`
 
@@ -2242,6 +2284,18 @@
 | 12 | #5 결과 창은 저장되고 다시 열면 다시 뜸 시험이 끝나 결과 창이 뜬 채 앱이 꺼짐 → 다시 열면 결과 창, 저장하면 기록 | 로직 | 트래커 › 측정 결과 창: 앱을 다시 열면 다시 뜸 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 | 47 | #5 결과 창은 저장되고 다시 열면 다시 뜸 일반 측정 결과 창(구간·구간 이름 포함)도 다시 열면 그대로 | 로직 | 트래커 › 측정 결과 창: 앱을 다시 열면 다시 뜸 | 뼈대:689 | 없음 | 있음 | 있음 | 있음 | 통과 1 |
 
+## `test/logic/tracker/status_bar_stop_test.dart`
+
+- 기능: 상태 표시줄 알림의 종료 = 앱 안 모두 멈추기와 같은 기록 저장
+- 만든 날: 2026-12-16 (`spec/notify_widget_1216.md` 테스트 2번, 사용자 승인 "상단바 종료는 그거 맞고")
+- 의도: 알림의 종료가 앱 안 모두 멈추기와 다른 저장 코드를 타지 않는지 본다. 같은 5분 카운트업을 한 번은 앱 안에서 모두 멈추기 → 등록 없이 넘기기로, 한 번은 알림의 종료로 끝내고 남은 기록(시작·끝·노드·계획·등록 여부·종류·제목)을 견준다. 종료는 네이티브(`MeasureStopReceiver`)가 보내는 것과 같은 메시지를 `study_tracker/platform` 채널에 넣어 `PlatformBridgeHost` → `applyPlatformInbox` 길을 그대로 탄다.
+- 확인해 주실 것: (1) 알림의 종료로 남는 기록이 "등록 없이 넘기기"(플래너 등록 안 함)와 같아야 하는가. (2) 결과 창을 건너뛰므로 결과 창에서 대상을 고를 기회가 없다. 대상 없이 잰 측정은 노드 없는 기록으로 남는다. 이대로 맞는가.
+- 보지 않는 것: 앱이 꺼진 동안 종료를 눌렀다가 나중에 앱을 여는 경우(받아 둔 종료), 시험 측정의 종료, 일시정지 중 종료. 필요하면 따로 제안한다.
+
+| 줄 | 가정(테스트 이름) | 분류 | 위치 | 근거 | 전제 | 동작 | 안쪽 | 바깥쪽 | 실행 |
+|---|---|---|---|---|---|---|---|---|---|
+| 87 | 상태 표시줄의 종료: 앱 안 모두 멈추기와 같은 기록이 남고 측정 상태가 비며 결과 창은 안 뜸 | 로직 | 트래커 › 상태 표시줄 알림의 종료 | 뼈대:189, 뼈대:299 | 있음 | 있음 | 있음 | 있음 | 통과 1 |
+
 ## `test/logic/tracker/stopwatch_laps_test.dart`
 
 - 기능: 스톱워치: 구간 기록·목록
@@ -2511,6 +2565,10 @@
 | 879 | v28 → v29: 본 안내는 비어 있고 저장·불러오기 그대로 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 892 | v27 → v28: 목표 그래프 영역은 비어 있고(첫 영역을 고름) 저장·불러오기 그대로 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
 | 906 | v22 → v23: 줄 parts를 트리로(줄·중간 노드는 머리줄에 보이기, 다른 이름은 줄인 이름) | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 976 | v39 → v40 간격 복습 알림 시각 예전 자료는 그때 쓰던 일일 복습 알림 시각과 같게 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 없음 | 있음 | 없음 | 통과 1 |
+| 988 | v39 → v40 간격 복습 알림 시각 이미 값이 있으면 그대로, 다시 옮겨도 같음 | 로직 | app_clock.dart · app_state.dart · app_state_migration.dart | CLAUDE.md:68 | 없음 | 있음 | 있음 | 없음 | 통과 1 |
+
+- 2026-12-16 덧붙임(v39 → v40 두 줄): `spec/notify_widget_1216.md`에서 승인받은 세 개에 들지 않는다. CLAUDE.md:68 "저장 형식을 바꾸면 … 옮기는 함수와 테스트를 둔다"에 따라 간격 복습 알림 시각 칸을 더하면서 넣었다. 확인해 주실 것: 예전 자료의 간격 복습 알림 시각을 그때 쓰던 일일 복습 알림 시각과 같게 두는 것이 맞는가(지시서 B의 "추정"). 필요 없으면 지운다.
 
 ## `test/pure/node_hidden_test.dart`
 

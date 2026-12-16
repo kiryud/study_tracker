@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study_tracker/app/config/api_host_url.dart';
 import 'package:study_tracker/app/router/app_page.dart';
 import 'package:study_tracker/app/router/app_router.dart';
 import 'package:study_tracker/core/utils/app_clock.dart';
@@ -23,10 +24,22 @@ class AppHarness {
   final WidgetTester t;
   final ProviderContainer container;
 
-  /// 서버가 없는 환경(모든 요청 503): 오프라인 로그인으로 동작
+  /// 동기화 서버가 없는 환경: 가입·로그인은 받아 주되 토큰은 주지 않고(계정의
+  /// uuid는 앱이 아이디로 정한다), 그 밖의 요청은 모두 503.
+  /// 2026-12-16까지는 모든 요청이 503이었고 앱이 기기에서 계정을 지어내
+  /// 들여보냈다. 그 동작을 없애면서(decisions.md 2026-12-16 로그인) 로그인이
+  /// 필요한 테스트가 같은 계정(토큰 없음)으로 들어가도록 바꿨다.
   static List<Override> get offlineServer => [
     authApiServiceProvider.overrideWithValue(
-      AuthApiService(client: MockClient((_) async => http.Response('', 503))),
+      AuthApiService(
+        client: MockClient(
+          (req) async => switch (req.url.toString()) {
+            final u when u == ApiHostUrl.loginUrl => http.Response('{}', 200),
+            final u when u == ApiHostUrl.signupUrl => http.Response('{}', 201),
+            _ => http.Response('', 503),
+          },
+        ),
+      ),
     ),
   ];
   static int _now = fixedTestNowMs;

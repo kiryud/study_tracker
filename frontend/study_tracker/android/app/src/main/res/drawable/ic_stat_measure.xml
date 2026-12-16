@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 측정 알림의 작은 아이콘(타이머). 상태 표시줄 아이콘은 한 색으로만 그린다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M10,2h4M12,14l3,-3M12,22a8,8 0,1 0,0 -16a8,8 0,1 0,0 16z" />
+</vector>

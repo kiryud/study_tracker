@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 화면 위젯(뼈대 (최신):183~186). 색은 앱 테마(app_theme.dart)의 밝은 쪽 값 -->
+<resources>
+    <color name="widget_surf">#FFF4F5F8</color>
+    <color name="widget_line">#FFDDE0E6</color>
+    <color name="widget_ink">#FF16181D</color>
+    <color name="widget_mute">#FF5B616E</color>
+    <color name="widget_pri">#FF50BCDF</color>
+
+    <!-- 바깥 모서리. Android 12 미만은 대시보드 위젯 카드와 같은 18, 12+는 values-v31 -->
+    <dimen name="widget_radius">18dp</dimen>
+    <dimen name="widget_pad">10dp</dimen>
+    <dimen name="widget_gap">4dp</dimen>
+    <!-- 글자 배율을 따라 커지도록 줄 높이는 sp -->
+    <dimen name="widget_head_h">18sp</dimen>
+    <dimen name="widget_row_h">24sp</dimen>
+
+    <string name="widget_review">오늘의 복습</string>
+    <string name="widget_routine">오늘의 루틴</string>
+    <string name="widget_page">리마인더</string>
+    <string name="widget_review_empty">오늘 복습이 없어요</string>
+    <string name="widget_stage">%d회</string>
+</resources>

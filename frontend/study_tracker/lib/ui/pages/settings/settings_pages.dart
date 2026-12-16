@@ -9,6 +9,7 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/utils/study_date_utils.dart';
 import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/pomodoro_color_pair.dart';
+import '../../widget/common/io_lock.dart';
 import '../../widget/common/app_number_field.dart';
 import '../../widget/common/app_wheel_picker.dart';
 import '../../widget/common/max_lines_formatter.dart';
@@ -559,7 +560,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('아우라 발광'),
+                            title: const Text('아우라'),
                             value: st.pomoAuraEnabled,
                             onChanged: (v) =>
                                 notifier.updateTimerSettings(auraEnabled: v),
@@ -746,6 +747,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           for (final (label, key, minute, save)
                               in <(String, String, int, void Function(int))>[
                                 (
+                                  '간격 복습 알림 시각',
+                                  'settings_interval_review_time',
+                                  st.intervalReviewMinute,
+                                  (m) => notifier.updateReminderSettings(
+                                    intervalReviewMinute: m,
+                                  ),
+                                ),
+                                (
                                   '일일 복습 알림 시각',
                                   'settings_daily_review_time',
                                   st.dailyReviewMinute,
@@ -885,11 +894,16 @@ class _NumberRow extends StatelessWidget {
 }
 
 /// 프로필 화면
-class ProfilePage extends ConsumerWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends ConsumerState<ProfilePage> with IoLock {
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
     final st = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
@@ -900,7 +914,7 @@ class ProfilePage extends ConsumerWidget {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft),
-          onPressed: () => context.pop(),
+          onPressed: unlessBusy(() => context.pop()),
         ),
         title: const Text('프로필'),
       ),
@@ -960,11 +974,15 @@ class ProfilePage extends ConsumerWidget {
                 height: 46,
                 child: isGuest
                     ? FilledButton(
-                        onPressed: () => context.push(AppPage.login.path),
+                        onPressed: unlessBusy(
+                          () => context.push(AppPage.login.path),
+                        ),
                         child: const Text('로그인'),
                       )
                     : FilledButton.icon(
-                        onPressed: () => context.push(AppPage.syncPage.path),
+                        onPressed: unlessBusy(
+                          () => context.push(AppPage.syncPage.path),
+                        ),
                         icon: const Icon(LucideIcons.refreshCw, size: 18),
                         label: const Text('동기화'),
                       ),
@@ -982,59 +1000,62 @@ class ProfilePage extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('나에게 맞추기'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () => context.push(AppPage.onboarding.path),
+                onTap: unlessBusy(() => context.push(AppPage.onboarding.path)),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('동기부여 문구'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () {
+                onTap: unlessBusy(() {
                   notifier.setSettingsAnchor('band');
                   context.push(AppPage.settings.path);
-                },
+                }),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('설정'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () => context.push(AppPage.settings.path),
+                onTap: unlessBusy(() => context.push(AppPage.settings.path)),
               ),
               ListTile(
                 key: const ValueKey('profile_reset_data'),
                 contentPadding: EdgeInsets.zero,
                 title: Text('데이터 초기화', style: TextStyle(color: c.need)),
                 trailing: const Icon(LucideIcons.rotateCcw, size: 18),
-                onTap: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('데이터를 모두 지울까요?'),
-                      content: AllowWrap(
-                        child: Text(
-                          isGuest
-                              ? '이 기기의 게스트 데이터(노드, 계획, 기록, 루틴, 복습, 회고, 설정)와 백업 스냅샷을 지워요. 되돌릴 수 없어요.'
-                              : '이 계정의 이 기기 데이터(노드, 계획, 기록, 루틴, 복습, 회고, 설정)와 백업 스냅샷을 지워요. 로그인은 그대로예요. 되돌릴 수 없어요.',
+                // 지우기(프로필 DB)를 기다리는 동안 이 화면의 버튼을 잠근다
+                onTap: unlessBusy(
+                  () => runLocked(() async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('데이터를 모두 지울까요?'),
+                        content: AllowWrap(
+                          child: Text(
+                            isGuest
+                                ? '이 기기의 게스트 데이터(노드, 계획, 기록, 루틴, 복습, 회고, 설정)와 백업 스냅샷을 지워요. 되돌릴 수 없어요.'
+                                : '이 계정의 이 기기 데이터(노드, 계획, 기록, 루틴, 복습, 회고, 설정)와 백업 스냅샷을 지워요. 로그인은 그대로예요. 되돌릴 수 없어요.',
+                          ),
                         ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(false),
+                            child: const Text('취소'),
+                          ),
+                          FilledButton(
+                            key: const ValueKey('profile_reset_confirm'),
+                            onPressed: () => Navigator.of(ctx).pop(true),
+                            child: const Text('지우기'),
+                          ),
+                        ],
                       ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(false),
-                          child: const Text('취소'),
-                        ),
-                        FilledButton(
-                          key: const ValueKey('profile_reset_confirm'),
-                          onPressed: () => Navigator.of(ctx).pop(true),
-                          child: const Text('지우기'),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (ok != true) return;
-                  await notifier.resetAppData();
-                  if (context.mounted) {
-                    context.showAppSnackBar('데이터를 지웠어요.');
-                  }
-                },
+                    );
+                    if (ok != true) return;
+                    await notifier.resetAppData();
+                    if (context.mounted) {
+                      context.showAppSnackBar('데이터를 지웠어요.');
+                    }
+                  }),
+                ),
               ),
               if (!isGuest) ...[
                 const SizedBox(height: 16),
@@ -1049,12 +1070,14 @@ class ProfilePage extends ConsumerWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text('로그아웃', style: TextStyle(color: c.need)),
-                  onTap: () async {
-                    await notifier.logout();
-                    if (context.mounted) {
-                      context.go(AppPage.login.path);
-                    }
-                  },
+                  onTap: unlessBusy(
+                    () => runLocked(() async {
+                      await notifier.logout();
+                      if (context.mounted) {
+                        context.go(AppPage.login.path);
+                      }
+                    }),
+                  ),
                 ),
               ],
             ],
@@ -1073,27 +1096,31 @@ class SyncPage extends ConsumerStatefulWidget {
   ConsumerState<SyncPage> createState() => _SyncPageState();
 }
 
-class _SyncPageState extends ConsumerState<SyncPage> {
+class _SyncPageState extends ConsumerState<SyncPage> with IoLock {
+  // 버튼 글자('올리는 중…', '확인 중…')용. 잠금 자체는 [IoLock]이 맡는다.
   bool _uploading = false;
   bool _downloading = false;
 
-  bool get _busy => _uploading || _downloading;
-
-  Future<void> _handleUpload() async {
+  Future<void> _handleUpload() => runLocked(() async {
     setState(() => _uploading = true);
     final out = await ref.read(appStateProvider.notifier).uploadToServer();
     if (!mounted) return;
     setState(() => _uploading = false);
     await _show(out);
-  }
+  });
 
-  Future<void> _handleDownload() async {
+  Future<void> _handleDownload() => runLocked(() async {
     setState(() => _downloading = true);
     final out = await ref.read(appStateProvider.notifier).downloadFromServer();
     if (!mounted) return;
     setState(() => _downloading = false);
     await _show(out);
-  }
+  });
+
+  Future<void> _handleExport() => runLocked(() async {
+    final msg = await ref.read(appStateProvider.notifier).exportBackup();
+    if (mounted) context.showAppSnackBar(msg);
+  });
 
   /// 결과를 알린다. 충돌이면(마지막 동기화 뒤에 양쪽이 다 바뀜) 어느 쪽을 쓸지 묻는다.
   Future<void> _show(SyncOutcome out) async {
@@ -1140,7 +1167,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     }
   }
 
-  Future<void> _handleImport() async {
+  Future<void> _handleImport() => runLocked(() async {
     final String? text;
     try {
       text = await ref.read(backupFileServiceProvider).pickText();
@@ -1175,7 +1202,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     if (ok != true || !mounted) return;
     final msg = await ref.read(appStateProvider.notifier).importBackup(text);
     if (mounted) context.showAppSnackBar(msg);
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1188,7 +1215,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft),
-          onPressed: () => context.pop(),
+          onPressed: unlessBusy(() => context.pop()),
         ),
         title: const Text('동기화'),
       ),
@@ -1205,7 +1232,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     Expanded(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
-                        onTap: _busy ? null : _handleUpload,
+                        onTap: unlessBusy(_handleUpload),
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -1238,7 +1265,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     Expanded(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
-                        onTap: _busy ? null : _handleDownload,
+                        onTap: unlessBusy(_handleDownload),
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -1288,18 +1315,13 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () async {
-                  final msg = await ref
-                      .read(appStateProvider.notifier)
-                      .exportBackup();
-                  if (context.mounted) context.showAppSnackBar(msg);
-                },
+                onTap: unlessBusy(_handleExport),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('가져오기'),
                 trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: _busy ? null : _handleImport,
+                onTap: unlessBusy(_handleImport),
               ),
             ],
           ),

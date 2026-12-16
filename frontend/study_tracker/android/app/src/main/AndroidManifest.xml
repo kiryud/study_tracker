@@ -1,4 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 서버(가입·로그인·동기화)에 닿으려면 release 빌드에도 있어야 한다. Flutter 템플릿은
+         debug·profile 매니페스트에만 넣어 둔다 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 측정 알림·복습 알림(Android 13+ 실행 중 권한. 처음 측정을 시작할 때 묻는다) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- 측정 중 앱을 살려 두는 포그라운드 서비스(Android 14+는 타입 권한도) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <!-- 포모도로 한 바퀴 끝 진동 -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- 계산한 마감 시각에 정확히 깨우기(포모도로 바퀴 끝, 복습 알림). 사용자가 설정에서 준다 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- 기기를 다시 켠 뒤 복습 알림을 다시 예약 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="study_tracker"
         android:name="${applicationName}"
@@ -25,6 +39,51 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- 측정 알림(뼈대 (최신):188~190, 318) -->
+        <service
+            android:name=".MeasureService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started study timer (stopwatch/pomodoro) shown in the status bar until the user stops it"/>
+        </service>
+        <receiver android:name=".MeasureAlarmReceiver" android:exported="false"/>
+        <receiver android:name=".MeasureStopReceiver" android:exported="false"/>
+        <!-- 복습 알림(뼈대 (최신):66, 609) -->
+        <receiver android:name=".ReviewAlarmReceiver" android:exported="false"/>
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+        <!-- 홈 화면 위젯: 오늘의 복습·오늘의 루틴, 1×1과 2×1(뼈대 (최신):183~186) -->
+        <receiver android:name=".ReviewWidget1" android:exported="false" android:label="@string/widget_review">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_review_1"/>
+        </receiver>
+        <receiver android:name=".ReviewWidget2" android:exported="false" android:label="@string/widget_review">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_review_2"/>
+        </receiver>
+        <receiver android:name=".RoutineWidget1" android:exported="false" android:label="@string/widget_routine">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_routine_1"/>
+        </receiver>
+        <receiver android:name=".RoutineWidget2" android:exported="false" android:label="@string/widget_routine">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_routine_2"/>
+        </receiver>
+        <receiver android:name=".WidgetCheckReceiver" android:exported="false"/>
+        <receiver android:name=".WidgetDayReceiver" android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

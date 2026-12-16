@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 
@@ -137,14 +139,24 @@ extension BuildContextExtensions on BuildContext {
 
     final isTablet = windowSize.atLeastMedium;
     final c = colors;
+    // 태블릿은 왼쪽 아래(페이지와 연결 (최신):129, 목업 12-03 .tablet .snack:
+    // left 24, bottom 24). SnackBar의 width는 가운데 정렬이라 쓰지 않고
+    // 오른쪽 여백으로 폭 400을 남긴다.
+    const tabletWidth = 400.0, tabletInset = 24.0;
 
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.ink,
-        width: isTablet ? 400 : null,
-        margin: isTablet ? null : const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        margin: isTablet
+            ? EdgeInsets.fromLTRB(
+                tabletInset,
+                0,
+                math.max(tabletInset, screenWidth - tabletInset - tabletWidth),
+                tabletInset,
+              )
+            : const EdgeInsets.fromLTRB(12, 0, 12, 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Text(
           message,

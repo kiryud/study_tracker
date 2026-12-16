@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:study_tracker/core/utils/app_clock.dart';
+import 'package:study_tracker/feature/platform/platform_bridge.dart';
 import 'package:study_tracker/ui/widget/common/app_shell_scaffold.dart';
 import 'package:study_tracker/ui/widget/common/coachmark.dart';
 
@@ -32,5 +33,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   CoachmarkAutoStart.enabled = false;
   // 첫 실행 흐름은 그 테스트(test/first_run_test.dart)에서만 켠다.
   FirstRunGate.enabled = false;
+  // 상태 표시줄 알림·홈 화면 위젯 채널은 Android 기기에서만 쓴다.
+  PlatformBridge.enabled = false;
   await testMain();
 }

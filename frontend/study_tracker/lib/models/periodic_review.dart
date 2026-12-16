@@ -249,6 +249,31 @@ extension PeriodicReviews on AppState {
   PeriodicReview? get dueWeeklyReview =>
       weeklyReviews.where((r) => r.status == .inProgress).firstOrNull;
 
+  /// 이번 주의 주간 복습이 정한 요일을 아직 앞두고 있으면 그 복습(이번 주에
+  /// 지금까지 측정·기록한 노드로). 정한 요일이 되면 [dueWeeklyReview]가 된다.
+  PeriodicReview? get comingWeeklyReview {
+    final since = periodicReviewSinceDay;
+    if (since == null || since > todayIndex) return null;
+    final ws = weekStartOf(todayIndex);
+    final due = weeklyReviewDayOf(ws);
+    if (due <= todayIndex || due < since) return null;
+    final ids = _treeSorted({
+      for (final l in _nodesByDay(ws, todayIndex).values) ...l,
+    });
+    final checked =
+        reviewMarkOf(ReviewKind.weekly, ws)?.checked ?? const <String>{};
+    if (ids.isEmpty || ids.every(checked.contains)) return null;
+    return PeriodicReview(
+      kind: ReviewKind.weekly,
+      day: ws,
+      nodeIds: ids,
+      checked: checked,
+      dueDay: due,
+      postponements: 0,
+      status: ReviewItemStatus.inProgress,
+    );
+  }
+
   /// [day]에 [minuteOfDay](시계 분) 알림이 울리는 순간(그날 하루 창 안)
   int reviewAlarmMsOn(int day, int minuteOfDay) {
     final w = DayWindow.of(this, day);

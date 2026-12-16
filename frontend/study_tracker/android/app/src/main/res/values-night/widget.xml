@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 화면 위젯: 앱 테마(app_theme.dart)의 어두운 쪽 값 -->
+<resources>
+    <color name="widget_surf">#FF1B1E25</color>
+    <color name="widget_line">#FF2C313B</color>
+    <color name="widget_ink">#FFE9EBF1</color>
+    <color name="widget_mute">#FF9BA2B0</color>
+</resources>

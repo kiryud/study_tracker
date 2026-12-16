@@ -10,6 +10,7 @@ import 'app/theme/app_theme.dart';
 import 'core/extensions/context_extensions.dart';
 import 'core/utils/monotonic_clock.dart';
 import 'feature/local/provider/app_state_provider.dart';
+import 'ui/widget/common/platform_bridge_host.dart';
 import 'ui/widget/common/resume_clock_refresh.dart';
 import 'ui/widget/common/truncated_text_reveal.dart';
 
@@ -62,7 +63,11 @@ class StudyTrackerApp extends ConsumerWidget {
         context,
         MinWidthFrame(
           child: ResumeClockRefresh(
-            child: TruncatedTextReveal(child: child ?? const SizedBox.shrink()),
+            child: PlatformBridgeHost(
+              child: TruncatedTextReveal(
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
       ),

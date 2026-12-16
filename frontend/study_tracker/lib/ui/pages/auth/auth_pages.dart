@@ -9,6 +9,7 @@ import '../../../feature/local/provider/app_state_provider.dart';
 import '../../../models/domain_models.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/app_text_controller.dart';
+import '../../widget/common/io_lock.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -17,10 +18,9 @@ class LoginPage extends ConsumerStatefulWidget {
   ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends ConsumerState<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> with IoLock {
   final _idCtrl = AppTextEditingController();
   final _pwCtrl = AppTextEditingController();
-  bool _busy = false;
 
   @override
   void dispose() {
@@ -29,14 +29,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     super.dispose();
   }
 
-  Future<void> _handleLogin() async {
-    if (_busy) return;
-    setState(() => _busy = true);
+  // 서버·프로필 DB를 기다리는 동안 이 화면의 버튼을 모두 잠근다([IoLock])
+  Future<void> _handleLogin() => runLocked(() async {
     final res = await ref
         .read(appStateProvider.notifier)
         .login(id: _idCtrl.text, password: _pwCtrl.text);
     if (!mounted) return;
-    setState(() => _busy = false);
 
     if (res is Failure<UserAccount>) {
       context.showAppSnackBar(res.message);
@@ -44,20 +42,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
     // 이미 있는 계정: 나에게 맞추기 없이 대시보드로
     context.go(AppPage.home.path);
-  }
+  });
 
-  Future<void> _handleSocial(String providerName) async {
+  Future<void> _handleSocial(String providerName) => runLocked(() async {
     await ref.read(appStateProvider.notifier).socialLogin(providerName);
     if (!mounted) return;
     context.showAppSnackBar('$providerName 인증 화면에서 돌아왔어요.');
     _goAfterSignIn(context, ref);
-  }
+  });
 
-  Future<void> _handleGuest() async {
+  Future<void> _handleGuest() => runLocked(() async {
     await ref.read(appStateProvider.notifier).continueAsGuest();
     if (!mounted) return;
     _goAfterSignIn(context, ref);
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +126,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   SizedBox(
                     height: 46,
                     child: FilledButton(
-                      onPressed: _busy ? null : _handleLogin,
+                      onPressed: unlessBusy(_handleLogin),
                       style: FilledButton.styleFrom(
                         backgroundColor: c.pri,
                         foregroundColor: c.onPri,
@@ -142,7 +140,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     children: [
                       Flexible(
                         child: TextButton(
-                          onPressed: () => context.push(AppPage.signup.path),
+                          onPressed: unlessBusy(
+                            () => context.push(AppPage.signup.path),
+                          ),
                           child: const Text(
                             '회원가입',
                             maxLines: 1,
@@ -153,8 +153,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       Text('·', style: TextStyle(color: c.mute)),
                       Flexible(
                         child: TextButton(
-                          onPressed: () =>
-                              context.push(AppPage.findAccount.path),
+                          onPressed: unlessBusy(
+                            () => context.push(AppPage.findAccount.path),
+                          ),
                           child: const Text(
                             '아이디·비밀번호 찾기',
                             maxLines: 1,
@@ -192,7 +193,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: InkWell(
                             customBorder: const CircleBorder(),
-                            onTap: () => _handleSocial(entry.$2),
+                            onTap: unlessBusy(() => _handleSocial(entry.$2)),
                             child: Container(
                               width: 48,
                               height: 48,
@@ -219,7 +220,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   SizedBox(
                     height: 46,
                     child: TextButton(
-                      onPressed: _handleGuest,
+                      onPressed: unlessBusy(_handleGuest),
                       child: const Text('게스트로 시작하기'),
                     ),
                   ),
@@ -240,7 +241,7 @@ class SignupPage extends ConsumerStatefulWidget {
   ConsumerState<SignupPage> createState() => _SignupPageState();
 }
 
-class _SignupPageState extends ConsumerState<SignupPage> {
+class _SignupPageState extends ConsumerState<SignupPage> with IoLock {
   final _idCtrl = AppTextEditingController();
   final _nickCtrl = AppTextEditingController();
   final _emailCtrl = AppTextEditingController();
@@ -257,7 +258,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit() => runLocked(() async {
     if (_idCtrl.text.trim().isEmpty || _pwCtrl.text.isEmpty) {
       context.showAppSnackBar('아이디와 비밀번호를 적어 주세요.');
       return;
@@ -281,7 +282,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     }
     // 새 계정: 나에게 맞추기부터
     context.go(AppPage.onboarding.path);
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +306,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                     alignment: Alignment.centerLeft,
                     child: IconButton(
                       icon: const Icon(LucideIcons.chevronLeft),
-                      onPressed: () => context.pop(),
+                      onPressed: unlessBusy(() => context.pop()),
                     ),
                   ),
                   Text(
@@ -363,7 +364,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   SizedBox(
                     height: 46,
                     child: FilledButton(
-                      onPressed: _submit,
+                      onPressed: unlessBusy(_submit),
                       child: const Text('가입하고 시작하기'),
                     ),
                   ),

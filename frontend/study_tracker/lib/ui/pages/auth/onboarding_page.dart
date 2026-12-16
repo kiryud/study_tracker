@@ -17,6 +17,7 @@ import '../../../models/app_state.dart';
 import '../../../models/area_color.dart';
 import '../../../models/node_tree.dart';
 import '../../../models/pomodoro_color_pair.dart';
+import '../../widget/common/io_lock.dart';
 import '../../widget/common/allow_wrap.dart';
 import '../../widget/common/app_date_time_picker.dart';
 import '../../widget/common/app_wheel_picker.dart';
@@ -73,7 +74,8 @@ class OnboardingFitPage extends ConsumerStatefulWidget {
   ConsumerState<OnboardingFitPage> createState() => _OnboardingFitPageState();
 }
 
-class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
+class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage>
+    with IoLock {
   /// 미리보기 칸 높이: 본문 높이의 몫
   static const double _previewShare = 0.36;
 
@@ -240,22 +242,25 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
     // 아직 칩으로 넣지 않은 하위 이름도 함께
     _addKid();
     final areaHex = _areaColorHex(ref.read(appStateProvider));
-    await ref
-        .read(appStateProvider.notifier)
-        .applyOnboardingSettings(
-          theme: _theme,
-          weekStart: _weekStart,
-          dayStart: _dayStart,
-          firstAreaName: _areaCtrl.text,
-          firstAreaColorHex: areaHex,
-          firstAreaChildren: _kids,
-          focusMin: _focusMin,
-          breakMin: _breakMin,
-          reviewIntervals: _intervals.isEmpty ? null : _intervals,
-          motivationQuote: _quote,
-        );
-    if (!mounted) return;
-    context.go(AppPage.home.path);
+    // 저장(프로필 DB)을 기다리는 동안 이전·다음 버튼을 잠근다([IoLock])
+    await runLocked(() async {
+      await ref
+          .read(appStateProvider.notifier)
+          .applyOnboardingSettings(
+            theme: _theme,
+            weekStart: _weekStart,
+            dayStart: _dayStart,
+            firstAreaName: _areaCtrl.text,
+            firstAreaColorHex: areaHex,
+            firstAreaChildren: _kids,
+            focusMin: _focusMin,
+            breakMin: _breakMin,
+            reviewIntervals: _intervals.isEmpty ? null : _intervals,
+            motivationQuote: _quote,
+          );
+      if (!mounted) return;
+      context.go(AppPage.home.path);
+    });
   }
 
   /// 이전으로 갈 수 있으면 그 동작, 없으면 null(첫 실행의 첫 화면)
@@ -291,58 +296,65 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
           return Column(
             children: [
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    24 + pad.left,
-                    24 + pad.top,
-                    24 + pad.right,
-                    16,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              for (final (i, _) in steps.indexed)
-                                Expanded(
-                                  child: Container(
-                                    height: 4,
-                                    margin: EdgeInsets.only(
-                                      right: i == steps.length - 1 ? 0 : 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: i <= _step.index ? c.pri : c.surf2,
-                                      borderRadius: BorderRadius.circular(2),
+                // 저장을 기다리는 동안은 본문의 칩·입력도 누르지 못한다
+                child: AbsorbPointer(
+                  key: const ValueKey('onb_body_lock'),
+                  absorbing: ioBusy,
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      24 + pad.left,
+                      24 + pad.top,
+                      24 + pad.right,
+                      16,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                for (final (i, _) in steps.indexed)
+                                  Expanded(
+                                    child: Container(
+                                      height: 4,
+                                      margin: EdgeInsets.only(
+                                        right: i == steps.length - 1 ? 0 : 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: i <= _step.index
+                                            ? c.pri
+                                            : c.surf2,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
                                     ),
                                   ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '나에게 맞추기 · ${_step.index + 1}/${steps.length}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, color: c.mute),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _step.title,
-                            key: const ValueKey('onb_title'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: c.ink,
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          ..._body(previewH),
-                        ],
+                            const SizedBox(height: 10),
+                            Text(
+                              '나에게 맞추기 · ${_step.index + 1}/${steps.length}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13, color: c.mute),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              _step.title,
+                              key: const ValueKey('onb_title'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                color: c.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            ..._body(previewH),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -363,13 +375,13 @@ class _OnboardingFitPageState extends ConsumerState<OnboardingFitPage> {
                         if (back != null)
                           TextButton(
                             key: const ValueKey('onb_prev'),
-                            onPressed: back,
+                            onPressed: unlessBusy(back),
                             child: const Text('이전', maxLines: 1),
                           ),
                         const Spacer(),
                         FilledButton(
                           key: const ValueKey('onb_next'),
-                          onPressed: _next,
+                          onPressed: unlessBusy(_next),
                           child: Text(_isLast ? '대시보드로' : '다음', maxLines: 1),
                         ),
                       ],

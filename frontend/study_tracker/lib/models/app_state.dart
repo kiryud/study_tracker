@@ -116,6 +116,7 @@ class AppState {
     required this.maxPostponements,
     required this.missDelayDays,
     this.weeklyReviewWeekday = defaultWeeklyReviewWeekday,
+    this.intervalReviewMinute = defaultReviewMinute,
     this.dailyReviewMinute = defaultReviewMinute,
     this.weeklyReviewMinute = defaultReviewMinute,
     this.periodicReviewSinceDay,
@@ -185,7 +186,7 @@ class AppState {
       examTemplates.firstOrNull;
 
   /// 저장 형식 버전. 1: 줄에 area·path 저장 / 2: 1층 노드 트리(nodes)
-  static const schemaVersion = 39;
+  static const schemaVersion = 40;
 
   /// 노드 목록마다 트리를 한 번만 만든다.
   static final _trees = Expando<NodeTree>('NodeTree');
@@ -644,7 +645,9 @@ class AppState {
   /// 주간 복습 요일(0=월 … 6=일)
   final int weeklyReviewWeekday;
 
-  /// 일일·주간 복습 알림 시각(시계 분, 매일·매주 되풀이되는 시각)
+  /// 간격·일일·주간 복습 알림 시각(시계 분, 되풀이되는 시각). 간격 복습은
+  /// 예정일의 이 시각에 알린다(뼈대 (최신):66, 609).
+  final int intervalReviewMinute;
   final int dailyReviewMinute;
   final int weeklyReviewMinute;
 
@@ -944,6 +947,7 @@ class AppState {
     int? maxPostponements,
     int? missDelayDays,
     int? weeklyReviewWeekday,
+    int? intervalReviewMinute,
     int? dailyReviewMinute,
     int? weeklyReviewMinute,
     int? periodicReviewSinceDay,
@@ -1075,6 +1079,7 @@ class AppState {
       maxPostponements: maxPostponements ?? this.maxPostponements,
       missDelayDays: missDelayDays ?? this.missDelayDays,
       weeklyReviewWeekday: weeklyReviewWeekday ?? this.weeklyReviewWeekday,
+      intervalReviewMinute: intervalReviewMinute ?? this.intervalReviewMinute,
       dailyReviewMinute: dailyReviewMinute ?? this.dailyReviewMinute,
       weeklyReviewMinute: weeklyReviewMinute ?? this.weeklyReviewMinute,
       periodicReviewSinceDay:
@@ -1164,6 +1169,7 @@ class AppState {
     'maxPostponements': maxPostponements,
     'missDelayDays': missDelayDays,
     'weeklyReviewWeekday': weeklyReviewWeekday,
+    'intervalReviewMinute': intervalReviewMinute,
     'dailyReviewMinute': dailyReviewMinute,
     'weeklyReviewMinute': weeklyReviewMinute,
     'periodicReviewSinceDay': periodicReviewSinceDay,
@@ -1431,6 +1437,8 @@ class AppState {
       missDelayDays: (j['missDelayDays'] as int?) ?? missDelayDays,
       weeklyReviewWeekday:
           (j['weeklyReviewWeekday'] as int?) ?? weeklyReviewWeekday,
+      intervalReviewMinute:
+          (j['intervalReviewMinute'] as int?) ?? intervalReviewMinute,
       dailyReviewMinute: (j['dailyReviewMinute'] as int?) ?? dailyReviewMinute,
       weeklyReviewMinute:
           (j['weeklyReviewMinute'] as int?) ?? weeklyReviewMinute,

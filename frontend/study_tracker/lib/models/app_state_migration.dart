@@ -53,6 +53,15 @@ Map<String, dynamic> migrateAppStateJson(Map<String, dynamic> raw) {
   if (version < 37) j = _v36ToV37(j);
   if (version < 38) j = _v37ToV38(j);
   if (version < 39) j = _v38ToV39(j);
+  if (version < 40) j = _v39ToV40(j);
+  return j;
+}
+
+/// 39 → 40: 간격 복습 알림 시각(intervalReviewMinute)이 생겼다. 예전 자료는
+/// 그때 쓰던 일일 복습 알림 시각과 같게 둔다(spec/notify_widget_1216.md B).
+Map<String, dynamic> _v39ToV40(Map<String, dynamic> j) {
+  j['intervalReviewMinute'] ??= j['dailyReviewMinute'];
+  j['schemaVersion'] = 40;
   return j;
 }
 

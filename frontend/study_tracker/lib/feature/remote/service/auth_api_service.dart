@@ -6,7 +6,8 @@ import '../../../core/models/result.dart';
 import '../../../models/domain_models.dart';
 import '../../../models/sync_outcome.dart';
 
-/// 로그인·가입 결과: 계정과 서버가 준 토큰. 서버 없이 만든 계정은 토큰 null.
+/// 로그인·가입 결과: 계정과 서버가 준 토큰. 서버가 토큰을 주지 않았으면 null
+/// (예전에 서버 없이 만든 계정도 토큰이 없다).
 typedef SignedIn = ({UserAccount account, String? token});
 
 class AuthApiService {
@@ -15,8 +16,9 @@ class AuthApiService {
   final http.Client _client;
   static const _uuid = Uuid();
 
-  /// 서버 없이 만든 계정의 UUID: 같은 아이디면 늘 같은 값(UUIDv5)이라 같은
-  /// 프로필 DB를 연다. 서버가 UUID를 주면 그 값을 쓴다.
+  /// 아이디로 정해지는 UUID(UUIDv5): 같은 아이디면 늘 같은 값이라 같은 프로필
+  /// DB를 연다. 서버도 같은 값을 준다(backend/README.md). 서버 응답에 uuid가
+  /// 없을 때와 소셜 로그인(아직 서버 없음)에 쓴다.
   static String offlineUuid(String kind, String id) =>
       _uuid.v5(Namespace.url.value, 'studytracker:$kind:${id.trim()}');
 
@@ -41,7 +43,7 @@ class AuthApiService {
               'pw': password,
             }),
           )
-          .timeout(const Duration(seconds: 2));
+          .timeout(_authTimeout);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -61,20 +63,10 @@ class AuthApiService {
       if (response.statusCode == 409) {
         return const Failure('이미 가입된 계정이에요.', statusCode: 409);
       }
+      return Failure(_unreachableMessage, statusCode: response.statusCode);
     } catch (_) {
-      // 오프라인 우선(Offline-first) 환경 지원: 아이디로 만든 UUID로 즉시 동작 보장
+      return const Failure(_unreachableMessage);
     }
-
-    return Success((
-      account: UserAccount(
-        uuid: offlineUuid('id', id),
-        userId: id.trim(),
-        nickname: nickname.trim().isEmpty ? id.trim() : nickname.trim(),
-        email: email.trim(),
-        isGuest: false,
-      ),
-      token: null,
-    ));
   }
 
   Future<Result<SignedIn>> login({
@@ -92,7 +84,7 @@ class AuthApiService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({'id': id.trim(), 'pw': password}),
           )
-          .timeout(const Duration(seconds: 2));
+          .timeout(_authTimeout);
 
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -109,19 +101,10 @@ class AuthApiService {
       if (response.statusCode == 401) {
         return const Failure('아이디 또는 비밀번호가 일치하지 않아요.', statusCode: 401);
       }
+      return Failure(_unreachableMessage, statusCode: response.statusCode);
     } catch (_) {
-      // 서버 미연결 환경에서도 오프라인 로그인 시뮬레이션 허용
+      return const Failure(_unreachableMessage);
     }
-
-    return Success((
-      account: UserAccount(
-        uuid: offlineUuid('id', id),
-        userId: id.trim(),
-        nickname: id.trim(),
-        isGuest: false,
-      ),
-      token: null,
-    ));
   }
 
   Future<Result<UserAccount>> socialLogin(String providerLabel) async {
@@ -207,6 +190,14 @@ class AuthApiService {
       return const Failure(_offlineMessage);
     }
   }
+
+  /// 가입·로그인 응답을 기다리는 시간
+  static const _authTimeout = Duration(seconds: 10);
+
+  /// 가입·로그인에서 서버에 닿지 못했거나(시간 초과·연결 오류) 약속에 없는
+  /// 응답을 받았을 때(사용자 확정 문구, decisions.md 2026-12-16 로그인). 계정을
+  /// 기기에서 지어내 들여보내지 않는다: 서버 없이 쓰는 길은 게스트다.
+  static const _unreachableMessage = '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   static const _syncTimeout = Duration(seconds: 10);
 
