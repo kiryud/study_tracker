@@ -24,7 +24,14 @@ import 'package:study_tracker/feature/local/provider/local_db_provider.dart';
 import '../../helpers/app_harness.dart';
 
 const _on = bool.fromEnvironment('CATALOG_SHOTS');
-const _outDir = '../../spec/shots/catalog';
+const _outDir = String.fromEnvironment(
+  'CATALOG_OUT',
+  defaultValue: '../../spec/shots/catalog',
+);
+
+/// 일부 크기·데이터만 찍을 때(+로 잇는다): CATALOG_SIZES=phoneP+tabletL CATALOG_DATA=seed
+const _onlySizes = String.fromEnvironment('CATALOG_SIZES');
+const _onlyData = String.fromEnvironment('CATALOG_DATA');
 
 /// 일부 장면만 다시 찍을 때 notes.jsonl을 지우지 않고 덧붙인다
 const _keepNotes = bool.fromEnvironment('CATALOG_KEEP_NOTES');
@@ -479,7 +486,11 @@ void main() {
   });
 
   for (final data in ['seed', 'empty']) {
+    if (_onlyData.isNotEmpty && !_onlyData.split('+').contains(data)) continue;
     for (final MapEntry(key: sizeName, value: size) in _sizes.entries) {
+      if (_onlySizes.isNotEmpty && !_onlySizes.split('+').contains(sizeName)) {
+        continue;
+      }
       for (final s in _scenes) {
         final base = '${s.page}_${s.screen}_${sizeName}_$data';
         testWidgets(base, (t) async {
