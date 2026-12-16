@@ -44,6 +44,15 @@ class _LoginPageState extends ConsumerState<LoginPage> with IoLock {
     context.go(AppPage.home.path);
   });
 
+  /// 소셜 아이콘(G·A·K)을 눌렀을 때. 소셜 인증이 아직 서버와 이어져 있지 않아
+  /// 계정을 만들지 않고 알리기만 한다(spec/decisions.md 2026-12-16 로그인,
+  /// 페이지와 연결 (최신) "소셜 로그인 아이콘").
+  void _handleSocialUnsupported() => context.showAppSnackBar('지금은 지원하지 않아요.');
+
+  // 지금은 어디서도 부르지 않는다(2026-12-16). 소셜 아이콘이 서버 인증 없이 기기
+  // 안에 계정을 만들던 경로라 끊었다. 소셜 로그인을 서버에 붙일 때 아이콘의
+  // onTap을 다시 이 함수로 돌린다.
+  // ignore: unused_element
   Future<void> _handleSocial(String providerName) => runLocked(() async {
     await ref.read(appStateProvider.notifier).socialLogin(providerName);
     if (!mounted) return;
@@ -185,15 +194,15 @@ class _LoginPageState extends ConsumerState<LoginPage> with IoLock {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final entry in const [
-                        ('G', '구글'),
-                        ('A', '애플'),
-                        ('K', '카카오'),
+                        'G', // 구글
+                        'A', // 애플
+                        'K', // 카카오
                       ])
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: InkWell(
                             customBorder: const CircleBorder(),
-                            onTap: unlessBusy(() => _handleSocial(entry.$2)),
+                            onTap: unlessBusy(_handleSocialUnsupported),
                             child: Container(
                               width: 48,
                               height: 48,
@@ -204,11 +213,12 @@ class _LoginPageState extends ConsumerState<LoginPage> with IoLock {
                                 color: c.bg,
                               ),
                               child: Text(
-                                entry.$1,
+                                entry,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 16,
-                                  color: c.ink,
+                                  // 지원하지 않는 동안은 회색 글자
+                                  color: c.mute,
                                 ),
                               ),
                             ),
